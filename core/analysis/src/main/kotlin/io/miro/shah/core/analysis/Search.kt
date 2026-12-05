@@ -189,14 +189,45 @@ object Motifs {
         if (follow != null && afterReply != null) {
             val victimSq = follow.to
             val victim = afterReply[victimSq]
-            if (victim != null && victim.kind.value >= 3 && victim.kind != PieceKind.KING && trapped(child, if (reply.to == victimSq) reply.from else victimSq)) {
+            val origin = if (reply.to == victimSq) reply.from else victimSq
+            // A piece that cannot move because it is pinned is a pin, not a trapped piece.
+            val pin = if (victim != null && victim.kind.value >= 3) pinnedBy(child, origin) else null
+            if (pin != null) {
+                return Named(Motif.PIN, PieceOn.at(child, pin.first), listOfNotNull(PieceOn.at(child, origin), PieceOn.at(child, pin.second)))
+            }
+            if (victim != null && victim.kind.value >= 3 && victim.kind != PieceKind.KING && trapped(child, origin)) {
                 return Named(Motif.TRAPPED_PIECE, PieceOn.at(afterReply, follow.from), listOfNotNull(PieceOn.of(victim, victimSq)))
             }
         }
         if (Board.isCapture(pos, first) && Board.hanging(pos, first.to)) {
             return Named(Motif.HANGING_PIECE, PieceOn.at(pos, first.from), listOfNotNull(PieceOn.at(pos, first.to)))
         }
-        return Named(Motif.WINS_MATERIAL, mover, listOfNotNull(wonSquare?.let { sq -> afterReply?.let { PieceOn.at(it, sq) } }))
+        return Named(Motif.WINS_MATERIAL, mover, capturedAlong(pos, line))
+    }
+
+    /** Opponent pieces the side to move captures along [line] (as they stood when taken). */
+    private fun capturedAlong(pos: Position, line: List<Move>): List<PieceOn> {
+        val side = pos.sideToMove
+        var p = pos
+        val out = ArrayList<PieceOn>()
+        for (m in line) {
+            if (p.sideToMove == side) Board.captured(p, m)?.let { out += PieceOn.of(it, m.to) }
+            p = Rules.play(p, m)
+        }
+        return out
+    }
+
+    /** (pinner, behind) when the piece on [sq] is pinned by a slider of the other side to its king or a costlier piece. */
+    private fun pinnedBy(pos: Position, sq: Int): Pair<Int, Int>? {
+        val victim = pos[sq] ?: return null
+        for (s in pos.squaresOf(victim.side.opposite)) {
+            for ((front, back) in rays(pos, s)) {
+                if (front != sq) continue
+                val b = pos[back]!!
+                if (b.kind == PieceKind.KING || b.kind.value > victim.kind.value) return s to back
+            }
+        }
+        return null
     }
 
     /** (front, back) enemy pairs on the lines of the slider on [sq]. */

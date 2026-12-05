@@ -49,6 +49,7 @@ object Detectors {
                 val after = Rules.play(child, capture)
                 val settled = Board.settle(after)
                 if (settled.score <= -Board.MATE) continue // the capture is answered by mate: not a loss
+                if (MateSearch.mateInOne(after) != null) continue // a sacrifice for mate, not a hanging piece
                 val lost = base - settled.score
                 if (lost < 2 || (best != null && lost <= best.materialLost)) continue
                 val line = lineOf(child, listOf(capture) + settled.moves) ?: continue
@@ -185,8 +186,13 @@ object Detectors {
         return MissedThreatFact(before, now)
     }
 
-    /** PLAYED: the move itself is a proven tactic (mate or a gain ≥ 2 against every defence). */
-    fun playedTactic(parent: Position, played: Move): TacticFact? {
+    /**
+     * PLAYED: the move itself is a proven tactic (mate or a gain ≥ 2 against every defence). A recapture on the square
+     * of the opponent's [previous] capture is an exchange, not a tactic, and is not reported.
+     */
+    fun playedTactic(parent: Position, played: Move, previous: Move? = null, beforePrevious: Position? = null): TacticFact? {
+        if (previous != null && previous.to == played.to && Board.isCapture(parent, played) &&
+            (beforePrevious == null || Board.isCapture(beforePrevious, previous))) return null
         val child = parent.play(played)
         if (child.isCheckmate) return fact(parent, Role.PLAYED, listOf(played), null, 1, false)
         val mate2 = MateSearch().win(parent, 2, played)?.takeIf { it.first() == played }

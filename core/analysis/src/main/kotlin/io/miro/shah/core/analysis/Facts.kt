@@ -89,11 +89,28 @@ data class TacticFact(
         val who = side.name.lowercase().replaceFirstChar { it.uppercase() }
         val what = when (motif) {
             Motif.MATE_IN_1, Motif.MATE_IN_2, Motif.BACK_RANK_MATE -> "mate in ${mateIn ?: "?"}"
-            else -> "wins ${materialGain ?: 0} pawn(s) of material"
+            else -> "nets ${materialGain ?: 0} pawn(s) of material against every defence"
         }
         val verb = when (role) { Role.PLAYED -> "played"; Role.MISSED -> "missed"; Role.ALLOWED -> "can now play" }
-        val hits = if (targets.isEmpty()) "" else ", hitting " + targets.joinToString(" and ")
-        return "$who $verb a ${motif.name.lowercase().replace('_', ' ')}: ${attacker ?: "a move"}$hits; ${line.text} ($what)"
+        val name = when (motif) {
+            Motif.HANGING_PIECE -> "a winning capture of an under-protected piece"
+            Motif.FORK -> "a fork"
+            Motif.PIN -> "a pin"
+            Motif.SKEWER -> "a skewer"
+            Motif.DISCOVERED_ATTACK -> "a discovered attack"
+            Motif.BACK_RANK_MATE -> "a back-rank mate"
+            Motif.MATE_IN_1 -> "a mate in 1"
+            Motif.MATE_IN_2 -> "a mate in 2"
+            Motif.TRAPPED_PIECE -> "the win of a trapped piece"
+            Motif.WINS_MATERIAL -> "a sequence that wins material"
+        }
+        val by = attacker?.let { " with the $it" }.orEmpty()
+        val hits = when {
+            targets.isEmpty() -> ""
+            motif == Motif.WINS_MATERIAL -> ", taking the " + targets.joinToString(" and the ")
+            else -> " against the " + targets.joinToString(" and the ")
+        }
+        return "$who $verb $name$by$hits: ${line.text} ($what)"
     }
 }
 
