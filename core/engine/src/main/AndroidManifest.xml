@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Stockfish runs in its own private process: a native crash or Stockfish's exit() ends that
+             process only, never the app; the next request starts a fresh engine. Not exported. -->
+        <service
+            android:name="io.miro.shah.core.engine.android.StockfishHostService"
+            android:exported="false"
+            android:process=":stockfish" />
+    </application>
+</manifest>
