@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shah design-system strings (EN). Place in core/designsystem/src/main/res/values/. -->
+<resources>
+    <string name="tab_today">Today</string>
+    <string name="tab_games">My games</string>
+    <string name="tab_coach">Coach</string>
+    <string name="tab_me">Me</string>
+
+    <string name="move_quality_brilliant">Brilliant</string>
+    <string name="move_quality_great">Great</string>
+    <string name="move_quality_best">Best</string>
+    <string name="move_quality_excellent">Excellent</string>
+    <string name="move_quality_good">Good</string>
+    <string name="move_quality_book">Book</string>
+    <string name="move_quality_inaccuracy">Inaccuracy</string>
+    <string name="move_quality_mistake">Mistake</string>
+    <string name="move_quality_miss">Missed win</string>
+    <string name="move_quality_blunder">Blunder</string>
+
+    <string name="board_theme_lapis">Lapis</string>
+    <string name="board_theme_walnut">Walnut</string>
+    <string name="board_theme_slate">Slate</string>
+    <string name="board_theme_contrast">High contrast</string>
+
+    <string name="arrow_best">Best</string>
+    <string name="arrow_played">Your move</string>
+    <string name="arrow_threat">Threat</string>
+    <string name="arrow_idea">Idea</string>
+
+    <string name="piece_king">king</string>
+    <string name="piece_queen">queen</string>
+    <string name="piece_rook">rook</string>
+    <string name="piece_bishop">bishop</string>
+    <string name="piece_knight">knight</string>
+    <string name="piece_pawn">pawn</string>
+    <string name="color_white">white</string>
+    <string name="color_black">black</string>
+    <!-- TalkBack square label, e.g. "e4, white knight" -->
+    <string name="a11y_square_piece">%1$s, %2$s %3$s</string>
+    <string name="a11y_square_empty">%1$s, empty</string>
+    <string name="a11y_legal_move">legal move</string>
+    <string name="a11y_king_in_check">Your king would be in check</string>
+
+    <string name="result_win_short">W</string>
+    <string name="result_loss_short">L</string>
+    <string name="result_draw_short">D</string>
+
+    <string name="action_try_again">Try again</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+    <string name="action_details">Details</string>
+    <string name="state_loading_long">Still working…</string>
+    <string name="state_offline">You\'re offline. Your games and the engine still work.</string>
+    <string name="state_generic_error">Something went wrong.</string>
+    <string name="coach_checked_by_engine">Checked by the engine</string>
+    <string name="coach_open_on_board">Open on board</string>
+</resources>
