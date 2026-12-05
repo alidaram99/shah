@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shah design-system strings (EN). Place in core/designsystem/src/main/res/values/. -->
+<!-- Shah design-system strings (EN). -->
 <resources>
-    <string name="tab_today">Today</string>
-    <string name="tab_games">My games</string>
-    <string name="tab_coach">Coach</string>
-    <string name="tab_me">Me</string>
+    <!-- Tab labels live in :app only (DECISIONS Q1: tab strings in ONE module). -->
 
     <string name="move_quality_brilliant">Brilliant</string>
     <string name="move_quality_great">Great</string>

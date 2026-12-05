@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                val tabs = listOf(R.string.tab_today, R.string.tab_games, R.string.tab_me, R.string.tab_ask)
+                val tabs = listOf(R.string.tab_today, R.string.tab_games, R.string.tab_coach, R.string.tab_me)
                 var selected by rememberSaveable { mutableIntStateOf(0) }
                 Scaffold(
                     bottomBar = {

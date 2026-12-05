@@ -1,7 +1,7 @@
 # Shah (شاه) Design System v1.0
 
 _Owner: لمسة (design). 2026-12-06. Package `io.miro.shah.core.designsystem`._
-_Companion files: [BOARD.md](BOARD.md), [SCREENS.md](SCREENS.md), [tokens/tokens.json](tokens/tokens.json) (source of truth), [tokens/ShahTokens.kt](tokens/ShahTokens.kt), [tokens/contrast-report.txt](tokens/contrast-report.txt)._
+_Companion files: [BOARD.md](BOARD.md), [SCREENS.md](SCREENS.md), [tokens/tokens.json](tokens/tokens.json) (source of truth), [ShahTokens.kt](../../core/designsystem/src/main/kotlin/io/miro/shah/core/designsystem/ShahTokens.kt), [tokens/contrast-report.txt](tokens/contrast-report.txt)._
 
 If this document and `tokens.json` disagree, `tokens.json` wins. No screen may hard-code a color, size, duration or radius. Use the tokens.
 

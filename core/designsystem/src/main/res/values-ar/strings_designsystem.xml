@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shah design-system strings (AR). Place in core/designsystem/src/main/res/values-ar/. -->
+<!-- Shah design-system strings (AR). -->
 <resources>
-    <string name="tab_today">اليوم</string>
-    <string name="tab_games">مبارياتي</string>
-    <string name="tab_coach">المدرّب</string>
-    <string name="tab_me">أنا</string>
+    <!-- Tab labels live in :app only (DECISIONS Q1: tab strings in ONE module). -->
 
     <string name="move_quality_brilliant">عبقرية</string>
     <string name="move_quality_great">نقلة قوية</string>
