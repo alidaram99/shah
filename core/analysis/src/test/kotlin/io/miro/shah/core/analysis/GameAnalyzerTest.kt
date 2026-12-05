@@ -49,6 +49,14 @@ class GameAnalyzerTest {
         assertTrue(moment.facts.first() is HangingPieceFact)
     }
 
+    @Test fun analysisRoundTripsThroughJson() {
+        val a = GameAnalyzer.analyze(queenBlunder, queenBlunderEvals(queenBlunder))
+        val json = kotlinx.serialization.json.Json { allowStructuredMapKeys = true }
+        val text = json.encodeToString(GameAnalysis.serializer(), a)
+        assertEquals(a, json.decodeFromString(GameAnalysis.serializer(), text))
+        assertTrue(text.contains("HangingPieceFact"))
+    }
+
     @Test fun notTakingAFreeQueenIsAMiss() {
         val g = Game.fromSan(listOf("e4", "e5", "Nf3", "Qh4", "Nc3", "Qf6"))
         val evals = queenBlunderEvals(queenBlunder).take(4) + listOf(
