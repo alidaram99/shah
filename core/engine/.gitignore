@@ -1,0 +1,3 @@
+# The Stockfish network is a pinned build input, never committed (see third_party/stockfish/README.md).
+*.nnue
+.cxx/
