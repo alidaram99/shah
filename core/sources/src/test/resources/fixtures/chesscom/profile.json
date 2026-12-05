@@ -1,0 +1,16 @@
+{
+ "avatar": "https://images.chesscomfiles.com/uploads/v1/user/1.png",
+ "player_id": 123456789,
+ "@id": "https://api.chess.com/pub/player/shahtester",
+ "url": "https://www.chess.com/member/ShahTester",
+ "username": "shahtester",
+ "followers": 3,
+ "country": "https://api.chess.com/pub/country/IQ",
+ "last_online": 1796471794,
+ "joined": 1700000000,
+ "status": "basic",
+ "is_streamer": false,
+ "verified": false,
+ "league": "Wood",
+ "streaming_platforms": []
+}

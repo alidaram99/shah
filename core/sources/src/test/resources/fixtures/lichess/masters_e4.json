@@ -1,0 +1,108 @@
+{
+ "white": 431551,
+ "draws": 610338,
+ "black": 326236,
+ "moves": [
+  {
+   "uci": "c7c5",
+   "san": "c5",
+   "averageRating": 2396,
+   "white": 194269,
+   "draws": 273851,
+   "black": 159166,
+   "game": null,
+   "opening": {
+    "eco": "B20",
+    "name": "Sicilian Defense"
+   }
+  },
+  {
+   "uci": "e7e5",
+   "san": "e5",
+   "averageRating": 2405,
+   "white": 94478,
+   "draws": 172904,
+   "black": 65253,
+   "game": null,
+   "opening": {
+    "eco": "C20",
+    "name": "King's Pawn Game"
+   }
+  },
+  {
+   "uci": "e7e6",
+   "san": "e6",
+   "averageRating": 2384,
+   "white": 55138,
+   "draws": 65586,
+   "black": 37612,
+   "game": null,
+   "opening": {
+    "eco": "C00",
+    "name": "French Defense"
+   }
+  },
+  {
+   "uci": "c7c6",
+   "san": "c6",
+   "averageRating": 2395,
+   "white": 35852,
+   "draws": 48754,
+   "black": 27018,
+   "game": null,
+   "opening": {
+    "eco": "B10",
+    "name": "Caro-Kann Defense"
+   }
+  },
+  {
+   "uci": "d7d6",
+   "san": "d6",
+   "averageRating": 2384,
+   "white": 17488,
+   "draws": 17026,
+   "black": 11945,
+   "game": null,
+   "opening": {
+    "eco": "B00",
+    "name": "Pirc Defense"
+   }
+  }
+ ],
+ "topGames": [
+  {
+   "uci": "c7c5",
+   "id": "dfYKaW8J",
+   "winner": null,
+   "black": {
+    "name": "Nakamura, Hi",
+    "rating": 2816
+   },
+   "white": {
+    "name": "Carlsen, M.",
+    "rating": 2839
+   },
+   "year": 2025,
+   "month": "2025-10"
+  },
+  {
+   "uci": "e7e5",
+   "id": "bjSF8DMw",
+   "winner": null,
+   "black": {
+    "name": "Carlsen, M.",
+    "rating": 2839
+   },
+   "white": {
+    "name": "Nakamura, Hi",
+    "rating": 2816
+   },
+   "year": 2025,
+   "month": "2025-10"
+  }
+ ],
+ "opening": {
+  "eco": "B00",
+  "name": "King's Pawn Game"
+ }
+}
