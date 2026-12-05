@@ -1,0 +1,21 @@
+{
+ "white": 1250000,
+ "draws": 50000,
+ "black": 1200000,
+ "moves": [
+  {"uci": "e7e5", "san": "e5", "averageRating": 1098, "white": 600000, "draws": 22000, "black": 578000, "game": null, "opening": {"eco": "C20", "name": "King's Pawn Game"}},
+  {"uci": "c7c5", "san": "c5", "averageRating": 1102, "white": 240000, "draws": 10000, "black": 250000, "game": null, "opening": {"eco": "B20", "name": "Sicilian Defense"}},
+  {"uci": "d7d5", "san": "d5", "averageRating": 1095, "white": 200000, "draws": 8000, "black": 192000, "game": null, "opening": {"eco": "B01", "name": "Scandinavian Defense"}},
+  {"uci": "e7e6", "san": "e6", "averageRating": 1101, "white": 110000, "draws": 5000, "black": 110000, "game": null, "opening": {"eco": "C00", "name": "French Defense"}},
+  {"uci": "b8c6", "san": "Nc6", "averageRating": 1088, "white": 100000, "draws": 5000, "black": 70000, "game": {"id": "abcd1234", "winner": "white", "speed": "blitz", "mode": "rated", "white": {"name": "someone", "rating": 1105}, "black": {"name": "another", "rating": 1090}, "year": 2026, "month": "2026-10"}, "opening": {"eco": "B00", "name": "Nimzowitsch Defense"}}
+ ],
+ "recentGames": [
+  {"uci": "e7e5", "id": "Zx9yQ8wP", "winner": null, "speed": "blitz", "mode": "rated", "black": {"name": "player_b", "rating": 1043}, "white": {"name": "player_w", "rating": 1077}, "year": 2026, "month": "2026-11"}
+ ],
+ "topGames": [],
+ "opening": {"eco": "B00", "name": "King's Pawn"},
+ "history": [
+  {"month": "2026-10", "white": 1000, "draws": 40, "black": 960},
+  {"month": "2026-11", "white": 1100, "draws": 45, "black": 1000}
+ ]
+}
