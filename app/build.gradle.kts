@@ -13,6 +13,7 @@ val sourceRevision: String = providers.exec {
 android {
     namespace = "io.miro.shah"
     compileSdk = 36
+    ndkVersion = "28.2.13676358"
     buildToolsVersion = "35.0.0"
 
     defaultConfig {

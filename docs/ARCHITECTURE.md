@@ -5,7 +5,7 @@ Owner: Miro (CTO). Workers MUST follow this so parallel work does not collide.
 - Repo: `C:\projects\shah` (git, branch `main`). Package/applicationId `io.miro.shah`. Kotlin + Jetpack Compose, minSdk 26, target/compile 36.
 - License: GPL-3.0-or-later (Stockfish is GPLv3). Third-party assets must carry their license in `third_party/`.
 - Toolchain (offline OK): `%LOCALAPPDATA%\Chesskey\toolchain` — JDK17, SDK 36, build-tools 35, NDK 28.2, CMake 3.22.1, Gradle 8.13 + offline cache. Same plugin/library versions as chesskey Build 58 (AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.10, Room 2.8.3, chesslib 1.3.7) so the offline cache resolves. Use a Gradle wrapper pinned to 8.13 with `GRADLE_USER_HOME` pointing at the toolchain cache if that is how _buildcheck did it (see `work\own\chess-academy\_buildcheck\build.log`).
-- ABI: **arm64-v8a only** (Ali: Galaxy S25 Ultra; keeps APK < 25 MiB). Emulator testing may add x86_64 to debug builds only.
+- ABI: **arm64-v8a only** (Ali: Galaxy S25 Ultra; APK ≈ 35 MiB because the 47 MB Stockfish NNUE network is bundled for full-strength offline analysis — CTO decision 2026-12-06). Emulator testing may add x86_64 to debug builds only.
 
 ## Modules (each owner touches only its module + appends one line to settings.gradle.kts)
 
