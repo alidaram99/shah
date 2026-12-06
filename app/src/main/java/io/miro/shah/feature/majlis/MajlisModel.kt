@@ -186,7 +186,14 @@ object MajlisLogic {
             ))
         }.getOrNull()
         val threat = explanation?.threatUci ?: engine?.reply?.uci?.firstOrNull()
-        return DecisiveMoment(m, after, label, explanation?.short?.text?.takeIf { it.isNotBlank() }, threat, explanation?.keySquares.orEmpty())
+        return DecisiveMoment(m, after, label, explanation?.short?.text?.let(::withoutVerdictPrefix)?.takeIf { it.isNotBlank() }, threat,
+            explanation?.keySquares.orEmpty())
+    }
+
+    /** "Blunder: This allows …" → "This allows …": the home already colours the move by its class. Moves (digits) stay. */
+    fun withoutVerdictPrefix(text: String): String {
+        val head = text.substringBefore(": ", "")
+        return if (head.isNotEmpty() && head.length <= 24 && head.none { it.isDigit() }) text.substringAfter(": ").trim() else text.trim()
     }
 
     fun suggestions(

@@ -60,6 +60,13 @@ class MajlisLogicTest {
         assertEquals(io.miro.shah.feature.review.MoveLabel.BLUNDER, d.label)
     }
 
+    @Test fun verdictPrefixIsDroppedButMovesAreKept() {
+        assertEquals("This allows a free piece.", MajlisLogic.withoutVerdictPrefix("Blunder: This allows a free piece."))
+        assertEquals("ترك القطعة بلا حماية.", MajlisLogic.withoutVerdictPrefix("خطأ فادح: ترك القطعة بلا حماية."))
+        assertEquals("14. Kh1: the king walks away.", MajlisLogic.withoutVerdictPrefix("14. Kh1: the king walks away."))
+        assertEquals("No prefix here.", MajlisLogic.withoutVerdictPrefix("No prefix here."))
+    }
+
     @Test fun homeStatesFollowTheData() = runTest {
         val port = FakePort()
         val vm = MajlisViewModel(port) { TemplateCoach(io.miro.shah.core.coach.config.CoachLanguage.EN) }

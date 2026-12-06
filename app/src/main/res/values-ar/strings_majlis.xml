@@ -38,7 +38,6 @@
     <string name="majlis_line_costliest">أكثر نقلة كلّفتك كانت %1$s: %2$s</string>
     <string name="majlis_line_clean">ما بيها غلطة مكلفة. خوش لعب.</string>
     <string name="majlis_move_n">النقلة %1$s</string>
-    <string name="majlis_vs">ضد %1$s</string>
     <string name="majlis_opponent_unknown">خصمك</string>
     <string name="majlis_show_why">وريني ليش</string>
     <string name="majlis_let_me_try">خلّيني أجرّب</string>

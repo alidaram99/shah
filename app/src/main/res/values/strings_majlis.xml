@@ -38,7 +38,6 @@
     <string name="majlis_line_costliest">Your costliest move was %1$s: %2$s</string>
     <string name="majlis_line_clean">No costly mistake in it. Well played.</string>
     <string name="majlis_move_n">move %1$s</string>
-    <string name="majlis_vs">vs %1$s</string>
     <string name="majlis_opponent_unknown">your opponent</string>
     <string name="majlis_show_why">Show me why</string>
     <string name="majlis_let_me_try">Let me try</string>

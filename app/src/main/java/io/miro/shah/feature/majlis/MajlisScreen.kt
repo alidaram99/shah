@@ -215,7 +215,7 @@ private fun Preparing(s: MajlisUi.Preparing, actions: MajlisActions) {
 private fun Ready(s: MajlisUi.Ready, actions: MajlisActions) {
     val m = s.moment
     Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
-        CoachLine(nadeemLine(s.latest, m), kicker = tr(R.string.majlis_nadeem))
+        CoachLine(nadeemLine(s.latest, m), kicker = tr(R.string.majlis_nadeem), maxLines = 4)
         Text(metaLine(s.latest, m?.moveNumber), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
     }
     if (m != null) {
@@ -300,7 +300,7 @@ private fun nadeemLine(g: HomeGame, m: DecisiveMoment?): AnnotatedString {
 @Composable
 private fun metaLine(g: HomeGame, moveNumber: Int?): String = listOfNotNull(
     dayLabel(g.endMs),
-    g.opponent?.let { tr(R.string.majlis_vs, opponentLine(it, g.opponentRating)) },
+    g.opponent?.let { opponentLine(it, g.opponentRating) },
     GameLabels.timeControl(g.timeControl)?.let(::ltrIsolate),
     moveNumber?.let { tr(R.string.majlis_move_n, ltrIsolate(it.toString())) },
 ).joinToString(" · ")
@@ -321,7 +321,7 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
                     subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.EventRepeat,
                 )
                 is Suggestion.NextMoment -> RailTile(
-                    title = s.moment.opponent?.let { tr(R.string.majlis_vs, opponentLine(it, s.moment.opponentRating)) } ?: tr(R.string.majlis_tile_moment_title),
+                    title = s.moment.opponent?.let { opponentLine(it, s.moment.opponentRating) } ?: tr(R.string.majlis_tile_moment_title),
                     onClick = { actions.letMeTry(s.moment.key.gameKey, s.moment.key.ply) }, kicker = tr(R.string.majlis_tile_moment),
                     subtitle = hookText(s.moment.hook),
                     board = remember(s.moment.fen) { runCatching { BoardPosition.fromPosition(Position.fromFen(s.moment.fen)) }.getOrNull() },
@@ -354,7 +354,8 @@ private fun Recent(games: List<HomeGame>, actions: MajlisActions) {
     }
     Column(Modifier.padding(horizontal = ShahLayout.screenPadding).heightIn(min = 0.dp), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         games.forEach { g ->
-            val opp = g.opponent?.let { opponentLine(it, g.opponentRating) } ?: tr(R.string.majlis_opponent_unknown)
+            val opp = g.opponent?.let { opponentName(it) + (g.opponentRating?.let { r -> " " + ltrIsolate("($r)") } ?: "") }
+                ?: tr(R.string.majlis_opponent_unknown)
             GameRow(
                 title = tr(when (g.outcome) {
                     Outcome.WIN -> R.string.majlis_row_win; Outcome.LOSS -> R.string.majlis_row_loss
