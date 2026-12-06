@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        link.value = intent.data?.toString()
+        link.value = if (savedInstanceState == null) intent.data?.toString() else savedInstanceState.getString("pendingLink")
         val container = AppContainer.from(this)
         AppLocale.systemChoice(this)?.let { choice ->
             container.settings.update { it.copy(language = choice) }
@@ -53,9 +53,14 @@ class MainActivity : ComponentActivity() {
                 boardTheme = ShahBoardThemes.byId(prefs.boardTheme),
                 reduceMotionSetting = prefs.reduceMotion,
             ) {
-                ShahNavigation(container, link.value)
+                ShahNavigation(container, link.value) { link.value = null }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("pendingLink", link.value)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {

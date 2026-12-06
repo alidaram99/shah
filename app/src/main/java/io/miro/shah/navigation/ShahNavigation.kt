@@ -42,7 +42,7 @@ internal object ShellRoutes {
 private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 @Composable
-fun ShahNavigation(container: AppContainer, launchLink: String?) {
+fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: () -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val tabs = remember {
@@ -55,12 +55,11 @@ fun ShahNavigation(container: AppContainer, launchLink: String?) {
     }
     val atRoot = tabs.any { it.route == entry?.destination?.route }
     val start = rememberSaveable { if (container.settings.current.onboardingDone) ShellRoutes.TODAY else "onboarding" }
-    var handledLink by rememberSaveable { mutableStateOf<String?>(null) }
     val prefs by container.settings.prefs.collectAsStateWithLifecycle()
     LaunchedEffect(entry, prefs.onboardingDone, launchLink) {
-        if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != handledLink) {
-            handledLink = launchLink
-            launchLink?.let(::externalRoute)?.let { nav.navigate(it) }
+        if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != null) {
+            externalRoute(launchLink)?.let { nav.navigate(it) }
+            onLinkHandled()
         }
     }
     Scaffold(bottomBar = {
