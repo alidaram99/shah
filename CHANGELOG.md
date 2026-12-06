@@ -3,6 +3,20 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.2.0
+### ar
+- وضع المدرّب: يسألك عن اللحظة المهمة ويعطيك تلميحات قبل الجواب، ثم يشرح بثلاثة مستويات (سطر قصير، شرح كامل، والخط على الرقعة)، مع مسرد للمصطلحات
+- شارة «رائعة» للنقلة الوحيدة الجيدة، ويُفحص كل شرح على الرقعة وعلى خط المحرّك قبل أن يظهر لك
+- جلسة اليوم مع ملخّص في نهايتها، وذاكرة المدرّب لأخطائك المتكررة، ونسخ احتياطي، وتذكير دراسة اختياري
+- رسم التقييم أوضح، وتباين أفضل، وإصلاحات في المراجعة؛ وأُزيلت كل الأزرار التي تفتح Chess.com
+- حدود هذه النسخة: جُرّبت على المحاكي فقط وليس على هاتف حقيقي، وبعض نصوص المدرّب بالعربية ما زالت تحتاج مراجعة
+### en
+- Coach mode: asks you about each key moment and gives hints before the answer, then explains at three depths (one line, full explanation, the line on the board), plus a glossary
+- A "Great" badge for the only good move; every explanation is checked against the board and the engine line before you see it
+- Today's session with an end-of-session recap, coach memory of your repeated mistakes, backup, and an optional study reminder
+- Clearer evaluation graph, better contrast and Review fixes; every button that opened Chess.com has been removed
+- Known limits: tested on the emulator only, not on a real phone yet, and some Arabic coach wording still needs review
+
 ## 0.1.1
 ### ar
 - استيراد مباريات PGN من ملف أو من النص الملصوق أو من «فتح بواسطة»، ورقعة من أي موضع FEN
