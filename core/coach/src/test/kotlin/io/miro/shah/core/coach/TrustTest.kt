@@ -150,7 +150,7 @@ class TrustTest {
         repeat(500) { guard.beginQuestion() }
         assertEquals(500, ledger.todayTotals().questions)
         val req = LlmRequest("sys", listOf(ChatItem.User("hi")), emptyList(), shareAll)
-        repeat(20) { guard.settle(guard.reserve(Provider.ANTHROPIC, "claude-sonnet-5-5", req), Usage(100_000, 8_000)) }
+        repeat(5) { guard.settle(guard.reserve(Provider.ANTHROPIC, "claude-sonnet-5-5", req), Usage(1_000_000, 8_000)) }
         assertTrue(ledger.todayTotals().costMicros > SpendingLimits().monthlyMicros) // past the old caps, still allowed
         assertTrue(SpendingLimits.NO_LIMIT in SpendingLimits.QUESTION_CHOICES && 0.0 in SpendingLimits.DAILY_USD_CHOICES &&
             0.0 in SpendingLimits.MONTHLY_USD_CHOICES)
