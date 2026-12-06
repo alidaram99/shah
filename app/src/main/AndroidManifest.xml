@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v0.2 study reminder (06-NOTIFICATIONS): Android 13+ runtime permission, asked only by the primer after a finished session. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Re-arms the reminder alarm after a reboot (the alarm is inexact; no SCHEDULE_EXACT_ALARM). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Self-update (:core:update): install a downloaded, verified Shah APK. The user still grants
          "Install unknown apps" once in system settings (explained in the U1 sheet). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -36,6 +40,7 @@
                 <data android:scheme="shah" android:host="position" />
                 <data android:scheme="shah" android:host="coach" />
                 <data android:scheme="shah" android:host="session" />
+                <data android:scheme="shah" android:host="memory" />
             </intent-filter>
             <!-- A5: "Open with Shah" for PGN files (by type, and by the .pgn name where the type is generic). -->
             <intent-filter>
@@ -68,6 +73,16 @@
                 <data android:mimeType="application/x-pgn" />
             </intent-filter>
         </activity>
+
+        <!-- Study reminder: the alarm, boot, time-zone/clock change and app-update broadcasts (not exported to other apps). -->
+        <receiver android:name=".settings.ReminderReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- ACTION_VIEW install fallback for :core:update (primary path is a PackageInstaller session). -->
         <provider

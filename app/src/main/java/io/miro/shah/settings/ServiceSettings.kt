@@ -112,6 +112,7 @@ internal fun DataSettings(c: AppContainer, prefs: AppPrefs, open: (SettingsPage)
         c.settings.update { it.copy(backgroundAnalysis = value) }
         c.applyBackgroundAnalysis(value)
     }, summary = stringResource(R.string.onb_background_sub))
+    ShellLink(R.string.mem_bk_title) { open(SettingsPage.BACKUP) }
     ShellLink(R.string.settings_link) { open(SettingsPage.LINK) }
     ShellLink(R.string.settings_reimport) { open(SettingsPage.IMPORT) }
     val vm = viewModel { ManualSync(c) }

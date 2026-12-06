@@ -33,6 +33,8 @@ fun MeScreen(
     onOpenSettings: () -> Unit,
     onImportHistory: () -> Unit,
     modifier: Modifier = Modifier,
+    /** v0.2 M0: the "What the coach remembers" entry card (replaces "Your top patterns" while present). */
+    memoryEntry: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val timeClass by viewModel.timeClass.collectAsStateWithLifecycle()
@@ -41,6 +43,7 @@ fun MeScreen(
             Text(tr(R.string.me_title), style = ShahTheme.type.title)
             ShahButton(tr(R.string.me_settings), onOpenSettings, variant = ButtonVariant.Ghost)
         }
+        if (state is MeUi.Ready) memoryEntry?.invoke()
         when (val current = state) {
             MeUi.Loading -> {
                 Text(tr(R.string.me_loading))
@@ -104,9 +107,9 @@ fun MeScreen(
                         Text(tr(R.string.me_phase_count, phaseName(phase), errors.total))
                     }
                 }
-                SectionHeader(tr(R.string.me_patterns))
-                if (summary.patterns.isEmpty()) Text(tr(R.string.me_no_patterns))
-                summary.patterns.take(5).forEach { pattern ->
+                if (memoryEntry == null) SectionHeader(tr(R.string.me_patterns))
+                if (memoryEntry == null && summary.patterns.isEmpty()) Text(tr(R.string.me_no_patterns))
+                if (memoryEntry == null) summary.patterns.take(5).forEach { pattern ->
                     ShahCard(Modifier.fillMaxWidth(), onClick = { onOpenGames(MeGameFilter(pattern = pattern.pattern)) }) {
                         Text(tr(R.string.me_pattern_count, patternName(pattern.pattern), pattern.count))
                     }

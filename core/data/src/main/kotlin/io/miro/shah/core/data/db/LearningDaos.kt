@@ -144,4 +144,26 @@ interface LearningDao {
 
     @Query("DELETE FROM session_steps WHERE date = :date")
     suspend fun deleteSteps(date: String)
+
+    // ---- wipe (restore in "replace" mode) ----
+    @Query("DELETE FROM review_logs")
+    suspend fun deleteAllLogs()
+
+    @Query("DELETE FROM review_cards")
+    suspend fun deleteAllCards()
+
+    @Query("DELETE FROM player_patterns")
+    suspend fun deleteAllPatterns()
+
+    @Query("DELETE FROM player_facts")
+    suspend fun deleteAllFacts()
+
+    @Query("DELETE FROM recurrence_events")
+    suspend fun deleteAllRecurrences()
+
+    @Query("DELETE FROM session_steps")
+    suspend fun deleteAllSteps()
+
+    @Query("DELETE FROM daily_sessions")
+    suspend fun deleteAllSessions()
 }

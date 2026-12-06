@@ -18,6 +18,10 @@ internal object ShellRoutes {
     const val ME = "me"
     const val REVIEW = "review/{gameId}?ply={ply}"
     const val PLAY = "play"
+    /** v0.2 "What the coach remembers" (M1) and its pattern detail (M2). */
+    const val MEMORY = "memory"
+    const val MEMORY_PATTERN = "memory/pattern/{key}"
+    fun memoryPattern(key: String) = "memory/pattern/${encode(key)}"
     const val MOMENT = "moment/{gameId}/{ply}"
     const val COACH_PUSHED = "coach-chat?prompt={prompt}"
     val coachArgs = listOf("context", "prompt", "gameId", "ply")
@@ -89,6 +93,8 @@ internal object ShellRoutes {
             "session" -> SessionRoutes.external(uri.rawPath)
             // A5: a PGN opened or shared from another app waits in IncomingImports; the link only opens the screen.
             "import" -> pgnImport("shared")
+            // v0.2: shah://memory, shah://memory/pattern/{code}.
+            "memory" -> uri.rawPath.removePrefix("/").removePrefix("pattern/").takeIf { it.isNotEmpty() && uri.rawPath.startsWith("/pattern/") }?.let(::decode)?.let(::memoryPattern) ?: MEMORY
             else -> null
         }
     }

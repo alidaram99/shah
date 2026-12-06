@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: a gallery of the v0.2 memory screens (fake data) and a seeder for synthetic learning data.
+     Neither exists in release builds. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="io.miro.shah.debug.MemoryGalleryActivity" android:exported="true" android:theme="@style/Theme.Shah" />
+        <receiver android:name="io.miro.shah.debug.DebugSeedReceiver" android:exported="true" />
+    </application>
+</manifest>

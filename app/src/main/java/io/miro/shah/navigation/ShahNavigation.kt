@@ -24,6 +24,13 @@ import io.miro.shah.feature.library.PgnImportViewModel
 import io.miro.shah.feature.library.ShahLibraryPorts
 import io.miro.shah.feature.me.MeScreen
 import io.miro.shah.feature.me.MeViewModel
+import io.miro.shah.feature.memory.MemoryActions
+import io.miro.shah.feature.memory.MemoryEntryCard
+import io.miro.shah.feature.memory.MemoryScreen
+import io.miro.shah.feature.memory.MemoryViewModel
+import io.miro.shah.feature.memory.PatternDetailScreen
+import io.miro.shah.feature.memory.PatternDetailViewModel
+import io.miro.shah.feature.review.RepeatCardViewModel
 import io.miro.shah.feature.play.PlayScreen
 import io.miro.shah.sound.PlaySoundEffect
 import io.miro.shah.sound.PuzzleSoundEffect
@@ -86,6 +93,11 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     val openImport: () -> Unit = { nav.navigate(SettingsPage.IMPORT.route) }
     val openReview: (String, Int?) -> Unit = { id, ply -> nav.navigate(ShellRoutes.review(id, ply)) }
     val openMoment: (MomentKey) -> Unit = { nav.navigate(ShellRoutes.moment(it)) }
+    val memoryActions = MemoryActions(
+        onBack = back, onOpenPattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, onOpenGame = openReview,
+        onPractise = { theme -> nav.navigate(ShellRoutes.puzzles(theme)) }, onReviewNow = { nav.openTab(ShellRoutes.TODAY) },
+        onAddGames = { nav.navigate(ShellRoutes.LIBRARY) }, onBackup = { nav.navigate(SettingsPage.BACKUP.route) },
+    )
     val openPuzzles: (String?, Int?, Int?) -> Unit = { theme, min, max ->
         nav.navigate(ShellRoutes.puzzles(theme, min, max))
     }
@@ -170,7 +182,17 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onAskCoach = { nav.navigate(ShellRoutes.coach(prompt = it)) },
                     onOpenSettings = { nav.navigate(SettingsPage.MAIN.route) },
                     onImportHistory = openImport,
+                    memoryEntry = {
+                        MemoryEntryCard(viewModel(factory = MemoryViewModel.factory(container.data)), onOpen = { nav.navigate(ShellRoutes.MEMORY) })
+                    },
                 )
+            }
+            composable(ShellRoutes.MEMORY) {
+                MemoryScreen(viewModel(factory = MemoryViewModel.factory(container.data)), memoryActions)
+            }
+            composable(ShellRoutes.MEMORY_PATTERN, arguments = listOf(navArgument("key") { type = NavType.StringType })) {
+                val key = requireNotNull(it.arguments.text("key"))
+                PatternDetailScreen(viewModel(key = "memory-pattern-$key", factory = PatternDetailViewModel.factory(key, container.data)), key, memoryActions)
             }
             listOf(ShellRoutes.COACH, ShellRoutes.COACH_PUSHED, ShellRoutes.COACH_POSITION).forEach { route ->
                 val arguments = when (route) {
@@ -208,6 +230,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     vm,
                     onBack = back,
                     showEvalNumber = prefs.showEvalNumber,
+                    repeatCard = viewModel(key = "repeat-$id", factory = RepeatCardViewModel.factory(id, container.data)),
                     onTrainMoment = { momentId ->
                         scope.launch {
                             val moment = try {
@@ -274,7 +297,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             }
             SettingsPage.entries.forEach { page ->
                 composable(page.route) {
-                    SettingsScreen(page, container, { nav.popBackStack() }) { nav.navigate(it.route) }
+                    SettingsScreen(page, container, { nav.popBackStack() }, openMemory = { nav.navigate(ShellRoutes.MEMORY) }) { nav.navigate(it.route) }
                 }
             }
         }

@@ -37,6 +37,7 @@ import io.miro.shah.feature.session.RecapScreen
 import io.miro.shah.feature.session.ReviewStepScreen
 import io.miro.shah.feature.session.SessionDebug
 import io.miro.shah.feature.session.SessionDemoSeed
+import io.miro.shah.settings.StudyReminderPrimer
 import kotlinx.coroutines.launch
 import io.miro.shah.feature.session.SessionHubViewModel
 import io.miro.shah.feature.session.SessionLogic
@@ -150,6 +151,7 @@ internal fun NavGraphBuilder.sessionGraph(container: AppContainer, nav: NavHostC
                 trainer = { key -> viewModel(key = "fix-trainer-${key.gameKey}-${key.ply}",
                     factory = SessionWiring.trainer(container.data, container.engine, container::effectiveCoachSettings, key)) },
                 onClose = close, onNext = next,
+                onOpenMemory = { nav.navigate(ShellRoutes.MEMORY) },
             )
             StepKind.LEARN.route -> LearnStepScreen(
                 viewModel(factory = SessionWiring.learn(context, container.data)),
@@ -166,14 +168,19 @@ internal fun NavGraphBuilder.sessionGraph(container: AppContainer, nav: NavHostC
                 onOpenSettings = { nav.navigate(SettingsPage.SOURCES.route) },
                 onOpenGame = { openReview(it, null) },
             )
-            SessionRoutes.RECAP -> RecapScreen(
-                viewModel(factory = SessionWiring.recap(context, container.data)),
-                onClose = close,
-                onPlay = { nav.navigate(SessionRoutes.step(StepKind.PLAY)) { popUpTo(here) { inclusive = true } } },
-                // Hook for the study-reminder primer (N1, app/settings): wire `onRecapShown` / `reminderPrimer` here.
-                onRecapShown = {},
-                reminderPrimer = null,
-            )
+            SessionRoutes.RECAP -> {
+                // Study-reminder primer (N1): only on the first Recap of the day; the primer itself enforces
+                // <= 2 asks, >= 7 days apart, and stays hidden when the reminder is already on.
+                var firstToday by remember { mutableStateOf(false) }
+                RecapScreen(
+                    viewModel(factory = SessionWiring.recap(context, container.data)),
+                    onClose = close,
+                    onPlay = { nav.navigate(SessionRoutes.step(StepKind.PLAY)) { popUpTo(here) { inclusive = true } } },
+                    onOpenMemory = { nav.navigate(ShellRoutes.MEMORY) },
+                    onRecapShown = { firstToday = it },
+                    reminderPrimer = if (firstToday) ({ StudyReminderPrimer() }) else null,
+                )
+            }
             else -> NextStepResolver(container, nav, here)
         }
     }

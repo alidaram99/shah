@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v0.2 memory side: What the coach remembers (M1/M2), Did it repeat? (D1), study reminder (N1-N3), learning backup (B1).
+     Numbers are passed as Western-digit strings (%s), never %d (DECISIONS Q3). Keys identical in values-ar. -->
+<resources>
+    <string name="mem_cancel">Cancel</string>
+    <string name="mem_close">Close</string>
+    <string name="mem_back">Back</string>
+    <string name="mem_try_again">Try again</string>
+    <string name="mem_undo">Undo</string>
+    <string name="mem_show">Show</string>
+    <string name="mem_more">More</string>
+    <string name="mem_button">Button.</string>
+    <string name="mem_tomorrow">tomorrow</string>
+
+    <!-- ===================== M1 What the coach remembers ===================== -->
+    <string name="mem_title">What the coach remembers</string>
+    <!-- Q-C1: the short form only where space is tight (top bar at large font sizes). -->
+    <string name="mem_title_short">Coach memory</string>
+    <plurals name="mem_intro">
+        <item quantity="one">I\'ve studied your game. Here\'s what I\'ve noticed, and what we\'re working on.</item>
+        <item quantity="other">I\'ve studied %s of your games. Here\'s what I\'ve noticed, and what we\'re working on.</item>
+    </plurals>
+    <string name="mem_intro_few">I\'ve seen %1$s of the %2$s games I need to see what repeats.</string>
+    <string name="mem_few_count">%1$s of %2$s</string>
+    <string name="mem_few_progress_cd">%1$s of %2$s games seen</string>
+    <string name="mem_updated_after">Updated %1$s, after your game vs %2$s</string>
+    <string name="mem_updated_at">Updated %1$s</string>
+    <string name="mem_section_working">Working on</string>
+    <string name="mem_section_due">Due for review</string>
+    <string name="mem_section_mastered">Mastered</string>
+    <string name="mem_nothing_working">No worrying patterns right now. I\'ll tell you if something shows up.</string>
+    <string name="mem_show_all">Show all patterns (%1$s)</string>
+    <string name="mem_show_all_n">Show all %1$s</string>
+    <string name="mem_rate_line">Was %1$s per game, now %2$s</string>
+    <string name="mem_last_games">Last %1$s games</string>
+    <string name="mem_counts_three">Repeated %1$s · Avoided %2$s · Didn\'t come up %3$s</string>
+    <string name="mem_counts_two">Repeated %1$s · Didn\'t repeat %2$s</string>
+    <string name="mem_timeline_cd">In the last %1$s games: %2$s</string>
+    <string name="mem_not_tracked">Not checked against your games yet. That starts after you practise it.</string>
+    <string name="mem_practise">Practise</string>
+    <string name="mem_practise_this">Practise this pattern</string>
+    <string name="mem_hide">Hide this pattern</string>
+    <string name="mem_hidden_snack">Pattern hidden. Its positions are paused.</string>
+    <string name="mem_hidden_section">Hidden patterns (%1$s)</string>
+    <string name="mem_hidden_paused">Hidden. Its positions are paused.</string>
+    <string name="mem_due_first">Nothing yet. What you fix in today\'s session appears here.</string>
+    <string name="mem_due_none">Nothing today.</string>
+    <string name="mem_due_none_next">Nothing today. Next: %1$s (%2$s).</string>
+    <string name="mem_due_today">%1$s today</string>
+    <string name="mem_due_week">%1$s more this week</string>
+    <string name="mem_due_next">Next: %1$s (%2$s)</string>
+    <string name="mem_in_memory">%1$s in memory</string>
+    <string name="mem_review_now">Review now</string>
+    <string name="mem_mastered_since">since %1$s</string>
+    <string name="mem_mastered_since_chip">Mastered since %1$s</string>
+    <string name="mem_mastered_line">It hasn\'t repeated in the last %1$s games where it came up. I\'ll keep an eye on it.</string>
+    <string name="mem_footer_local">This stays on your phone.</string>
+    <string name="mem_footer_backup">Back it up ›</string>
+    <string name="mem_empty_title">The coach remembers what it sees in your games</string>
+    <string name="mem_empty_body">Add your games and I\'ll start noticing what repeats.</string>
+    <string name="mem_empty_action">Add my games</string>
+    <string name="mem_error_title">Couldn\'t open the coach\'s memory</string>
+    <string name="mem_error_body">Your data is safe. Try again.</string>
+
+    <!-- Me entry card (M0) -->
+    <string name="mem_entry_working">Working on: %1$s</string>
+    <string name="mem_entry_few">I\'ve seen %1$s of %2$s games so far.</string>
+    <plurals name="mem_entry_due_week">
+        <item quantity="one">%s position this week</item>
+        <item quantity="other">%s positions this week</item>
+    </plurals>
+
+    <!-- Trend words (08 §7.2) and repeat status words -->
+    <string name="mem_trend_improving">Improving</string>
+    <string name="mem_trend_steady">Steady</string>
+    <string name="mem_trend_attention">Needs attention</string>
+    <string name="mem_trend_came_back">Came back</string>
+    <string name="mem_trend_too_early">Too early to tell</string>
+    <string name="mem_trend_mastered">Mastered</string>
+    <string name="mem_status_repeated">Repeated</string>
+    <string name="mem_status_avoided">Avoided</string>
+    <string name="mem_status_not_seen">Didn\'t come up</string>
+    <string name="mem_status_didnt_repeat">Didn\'t repeat</string>
+
+    <!-- Pattern names and one-sentence explanations (M5) -->
+    <string name="mem_pat_hanging">Hanging pieces</string>
+    <string name="mem_pat_free_piece">Missed free pieces</string>
+    <string name="mem_pat_threat">Missed threats</string>
+    <string name="mem_pat_tactic">Missed tactics</string>
+    <string name="mem_pat_allowed_tactic">Tactics you allowed</string>
+    <string name="mem_pat_mate">Missed mates</string>
+    <string name="mem_pat_allowed_mate">Mates you allowed</string>
+    <string name="mem_pat_fork">Forks</string>
+    <string name="mem_pat_pin">Pins</string>
+    <string name="mem_pat_skewer">Skewers</string>
+    <string name="mem_pat_discovered">Discovered attacks</string>
+    <string name="mem_pat_back_rank">Back-rank weakness</string>
+    <string name="mem_pat_trapped">Trapped pieces</string>
+    <string name="mem_pat_time">Time pressure</string>
+    <string name="mem_pat_opening">Opening mistakes</string>
+    <string name="mem_pat_other">Other pattern</string>
+    <string name="mem_explain_hanging">You leave a piece where it can be taken for free.</string>
+    <string name="mem_explain_free_piece">You could take a piece for free and didn\'t.</string>
+    <string name="mem_explain_threat">Your opponent threatens something and your move doesn\'t deal with it.</string>
+    <string name="mem_explain_tactic">You had a fork, a pin or a two-move hit and didn\'t play it.</string>
+    <string name="mem_explain_allowed_tactic">Your move let your opponent fork you or hit you in two moves.</string>
+    <string name="mem_explain_mate">You had a quick checkmate and didn\'t see it.</string>
+    <string name="mem_explain_allowed_mate">Your move let your opponent checkmate you quickly.</string>
+    <string name="mem_explain_fork">A single enemy piece attacks two of yours at once.</string>
+    <string name="mem_explain_pin">A piece of yours can\'t move because something more valuable is behind it.</string>
+    <string name="mem_explain_skewer">A valuable piece is forced to move and exposes the one behind it.</string>
+    <string name="mem_explain_discovered">A move uncovers an attack from another piece.</string>
+    <string name="mem_explain_back_rank">Your king has no escape square on the back rank.</string>
+    <string name="mem_explain_trapped">A piece of yours runs out of safe squares.</string>
+    <string name="mem_explain_time">Your mistakes come when the clock gets low.</string>
+    <string name="mem_explain_opening">Mistakes in the first moves of the game.</string>
+    <string name="mem_explain_other">A kind of mistake that keeps coming back.</string>
+
+    <!-- M2 Pattern detail -->
+    <string name="mem_sec_looks">What it looks like</string>
+    <string name="mem_sec_often">How often</string>
+    <string name="mem_sec_repeat">Did it repeat?</string>
+    <string name="mem_sec_memory">In your memory</string>
+    <string name="mem_detail_hidden">This pattern is hidden. Its positions are paused.</string>
+    <string name="mem_detail_gone_title">This pattern isn\'t in the coach\'s memory any more</string>
+    <string name="mem_detail_gone_body">It may have been removed with the games it came from.</string>
+    <string name="mem_example_caption">From your game vs %1$s, move %2$s.</string>
+    <string name="mem_example_caption_san">From your game vs %1$s, move %2$s: %3$s.</string>
+    <string name="mem_example_unknown">an opponent</string>
+    <string name="mem_open_game">Open the game</string>
+    <string name="mem_spark_caption">Per game, last %1$s games</string>
+    <string name="mem_spark_cd">How many times it came up in each game, over the last %1$s games: %2$s in total.</string>
+    <string name="mem_repeat_none">No game has been checked for this pattern yet.</string>
+    <string name="mem_tracking_started">We started tracking it here (%1$s)</string>
+    <string name="mem_timeline_title">%1$s · vs %2$s</string>
+    <string name="mem_timeline_move">Move %1$s</string>
+    <string name="mem_timeline_chances">Chances: %1$s</string>
+    <string name="mem_in_memory_none">Nothing in memory for this pattern yet.</string>
+    <string name="mem_in_memory_next">%1$s · next: %2$s (%3$s)</string>
+
+    <!-- ===================== D1 Did it repeat? ===================== -->
+    <string name="mem_repeat_title">Did it repeat?</string>
+    <string name="mem_repeat_sub">Checked against what we\'re working on.</string>
+    <string name="mem_repeat_checking">Checking once the analysis finishes…</string>
+    <string name="mem_repeat_error">Couldn\'t check this game.</string>
+    <string name="mem_repeat_need_more">After %2$s games I\'ll start checking each game against what repeats for you. (%1$s of %2$s)</string>
+    <string name="mem_repeat_followup">Repeated ones go into tomorrow\'s Fix.</string>
+    <string name="mem_repeat_clean">A clean game for what we\'re working on.</string>
+    <string name="mem_repeat_short">The game was too short to tell.</string>
+    <string name="mem_repeat_move">Move %1$s</string>
+    <string name="mem_repeat_mixed">Repeated %1$s, avoided %2$s</string>
+    <plurals name="mem_repeat_streak">
+        <item quantity="one">%1$s game in a row without repeating: %2$s.</item>
+        <item quantity="other">%1$s games in a row without repeating: %2$s.</item>
+    </plurals>
+    <plurals name="mem_repeat_handled">
+        <item quantity="one">1 chance, handled well.</item>
+        <item quantity="other">%1$s chances, all handled well.</item>
+    </plurals>
+    <plurals name="mem_repeat_times">
+        <item quantity="one">Repeated once, at move %2$s.</item>
+        <item quantity="other">Repeated %1$s times. First: move %2$s.</item>
+    </plurals>
+
+    <!-- ===================== N1-N3 Study reminder ===================== -->
+    <string name="mem_rem_title">Study reminder</string>
+    <string name="mem_rem_channel_name">Study reminder</string>
+    <string name="mem_rem_channel_desc">One gentle reminder a day, at the time you choose.</string>
+    <string name="mem_rem_later">Later</string>
+    <plurals name="mem_rem_minutes">
+        <item quantity="one">%s min</item>
+        <item quantity="other">%s min</item>
+    </plurals>
+    <string name="mem_rem_title_ready">Your session is ready</string>
+    <string name="mem_rem_body_reviews_fix">%1$s to review and one mistake to fix. About %2$s.</string>
+    <string name="mem_rem_body_reviews">%1$s to review. About %2$s.</string>
+    <string name="mem_rem_body_fix">One mistake to fix. About %1$s.</string>
+    <string name="mem_rem_body_idea">Today\'s idea: %1$s. 3 short puzzles.</string>
+    <string name="mem_rem_idea_generic">a new idea</string>
+    <string name="mem_rem_title_yesterday">Yesterday\'s position is back</string>
+    <string name="mem_rem_body_yesterday">Do you still remember the right move? One minute.</string>
+    <plurals name="mem_rem_title_streak">
+        <item quantity="one">%s-day streak</item>
+        <item quantity="other">%s-day streak</item>
+    </plurals>
+    <string name="mem_rem_body_streak">A short session is enough today.</string>
+    <string name="mem_rem_title_one_left">One step left</string>
+    <string name="mem_rem_body_next">Next step: %1$s.</string>
+    <string name="mem_rem_body_next_count">Next step: %1$s (%2$s).</string>
+    <string name="mem_rem_step_fix">Fix</string>
+    <string name="mem_rem_step_learn">Learn</string>
+    <string name="mem_rem_step_review">Review</string>
+    <string name="mem_rem_step_play">Play</string>
+    <string name="mem_rem_daily">Daily reminder</string>
+    <string name="mem_rem_time">Time</string>
+    <string name="mem_rem_time_around">around %1$s</string>
+    <string name="mem_rem_time_set">Set</string>
+    <string name="mem_rem_time_quiet">Your reminder time is inside quiet hours, so it won\'t arrive.</string>
+    <string name="mem_rem_days">Days</string>
+    <string name="mem_rem_days_min">Pick at least one day.</string>
+    <string name="mem_rem_quiet">Quiet hours</string>
+    <string name="mem_rem_quiet_value">%1$s – %2$s</string>
+    <string name="mem_rem_footer">We send at most one notification a day. Nothing about it leaves your phone.</string>
+    <string name="mem_rem_blocked">Notifications are off for Shah in Android settings.</string>
+    <string name="mem_rem_blocked_short">Off in Android settings</string>
+    <string name="mem_rem_open_android">Open Android settings</string>
+    <string name="mem_rem_preview_app">Shah · now</string>
+    <string name="mem_rem_preview_cd">Notification preview: %1$s. %2$s</string>
+    <string name="mem_time_am">AM</string>
+    <string name="mem_time_pm">PM</string>
+    <string name="mem_primer_title">A daily nudge?</string>
+    <string name="mem_primer_body">One reminder a day when your session is ready. Never more.</string>
+    <string name="mem_primer_morning">Morning %1$s</string>
+    <string name="mem_primer_evening">Evening %1$s</string>
+    <string name="mem_primer_night">Night %1$s</string>
+    <string name="mem_primer_other">Other time…</string>
+    <string name="mem_primer_remind">Remind me</string>
+    <string name="mem_primer_not_now">Not now</string>
+    <string name="mem_primer_allowed">I\'ll remind you every day around %1$s. You can change it in Settings.</string>
+    <string name="mem_primer_denied">No problem. You can turn it on later in Settings › Study reminder.</string>
+    <string name="mem_primer_declined">No problem. You can turn it on later in Settings › Study reminder.</string>
+
+    <!-- ===================== B1 Learning backup ===================== -->
+    <string name="mem_bk_title">Learning backup</string>
+    <string name="mem_bk_info">Save what the coach remembers to a file: your review positions, patterns and streak. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
+    <string name="mem_bk_included_link">What\'s included?</string>
+    <string name="mem_bk_included_title">What\'s in the file?</string>
+    <string name="mem_bk_in_head">Saved</string>
+    <string name="mem_bk_in_1">Your review positions, with their next review dates</string>
+    <string name="mem_bk_in_2">What the coach has checked, and the patterns you hid</string>
+    <string name="mem_bk_in_3">Your sessions and streak</string>
+    <string name="mem_bk_in_4">Your review answers</string>
+    <string name="mem_bk_out_head">Never saved</string>
+    <string name="mem_bk_out_1">Your games, PGNs, opponent names and usernames</string>
+    <string name="mem_bk_out_2">Ratings and Chess.com links</string>
+    <string name="mem_bk_out_3">AI keys and tokens</string>
+    <string name="mem_bk_out_4">Analyses (they are made again from your games)</string>
+    <string name="mem_bk_file_caption">The file is JSON, named like %1$s.</string>
+    <string name="mem_bk_last">Last backup: %1$s (%2$s)</string>
+    <string name="mem_bk_never">No backup yet</string>
+    <string name="mem_bk_today">today</string>
+    <string name="mem_bk_yesterday">yesterday</string>
+    <plurals name="mem_bk_days_ago">
+        <item quantity="one">1 day ago</item>
+        <item quantity="other">%s days ago</item>
+    </plurals>
+    <string name="mem_bk_save">Save a backup file</string>
+    <string name="mem_bk_nothing">Nothing to save yet. Finish a session first.</string>
+    <string name="mem_bk_saved">Saved %1$s (%2$s). Keep it somewhere safe.</string>
+    <string name="mem_bk_save_failed">Couldn\'t save the file. Try another place.</string>
+    <string name="mem_bk_restore_group">Restore</string>
+    <string name="mem_bk_restore_row">Restore from a file</string>
+    <string name="mem_bk_restore_sub">Adds a backup to this phone.</string>
+    <string name="mem_bk_reading">Reading the file…</string>
+    <string name="mem_bk_preview_title">Restore this backup?</string>
+    <string name="mem_bk_saved_on">Saved %1$s</string>
+    <string name="mem_bk_by_version">Shah %1$s</string>
+    <string name="mem_bk_sum_positions">%1$s for review</string>
+    <string name="mem_bk_sum_patterns_hidden">%1$s · %2$s hidden</string>
+    <string name="mem_bk_sum_streak">Streak %1$s · %2$s sessions</string>
+    <string name="mem_bk_merge">Merge (recommended)</string>
+    <string name="mem_bk_merge_body">Keeps everything on this phone and adds what\'s new from the file. If a position is in both, we keep the one you reviewed most recently.</string>
+    <string name="mem_bk_replace">Replace</string>
+    <string name="mem_bk_replace_body">Deletes the learning record on this phone and uses the file\'s. Your games stay.</string>
+    <string name="mem_bk_mode_selected">%1$s, selected. %2$s</string>
+    <string name="mem_bk_mode_not_selected">%1$s. %2$s</string>
+    <string name="mem_bk_changes">What will change</string>
+    <plurals name="mem_bk_new">
+        <item quantity="one">%s new position</item>
+        <item quantity="other">%s new positions</item>
+    </plurals>
+    <plurals name="mem_bk_updated">
+        <item quantity="one">%s updated from the file</item>
+        <item quantity="other">%s updated from the file</item>
+    </plurals>
+    <plurals name="mem_bk_same">
+        <item quantity="one">%s already up to date</item>
+        <item quantity="other">%s already up to date</item>
+    </plurals>
+    <plurals name="mem_bk_pending">
+        <item quantity="one">%s will link after you sync games</item>
+        <item quantity="other">%s will link after you sync games</item>
+    </plurals>
+    <plurals name="mem_bk_updated_short">
+        <item quantity="one">%s updated</item>
+        <item quantity="other">%s updated</item>
+    </plurals>
+    <plurals name="mem_bk_pending_after">
+        <item quantity="one">%s position will link to its game after you sync.</item>
+        <item quantity="other">%s positions will link to their games after you sync.</item>
+    </plurals>
+    <string name="mem_bk_replace_removes">Will be removed: %1$s, %2$s, streak %3$s</string>
+    <string name="mem_bk_replace_adds">Will be added: %1$s, %2$s, streak %3$s</string>
+    <string name="mem_bk_restore_btn">Restore</string>
+    <string name="mem_bk_replace_dialog_title">Replace your learning record?</string>
+    <string name="mem_bk_replace_dialog_body">What\'s on this phone (%1$s and a streak of %2$s) will be deleted and replaced by the file. You can undo this today.</string>
+    <string name="mem_bk_replace_confirm">Replace</string>
+    <string name="mem_bk_done_title">Restored</string>
+    <string name="mem_bk_done_merge">%1$s · %2$s · streak %3$s</string>
+    <string name="mem_bk_done_replace">%1$s · streak %2$s</string>
+    <string name="mem_bk_done_open">See what the coach remembers</string>
+    <string name="mem_bk_undo">Undo restore</string>
+    <string name="mem_bk_undone">Restore undone</string>
+    <string name="mem_bk_undone_body">Your learning record is back as it was before the restore.</string>
+    <string name="mem_bk_err_title">Couldn\'t restore</string>
+    <string name="mem_bk_err_not">This file isn\'t a Shah backup.</string>
+    <string name="mem_bk_err_newer">This backup was made by a newer Shah. Update the app first.</string>
+    <string name="mem_bk_err_damaged">The file is damaged or incomplete.</string>
+    <string name="mem_bk_err_empty">The backup is empty: no positions or patterns.</string>
+    <string name="mem_bk_err_same">Everything in the file is already on this phone.</string>
+    <string name="mem_bk_err_write">Couldn\'t finish the restore. Nothing changed.</string>
+    <string name="mem_bk_err_other">Choose another file</string>
+    <string name="mem_bk_err_update">Check for updates</string>
+    <string name="mem_bk_err_details">Details</string>
+    <string name="mem_bk_err_copy">Copy details</string>
+</resources>
