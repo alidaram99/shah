@@ -351,4 +351,5 @@
     <string name="play_save_error">Couldn’t save your game.</string>
     <string name="play_no_moves">There are no moves to review.</string>
     <string name="play_moves">Plies: %1$d</string>
+    <string name="nav_moment_unavailable">This training moment is no longer available.</string>
 </resources>

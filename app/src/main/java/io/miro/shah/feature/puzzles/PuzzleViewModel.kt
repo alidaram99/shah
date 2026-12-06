@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class PuzzleFilter(val theme: String? = null, val minRating: Int = 400, val maxRating: Int = 1600) {
+data class PuzzleFilter(val theme: String? = null, val minRating: Int = 400, val maxRating: Int = 1600,
+    val puzzleIds: List<String> = emptyList(),
+) {
     init { require(minRating in 0..maxRating) }
 }
 
@@ -213,9 +215,13 @@ class PuzzleViewModel(
                 val repo = data.puzzles
                 PuzzleViewModel(object : PuzzleTrainingRepository {
                     override suspend fun themes() = repo.themes()
-                    override suspend fun load(filter: PuzzleFilter, limit: Int) =
-                        filter.theme?.let { repo.byTheme(it, filter.minRating, filter.maxRating, limit) }
+                    override suspend fun load(filter: PuzzleFilter, limit: Int): List<PuzzleEntity> {
+                        if (filter.puzzleIds.isNotEmpty()) {
+                            return filter.puzzleIds.distinct().take(limit).mapNotNull { repo.get(it) }
+                        }
+                        return filter.theme?.let { repo.byTheme(it, filter.minRating, filter.maxRating, limit) }
                             ?: repo.byRating(filter.minRating, filter.maxRating, limit)
+                    }
                     override suspend fun attempts() = repo.observeAttempts().first()
                     override suspend fun baseRating() =
                         data.profile.observeRatings("rapid").first().lastOrNull { it.rating != null }?.rating

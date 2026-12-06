@@ -1,0 +1,110 @@
+package io.miro.shah.navigation
+
+import io.miro.shah.core.chess.Notation
+import io.miro.shah.core.chess.Position
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.core.data.profile.ErrorType
+import io.miro.shah.feature.me.MeGameFilter
+import io.miro.shah.feature.puzzles.PuzzleFilter
+import io.miro.shah.feature.today.MomentKey
+import java.net.URI
+import java.net.URLDecoder
+import java.net.URLEncoder
+
+internal object ShellRoutes {
+    const val TODAY = "today"
+    const val GAMES = "games"
+    const val COACH = "coach"
+    const val ME = "me"
+    const val REVIEW = "review/{gameId}?ply={ply}"
+    const val PLAY = "play"
+    const val MOMENT = "moment/{gameId}/{ply}"
+    const val COACH_PUSHED = "coach-chat?prompt={prompt}"
+    val coachArgs = listOf("context", "prompt", "gameId", "ply")
+    val puzzleArgs = listOf("theme", "minRating", "maxRating", "puzzleIds")
+    val gamesArgs = listOf("phase", "pattern", "opening", "color", "timeClass", "errorType")
+    val COACH_POSITION = pattern("coach-position/{fen}", coachArgs)
+    val POSITION = pattern("position/{fen}", listOf("lineUci"))
+    val PUZZLE = pattern("puzzle", puzzleArgs)
+    val FILTERED_GAMES = pattern("games-filtered", gamesArgs)
+
+    fun review(gameId: String, ply: Int? = null) =
+        route("review/${encode(gameId)}", "ply" to ply?.toString())
+
+    fun moment(key: MomentKey) = "moment/${encode(key.gameKey)}/${key.ply}"
+
+    fun position(fen: String, lineUci: List<String> = emptyList()) =
+        route("position/${encode(fen)}", "lineUci" to pack(lineUci))
+
+    fun coach(attachment: CoachAttachment? = null, prompt: String? = null): String {
+        val fen = attachment?.fen ?: return route("coach-chat", "prompt" to prompt)
+        return route("coach-position/${encode(fen)}", "context" to attachment.label,
+            "gameId" to attachment.gameId, "ply" to attachment.ply?.toString(), "prompt" to prompt)
+    }
+
+    fun puzzles(theme: String? = null, min: Int? = null, max: Int? = null, ids: List<String> = emptyList()) =
+        route("puzzle", "theme" to theme, "minRating" to min?.toString(),
+            "maxRating" to max?.toString(), "puzzleIds" to pack(ids))
+
+    fun games(filter: MeGameFilter) = route("games-filtered", "phase" to filter.phase,
+        "pattern" to filter.pattern, "opening" to filter.opening, "color" to filter.color,
+        "timeClass" to filter.timeClass, "errorType" to filter.errorType?.name)
+
+    fun gamesFilter(arg: (String) -> String?) = MeGameFilter(arg("phase"), arg("pattern"),
+        arg("opening"), arg("color"), arg("timeClass"), ErrorType.entries.firstOrNull { it.name == arg("errorType") })
+
+    fun puzzleFilter(arg: (String) -> String?): PuzzleFilter? {
+        val theme = arg("theme")
+        val min = arg("minRating")?.toIntOrNull()?.takeIf { it >= 0 }
+        val max = arg("maxRating")?.toIntOrNull()?.takeIf { it >= 0 }
+        val ids = unpack(arg("puzzleIds"))
+        if (theme == null && min == null && max == null && ids.isEmpty()) return null
+        val lower = min ?: minOf(400, max ?: 400)
+        return PuzzleFilter(theme, lower, (max ?: 1600).coerceAtLeast(lower), ids)
+    }
+
+    fun attachment(arg: (String) -> String?) = arg("fen")?.let {
+        CoachAttachment(it, arg("gameId"), ply(arg("ply")), arg("context"))
+    }
+
+    fun externalRoute(link: String): String? {
+        val uri = runCatching { URI(link) }.getOrNull() ?: return null
+        if (uri.scheme != "shah") return null
+        val query = queryArguments(uri.rawQuery)
+        return when (uri.host) {
+            "game" -> uri.rawPath.removePrefix("/").takeUnless { '/' in it }?.let(::decode)
+                ?.takeIf { it.length in 1..256 }?.let { review(it, ply(query["ply"])) }
+            "position", "coach" -> query["fen"]?.takeIf { it.length in 1..128 }?.let {
+                if (uri.host == "coach") coach(CoachAttachment(fen = it)) else position(it)
+            }
+            else -> null
+        }
+    }
+
+    fun ply(value: String?) = value?.toIntOrNull()?.takeIf { it >= 0 }
+
+    fun unpack(value: String?) = value?.split(',')?.filter(String::isNotEmpty)?.mapNotNull(::decode).orEmpty()
+
+    fun queryArguments(rawQuery: String?) = rawQuery.orEmpty().split('&').mapNotNull { pair ->
+        val key = pair.substringBefore('=')
+        decodeQueryValue(pair.substringAfter('=', "")).takeIf { key.isNotEmpty() }?.let { key to it }
+    }.toMap()
+
+    private fun pack(values: List<String>) = values.takeIf { it.isNotEmpty() }?.joinToString(",", transform = ::encode)
+
+    private fun pattern(path: String, args: List<String>) = path + args.joinToString("&", prefix = "?") { "$it={$it}" }
+
+    private fun route(path: String, vararg args: Pair<String, String?>): String {
+        val query = args.mapNotNull { (key, value) -> value?.let { "$key=${encode(it)}" } }
+        return if (query.isEmpty()) path else path + query.joinToString("&", prefix = "?")
+    }
+
+    private fun encode(value: String) = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+    private fun decode(value: String) = decodeQueryValue(value.replace("+", "%2B"))
+    private fun decodeQueryValue(value: String) = runCatching { URLDecoder.decode(value, "UTF-8") }.getOrNull()
+}
+
+internal fun positionLine(fen: String, moves: List<String>): List<Position> {
+    val start = runCatching { Position.fromFen(fen) }.getOrNull() ?: return emptyList()
+    return listOf(start) + Notation.walk(start, moves)
+}

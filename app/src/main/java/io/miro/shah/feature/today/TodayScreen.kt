@@ -75,9 +75,11 @@ fun TodayScreen(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
     nowMs: Long = System.currentTimeMillis(),
+    updateNotes: (@Composable () -> Unit)? = null,
+    onBrowsePuzzles: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TodayContent(state, onOpenMoment, onOpenPuzzles, onImportHistory, onOpenGame, onOpenReview, onPlay, viewModel::retry, modifier, nowMs)
+    TodayContent(state, onOpenMoment, onOpenPuzzles, onImportHistory, onOpenGame, onOpenReview, onPlay, viewModel::retry, modifier, nowMs, updateNotes, onBrowsePuzzles)
 }
 
 @Composable
@@ -92,6 +94,8 @@ fun TodayContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     nowMs: Long = System.currentTimeMillis(),
+    updateNotes: (@Composable () -> Unit)? = null,
+    onBrowsePuzzles: (() -> Unit)? = null,
 ) {
     val c = ShahTheme.colors
     LazyColumn(
@@ -100,6 +104,7 @@ fun TodayContent(
         verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
     ) {
         item { Header(nowMs) }
+        if (updateNotes != null) item { updateNotes() }
         when (state) {
             TodayUiState.Loading -> {
                 item { SkeletonCard() }
@@ -119,6 +124,9 @@ fun TodayContent(
                     }
                 }
                 item { ShahListCard(tr(R.string.today_practice_game), onPlay, leading = { LeadingIcon(ShahIcons.Engine) }) }
+                if (onBrowsePuzzles != null) item {
+                    ShahListCard(tr(R.string.nav_puzzle), onBrowsePuzzles, leading = { LeadingIcon(ShahIcons.KeyMoment) })
+                }
             }
             is TodayUiState.Session -> session(state, onOpenMoment, onOpenPuzzles, onOpenGame, onOpenReview, onPlay, onRetry)
         }

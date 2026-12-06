@@ -8,6 +8,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.GameListItem
 import io.miro.shah.core.data.ShahData
+import io.miro.shah.core.data.db.MoveEntity
+import io.miro.shah.core.data.profile.ErrorType
+import io.miro.shah.core.data.profile.ProfileAggregates
+import io.miro.shah.feature.me.MeGameFilter
 import io.miro.shah.core.data.sync.SyncReport
 import io.miro.shah.feature.review.GameOutcome
 import io.miro.shah.feature.review.ReviewBuilder
@@ -21,6 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -106,19 +111,38 @@ class GamesViewModel(
     }
 
     companion object {
-        fun factory(data: ShahData): ViewModelProvider.Factory = GamesViewModelFactory(data)
+        fun factory(data: ShahData, initial: MeGameFilter? = null): ViewModelProvider.Factory =
+            GamesViewModelFactory(data, initial)
     }
 }
 
-// :core:data owns the database and supplies Room at runtime.
-@Suppress("MISSING_DEPENDENCY_SUPERCLASS", "MISSING_DEPENDENCY_CLASS")
-class GamesViewModelFactory(data: ShahData) : ViewModelProvider.Factory by viewModelFactory({
+class GamesViewModelFactory(data: ShahData, initial: MeGameFilter? = null) : ViewModelProvider.Factory by viewModelFactory({
     initializer {
         val rows = data.games.observeGameList().combine(data.db.analyses().observeAllMoments()) { games, moments ->
             val counts = moments.filter { it.kind != "exercise" && it.origin != "exercise" }
                 .groupBy { it.analysisId }.mapValues { (_, rows) -> rows.distinctBy { it.ply }.size }
             games.map { GamesRow(it, counts[it.shownAnalysis?.id] ?: 0) }
         }
-        GamesViewModel(rows, { data.sync.sync() })
+        val filtered = if (initial == null) rows else {
+            val moves = if (initial.phase != null || initial.pattern != null || initial.errorType != null) {
+                data.db.analyses().observeOwnerMoves()
+            } else flowOf(emptyList())
+            rows.combine(moves) { games, ownerMoves ->
+                val byAnalysis = ownerMoves.filter { it.state != "UNSETTLED" }.groupBy { it.analysisId }
+                games.filter { it.matchesProfileFilter(initial, byAnalysis[it.item.shownAnalysis?.id].orEmpty()) }
+            }
+        }
+        GamesViewModel(filtered, { data.sync.sync() })
     }
 })
+
+internal fun GamesRow.matchesProfileFilter(filter: MeGameFilter, moves: List<MoveEntity>): Boolean {
+    if (filter.opening != null && !filter.opening.equals(header.opening, ignoreCase = true)) return false
+    if (filter.color != null && !filter.color.equals(header.mySide?.name, ignoreCase = true)) return false
+    if (filter.timeClass != null && !filter.timeClass.equals(header.timeClass, ignoreCase = true)) return false
+    if (filter.phase == null && filter.pattern == null && filter.errorType == null) return true
+    val errors = moves.filter { ErrorType.of(it.classification) != null }
+    return (filter.phase == null || ProfileAggregates.errorsByPhase(errors).containsKey(filter.phase)) &&
+        (filter.pattern == null || ProfileAggregates.patterns(errors, 1).any { it.pattern == filter.pattern }) &&
+        (filter.errorType == null || errors.any { ErrorType.of(it.classification) == filter.errorType })
+}

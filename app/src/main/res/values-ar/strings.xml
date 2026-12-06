@@ -351,4 +351,5 @@
     <string name="play_save_error">تعذّر حفظ مباراتك.</string>
     <string name="play_no_moves">لا توجد نقلات لمراجعتها.</string>
     <string name="play_moves">عدد النقلات: %1$d</string>
+    <string name="nav_moment_unavailable">لم يعد هذا الموقف التدريبي متاحًا.</string>
 </resources>
