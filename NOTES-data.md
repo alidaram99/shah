@@ -142,7 +142,7 @@ in git and no test copies its content.
   in the app.
 - No online Gradle run was needed.
 
-**Real-bundle smoke test** (`SHAH_REAL_BUNDLE=C:\projects\shah\private\import\bundle-2026-12-06.json.gz`, in-memory
+**Real-bundle smoke test** (`SHAH_REAL_BUNDLE=<repo>\private\import\bundle-2026-12-06.json.gz`, in-memory
 database, counts only): first import status OK, 299 games in the bundle → **imported 299, updated 0, skipped 0,
 failed 0, issues 0**, 299 chesskey analyses all `pending-pgn` (the bundle has no PGNs), 7,461 owner moves
 (86 FORCED, 0 UNSETTLED), 0 moments, ≈1.3 s on the desktop JVM. Re-import of the same file: **imported 0, updated 0,

@@ -19,7 +19,7 @@ Inputs (all optional; at least one of --room / --audit must yield games):
 
 Usage:
   python chesskey_export.py                       # auto-discover inputs, write the default bundle
-  python chesskey_export.py --room phone\\chesskey.db --out C:\\projects\\shah\\private\\import
+  python chesskey_export.py --room phone\\chesskey.db --out <repo>\\private\\import
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ MOMENT_KEYS = OrderedDict([("critical", "critical"), ("turning", "turning"), ("t
                            ("conversions", "conversion")])
 
 LOCAL = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
-DEFAULT_OUT = Path(r"C:\projects\shah\private\import")
+DEFAULT_OUT = Path(__file__).resolve().parents[2] / "private" / "import"
 DEFAULT_WORKER = LOCAL / "Chesskey" / "Worker"
 AUDIT_GLOBS = [str(Path.home() / "Downloads" / "Mobile Devices" / "chesskey-archive-audit-*.json"),
                str(Path.home() / "Downloads" / "chesskey-archive-audit-*.json"),
@@ -658,7 +658,7 @@ def ensure_private(out_dir, allow_tracked):
                              capture_output=True, timeout=20).returncode == 0
     if not ignored and not allow_tracked:
         raise SystemExit(f"Refusing to write personal data to {out_dir}: it is inside a git work tree and "
-                         "not ignored. Use a gitignored folder such as C:\\projects\\shah\\private\\import.")
+                         "not ignored. Use a gitignored folder such as <repo>\\private\\import.")
 
 
 # ----------------------------------------------------------------------------- main

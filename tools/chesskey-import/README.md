@@ -6,17 +6,17 @@ Requirements: Python 3.9+, standard library only. Inputs are read-only. SQLite i
 
 ```powershell
 # Default: auto-discovers the newest chesskey-archive-audit-*.json in Downloads\Mobile Devices,
-# a phone DB at C:\projects\shah\private\import\phone\chesskey.db (if present) and the Worker dir.
+# a phone DB at <repo>\private\import\phone\chesskey.db (if present) and the Worker dir.
 python tools\chesskey-import\chesskey_export.py --owner <Chess.com handle>
 
 # Explicit inputs
 python tools\chesskey-import\chesskey_export.py --no-discover `
-    --room  C:\projects\shah\private\import\phone\chesskey.db `
+    --room  <repo>\private\import\phone\chesskey.db `
     --audit "$HOME\Downloads\Mobile Devices\chesskey-archive-audit-40.json" `
     --games <chesscom.py SQLite | folder of Chess.com monthly-archive JSON>
 ```
 
-Output: `C:\projects\shah\private\import\bundle-<date>.json.gz` plus `bundle-<date>.summary.json` (counts, engines and sources only). The tool refuses to write into a git work tree unless the folder is gitignored (`--allow-tracked` overrides this).
+Output: `<repo>\private\import\bundle-<date>.json.gz` plus `bundle-<date>.summary.json` (counts, engines and sources only). The tool refuses to write into a git work tree unless the folder is gitignored (`--allow-tracked` overrides this).
 
 Tests use synthetic data only:
 

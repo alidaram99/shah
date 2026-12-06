@@ -4,7 +4,7 @@ Branch `wave1/chess-analysis`. Both modules are pure JVM (Kotlin, `kotlin.jvm` p
 Dependencies: what the skeleton already declared (chesslib 1.3.7, kotlinx-serialization-json, JUnit 4). **No new library
 and no change to `gradle/libs.versions.toml` or `settings.gradle.kts`.**
 
-Port source (read-only): `C:\projects\chesskey\.closure-work\educational-recovery` (Build 58, commit `34af86b`),
+Port source (read-only): `<chesskey>\.closure-work\educational-recovery` (Build 58, commit `34af86b`),
 paths below are relative to `app/src/main/java/org/chesskey/study/`.
 
 ## Public API

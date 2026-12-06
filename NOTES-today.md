@@ -1,6 +1,6 @@
 # Wave 3 training, profile and coach
 
-Worktree `C:\projects\shah-wt\today`, branch `wave3/today`. App namespace `io.miro.shah.feature`. The shell owns route registration, ViewModel scoping and the implementations of the callbacks below.
+Worktree `<worktrees>\today`, branch `wave3/today`. App namespace `io.miro.shah.feature`. The shell owns route registration, ViewModel scoping and the implementations of the callbacks below.
 
 ## Screens and factories
 

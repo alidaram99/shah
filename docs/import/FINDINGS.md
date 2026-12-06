@@ -1,13 +1,13 @@
 # chesskey → Shah import: findings
 
-Investigated 2026-12-06 (local time, Baghdad) on Ali's PC. Everything was read-only: SQLite files were copied to a temp folder or opened with `mode=ro&immutable=1`, and nothing under `C:\projects\chesskey` or `%LOCALAPPDATA%\Chesskey` was modified. Not opened (by rule): `C:\projects\chesskey\private\` (including `owner-archive.sqlite3`), every other `…\private\` folder under `.closure-work`, `ChesskeySigning\`, `*.dpapi`, `Worker\worker.key`, `Worker\remote\tailscaled.state`, and key, token and `.env` files. No cloud API was called. This document contains counts and structure only, no game content.
+Investigated 2026-12-06 (local time, Baghdad) on Ali's PC. Everything was read-only: SQLite files were copied to a temp folder or opened with `mode=ro&immutable=1`, and nothing under `<chesskey>` or `%LOCALAPPDATA%\Chesskey` was modified. Not opened (by rule): `<chesskey>\private\` (including `owner-archive.sqlite3`), every other `…\private\` folder under `.closure-work`, `ChesskeySigning\`, `*.dpapi`, `Worker\worker.key`, `Worker\remote\tailscaled.state`, and key, token and `.env` files. No cloud API was called. This document contains counts and structure only, no game content.
 
 ## TL;DR
 
 * **The analyses live on the phone.** The Samsung S25 runs the signed release app `org.chesskey.study` (private Owner channel). ARCHITECTURE.md line 122: "The phone owns the game archive, analysis leases, per-position checkpoints and publication." The PC Worker only runs Stockfish searches on positions the phone sends and keeps a small delivery cache.
 * **The best PC-side source is the phone's own *audit report*:** `<phone share folder>\chesskey-archive-audit-40.json`, shared from the phone on 2026-12-03. It covers **299 analysed Chess.com games** (2023-07-17 → 2026-12-03) with Chess.com game uuid, owner colour, end time, game accuracy, **every owner move's classification** (7,461 moves), engine identity, pass and classifier versions, and chesskey's lifetime/30/90/365-day statistics. **It has no evals, no best moves, no lines, no opponent moves, no PGN and no moments.**
 * **Full per-move data** (evals, best lines, win %, themes, moments, exercises) exists only in the phone's Room database `databases/chesskey.db`. The release build is not debuggable, and `allowBackup="false"` excludes all data from backup. With no export feature, there is currently **no non-destructive way to copy it to the PC**. See "What cannot be imported".
-* **Generated bundle:** `C:\projects\shah\private\import\bundle-2026-12-06.json.gz` (gitignored). It contains 299 games, 299 analysed at `classifications` level, 7,461 classified owner moves, 0 moves with evals and 0 moments, with engine provenance. Its class totals and mean accuracy equal chesskey's own lifetime statistics exactly.
+* **Generated bundle:** `<repo>\private\import\bundle-2026-12-06.json.gz` (gitignored). It contains 299 games, 299 analysed at `classifications` level, 7,461 classified owner moves, 0 moves with evals and 0 moments, with engine provenance. Its class totals and mean accuracy equal chesskey's own lifetime statistics exactly.
 
 ## 1. Data locations
 
@@ -74,7 +74,7 @@ Content of audit-40 as exported (all 299 games are `outcome: current`, `covered`
 | Owner moves | 7,461 classified (7,375 VERIFIED + 86 FORCED) across the ten chesskey classes. The per-class split is in the local bundle summary, not in git. |
 | Depth | Not in the audit. chesskey searches by node budget; see the engines above. |
 
-### 1.4 PC — `C:\projects\chesskey` (code, docs, test copies)
+### 1.4 PC — `<chesskey>` (code, docs, test copies)
 
 * **Room DB copies under `.closure-work\cie11\` and `cie12\`** (`archive36.db` 94 MB, `emulator.db` 38 MB, `field-debug.db` 4 MB, `retention37.db` 132 MB; schema 13). **These are emulator and fixture databases**: owner accounts `desktopstudyfixture` / `ratingfixture`, 7–55 games. They are **not Ali's**, and the exporter was validated on them (§4). `cie13\teaching-audit\*\anonymous-copy.db` was not opened.
 * `private\owner-archive.sqlite3`: per `sources/README.md` and `sources/chesscom.py`, this is the PC-side Chess.com sync DB (`revisions.data` = raw Chess.com game JSON incl. PGN). It has no engine analysis and was last written 2026-11-28 (P1 report). **Not opened (rule).** Ali may pass it himself to the exporter's `--games` to attach PGNs (§3).
@@ -103,7 +103,7 @@ Everything below exists only in the S25's `chesskey.db`:
 | Data | Why | Path to get it |
 |---|---|---|
 | Evals, best moves, lines, win %, opponent-move classifications, themes, moments, exercises for the 299 games | Only in the phone's Room DB. The release app is non-debuggable with backup disabled and has no DB export, so ADB `run-as`/`backup`, Smart Switch and cloud backup cannot reach it without rooting or changing the app. | A **chesskey change** (an "export archive database" action that writes a `VACUUM INTO` copy through the Android file picker, shipped as a signed Owner update). This needs work in the chesskey repo and Ali's release signing key, so it was **not done here** (out of scope and forbidden by this job's rules). Once a `chesskey.db` copy is on the PC: `python tools\chesskey-import\chesskey_export.py --room <copy>`. The adapter is built and tested on schema-13 and schema-15-shaped databases. |
-| PGNs for the 299 games in this bundle | The audit has only uuids. `owner-archive.sqlite3` was off-limits, and fetching Chess.com would send Ali's handle to an outside service, which needs his approval. | Shah's own Chess.com sync joins by `uuid` (FORMAT §7.3). Alternatively, Ali runs the exporter with `--games C:\projects\chesskey\private\owner-archive.sqlite3`, which covers games up to 2026-11-28 only, or with a folder of Chess.com monthly-archive JSON. |
+| PGNs for the 299 games in this bundle | The audit has only uuids. `owner-archive.sqlite3` was off-limits, and fetching Chess.com would send Ali's handle to an outside service, which needs his approval. | Shah's own Chess.com sync joins by `uuid` (FORMAT §7.3). Alternatively, Ali runs the exporter with `--games <chesskey>\private\owner-archive.sqlite3`, which covers games up to 2026-11-28 only, or with a folder of Chess.com monthly-archive JSON. |
 | Worker `results.db` (128 searches) | Keys are request hashes. Rows have no FEN, game or ply. | None needed: these are transient copies of searches already saved on the phone. |
 | Games analysed after 2026-12-03 | The newest PC-side snapshot is audit-40. | Ali saves a new audit report (the step below), then re-run the exporter. |
 

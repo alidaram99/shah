@@ -1,6 +1,6 @@
 # Design hand-off report: Shah v0.1 design system
 
-_لمسة → ميرو, 2026-12-06. Destination: `C:\projects\shah\docs\design\`._
+_لمسة → ميرو, 2026-12-06. Destination: `<repo>\docs\design\`._
 
 ## Contents
 
@@ -34,7 +34,7 @@ _لمسة → ميرو, 2026-12-06. Destination: `C:\projects\shah\docs\design\`
 
 ## Verified
 - WCAG AA contrast for all 39 color-role pairs in both themes, 9 badge glyphs and 8 board coordinate pairs: 95 checks, 0 failures (`tokens/contrast-report.txt`).
-- `ShahTokens.kt` **compiles**. I copied `C:\projects\shah` (without `private/`) into a scratch folder, added the file and stand-in font files, and ran `./gradlew --offline :core:designsystem:compileDebugKotlin` with the chesskey toolchain (JDK 17, AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.10.01). Result: BUILD SUCCESSFUL. The scratch copy was deleted afterwards. Nothing in `C:\projects\shah` or `C:\projects\chesskey` was modified.
+- `ShahTokens.kt` **compiles**. I copied `<repo>` (without `private/`) into a scratch folder, added the file and stand-in font files, and ran `./gradlew --offline :core:designsystem:compileDebugKotlin` with the chesskey toolchain (JDK 17, AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.10.01). Result: BUILD SUCCESSFUL. The scratch copy was deleted afterwards. Nothing in `<repo>` or `<chesskey>` was modified.
 - `ShahTokens.kt` values match `tokens.json`: 100 values compared, 0 mismatches.
 - Both string XML files parse.
 

@@ -3,7 +3,7 @@
 Status: **v1, frozen for wave 2**. Producer: `tools/chesskey-import/chesskey_export.py` (generator `shah/tools/chesskey-import` 1.0.0).
 Consumer: the `:core:data` importer (wave 2). This file is the contract. If the exporter and this document disagree, the document wins and the exporter has a bug.
 
-The bundle holds personal games. It lives only in `C:\projects\shah\private\import\` (gitignored) or on the phone. It is never committed and never uploaded.
+The bundle holds personal games. It lives only in `<repo>\private\import\` (gitignored) or on the phone. It is never committed and never uploaded.
 
 ## 1. Container
 

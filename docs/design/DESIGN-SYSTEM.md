@@ -9,7 +9,7 @@ If this document and `tokens.json` disagree, `tokens.json` wins. No screen may h
 
 ## 0. What we learned from chesskey (and must not repeat)
 
-The 2026-12-04 independent audit (`C:\projects\chesskey\audit\2026-12-04-independent-audit\REPORT.md`, §6–7) found these problems. Each one has a rule here:
+The 2026-12-04 independent audit (`<chesskey>\audit\2026-12-04-independent-audit\REPORT.md`, §6–7) found these problems. Each one has a rule here:
 
 | chesskey problem | Shah rule |
 |---|---|

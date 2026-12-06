@@ -1,6 +1,6 @@
 # chesskey → «شاه / Shah» feature parity
 
-Compiled 2026-12-06 from the chesskey source code at `C:\projects\chesskey`, read only. Releases come from `…\work\own\chess-academy\PLAN-v2.md`.
+Compiled 2026-12-06 from the chesskey source code at `<chesskey>`, read only. Releases come from `…\work\own\chess-academy\PLAN-v2.md`.
 
 ## Summary
 

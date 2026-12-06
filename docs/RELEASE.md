@@ -45,14 +45,14 @@ Options: `-Repo`, `-SigningProperties <path>`, `-JavaHome <jdk>`, `-Online` (let
 
 1. Make sure a GPL `LICENSE`/`COPYING` file is at the repo root (not there as of wave 2) and `CHANGELOG.md` `## 0.1.0`
    says what 0.1.0 really contains.
-2. `gh repo create alidaram99/shah --public --source C:\projects\shah --push` (code only: `private/` is gitignored and the
+2. `gh repo create alidaram99/shah --public --source <repo> --push` (code only: `private/` is gitignored and the
    guard checks history). Check on github.com that no personal data is in the tree.
 3. `pwsh tools/release/publish.ps1 -DryRun`, read the output, then `pwsh tools/release/publish.ps1`.
 4. Open the stable link on the phone; install; Settings › Install unknown apps is asked once by Android.
 
 ## Signing
 
-- Keystore: `C:\projects\shah\private\signing\shah-release.jks` (PKCS12, RSA 4096, alias `shah`, CN=Shah, O=Miro,
+- Keystore: `<repo>\private\signing\shah-release.jks` (PKCS12, RSA 4096, alias `shah`, CN=Shah, O=Miro,
   valid until 2056-12-06). Passwords only in `private\signing\signing.properties`
   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; `storeFile` relative to that file).
 - Backup copy (both files): `<CTO workspace>\private-backup\`.
