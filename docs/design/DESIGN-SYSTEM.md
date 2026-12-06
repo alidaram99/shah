@@ -52,7 +52,7 @@ The app should feel like a good private teacher's study: a warm, quiet room with
 
 ## 2. Color
 
-All values are in `tokens.json › color.light / color.dark`. Every text and UI pair below was checked with `tokens/tools/contrast.py` against WCAG 2.1 AA: 95 pairs, 0 failures. The output is in [`tokens/contrast-report.txt`](tokens/contrast-report.txt).
+All values are in `tokens.json › color.light / color.dark`. Every text and UI pair below was checked with `tokens/tools/contrast.py` against WCAG 2.1 AA: 99 pairs, 0 failures. The output is in [`tokens/contrast-report.txt`](tokens/contrast-report.txt).
 
 ### 2.1 Roles
 
@@ -61,7 +61,7 @@ All values are in `tokens.json › color.light / color.dark`. Every text and UI 
 | `bg` | `#F6F4EF` | `#0F1218` | App canvas | — |
 | `surface` | `#FFFFFF` | `#171B23` | Cards, sheets, nav bar | — |
 | `surfaceRaised` | `#FFFFFF` | `#1F2430` | Raised cards (dark theme steps up) | — |
-| `surfaceSunken` | `#ECE9E1` | `#0B0D12` | Inputs, move strip, wells | — |
+| `surfaceSunken` | `#ECE9E1` | `#232835` | Inputs, move strip, chips, segmented track, wells (dark steps up vs `bg` 1.27:1; textPrimary 12.68; textSecondary 6.76) | ≥ 6.76 |
 | `outline` | `#E0DBD0` | `#2A303D` | Decorative dividers only | — |
 | `outlineStrong` | `#8C877A` | `#6A7285` | Input border, secondary button border, eval bar border | 3.26 (L) / 3.58 (D) ≥ 3 |
 | `textPrimary` | `#1B1D24` | `#ECEEF3` | Body, titles | ≥ 13 |
@@ -293,12 +293,12 @@ Each component lists its anatomy, sizes, states and behaviour. "Disabled" always
 ### 8.3 Chips
 - Height 36 (48 hit), radius `full`, padding 12/16, `label` style.
 - **Filter chip:** unselected = `surface` + 1dp `outlineStrong`. Selected = `primaryContainer` fill + leading check icon (16dp) + `onPrimaryContainer` text.
-- **Suggestion chip** (coach quick replies): `surfaceSunken`, no border, `textPrimary`.
-- **Move chip** (SAN inside text): `surfaceSunken`, radius `sm`, `notation` style, LTR isolated. Tap = show that position on the board.
+- **Suggestion chip** (coach quick replies): `surfaceSunken` (plus 1dp `outline` border in dark), `textPrimary`.
+- **Move chip** (SAN inside text): `surfaceSunken` (plus 1dp `outline` border in dark when not current), radius `sm`, `notation` style (Inter `tnum`), LTR isolated; optional mini badge sits after the SAN. Tap = show that position on the board.
 - Max 2 chip rows visible on main screens. Overflow scrolls horizontally with a 16dp fade at the edges.
 
 ### 8.4 Segmented control
-- 2–4 options, height 40, radius `full`, track `surfaceSunken`, selected thumb `surface` with e1 and `textPrimary`. Unselected text is `textSecondary`. The thumb slides at `short`. Used for White/Random/Black, Light/Dark/System, Summary/Moves.
+- 2–4 options, height 40, radius `full`, track `surfaceSunken`. Selected thumb: `surface` with e1 and `textPrimary` in light; `primaryContainer` (`#22336E`) and `onPrimaryContainer` in dark. Unselected text is `textSecondary`. The thumb slides at `short`. Used for White/Random/Black, Light/Dark/System, Summary/Moves.
 
 ### 8.5 Bottom navigation
 - 4 destinations, in order (start → end): **Today** «اليوم» · **My games** «مبارياتي» · **Coach** «المدرّب» · **Me** «أنا». In RTL "Today" is at the far right.
@@ -312,12 +312,12 @@ Each component lists its anatomy, sizes, states and behaviour. "Disabled" always
 Two presentations of the same data:
 
 **(a) Move strip** (Play, Review): a horizontal single-line strip, height 44, `surfaceSunken`.
-- Item = move number (only before White's move, `caption`, `textSecondary`) + SAN in `notation`. The quality badge (mini, 14dp) sits before the SAN for !!, !, ?!, ?, ?? and miss only.
+- Item = `[number] SAN [badge]`: move number (only before White's move, `caption`, `textSecondary`) + SAN in `notation` + mini quality badge (16dp; 18dp for star/diamond) **after** the SAN for !!, !, ?!, ?, ?? and miss only (others only on the current move). Matches standard annotation order (`Nxe5 ?`); in Arabic RTL the badge sits to the left of the SAN.
 - The current move gets a `primaryContainer` pill. It auto-scrolls to keep the current move centred, using `medium` timing.
 - **Direction follows reading direction.** In RTL move 1 is at the right and the strip flows leftward. Each SAN token is wrapped in an LTR isolate (`\u2066…\u2069`) so `Nxe5+` never reorders.
 - Piece letters: SAN uses English letters (K Q R B N) in both languages by default. Figurine notation (♔♕♖♗♘ drawn from our piece set as inline icons) is an option in Settings › Board. See Q4.
 
-**(b) Move table** (Review › "All moves" sheet): rows of `n. | White | Black`, 40dp per row. Tapping a cell jumps there. The current move cell has a `primaryContainer` fill. A variation is shown under its parent row as one indented line (16dp inset, `bodySmall`, `textSecondary`) with ✕ to collapse. Never nest deeper than one level on phones.
+**(b) Move table** (Review › "All moves" sheet): rows of `n. | White | Black`, 40dp per row, badge **after** SAN. Tapping a cell jumps there. The current move cell has a `primaryContainer` fill. A variation is shown under its parent row as one indented line (16dp inset, `bodySmall`, `textSecondary`) with ✕ to collapse, rendered as reading-direction tokens (each token individually LTR-isolated so variations flow RTL in Arabic, matching the strip). Never nest deeper than one level on phones.
 
 States: empty ("No moves yet" «لا توجد نقلات بعد» in `textSecondary`); loading (3 skeleton pills); analysing (badges fade in as analysis arrives, `short`).
 
@@ -325,25 +325,25 @@ States: empty ("No moves yet" «لا توجد نقلات بعد» in `textSecond
 - Vertical, 10dp wide, full board height, attached to the **inline-start** edge of the board (left in LTR, right in RTL), 1dp `outlineStrong` border.
 - The white portion is `evalWhite` and the black portion is `evalBlack`. The white side is at the bottom when White is at the bottom, so it follows board orientation.
 - The fill is a sigmoid of the eval: `whiteShare = 1 / (1 + 10^(-cp/400))`, clamped to 3%..97%. Mate = 100%/0%. It animates at `xlong`.
-- **Number label:** hidden by default for a 600–700 player (Settings › Board › Show evaluation number). When shown, it is `caption` in `notation` (Inter), inside the leading side's end: "+1.4", "−0.8", "M3". Mate in Arabic UI is shown as "M3" with the TalkBack text «كش مات بعد 3 نقلات».
+- **Number label:** hidden by default for a 600–700 player (Settings › Board › Show evaluation number). When shown, the bar widens to **36dp** (`evalBarWidthWithNumber`), and the number is centred inside the leading side's end in Inter `tnum` at `12 / fontScale` sp (`softWrap = false`, `maxLines = 1`, fixed in dp so it never clips at 200% font scale): one decimal below 10 (`+1.4`, `−0.8`), integer at 10 or more (`+12`), and `M3` for mate. In Arabic UI TalkBack uses full six-form plurals («كش مات بعد نقلة واحدة / نقلتين / 3 نقلات»).
 - Never shown in Play vs engine unless "Show eval" is enabled in the game setup (default off).
 - TalkBack: "Evaluation: White better, about plus 1.4" / «التقييم: الأبيض أفضل، حوالي +1.4».
 - States: loading (striped shimmer on the bar, `skeleton` colors); unavailable (bar hidden and board width reclaimed).
 
 ### 8.8 Coach bubble
-- **Coach message:** start-aligned (right in RTL), max width 85%, `coachBubble` + 1dp `outline` (light), radius `lg` with the start-top corner at `xs` (the "tail"). 28dp coach avatar (crown-dots mark on `primaryContainer`) to the start, shown once per group.
+- **Coach message:** start-aligned (right in RTL), max width 85%, `coachBubble` + 1dp `outline` (light), radius `lg` with the start-top corner at `xs` (the "tail"). 28dp coach avatar (`primary` in light, `primaryContainer` in dark; two-layer crown-dots mark with bone `#F6F4EF` silhouette and saffron `accent` dots) to the start, shown once per group.
 - **User message:** end-aligned, `userBubble`, `onUserBubble`, radius `lg` with the end-top corner at `xs`.
 - Body uses the `body` style. Paragraph spacing 8. Lists are allowed. SAN inside text becomes a **move chip** (§8.3).
 - **Embeds** (inside a coach bubble, full bubble width):
   - **Mini-board card:** board at width = bubble width (max 280dp), radius `sm`, arrows and highlights drawn, a caption line under it, and a primary-ghost button "Open on board" «افتحها على الرقعة». **Tapping the board itself also opens it**, so no extra step is needed.
   - **Evidence line:** `caption` + 16dp check icon in `success`: "Checked by the engine" «تم التحقّق بالمحرّك». Shown under any coach claim that cites an evaluation or line (hard rule 1).
   - **Action button:** at most one secondary button (e.g., "Try this position" «جرّب هذا الموقف»).
-- **States:** streaming (text appears at token rate, with a blinking 2×16dp caret in `primary`); thinking ("Thinking…" «يفكّر…» + three crown dots pulsing in sequence 600ms; reduce-motion = static); tool working (a single line with spinner: "Checking your game vs Ahmed…" «أراجع مباراتك ضد أحمد…»); error (bubble with `dangerContainer` + message + "Try again" ghost button); stopped by user ("Stopped" caption).
+- **States:** streaming (text appears at token rate, with a blinking 2×16dp caret in `primary`); thinking ("Thinking…" «يفكّر…» + three crown dots pulsing in sequence 600ms; reduce-motion = static); tool working (a single line with spinner: "Checking your game vs Ahmed…" «أراجع مباراتك ضد أحمد…»); error (bubble with `dangerContainer` + leading 20dp `Error` icon in `onDangerContainer` + message + "Try again" ghost button in `onDangerContainer`); stopped by user ("Stopped" caption).
 - Long-press a bubble: Copy, Share text.
 
 ### 8.9 Progress ring
 - Sizes: 40dp (inline), 72dp (cards), 120dp (Me header). Stroke 4 / 6 / 8dp, round caps.
-- Track `surfaceSunken`, progress `primary`. When complete it turns `accent` and the centre shows a check.
+- Track `surfaceSunken` in light / `outline` in dark, progress `primary`. When complete it turns `accent` and the centre shows a check.
 - Centre label in `number` (or `labelSmall` for 40dp): "2/3".
 - It always starts at 12 o'clock and runs clockwise in LTR, counter-clockwise in RTL (it follows the reading direction).
 - Animates from 0 → value at 700ms the first time it appears, then at `medium` for changes.
@@ -385,7 +385,7 @@ States: empty ("No moves yet" «لا توجد نقلات بعد» in `textSecond
 
 ### 8.17 Switch, slider, list row
 - Switch: M3 switch with track `primary` (on) / `surfaceSunken` with 2dp `outlineStrong` (off), thumb `onPrimary`/`outlineStrong`. It mirrors in RTL (on = thumb at the end).
-- Slider: track 4dp, active `primary`, inactive `surfaceSunken`, thumb 20dp, value label above while dragging. Discrete sliders show tick marks.
+- Slider: M3-2025 style (16dp track, bar handle), active `primary`, inactive `surfaceSunken` in light / `outline` in dark, value label above while dragging. Discrete sliders show tick marks.
 - Settings list row: 56/72dp, leading 24dp icon (`textSecondary`), title `titleSmall`, summary `bodySmall` `textSecondary`, trailing control or chevron. Whole row tappable. Group headers are `labelSmall` in `primary`, 16dp above the group.
 
 ---
@@ -395,7 +395,7 @@ States: empty ("No moves yet" «لا توجد نقلات بعد» in `textSecond
 - **Arabic register:** simple Modern Standard Arabic, warm and direct, addressing the player as «أنت». Use short sentences. No dialect in UI strings (see Q2 for the coach's voice).
 - **English:** plain, second person, sentence case.
 - Use verbs on buttons, and say what happened plus what to do in errors.
-- **Glossary (fixed, AR ↔ EN):** نقلة move · موقف position · رقعة board · قطعة piece · كش check · كش مات checkmate · تعادل draw · المحرّك the engine · المدرّب the coach · لحظة مهمّة key moment · مراجعة review · دقّة accuracy · تقييم evaluation (Settings only; main screens say «من الأفضل؟» "who's better") · افتتاح opening · تهديد threat · قطعة معلّقة hanging piece · فرصة ضائعة missed win · تلميح hint · تراجع takeback · استسلام resign · مستوى level.
+- **Glossary (fixed, AR ↔ EN):** نقلة move · موقف position · رقعة board · قطعة piece · كش check · كش مات checkmate · تعادل draw · المحرّك the engine · المدرّب the coach · لحظة مهمّة key moment · مراجعة review · دقّة accuracy · تقييم evaluation (Settings only; main screens say «من الأفضل؟» "who's better") · افتتاح opening · تهديد threat · قطعة معلّقة hanging piece · فرصة ضائعة missed win · تلميح hint · تراجع takeback · استسلام resign · مستوى level · تنويع variation.
 - Piece names: الملك king · الوزير queen · القلعة rook · الفيل bishop · الحصان knight · البيدق pawn.
 
 ---

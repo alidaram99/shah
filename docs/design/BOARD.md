@@ -31,7 +31,7 @@ We deliberately do **not** offer a green-and-cream board or a brown `#F0D9B5/#B5
 The board keeps the same square colors in dark mode, because a board that changes with the theme confuses pattern memory. The board area does not get a dimming overlay. Only the UI around it changes.
 
 ### 1.4 Square rendering
-The board is drawn with a single `Canvas`: squares, then highlights, then coordinates, then pieces, then arrows, then badges, then the drag ghost. Don't use 64 composables. Squares are integer-pixel aligned: compute `squarePx = floor(boardPx / 8)` and centre the remainder as transparent padding. This avoids hairline seams.
+The board is drawn with a single `Canvas`: squares, then highlights, then pieces, then **coordinates**, then arrows, then badges, then the drag ghost (drawing coordinates after pieces with a `0.04 × square` corner inset keeps piece bases from hiding them). Don't use 64 composables. Squares are integer-pixel aligned: compute `squarePx = floor(boardPx / 8)` and centre the remainder as transparent padding. This avoids hairline seams.
 
 ---
 
@@ -68,8 +68,8 @@ Overlays are drawn on top of the square color and under the pieces. Values are i
 
 | Highlight | Visual | When |
 |---|---|---|
-| **Last move** | `#F2C14E` @ 45% fill on the *from* and *to* squares | Always, for the most recent move on the board (both sides) |
-| **Selected piece** | `#F2C14E` @ 68% fill on the piece's square | After tap-select or during drag |
+| **Last move** | Per-square-colour tokens: `lastMoveOnLight` `#F2C14E` @ 45% on light squares; `lastMoveOnDark` solid `#CCAD66` on lapis, slate and contrast dark squares (`#C39750` on walnut dark squares) | Always, for the most recent move on the board (both sides) |
+| **Selected piece** | Per-square-colour tokens: `selectedOnLight` `#F2C14E` @ 68% on light squares; `selectedOnDark` solid `#E8C45A` on dark squares | After tap-select or during drag |
 | **Legal move (empty square)** | Dot, 30% of square diameter, `#1B1D24` @ 24%, centred | While a piece is selected and Settings › Board › Show legal moves is on (default on) |
 | **Legal capture** | Ring inside the square edge, stroke 9% of the square, `#1B1D24` @ 24% | Same |
 | **Drag target** | 3dp inner stroke `#FFFFFF` @ 75% | Square under the finger while dragging |
@@ -89,7 +89,7 @@ Values are in `tokens.json › board.arrow`.
 | Kind | Color | Style | Meaning (and legend label AR / EN) |
 |---|---|---|---|
 | `best` | `#0C8A6A` @ 88% | solid | The engine's best move «الأفضل» / "Best" |
-| `played` | `#C62F3A` @ 85% | solid | The move actually played when it was a mistake «نقلتك» / "Your move" |
+| `played` | `#C62F3A` @ 60% | solid, thinner shaft (`0.12` square) | The move actually played when it was a mistake «نقلتك» / "Your move" (suppressed when its from/to matches the current `lastMove` highlight) |
 | `threat` | `#E8792F` @ 90% | **dashed** (dash 0.35 square, gap 0.2 square) | What the opponent threatens «التهديد» / "Threat" |
 | `idea` | `#7B45C2` @ 85% | solid | Coach's plan/idea arrows «فكرة» / "Idea" |
 | `user` | `#E0A526` @ 90% | solid | Arrows the player draws |
@@ -101,7 +101,8 @@ Every arrow gets a **halo**: a 1.5dp outline in `#FFFFFF` @ 55% under the arrow 
 **Rules:**
 - **Max 3 arrows at once.** If the coach wants more, it steps through them.
 - If two arrows share a target, offset their heads by 0.1 square.
-- A legend chip row appears under the board only when ≥ 2 arrow kinds are visible (e.g., "● Your move ● Best"). Its dot shapes match the line style (dashed dot for threat).
+- Suppress the `played` arrow whenever its `from`/`to` matches the current `lastMove` square highlight so the arrow does not hide the tint. When shown, `played` uses a thinner shaft (`0.12` square vs `0.17` for `best`) and `60%` alpha so it stays distinguishable from `best` without relying on hue.
+- A 32dp legend row (`ArrowLegend`) appears directly under the board only when ≥ 2 distinct labelled arrow kinds are visible (e.g., "▬ Your move ▬ Best", up to 3 items). Each swatch is `16×4dp` matching the line style (solid, or two `6dp` dashes with a `4dp` gap for `threat`).
 - Arrows animate by growing over 180ms (instant under reduce motion).
 - **Drawing arrows (user):** long-press a square (300ms, `LongPress` haptic), drag to the target, release. Long-press + release on the same square toggles a `user` key-square ring. Tapping anywhere without a long-press clears user arrows. This is available in Review and in the free board, but **not in Play** (it could be mistaken for a move).
 
@@ -127,11 +128,11 @@ The classification comes from `:core:analysis` (win-%-based, ported from chesske
 All glyph pairs pass 4.5:1 (see `contrast-report.txt`).
 
 **On the board:**
-- The badge is placed on the **destination square**, at the top **inline-end** corner, overlapping the square edge by 25% of the badge, at 40% of the square size (about 20dp on a 50dp square, min 18dp). It has a 1.5dp ring in `#FFFFFF` (light theme) or `#0F1218` (dark theme) to separate it from any square or piece.
+- The badge is placed on the **destination square**, at the **absolute top-right** corner (never mirrors in RTL, so it never collides with the top-left rank digits), overlapping the square edge by 25% of the badge, at 40% of the square size (about 20dp on a 50dp square, min 18dp). It has a 1.5dp ring in `#FFFFFF` (light theme) or `#0F1218` (dark theme) to separate it from any square or piece.
 - Only the **current** move's badge is shown on the board. It pops in after the piece lands (spring, DESIGN-SYSTEM §7.2).
 - For mistakes (?!, ?, ??, miss), the board also shows the `played` arrow and (after "Show best") the `best` arrow.
 
-**In text and lists:** mini badges are 14dp next to SAN. The full badge is 20dp plus its name in the coach line ("**Blunder** — the knight on e5 is left undefended").
+**In text and lists:** mini badges are **16dp** next to SAN (**18dp** bounding box for the diamond and 8-point star so the inner glyph area stays ≥ 12dp), placed **after** the SAN (`Nxe5 ?`). Glyph text uses Inter Bold at `max(9sp, 0.55 × badge)` (dp-locked across font scales) with `-0.5sp` letter spacing for two-character glyphs (`!!`, `?!`, `??`). The full badge is 20dp plus its name in the coach line ("**Blunder** — the knight on e5 is left undefended").
 
 **Badges shown by default:** to keep noise low for a 600–700 player, the move strip shows mini badges only for brilliant, great, inaccuracy, mistake, miss and blunder. Best/excellent/good/book appear only on the current move. Review › Summary shows counts for all of them.
 
@@ -139,7 +140,8 @@ All glyph pairs pass 4.5:1 (see `contrast-report.txt`).
 
 ## 6. Coordinates
 
-- **Default:** inside the squares. File letters (a–h) sit on the bottom rank at the bottom inline-**right** corner of each square. Rank digits (1–8) sit on the left file at the top-left corner. These positions are absolute: **coordinates never move in RTL**, because the board never mirrors.
+- **Default:** inside the squares, drawn **above pieces** (§1.4) with a `0.04 × square` corner inset. File letters (a–h) sit on the bottom rank at the bottom-right corner of each square. Rank digits (1–8) sit on the left file at the top-left corner. These positions are absolute: **coordinates never move in RTL**, because the board never mirrors.
+- **Small boards:** inside coordinates are automatically hidden when squares are smaller than **28dp** (`coordMinSquare`, e.g. Today thumbnails and My games previews).
 - Font: Inter Bold, size = 20% of the square (about 10sp on a 50dp square, minimum 9sp). Color uses the theme's `coordOnLight` / `coordOnDark` (≥ 4.5:1). Weight: Inter Bold (raised from SemiBold for the small size).
 - Always Latin letters and Western digits, in both languages, because standard notation is Latin.
 - When flipped (Black at the bottom), the labels follow: h…a along the bottom and 8…1 down the left.

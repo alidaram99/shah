@@ -477,7 +477,7 @@ The screen opens on **Summary** the first time, and later on **Moves** at the la
 | ⏮ / ⏭ | «البداية» / "Start", «النهاية» / "End" | Jump |
 | ◀ / ▶ | «السابقة» / "Previous", «التالية» / "Next" | Step. Long-press auto-repeats every 120ms with no animation |
 | ◆ | «اللحظة المهمّة التالية» / "Next key moment" | Cycles key moments in order |
-| Board move | — | Starts a **variation**: the strip shows «تنويع · رجوع للمباراة» / "Variation · Back to game". The engine judges the variation move (≤ 1s) and the coach line comments on it |
+| Board move | — | Starts a **variation** (glossary term: «تنويع», never «تفرّع»): the strip shows «تنويع · رجوع للمباراة» / "Variation · Back to game". The engine judges the variation move (≤ 1s) and the coach line comments on it |
 | Swipe on board | none | (No swipe gestures on the board. They conflict with drag) |
 
 States:
