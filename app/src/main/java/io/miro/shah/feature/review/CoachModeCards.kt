@@ -15,11 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -28,7 +30,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.miro.shah.R
 import io.miro.shah.core.chess.Squares
@@ -111,8 +115,19 @@ private fun MoveHeader(ply: ReviewPly) {
 @Composable
 internal fun ExplanationRows(e: MoveExplanation, onSan: (String) -> Unit) {
     var openTerm by rememberSaveable(e.moveText) { mutableStateOf<String?>(null) }
+    val density = LocalDensity.current
+    val stackLabels = density.fontScale > 1.3f
+    val labelStyle = ShahTheme.type.label
+    val measurer = rememberTextMeasurer()
+    val labels = e.rows.map { rowLabel(it.kind) }
+    // Align the label column across rows at normal font scales; at large font scales (> 1.3x), stack the pill
+    // above the body text so labels never clip or crowd the explanation column.
+    val sharedLabelWidth = if (stackLabels) null else remember(labels, labelStyle, density) {
+        val maxTextPx = labels.maxOfOrNull { measurer.measure(it, labelStyle, maxLines = 1).size.width } ?: 0
+        maxOf(56.dp, with(density) { maxTextPx.toDp() } + ShahSpace.sm * 2 + 1.dp)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-        for (row in e.rows) RowView(row, onSan)
+        for (i in e.rows.indices) RowView(e.rows[i], labels[i], sharedLabelWidth, onSan)
         if (e.terms.isNotEmpty()) {
             ChipRow {
                 for (t in e.terms) ShahSuggestionChip(stringResource(R.string.cm_term, t.word), onClick = { openTerm = if (openTerm == t.word) null else t.word })
@@ -127,18 +142,35 @@ internal fun ExplanationRows(e: MoveExplanation, onSan: (String) -> Unit) {
 }
 
 @Composable
-private fun RowView(row: CoachRow, onSan: (String) -> Unit) {
+private fun rowLabel(kind: RowKind): String = when (kind) {
+    RowKind.WHY -> stringResource(R.string.cm_row_why)
+    RowKind.OPPONENT -> stringResource(R.string.cm_row_opponent)
+    RowKind.BETTER -> stringResource(R.string.cm_row_better)
+    RowKind.THINK -> stringResource(R.string.cm_row_think)
+}
+
+@Composable
+private fun RowView(row: CoachRow, label: String, sharedLabelWidth: Dp?, onSan: (String) -> Unit) {
     val c = ShahTheme.colors
-    val (label, fill, ink) = when (row.kind) {
-        RowKind.WHY -> Triple(stringResource(R.string.cm_row_why), c.dangerContainer, c.onDangerContainer)
-        RowKind.OPPONENT -> Triple(stringResource(R.string.cm_row_opponent), c.warningContainer, c.onWarningContainer)
-        RowKind.BETTER -> Triple(stringResource(R.string.cm_row_better), c.successContainer, c.onSuccessContainer)
-        RowKind.THINK -> Triple(stringResource(R.string.cm_row_think), c.primaryContainer, c.onPrimaryContainer)
+    val (fill, ink) = when (row.kind) {
+        RowKind.WHY -> c.dangerContainer to c.onDangerContainer
+        RowKind.OPPONENT -> c.warningContainer to c.onWarningContainer
+        RowKind.BETTER -> c.successContainer to c.onSuccessContainer
+        RowKind.THINK -> c.primaryContainer to c.onPrimaryContainer
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Top) {
-        Text(label, style = ShahTheme.type.label, color = ink,
-            modifier = Modifier.widthIn(min = 56.dp).background(fill, ShahShape.moveChip).padding(horizontal = ShahSpace.sm, vertical = 2.dp))
-        Text(coachText(row.sentences.joinToString(" ") { it.text }, onSan), style = ShahTheme.type.body, color = c.textPrimary, modifier = Modifier.weight(1f))
+    val body = coachText(row.sentences.joinToString(" ") { it.text }, onSan)
+    if (sharedLabelWidth == null) {
+        Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+            Text(label, style = ShahTheme.type.label, color = ink,
+                modifier = Modifier.background(fill, ShahShape.moveChip).padding(horizontal = ShahSpace.sm, vertical = 2.dp))
+            Text(body, style = ShahTheme.type.body, color = c.textPrimary)
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Top) {
+            Text(label, style = ShahTheme.type.label, color = ink, maxLines = 1,
+                modifier = Modifier.widthIn(min = sharedLabelWidth).background(fill, ShahShape.moveChip).padding(horizontal = ShahSpace.sm, vertical = 2.dp))
+            Text(body, style = ShahTheme.type.body, color = c.textPrimary, modifier = Modifier.weight(1f))
+        }
     }
 }
 
