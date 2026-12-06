@@ -35,7 +35,6 @@ object AppLocale {
     fun wrap(base: Context, lang: AppLanguage): Context {
         if (Build.VERSION.SDK_INT >= 33 || lang.tag == null) return base
         val locale = Locale.forLanguageTag(lang.tag)
-        Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         config.setLocales(LocaleList(locale))
         config.setLayoutDirection(locale)
