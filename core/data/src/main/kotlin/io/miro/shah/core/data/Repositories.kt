@@ -1,10 +1,16 @@
 package io.miro.shah.core.data
 
+import io.miro.shah.core.data.analysis.EvidenceRank
 import io.miro.shah.core.data.db.AnalysisEntity
 import io.miro.shah.core.data.db.AnalysisJobEntity
 import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.GameEntity
+import io.miro.shah.core.data.db.GameOrigin
+import io.miro.shah.core.data.db.transaction
+import io.miro.shah.core.data.library.StudyFilter
+import io.miro.shah.core.data.library.TimeClasses
+import io.miro.shah.core.data.profile.OpeningStatsCache
 import io.miro.shah.core.data.db.ImportBatchEntity
 import io.miro.shah.core.data.db.ImportIssueEntity
 import io.miro.shah.core.data.db.KvEntity
@@ -50,14 +56,31 @@ data class GameDetail(
     val momentsBySource: Map<String, List<MomentEntity>>,
     val job: AnalysisJobEntity?,
 ) {
-    /** Shah's analysis if READY, else the imported one if READY (FORMAT §7.3: pending/rejected are never shown). */
-    val shown: AnalysisEntity? get() = analyses.firstOrNull { it.source == AnalysisSource.SHAH_ENGINE && it.status == AnalysisStatus.READY }
-        ?: analyses.firstOrNull { it.status == AnalysisStatus.READY }
+    /**
+     * The analysis whose move labels are shown: the strongest READY evidence (E8, [EvidenceRank]) — a deeper
+     * imported chesskey review keeps its labels even after Shah adds its own phone analysis; equal evidence keeps
+     * the earlier row. Pending/rejected analyses are never shown (FORMAT §7.3).
+     */
+    val shown: AnalysisEntity? get() = EvidenceRank.strongest(analyses)
+
+    /** The strongest READY analysis with evals and lines (eval graph, best lines, facts); may differ from [shown]. */
+    val evalSource: AnalysisEntity? get() = EvidenceRank.strongest(analyses.filter { it.level == "full" })
+
+    /** Shah's own analysis when READY. */
+    val shah: AnalysisEntity? get() = analyses.firstOrNull { it.source == AnalysisSource.SHAH_ENGINE && it.status == AnalysisStatus.READY }
 }
 
 class GameRepository internal constructor(private val db: ShahDatabase) {
     fun observeGames(): Flow<List<GameEntity>> = db.games().observeAll()
     fun observeCount(): Flow<Int> = db.games().observeCount()
+
+    /**
+     * Games that feed the profile, Me and Today ([StudyFilter]: no bot games, no example, no imported games the
+     * user declared as not theirs, only the Chess.com time classes being studied). All games stay in My games.
+     */
+    fun observeStudiedGames(): Flow<List<GameEntity>> = combine(
+        db.games().observeAll(), db.sync().observe(Keys.KV_TIME_CLASSES),
+    ) { games, classes -> StudyFilter(TimeClasses.parse(classes)).let { f -> games.filter(f::studied) } }
     suspend fun game(key: String): GameEntity? = db.games().get(key)
 
     fun observeGameList(): Flow<List<GameListItem>> = combine(
@@ -85,13 +108,19 @@ class ProfileRepository internal constructor(
     private val db: ShahDatabase,
     private val clock: () -> Long,
 ) {
+    /** Studied games only (see [GameRepository.observeStudiedGames]); their analyses and moves follow. */
+    private fun observeStudiedGames(): Flow<List<GameEntity>> = GameRepository(db).observeStudiedGames()
+
     fun observeSummary(): Flow<ProfileSummary> = combine(
-        db.games().observeAll(), db.analyses().observeAll(), db.analyses().observeOwnerMoves(),
-    ) { games, analyses, moves -> ProfileAggregates.summary(games, analyses, moves) }.conflate()
+        observeStudiedGames(), db.analyses().observeAll(), db.analyses().observeOwnerMoves(),
+    ) { games, analyses, moves ->
+        val keys = games.mapTo(HashSet()) { it.key }
+        ProfileAggregates.summary(games, analyses.filter { it.gameKey in keys }, moves.filter { it.gameKey in keys })
+    }.conflate()
 
     /** The "3 key moments to train today" (recomputed when moments, games or attempts change). */
     fun observeTodayMoments(count: Int = 3): Flow<List<MomentEntity>> = combine(
-        db.analyses().observeAllMoments(), db.games().observeAll(), db.analyses().observeAll(), db.training().observeAll(),
+        db.analyses().observeAllMoments(), observeStudiedGames(), db.analyses().observeAll(), db.training().observeAll(),
     ) { moments, games, analyses, attempts ->
         ProfileAggregates.selectTodayMoments(moments, games, analyses, attempts, clock(), count).map { it.moment }
     }.distinctUntilChanged()
@@ -138,6 +167,7 @@ class AccountRepository internal constructor(private val db: ShahDatabase, priva
         return when (val r = client.profile(handle)) {
             is SourceResult.Success -> {
                 db.sync().put(KvEntity(Keys.KV_USERNAME, handle))
+                db.sync().put(KvEntity(Keys.KV_PLAYER_ID, r.value.playerId.toString()))
                 LinkResult.Linked(r.value, (client.stats(handle) as? SourceResult.Success)?.value)
             }
             is SourceResult.NotFound -> LinkResult.NotFound
@@ -149,10 +179,55 @@ class AccountRepository internal constructor(private val db: ShahDatabase, priva
     }
 
     /** Stops syncing; games stay. */
-    suspend fun unlink() = db.sync().remove(Keys.KV_USERNAME)
+    suspend fun unlink() = disconnect(keepGames = true)
+
+    /**
+     * D8: forgets the link (username, player id, archive validators and month bookkeeping, so a later re-link
+     * starts clean). With [keepGames] every game stays (default); otherwise the games that came only from
+     * Chess.com sync are deleted with their analyses. Imported chesskey games, PGN imports and practice games are
+     * never deleted here. Returns the number of games removed. The caller cancels scheduled sync work.
+     */
+    suspend fun disconnect(keepGames: Boolean): Int {
+        val user = db.sync().get(Keys.KV_USERNAME)
+        val removed = db.transaction {
+            listOf(Keys.KV_USERNAME, Keys.KV_PLAYER_ID, Keys.KV_LAST_SYNC_AT, Keys.KV_LAST_SYNC_ATTEMPT).forEach { db.sync().remove(it) }
+            if (user != null) {
+                db.sync().remove(Keys.archivesEtag(user))
+                db.sync().remove("chesscom.archives.list.$user")
+                db.sync().deleteMonths(user)
+            }
+            if (keepGames) 0 else db.games().deleteByOrigin(GameOrigin.CHESSCOM_SYNC)
+        }
+        if (removed > 0) OpeningStatsCache.rebuild(db, System.currentTimeMillis())
+        return removed
+    }
 
     /** Whether Shah adds its evals beside classification-only chesskey imports (default on). */
     suspend fun setUpgradeImported(enabled: Boolean) = db.sync().put(KvEntity(Keys.KV_UPGRADE_IMPORTED, enabled.toString()))
+
+    /** D3: hourly background sync while linked (default on). */
+    fun observeAutoSync(): Flow<Boolean> = db.sync().observe(Keys.KV_AUTO_SYNC).map { it?.toBooleanStrictOrNull() ?: true }
+    suspend fun autoSync(): Boolean = db.sync().get(Keys.KV_AUTO_SYNC)?.toBooleanStrictOrNull() ?: true
+    suspend fun setAutoSync(enabled: Boolean) = db.sync().put(KvEntity(Keys.KV_AUTO_SYNC, enabled.toString()))
+
+    /** D4: the Chess.com time classes that feed the profile and the background analysis queue. */
+    fun observeTimeClasses(): Flow<Set<String>> = db.sync().observe(Keys.KV_TIME_CLASSES).map(TimeClasses::parse)
+    suspend fun timeClasses(): Set<String> = TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES))
+
+    /** At least one class stays selected (an empty choice would silently hide every game). */
+    suspend fun setTimeClasses(classes: Set<String>) {
+        val valid = classes.filter { it in TimeClasses.all }.toSet()
+        require(valid.isNotEmpty()) { "choose at least one time class" }
+        db.sync().put(KvEntity(Keys.KV_TIME_CLASSES, TimeClasses.format(valid)))
+        OpeningStatsCache.rebuild(db, System.currentTimeMillis())
+    }
+
+    /** Mirror of the app's background-analysis consent for workers (E7). */
+    suspend fun setBackgroundAnalysisAllowed(allowed: Boolean) = db.sync().put(KvEntity(Keys.KV_BACKGROUND_ANALYSIS, allowed.toString()))
+    suspend fun backgroundAnalysisAllowed(): Boolean = db.sync().get(Keys.KV_BACKGROUND_ANALYSIS)?.toBooleanStrictOrNull() ?: false
+
+    /** Last successful sync (epoch ms), for "synced 5 min ago". */
+    fun observeLastSync(): Flow<Long?> = db.sync().observe(Keys.KV_LAST_SYNC_AT).map { it?.toLongOrNull() }
 }
 
 class ImportHistory internal constructor(private val db: ShahDatabase) {

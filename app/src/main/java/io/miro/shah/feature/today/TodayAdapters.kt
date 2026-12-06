@@ -25,7 +25,8 @@ import kotlinx.serialization.json.Json
 /** [TrainingRepository] over `ShahData` (`:core:data`). */
 class ShahTrainingRepository(private val data: ShahData) : TrainingRepository {
 
-    override fun observeGameCount(): Flow<Int> = data.games.observeCount()
+    // Games Today can train from: the example, bot games and published imports do not count (StudyFilter).
+    override fun observeGameCount(): Flow<Int> = data.games.observeStudiedGames().map { it.size }.distinctUntilChanged()
 
     override fun observeCandidates(count: Int): Flow<List<TrainingMoment>> =
         combine(data.profile.observeTodayMoments(count), data.games.observeGames()) { moments, games ->

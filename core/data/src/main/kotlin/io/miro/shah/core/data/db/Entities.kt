@@ -25,6 +25,18 @@ object AnalysisStatus {
 object GameOrigin {
     const val CHESSCOM_SYNC = "chesscom-sync"
     const val CHESSKEY_IMPORT = "chesskey-import"
+    /** A game played in Shah against the engine (`feature/play`). */
+    const val SHAH_PLAY = "shah-play"
+    /** Imported from a PGN file (file picker, "Open with", a shared file). */
+    const val PGN_FILE = "pgn-file"
+    /** Pasted or shared as text. */
+    const val PGN_PASTE = "pgn-paste"
+    /** The bundled example game (C16): never counted anywhere. */
+    const val EXAMPLE = "example"
+
+    val PGN_IMPORTS = setOf(PGN_FILE, PGN_PASTE)
+    /** Games with Chess.com time classes (the D4 filter applies to them). */
+    val CHESSCOM_ORIGINS = setOf(CHESSCOM_SYNC, CHESSKEY_IMPORT)
 }
 
 /**
@@ -75,6 +87,16 @@ data class GameEntity(
     val chesscomAccuracyBlack: Double? = null,
     val createdAt: Long,
     val updatedAt: Long,
+    /** False for games against a computer (D6); null = not checked (older rows, see `StudyFilter.isHuman`). */
+    val human: Boolean? = null,
+    /** F18: what the user declared for an imported file (`DeclaredSource`); null for synced and played games. */
+    val declaredSource: String? = null,
+    /** Imported file name (null for pasted text and other origins). */
+    val sourceName: String? = null,
+    /** The `import_batches` row that brought this game (PGN imports). */
+    val importBatchId: Long? = null,
+    /** SHA-256 of the original file kept byte-for-byte in `files/originals/<sha>.pgn` (C8). */
+    val originalSha: String? = null,
 )
 
 /**
@@ -370,6 +392,14 @@ data class ImportBatchEntity(
     val failed: Int,
     val pendingPgn: Int,
     val message: String?,
+    /** `bundle` (chesskey) / `pgn-file` / `pgn-paste`; null on v1 rows (bundles). */
+    val kind: String? = null,
+    /** Text encoding the PGN was read with (C4). */
+    val encoding: String? = null,
+    /** SHA-256 of the original bytes, kept in `files/originals/<sha>.pgn` (C8). */
+    val originalSha: String? = null,
+    /** F18 declaration for the whole import. */
+    val declaredSource: String? = null,
 )
 
 @Entity(
@@ -381,7 +411,9 @@ data class ImportIssueEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val batchId: Long,
     val gameKey: String?,
-    /** skipped / failed / rejected-analysis. */
+    /** skipped / failed / rejected-analysis / duplicate / unfinished / variant / unreadable / kept-stronger. */
     val kind: String,
     val reason: String,
+    /** The record exactly as written in the source (refused and unsupported games are kept verbatim, C6). */
+    val rawPgn: String? = null,
 )

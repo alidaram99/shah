@@ -36,6 +36,36 @@
                 <data android:scheme="shah" android:host="position" />
                 <data android:scheme="shah" android:host="coach" />
             </intent-filter>
+            <!-- A5: "Open with Shah" for PGN files (by type, and by the .pgn name where the type is generic). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/x-chess-pgn" />
+                <data android:mimeType="application/vnd.chess-pgn" />
+                <data android:mimeType="application/x-pgn" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.pgn" />
+                <data android:pathPattern=".*\\..*\\.pgn" />
+                <data android:pathPattern=".*\\.PGN" />
+            </intent-filter>
+            <!-- A5: "Share to Shah" for PGN text or a PGN file. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/x-chess-pgn" />
+                <data android:mimeType="application/vnd.chess-pgn" />
+                <data android:mimeType="application/x-pgn" />
+            </intent-filter>
         </activity>
 
         <!-- ACTION_VIEW install fallback for :core:update (primary path is a PackageInstaller session). -->

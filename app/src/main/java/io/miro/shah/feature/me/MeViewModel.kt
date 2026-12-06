@@ -105,8 +105,12 @@ class MeViewModel(observe: () -> Flow<MeRows>) : ViewModel() {
             initializer {
                 MeViewModel {
                     val analysis = data.db.analyses()
-                    val rows = combine(data.games.observeGames(), analysis.observeAll(), analysis.observeOwnerMoves(),
-                        analysis.observeAllMoments()) { games, analyses, moves, moments -> MeRows(games, analyses, moves, moments) }
+                    // Only studied games feed Me (no bot games, no example, no published imports, chosen time classes).
+                    val rows = combine(data.games.observeStudiedGames(), analysis.observeAll(), analysis.observeOwnerMoves(),
+                        analysis.observeAllMoments()) { games, analyses, moves, moments ->
+                        val keys = games.mapTo(HashSet()) { it.key }
+                        MeRows(games, analyses.filter { it.gameKey in keys }, moves.filter { it.gameKey in keys }, moments.filter { it.gameKey in keys })
+                    }
                     combine(rows, data.account.observeUsername(), data.db.profile().observe(SnapshotKind.CHESSCOM_RATING)) { profile, username, ratings ->
                         profile.copy(username = username, ratings = ratings)
                     }

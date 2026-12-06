@@ -12,6 +12,16 @@ import io.miro.shah.feature.coach.CoachChatScreen
 import io.miro.shah.feature.coach.CoachChatViewModel
 import io.miro.shah.feature.games.GamesScreen
 import io.miro.shah.feature.games.GamesViewModel
+import io.miro.shah.core.data.library.ExampleGame
+import io.miro.shah.feature.library.AnalysisBoardScreen
+import io.miro.shah.feature.library.AnalysisBoardViewModel
+import io.miro.shah.feature.library.FenCheck
+import io.miro.shah.feature.library.FenInput
+import io.miro.shah.feature.library.LibraryScreen
+import io.miro.shah.feature.library.LibraryViewModel
+import io.miro.shah.feature.library.PgnImportScreen
+import io.miro.shah.feature.library.PgnImportViewModel
+import io.miro.shah.feature.library.ShahLibraryPorts
 import io.miro.shah.feature.me.MeScreen
 import io.miro.shah.feature.me.MeViewModel
 import io.miro.shah.feature.play.PlayScreen
@@ -143,11 +153,18 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val filtered = route == ShellRoutes.FILTERED_GAMES
                 composable(route, arguments = if (filtered) optionalStrings(ShellRoutes.gamesArgs) else emptyList()) {
                     val initial = if (filtered) ShellRoutes.gamesFilter(it.arguments::text) else null
+                    val scope = rememberCoroutineScope()
                     GamesScreen(
-                        viewModel(factory = GamesViewModel.factory(container.data, initial)),
+                        viewModel(factory = GamesViewModel.factory(container.data, initial, container.app)),
                         onOpenGame = { id -> openReview(id, null) },
                         onPlay = openPlay,
-                        onAddGames = openImport,
+                        onAddGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                        onExample = {
+                            scope.launch {
+                                val key = runCatching { ExampleGame.ensure(container.data.db) }.getOrNull()
+                                if (key != null) openReview(key, null)
+                            }
+                        },
                     )
                 }
             }
@@ -224,6 +241,35 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             composable(ShellRoutes.POSITION, arguments = fenArgument() + optionalStrings(listOf("lineUci"))) {
                 PositionRoute(requireNotNull(it.arguments.text("fen")),
                     ShellRoutes.unpack(it.arguments.text("lineUci")), prefs, back)
+            }
+            composable(ShellRoutes.LIBRARY) {
+                LibraryScreen(
+                    viewModel(factory = LibraryViewModel.factory(ShahLibraryPorts(container.data, container.app, container::applySync, container::ongoingChessComFens))),
+                    onBack = back,
+                    onLinkAccount = { nav.navigate(SettingsPage.LINK.route) },
+                    onImportFile = { nav.navigate(ShellRoutes.pgnImport("file")) },
+                    onPaste = { nav.navigate(ShellRoutes.pgnImport("paste")) },
+                    onImportHistory = openImport,
+                    onOpenBoard = { fen -> nav.navigate(ShellRoutes.board(fen)) },
+                    onOpenGame = { id -> openReview(id, null) },
+                )
+            }
+            composable(ShellRoutes.PGN_IMPORT, arguments = optionalStrings(listOf("mode"))) {
+                PgnImportScreen(
+                    viewModel(factory = PgnImportViewModel.factory(container.data, container.app, container::ongoingChessComLinks)),
+                    onBack = back,
+                    onOpenGame = { id -> openReview(id, null) },
+                    onOpenGames = { nav.openTab(ShellRoutes.GAMES) },
+                    openFilePickerFirst = it.arguments.text("mode") == "file",
+                )
+            }
+            composable(ShellRoutes.BOARD, arguments = fenArgument()) {
+                val checked = FenInput.check(requireNotNull(it.arguments.text("fen")))
+                if (checked is FenCheck.Ok) {
+                    AnalysisBoardScreen(viewModel(factory = AnalysisBoardViewModel.factory(checked.fen, container.engine)), onBack = back)
+                } else {
+                    ShellPage(R.string.lib_board_screen_title, back) { Text(stringResource(R.string.nav_invalid_position)) }
+                }
             }
             composable(ShellRoutes.PUZZLE, arguments = optionalStrings(ShellRoutes.puzzleArgs)) {
                 val filter = ShellRoutes.puzzleFilter(it.arguments::text)

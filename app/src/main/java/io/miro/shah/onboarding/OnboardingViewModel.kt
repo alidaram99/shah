@@ -25,6 +25,7 @@ class OnboardingViewModel(private val c: AppContainer, val mode: OnboardingMode)
     private val deps = object : OnboardingDeps {
         override suspend fun link(username: String): LinkOutcome = when (val r = c.data.account.link(username)) {
             is LinkResult.Linked -> {
+                c.applySync() // D3: hourly sync starts with the link
                 val (rating, kind) = bestRating(r.stats)
                 LinkOutcome.Found(r.profile.username.lowercase(), rating, kind)
             }
@@ -35,6 +36,7 @@ class OnboardingViewModel(private val c: AppContainer, val mode: OnboardingMode)
 
         override suspend fun saveUnverified(username: String) {
             c.data.db.sync().put(KvEntity(Keys.KV_USERNAME, username))
+            c.applySync()
         }
 
         override suspend fun importFile(uri: String, onProgress: (Int, Int?) -> Unit): FileOutcome =

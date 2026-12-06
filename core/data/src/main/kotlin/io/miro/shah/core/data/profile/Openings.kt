@@ -42,9 +42,12 @@ data class OpeningRecord(
 }
 
 object OpeningStatsCache {
-    /** Rebuilds the `opening_stats` cache from all games (cheap: a few hundred rows). */
+    /** Rebuilds the `opening_stats` cache from the studied games (`StudyFilter`; cheap: a few hundred rows). */
     suspend fun rebuild(db: ShahDatabase, now: Long) {
-        val rows = ProfileAggregates.openings(db.games().all()).map {
+        val filter = io.miro.shah.core.data.library.StudyFilter(
+            io.miro.shah.core.data.library.TimeClasses.parse(db.sync().get(io.miro.shah.core.data.Keys.KV_TIME_CLASSES)),
+        )
+        val rows = ProfileAggregates.openings(db.games().all().filter(filter::studied)).map {
             OpeningStatEntity(it.color, it.name, it.family, it.games, it.wins, it.draws, it.losses, it.lastPlayedMs, now)
         }
         db.transaction {

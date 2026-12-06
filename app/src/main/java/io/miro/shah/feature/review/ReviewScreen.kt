@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
@@ -87,7 +84,6 @@ import io.miro.shah.core.designsystem.components.ShahTopBar
 import io.miro.shah.core.designsystem.components.SkeletonBlock
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.label
-import io.miro.shah.core.designsystem.labelRes
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.dayLabel
@@ -267,6 +263,7 @@ private fun ColumnScope.SummaryTab(
             }
         }
         MoveTypes(game, me)
+        ReviewMethodCard(game.method)
         Spacer(Modifier.height(ShahSpace.sm))
     }
     Column(
@@ -443,24 +440,27 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         val legal = remember(view.fen, view.movable) {
             if (view.movable != null) legalMovesOf(Position.fromFen(view.fen)) else NoLegalMoves
         }
+        val decorations = BoardDecorations(
+            arrows = view.arrows.map { BoardArrow(it.from, it.to, it.role.kind) },
+            badge = view.badge?.let { (sq, l) -> BoardBadge(sq, GameLabels.quality(l)) },
+        )
+        // The design system draws the arrow legend under the board (and leaves out the played move's arrow).
         BoardWithEvalBar(
             evaluation = game.evals.getOrNull(evalIndex),
             whiteAtBottom = bottomSide == Side.WHITE,
             showEvalBar = game.hasEvals(),
             showNumber = false,
+            decorations = decorations,
+            lastMove = view.lastMove,
         ) { m ->
             ChessBoard(
                 state = boardState, modifier = m, legalMoves = legal,
                 onMove = { vm.onBoardMove(it.uci) },
                 interaction = view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
                     ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = true),
-                decorations = BoardDecorations(
-                    arrows = view.arrows.map { BoardArrow(it.from, it.to, it.role.kind) },
-                    badge = view.badge?.let { (sq, l) -> BoardBadge(sq, GameLabels.quality(l)) },
-                ),
+                decorations = decorations,
             )
         }
-        ArrowLegend(view.arrows.map { it.role }.distinct())
         StripFor(game, bottomSide, me, captured)
         when (val m = state.mode) {
             ReviewMode.Browse -> MoveStrip(
@@ -490,9 +490,10 @@ private val ArrowRole.kind: ArrowKind get() = when (this) {
 @Composable
 private fun StripFor(game: ReviewGame, side: Side, me: Side?, captured: GameLabels.Captured) {
     val h = game.header
-    val mine = me == side
+    // With no known owner the board's White side is the user's ("You"), Black the opponent.
+    val mine = (me ?: Side.WHITE) == side
     PlayerStrip(
-        name = if (mine) (h.myName?.let(::ltrIsolate) ?: stringResource(R.string.review_you)) else opponentName(h.opponent),
+        name = stripName(if (mine) h.myName else h.opponent, mine),
         rating = if (mine) h.myRating else h.opponentRating,
         isEngine = !mine && GameLabels.engineLevel(h.opponent) != null,
         captured = captured.by(side),
@@ -500,21 +501,20 @@ private fun StripFor(game: ReviewGame, side: Side, me: Side?, captured: GameLabe
     )
 }
 
-/** "● Best  ● Threat" under the board when two arrow kinds are visible (BOARD.md §4). */
+/**
+ * Player-strip name: the real username, else the localized "You" / "Opponent"; engine games read "Engine level N".
+ * The strip draws its avatar from the first character, so the name is passed without Unicode isolate marks: a
+ * username is a Latin word, which the text layout already lays out left-to-right inside an RTL row (its rating
+ * is isolated by the strip itself).
+ */
 @Composable
-private fun ArrowLegend(roles: List<ArrowRole>) {
-    if (roles.size < 2) return
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.xs),
-        horizontalArrangement = Arrangement.spacedBy(ShahSpace.lg),
-    ) {
-        roles.forEach { r ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(r.kind.color))
-                Spacer(Modifier.width(ShahSpace.xs))
-                Text(r.kind.labelRes?.let { stringResource(it) } ?: "", style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
-            }
-        }
+private fun stripName(name: String?, mine: Boolean): String {
+    val level = GameLabels.engineLevel(name)
+    return when {
+        level != null -> stringResource(R.string.games_engine_level, level)
+        !name.isNullOrBlank() -> name.trim()
+        mine -> stringResource(R.string.review_you)
+        else -> stringResource(R.string.games_unknown_opponent)
     }
 }
 

@@ -81,6 +81,8 @@ class PlayViewModel(
     private val now: () -> Long = System::currentTimeMillis,
     private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000 },
     private val chooseSide: () -> Side = { if (Random.nextBoolean()) Side.WHITE else Side.BLACK },
+    /** The user's name for saved games: the linked Chess.com username, else none (Review then says "You"). */
+    private val playerName: suspend () -> String? = { null },
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(PlayState())
@@ -88,6 +90,11 @@ class PlayViewModel(
     private var search: Job? = null
     private var ticker: Job? = null
     private var saveJob: Job? = null
+    private var myName: String? = null
+
+    init {
+        viewModelScope.launch { myName = runCatching { playerName() }.getOrNull()?.takeIf { it.isNotBlank() } }
+    }
     private var pendingGame: GameEntity? = null
     private var turnStarted = 0L
 
@@ -223,10 +230,11 @@ class PlayViewModel(
             null -> GameResult.DRAW
         }
         val engineName = "Engine L${settings.level}"
-        val white = if (session.side == Side.WHITE) "Player" else engineName
-        val black = if (session.side == Side.BLACK) "Player" else engineName
+        val me = myName
+        val white = if (session.side == Side.WHITE) me else engineName
+        val black = if (session.side == Side.BLACK) me else engineName
         val tags = listOfNotNull(
-            PgnTag("Event", "Shah practice"), PgnTag("White", white), PgnTag("Black", black),
+            PgnTag("Event", "Shah practice"), PgnTag("White", white ?: "?"), PgnTag("Black", black ?: "?"),
             PgnTag("Termination", reason.name.lowercase()), settings.time?.let { PgnTag("TimeControl", it.pgn) },
         )
         val end = now()
@@ -239,6 +247,7 @@ class PlayViewModel(
             termination = reason.name.lowercase(), timeClass = settings.time?.let { if (it.baseSeconds >= 1800) "classical" else "rapid" },
             timeControl = settings.time?.pgn, rated = false, startFen = Position.START_FEN,
             plies = session.moves.size, endTimeMs = end, createdAt = session.started, updatedAt = end,
+            human = false, // D6: a game against the engine never counts in the profile
         )
         mutableState.update { it.copy(session = session.copy(result = finished), elapsedMs = 0) }
         save()
@@ -274,6 +283,6 @@ class PlayViewModelFactory(data: ShahData, engine: Engine) : ViewModelProvider.F
         PlayViewModel(engine, PlayGameStore { game ->
             val dao = data.db.games()
             if (dao.get(game.key) == null) dao.insert(game)
-        })
+        }, playerName = { data.account.username() })
     }
 })

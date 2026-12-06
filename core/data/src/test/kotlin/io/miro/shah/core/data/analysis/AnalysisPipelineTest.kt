@@ -176,7 +176,8 @@ class AnalysisPipelineTest {
         val shah = db.analyses().get(key1, AnalysisSource.SHAH_ENGINE)!!
         assertEquals(7, db.analyses().moves(shah.id).size)
         assertEquals(2, db.analyses().forGame(key1).size)
-        assertEquals(AnalysisSource.SHAH_ENGINE, db.games().get(key1)!!.accuracySource)
+        // E8: the imported review ran on a desktop engine, so its accuracy stays the game's headline number.
+        assertEquals(AnalysisSource.CHESSKEY_IMPORT, db.games().get(key1)!!.accuracySource)
     }
 
     @Test fun upgradeOfImportsCanBeSwitchedOff() = runBlocking {

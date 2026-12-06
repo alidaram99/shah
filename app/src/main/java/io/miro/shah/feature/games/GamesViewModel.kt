@@ -13,6 +13,7 @@ import io.miro.shah.core.data.profile.ErrorType
 import io.miro.shah.core.data.profile.ProfileAggregates
 import io.miro.shah.feature.me.MeGameFilter
 import io.miro.shah.core.data.sync.SyncReport
+import io.miro.shah.core.data.sync.LibrarySync
 import io.miro.shah.feature.review.GameOutcome
 import io.miro.shah.feature.review.ReviewBuilder
 import java.time.Instant
@@ -111,12 +112,12 @@ class GamesViewModel(
     }
 
     companion object {
-        fun factory(data: ShahData, initial: MeGameFilter? = null): ViewModelProvider.Factory =
-            GamesViewModelFactory(data, initial)
+        fun factory(data: ShahData, initial: MeGameFilter? = null, context: android.content.Context? = null): ViewModelProvider.Factory =
+            GamesViewModelFactory(data, initial, context)
     }
 }
 
-class GamesViewModelFactory(data: ShahData, initial: MeGameFilter? = null) : ViewModelProvider.Factory by viewModelFactory({
+class GamesViewModelFactory(data: ShahData, initial: MeGameFilter? = null, context: android.content.Context? = null) : ViewModelProvider.Factory by viewModelFactory({
     initializer {
         val rows = data.games.observeGameList().combine(data.db.analyses().observeAllMoments()) { games, moments ->
             val counts = moments.filter { it.kind != "exercise" && it.origin != "exercise" }
@@ -132,7 +133,8 @@ class GamesViewModelFactory(data: ShahData, initial: MeGameFilter? = null) : Vie
                 games.filter { it.matchesProfileFilter(initial, byAnalysis[it.item.shownAnalysis?.id].orEmpty()) }
             }
         }
-        GamesViewModel(filtered, { data.sync.sync() })
+        // Pull-to-refresh is a full library sync: ratings and background analysis of new games follow (E7).
+        GamesViewModel(filtered, { if (context != null) LibrarySync.run(context, data) else data.sync.sync() })
     }
 })
 
