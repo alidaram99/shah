@@ -208,7 +208,8 @@ private fun ActionRow(
 private fun dueWord(ms: Long): String {
     val zone = ZoneId.systemDefault()
     val days = ChronoUnit.DAYS.between(LearningDay.date(System.currentTimeMillis(), zone), LearningDay.date(ms, zone)).toInt()
-    return formatRecallInterval(days.coerceAtLeast(1))
+    // Used mid-sentence ("is due %1$s"), so "Tomorrow" / "In 3 days" must not keep the capital.
+    return formatRecallInterval(days.coerceAtLeast(1)).replaceFirstChar { it.lowercase() }
 }
 
 @Composable

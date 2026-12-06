@@ -151,7 +151,7 @@
     <string name="mem_repeat_checking">نتحقّق بعد انتهاء التحليل…</string>
     <string name="mem_repeat_error">تعذّر التحقق من هذه المباراة.</string>
     <string name="mem_repeat_need_more">بعد %2$s مباريات سأبدأ بمقارنة كل مباراة بما يتكرّر عندك. (%1$s من %2$s)</string>
-    <string name="mem_repeat_followup">ما تكرّر سيكون في خطوة «صحّح» غداً.</string>
+    <string name="mem_repeat_followup">ما تكرّر سيعود في مراجعاتك أبكر.</string>
     <string name="mem_repeat_clean">مباراة نظيفة لما نعمل عليه.</string>
     <string name="mem_repeat_short">المباراة قصيرة جداً للحكم.</string>
     <string name="mem_repeat_move">النقلة %1$s</string>

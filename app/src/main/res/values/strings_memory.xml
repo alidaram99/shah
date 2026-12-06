@@ -144,7 +144,7 @@
     <string name="mem_repeat_checking">Checking once the analysis finishes…</string>
     <string name="mem_repeat_error">Couldn\'t check this game.</string>
     <string name="mem_repeat_need_more">After %2$s games I\'ll start checking each game against what repeats for you. (%1$s of %2$s)</string>
-    <string name="mem_repeat_followup">Repeated ones go into tomorrow\'s Fix.</string>
+    <string name="mem_repeat_followup">Repeated ones will come back in your reviews sooner.</string>
     <string name="mem_repeat_clean">A clean game for what we\'re working on.</string>
     <string name="mem_repeat_short">The game was too short to tell.</string>
     <string name="mem_repeat_move">Move %1$s</string>
