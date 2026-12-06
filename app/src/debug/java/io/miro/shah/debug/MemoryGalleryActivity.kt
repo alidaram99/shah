@@ -156,8 +156,8 @@ private class GalleryFiles : BackupFiles {
 
 @Composable
 private fun BackupSheetGallery(screen: String) {
-    val file = BackupSummary(1_796_000_000_000L, "0.2.0", 128, 6, 1, 12, 40)
-    val phone = BackupSummary(null, null, 96, 4, 0, 5, 12)
+    val file = BackupSummary(1_796_000_000_000L, "0.2.0", 128, 6, 1)
+    val phone = BackupSummary(null, null, 96, 4, 0)
     val ok = RestorePreview(RestoreReport.Status.OK, null, file, phone, 34, 12, 82, 2)
     val preview = when (screen) {
         "bk_err_not" -> RestorePreview(RestoreReport.Status.NOT_A_BACKUP)

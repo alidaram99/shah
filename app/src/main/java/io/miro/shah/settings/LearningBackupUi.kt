@@ -230,7 +230,7 @@ private fun PreviewContent(flow: RestoreFlow.Preview, vm: LearningBackupViewMode
         val phone = p.phone
         ShahDialog(
             title = stringResource(R.string.mem_bk_replace_dialog_title),
-            body = stringResource(R.string.mem_bk_replace_dialog_body, formatPositionCount(phone?.positions ?: 0), formatDayCount(phone?.streakDays ?: 0)),
+            body = stringResource(R.string.mem_bk_replace_dialog_body, formatPositionCount(phone?.positions ?: 0)),
             confirmLabel = stringResource(R.string.mem_bk_replace_confirm), onConfirm = vm::confirmReplace, onDismiss = vm::cancelReplaceDialog, destructive = true,
         )
     }
@@ -245,7 +245,6 @@ private fun SummaryBox(s: BackupSummary) {
             else formatPatternCount(s.patterns),
             style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textPrimary,
         )
-        Text(stringResource(R.string.mem_bk_sum_streak, formatDayCount(s.streakDays), s.sessions.toString()), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textPrimary)
     }
 }
 
@@ -293,11 +292,11 @@ private fun ChangeLines(p: RestorePreview, mode: RestoreMode) {
             Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
                 Icon(ShahIcons.Warning, null, tint = c.danger, modifier = Modifier.size(18.dp))
                 Text(
-                    stringResource(R.string.mem_bk_replace_removes, formatPositionCount(phone?.positions ?: 0), formatPatternCount(phone?.patterns ?: 0), formatDayCount(phone?.streakDays ?: 0)),
+                    stringResource(R.string.mem_bk_replace_removes, formatPositionCount(phone?.positions ?: 0), formatPatternCount(phone?.patterns ?: 0)),
                     style = ShahTheme.type.bodySmall, color = c.danger,
                 )
             }
-            ChangeLine("+", stringResource(R.string.mem_bk_replace_adds, formatPositionCount(file?.positions ?: 0), formatPatternCount(file?.patterns ?: 0), formatDayCount(file?.streakDays ?: 0)))
+            ChangeLine("+", stringResource(R.string.mem_bk_replace_adds, formatPositionCount(file?.positions ?: 0), formatPatternCount(file?.patterns ?: 0)))
         }
     }
 }
@@ -324,8 +323,8 @@ private fun DoneContent(done: RestoreFlow.Done, vm: LearningBackupViewModel, ope
             Icon(ShahIcons.CheckCircle, null, tint = ShahTheme.colors.success, modifier = Modifier.size(48.dp))
             Text(
                 if (r.mode == RestoreMode.MERGE) stringResource(R.string.mem_bk_done_merge, pluralStringResource(R.plurals.mem_bk_new, r.newPositions, r.newPositions.toString()),
-                    pluralStringResource(R.plurals.mem_bk_updated_short, r.updatedPositions, r.updatedPositions.toString()), formatDayCount(r.streakDays))
-                else stringResource(R.string.mem_bk_done_replace, formatPositionCount(r.newPositions), formatDayCount(r.streakDays)),
+                    pluralStringResource(R.plurals.mem_bk_updated_short, r.updatedPositions, r.updatedPositions.toString()))
+                else stringResource(R.string.mem_bk_done_replace, formatPositionCount(r.newPositions)),
                 style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
             )
             if (r.pendingLinks > 0) Text(pluralStringResource(R.plurals.mem_bk_pending_after, r.pendingLinks, r.pendingLinks.toString()),

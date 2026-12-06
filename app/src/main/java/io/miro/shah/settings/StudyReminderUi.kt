@@ -134,7 +134,7 @@ internal fun ColumnScope.StudyReminderPage(c: AppContainer) {
 @Composable
 private fun ReminderPreviewCard(copy: ReminderCopy?, prefs: ReminderPrefs) {
     val context = LocalContext.current
-    val text = remember(copy) { ReminderText.compose(context, copy ?: ReminderCopy.Idea(null), 10) }
+    val text = remember(copy) { ReminderText.compose(context, copy ?: ReminderCopy.Idea(null)) }
     val cd = stringResource(R.string.mem_rem_preview_cd, text.title, text.body)
     val c = ShahTheme.colors
     Column(
@@ -197,12 +197,12 @@ internal fun TimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onPick:
 // ============================================================================================ N1 primer
 
 /**
- * N1 permission primer: an inline card the Recap shows **once the first session is finished** (never at launch, never
- * during a step). It asks at most twice (the second time at least 7 days later, [PrimerPolicy]) and renders nothing
+ * N1 permission primer: an inline card (the v0.2 Recap that showed it is gone; not placed anywhere in wave 9; never at
+ * launch). It asks at most twice (the second time at least 7 days later, [PrimerPolicy]) and renders nothing
  * when it must not be shown or the reminder is already on / blocked in Android.
  *
  * ```
- * // In the Recap, after the memory card:
+ * // In a calm moment (not at launch):
  * StudyReminderPrimer(onDone = { /* optional: card finished (declined, allowed or denied) */ })
  * ```
  * "Remind me": API 33+ shows Android's own permission dialog; a granted answer turns the reminder on at the chosen

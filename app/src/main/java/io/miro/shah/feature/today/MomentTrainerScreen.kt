@@ -35,12 +35,11 @@ fun MomentTrainerScreen(
             }
             TrainerPhase.MISSING -> EmptyState(
                 ShahIcons.Error, tr(R.string.today_missing_title), tr(R.string.today_missing_body),
-                actionLabel = tr(R.string.today_back_to_today), onAction = onBack,
+                actionLabel = tr(R.string.moments_back), onAction = onBack,
             )
             TrainerPhase.SUMMARY -> {
-                val found = state.summary.count { it.status == MomentStatus.FOUND }
-                Text(tr(if (found > 1) R.string.today_summary_well_done else R.string.today_summary_good_start), style = ShahTheme.type.title)
-                ProgressRing(found, state.total, size = RingSize.Header)
+                Text(tr(R.string.moments_all_done_title), style = ShahTheme.type.title)
+                Text(tr(R.string.moments_all_done_body), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
                 state.summary.forEach { item ->
                     ShahCard(Modifier.fillMaxWidth(), onClick = { onOpenGame(item.key.gameKey, item.key.ply) }) {
                         Text(item.opponent?.let { tr(R.string.today_summary_item, san(it), item.moveNumber) }
@@ -53,12 +52,11 @@ fun MomentTrainerScreen(
                     }
                 }
                 ShahButton(tr(R.string.today_puzzle_same_idea), { onOpenPuzzles(state.puzzleTheme, state.puzzleMinRating, state.puzzleMaxRating) })
-                ShahButton(tr(R.string.today_back_to_today), onBack, variant = ButtonVariant.Ghost)
+                ShahButton(tr(R.string.moments_back), onBack, variant = ButtonVariant.Ghost)
             }
             else -> state.moment?.let { moment ->
                 Text(
-                    if (state.total == 1) tr(R.string.today_moment_title_single)
-                    else tr(R.string.today_moment_title, state.index + 1, state.total),
+                    tr(R.string.moments_title_n, state.index + 1),
                     style = ShahTheme.type.title,
                 )
                 Text(tr(R.string.today_caption, opponentLine(moment.opponent, moment.opponentRating),
@@ -109,7 +107,7 @@ fun MomentTrainerScreen(
                     ShahButton(tr(R.string.today_ask_coach), { onAskCoach(moment.fen, context) }, variant = ButtonVariant.Ghost)
                 }
                 if (finished) {
-                    ShahButton(tr(if (state.hasNext) R.string.today_next_moment else R.string.today_finish), viewModel::next)
+                    ShahButton(tr(R.string.today_next_moment), viewModel::next)
                 } else if (state.board.interactive) {
                     if (state.hintLevel > 0) Text(tr(if (state.hintLevel == 1) R.string.today_hint_piece else R.string.today_hint_move))
                     if (state.hintLevel < 2) ShahButton(tr(if (state.hintLevel == 0) R.string.today_hint else R.string.today_hint_more),

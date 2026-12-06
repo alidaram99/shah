@@ -135,7 +135,7 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
             val scroll = rememberScrollState()
             LaunchedEffect(scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
             val san = remember(session.turns) {
-                Notation.numbered(Position.fromFen(Position.START_FEN), session.moves.map { it.san })
+                Notation.numbered(Position.fromFen(state.settings.startFen), session.moves.map { it.san })
             }
             Text(
                 ltrIsolate(san), Modifier.fillMaxWidth().horizontalScroll(scroll),

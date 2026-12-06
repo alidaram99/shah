@@ -55,8 +55,22 @@ data class TrainingMoment(
 
     fun san(uci: String?): String? = uci?.let { u -> position?.takeIf { it.isLegal(u) }?.uciToSan(u) }
 
-    /** What the hero card says before he tries (never names the answer). */
+    /** What the coach says before he tries (never names the answer). */
     val hook: MomentHook get() = MomentHook.of(this)
+
+    /** The learning pattern this moment trains (from its verified facts), for the review card and Nadeem's memory. */
+    val pattern: String? get() = when (val h = hook) {
+        is MomentHook.LostPiece -> "HANGING_PIECE"
+        MomentHook.MissedThreat -> "MISSED_THREAT"
+        is MomentHook.MissedTactic -> when (h.motif) {
+            Motif.FORK -> "FORK"
+            Motif.PIN -> "PIN"
+            Motif.MATE_IN_1, Motif.MATE_IN_2, Motif.BACK_RANK_MATE -> "MISSED_MATE"
+            Motif.HANGING_PIECE -> "MISSED_FREE_PIECE"
+            else -> "MISSED_TACTIC"
+        }
+        else -> themes.firstOrNull()?.let(io.miro.shah.core.data.profile.ProfileAggregates::pattern)
+    }
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -87,7 +101,7 @@ data class TrainingMoment(
     }
 }
 
-/** The one-sentence teaser on the Today hero card, resolved to strings in the UI. */
+/** The one-sentence teaser before he tries (home, trainer), resolved to strings in the UI. */
 sealed interface MomentHook {
     /** "You lost a knight here. Can you find the safe move?" */
     data class LostPiece(val piece: PieceKind) : MomentHook
@@ -118,7 +132,7 @@ sealed interface MomentHook {
     }
 }
 
-/** How a moment ended in today's session. */
+/** How a moment ended in this run of the trainer. */
 enum class MomentStatus {
     TODO,
     /** Solved on the first try. */
@@ -127,23 +141,5 @@ enum class MomentStatus {
     REVISIT,
 }
 
-/** The day's pinned plan: which moments and which puzzle set. Pinned so recording an attempt doesn't reshuffle Today. */
-@Serializable
-data class TodayPlan(
-    /** Local date "YYYY-MM-DD". */
-    val day: String,
-    val createdAt: Long,
-    val moments: List<MomentKey>,
-    val puzzleTheme: String,
-    val puzzleMin: Int,
-    val puzzleMax: Int,
-    val puzzleTarget: Int = PUZZLES_PER_SESSION,
-) {
-    companion object {
-        const val MOMENTS_PER_DAY = 3
-        const val PUZZLES_PER_SESSION = 5
-    }
-}
-
-/** Shah's analysis progress, for the "Preparing today's moments… (3 of 10 games)" line. */
+/** Shah's analysis progress, for the home's first-sync state ("Analysing your games… 3 of 10"). */
 data class AnalysisProgress(val games: Int, val analysed: Int, val running: Int, val failed: Int)

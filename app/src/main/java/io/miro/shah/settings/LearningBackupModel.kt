@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 interface BackupPort {
     /** The learning record as the backup file's text. */
     suspend fun exportText(): String
-    /** At least one position, pattern or finished session exists. */
+    /** At least one position or pattern exists (old v0.2 session rows count too, as history). */
     suspend fun hasAnythingToSave(): Boolean
     suspend fun preview(text: String): RestorePreview
     suspend fun restore(text: String, mode: RestoreMode): RestoreReport
@@ -90,7 +90,6 @@ data class RestoreResult(
     val mode: RestoreMode,
     val newPositions: Int,
     val updatedPositions: Int,
-    val streakDays: Int,
     val pendingLinks: Int,
     /** "Undo restore" is offered for the rest of the day. */
     val canUndo: Boolean,
@@ -237,7 +236,7 @@ class LearningBackupViewModel(
                     mode = p.mode,
                     newPositions = if (p.mode == RestoreMode.MERGE) pv.newPositions else pv.file?.positions ?: 0,
                     updatedPositions = if (p.mode == RestoreMode.MERGE) pv.updatedPositions else 0,
-                    streakDays = pv.file?.streakDays ?: 0, pendingLinks = pv.pendingLinks, canUndo = files.loadSnapshot() != null,
+                    pendingLinks = pv.pendingLinks, canUndo = files.loadSnapshot() != null,
                 )
                 _state.update { it.copy(restore = RestoreFlow.Done(result)) }
                 refresh()

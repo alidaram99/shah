@@ -49,7 +49,7 @@ class DebugSeedReceiver : BroadcastReceiver() {
                         }
                         intent.getStringExtra("theme")?.let { t -> c.settings.update { it.copy(theme = if (t == "dark") ThemeMode.DARK else ThemeMode.LIGHT) } }
                     }
-                    "notify" -> ReminderScheduler.postNow(context, ReminderCopy.Ready(3, true))
+                    "notify" -> ReminderScheduler.postNow(context, ReminderCopy.Due(3, true))
                     else -> Log.w("ShahDebug", "unknown cmd $cmd")
                 }
                 Log.i("ShahDebug", "done: ${intent.getStringExtra("cmd")}")

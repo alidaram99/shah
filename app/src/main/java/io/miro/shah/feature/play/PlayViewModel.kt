@@ -42,6 +42,8 @@ data class PlaySettings(
     val color: Side? = null,
     val time: TimeControl? = null,
     val takebacks: Boolean = true,
+    /** «العب من هنا»: the game starts from this position (default: the normal start). */
+    val startFen: String = Position.START_FEN,
 ) {
     init { require(level in 1..10) }
     val approximateRating: Int get() = levelRatings[level - 1]
@@ -111,7 +113,7 @@ class PlayViewModel(
         if (current != null && current.result?.savedId == null) return
         val settings = state.value.settings
         val clock = settings.time?.baseMs
-        val turn = PlayTurn(Position.fromFen(Position.START_FEN), null, clock, clock)
+        val turn = PlayTurn(Position.fromFen(settings.startFen), null, clock, clock)
         val session = PlaySession("shah:${UUID.randomUUID()}", settings.color ?: chooseSide(), listOf(turn), now())
         newTurn(session)
     }
@@ -173,7 +175,7 @@ class PlayViewModel(
                 val fen = session.turn.position.fen
                 val uci = try {
                     withTimeoutOrNull(10_000) {
-                        engine.bestMove(Position.START_FEN, SearchLimit.MoveTime(350), state.value.settings.strength, session.moves.map { it.uci }).move
+                        engine.bestMove(state.value.settings.startFen, SearchLimit.MoveTime(350), state.value.settings.strength, session.moves.map { it.uci }).move
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -240,12 +242,12 @@ class PlayViewModel(
         val end = now()
         pendingGame = GameEntity(
             key = session.id, origin = GameSourceKind.SHAH_ORIGIN,
-            pgn = Pgn.write(Game(tags, Position.START_FEN, session.moves, result)),
+            pgn = Pgn.write(Game(tags, settings.startFen, session.moves, result)),
             white = white, black = black,
             myColor = session.side.name.lowercase(), result = result.pgn,
             myOutcome = when (winner) { null -> "DRAW"; session.side -> "WIN"; else -> "LOSS" },
             termination = reason.name.lowercase(), timeClass = settings.time?.let { if (it.baseSeconds >= 1800) "classical" else "rapid" },
-            timeControl = settings.time?.pgn, rated = false, startFen = Position.START_FEN,
+            timeControl = settings.time?.pgn, rated = false, startFen = settings.startFen,
             plies = session.moves.size, endTimeMs = end, createdAt = session.started, updatedAt = end,
             human = false, // D6: a game against the engine never counts in the profile
         )

@@ -9,10 +9,9 @@ import io.miro.shah.core.data.profile.PuzzleRecommendation
 import io.miro.shah.feature.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
 import org.junit.Rule
@@ -29,24 +28,32 @@ class TrainingViewModelsTest {
     private val first = moment("sample-1")
     private val second = moment("sample-2")
 
-    @Test fun todayPinsPlanAndUpdatesProgressWhenAttemptsArrive() = runTest {
-        val repo = Repo(listOf(first, second))
-        val store = Store()
-        val vm = TodayViewModel(repo, store, clock)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect() }
+    @Test fun trainerHasNoDailyCapAndKeepsServingUntriedMoments() = runTest {
+        // Wave 9: no MOMENTS_PER_DAY. Five moments (more than the old cap of 3) are all served, one after another.
+        val all = (1..5).map { moment("sample-$it") }
+        val repo = Repo(all)
+        val judge = object : MoveJudge {
+            override suspend fun judge(fen: String, uci: String) = MoveVerdict(uci, "e2e4", 60.0, 60.0, emptyList(), emptyList())
+        }
+        val vm = MomentTrainerViewModel(repo, judge, { CoachSettings() }, all.first().key, clock = clock)
         runCurrent()
-        val initial = vm.state.value as TodayUiState.Session
-        assertEquals(listOf(first.key, second.key), initial.moments.map { it.key })
-        assertEquals(listOf(first.key, second.key), store.plan?.moments)
-        repo.recordMomentAttempt(first.key, true, false)
-        repo.candidates.value = listOf(moment("sample-3"))
-        repo.puzzleAttempts.value = listOf(PuzzleAttemptEntity(puzzleId = "p1", theme = "fork", puzzleRating = 900,
-            solved = true, hintUsed = false, attemptedAt = 100))
+        val seen = mutableListOf<MomentKey>()
+        repeat(all.size) { i ->
+            assertEquals(TrainerPhase.SOLVING, vm.state.value.phase)
+            assertEquals(i, vm.state.value.index)
+            seen += vm.state.value.moment!!.key
+            vm.onMove("e2e4")
+            vm.next()
+            advanceUntilIdle()
+        }
+        assertEquals(all.map { it.key }, seen)
+        assertEquals("the summary only comes when no untried moment is left", TrainerPhase.SUMMARY, vm.state.value.phase)
+        assertEquals(5, repo.attempts.value.size)
+        // New untried moments (a new game) keep the run going from the summary screen's next visit.
+        repo.extra.value = listOf(moment("sample-6"))
+        val again = MomentTrainerViewModel(repo, judge, { CoachSettings() }, MomentKey("sample-6", 1), clock = clock)
         runCurrent()
-        val updated = vm.state.value as TodayUiState.Session
-        assertEquals(initial.moments.map { it.key }, updated.moments.map { it.key })
-        assertEquals(MomentStatus.FOUND, updated.moments.first().status)
-        assertNotEquals(initial.puzzles, updated.puzzles)
+        assertEquals(MomentKey("sample-6", 1), again.state.value.moment?.key)
     }
 
     @Test fun trainerJudgesAndReplaysRefutationThenRecordsRetry() = runTest {
@@ -55,7 +62,7 @@ class TrainingViewModelsTest {
             override suspend fun judge(fen: String, uci: String) =
                 MoveVerdict(uci, "e2e4", 80.0, 20.0, listOf("d7d5", "c2c4"), emptyList())
         }
-        val vm = MomentTrainerViewModel(repo, Store(), judge, { CoachSettings() }, first.key, clock = clock, undoDelayMs = 20)
+        val vm = MomentTrainerViewModel(repo, judge, { CoachSettings() }, first.key, clock = clock, undoDelayMs = 20)
         runCurrent()
         vm.onMove("d2d4")
         advanceUntilIdle()
@@ -75,14 +82,13 @@ class TrainingViewModelsTest {
         assertEquals(MomentStatus.REVISIT, vm.state.value.summary.single().status)
     }
 
-    @Test fun trainerAcceptsEngineJudgedAlternativeAndAdvancesPinnedSession() = runTest {
+    @Test fun trainerAcceptsEngineJudgedAlternativeAndAdvancesToTheNextMoment() = runTest {
         val repo = Repo(listOf(first, second))
-        val store = Store(TodayPlan(clock.day(100), 100, listOf(first.key, second.key), "fork", 700, 1100))
         val judge = object : MoveJudge {
             override suspend fun judge(fen: String, uci: String) =
                 MoveVerdict(uci, "e2e4", 60.0, 60.0, emptyList(), emptyList())
         }
-        val vm = MomentTrainerViewModel(repo, store, judge, { CoachSettings() }, first.key, clock = clock)
+        val vm = MomentTrainerViewModel(repo, judge, { CoachSettings() }, first.key, clock = clock)
         runCurrent()
         vm.onMove("d2d4")
         advanceUntilIdle()
@@ -101,18 +107,16 @@ class TrainingViewModelsTest {
         listOf("e2e4"), listOf("e2e4"), "MISTAKE", "MISTAKE", 20.0, emptyList(), emptyList(), "Example",
         900, "rapid", 100, Side.WHITE)
 
-    private class Store(var plan: TodayPlan? = null) : TodayPlanStore {
-        override suspend fun load() = plan
-        override suspend fun save(plan: TodayPlan) { this.plan = plan }
-    }
-
     private class Repo(private val moments: List<TrainingMoment>) : TrainingRepository {
-        val candidates = MutableStateFlow(moments)
+        val extra = MutableStateFlow(emptyList<TrainingMoment>())
         val attempts = MutableStateFlow(emptyList<MomentAttemptEntity>())
         val puzzleAttempts = MutableStateFlow(emptyList<PuzzleAttemptEntity>())
         override fun observeGameCount() = flowOf(moments.size)
-        override fun observeCandidates(count: Int) = candidates.map { it.take(count) }
-        override fun observeMoments(keys: List<MomentKey>) = flowOf(keys.mapNotNull { key -> moments.find { it.key == key } })
+        // Like the real selector: untried moments only.
+        override fun observeCandidates(count: Int) = combine(extra, attempts) { more, tried ->
+            (moments + more).filter { m -> tried.none { it.gameKey == m.key.gameKey && it.ply == m.key.ply } }.take(count)
+        }
+        override fun observeMoments(keys: List<MomentKey>) = extra.map { more -> keys.mapNotNull { key -> (moments + more).find { it.key == key } } }
         override fun observeMomentAttempts() = attempts
         override fun observePuzzleAttempts() = puzzleAttempts
         override fun observePuzzleRecommendation() = flowOf(PuzzleRecommendation("fork", null, 900, 700, 1100, "default"))

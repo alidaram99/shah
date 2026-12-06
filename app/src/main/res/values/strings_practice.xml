@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «راجع مواضعك» (spaced review, no daily limit) and the continuous moment trainer. Wave 9. -->
+<resources>
+    <string name="practice_error_body">Your games and progress are safe.</string>
+    <string name="practice_hint">Hint</string>
+    <string name="practice_hint_more">Another hint</string>
+    <string name="practice_show_answer">Show answer</string>
+    <string name="practice_keep_going">Keep going!</string>
+    <string name="practice_ago_today">today</string>
+    <string name="practice_ago">%1$s ago</string>
+    <string name="practice_prompt">You\'ve seen this one. What do you play?</string>
+    <string name="practice_last_found">Last time: you found it.</string>
+    <string name="practice_last_hint">Last time: found it with a hint.</string>
+    <string name="practice_last_missed">Last time: you didn\'t find it.</string>
+    <string name="practice_correct">Correct! %1$s.</string>
+    <string name="practice_rating_title">How well did you know it?</string>
+    <string name="practice_missed">Not this one. The answer: %1$s.</string>
+    <string name="practice_revealed">The answer: %1$s.</string>
+    <string name="practice_next_position">Next position</string>
+    <string name="practice_mistap">That was a mis-tap</string>
+    <string name="practice_saved">Saved: %1$s · %2$s</string>
+    <string name="practice_undo">Undo</string>
+    <string name="practice_checking">Checking…</string>
+    <string name="practice_check_error">Couldn\'t check your move.</string>
+    <string name="practice_save_error">Couldn\'t save your progress</string>
+    <string name="practice_save_error_body">Your answer is kept. Try again.</string>
+    <string name="practice_title">Review your positions</string>
+    <string name="practice_ctx_game">Position %1$s · from your game %2$s · %3$s</string>
+    <string name="practice_ctx_games">Position %1$s · from your games · %2$s</string>
+    <string name="practice_ctx_puzzle">Position %1$s · %2$s puzzle · %3$s</string>
+    <string name="practice_back_sooner">It will come back sooner.</string>
+    <string name="practice_caught_up_title">Nothing is due right now</string>
+    <string name="practice_caught_up_next">The next position is due %1$s. You can keep going now if you like.</string>
+    <string name="practice_caught_up_plain">You can keep going now if you like.</string>
+    <string name="practice_review_ahead">Review ahead now</string>
+    <string name="practice_ahead_note">Reviewing ahead: these positions are not due yet.</string>
+    <string name="practice_empty_title">No positions to review yet</string>
+    <string name="practice_empty_body">Moments you train from your games and puzzles you miss come back here, spaced so they stick.</string>
+    <string name="practice_train_moment">Train a moment from your games</string>
+    <string name="practice_puzzles">Solve puzzles</string>
+    <string name="moments_all_done_title">That\'s every moment for now</string>
+    <string name="moments_all_done_body">You have tried every moment Shah found in your games. New games bring new ones, and your positions come back in your reviews.</string>
+    <string name="moments_title_n">Moment %1$s</string>
+    <string name="moments_back">Back</string>
+</resources>

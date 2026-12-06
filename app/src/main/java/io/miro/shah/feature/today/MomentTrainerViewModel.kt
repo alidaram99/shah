@@ -1,6 +1,5 @@
 package io.miro.shah.feature.today
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -66,8 +65,8 @@ data class SummaryItem(val key: MomentKey, val opponent: String?, val moveNumber
 
 data class MomentTrainerUi(
     val phase: TrainerPhase = TrainerPhase.LOADING,
+    /** Position of this moment in the run (0-based); the run has no fixed length. */
     val index: Int = 0,
-    val total: Int = 1,
     val moment: TrainingMoment? = null,
     val board: BoardUi = BoardUi(Position.START.fen),
     val feedback: MomentFeedback? = null,
@@ -82,9 +81,7 @@ data class MomentTrainerUi(
     val puzzleTheme: String? = null,
     val puzzleMinRating: Int? = null,
     val puzzleMaxRating: Int? = null,
-) {
-    val hasNext: Boolean get() = index + 1 < total
-}
+)
 
 /** Streams a deeper explanation of a moment from the AI coach (only when a key is set). */
 interface MomentExplainer {
@@ -96,11 +93,13 @@ interface MomentExplainer {
  * T1 Moment trainer: the position from his game before the mistake; he plays a move; the engine judges it (the
  * stored answer is accepted at once, any other move within [Thresholds.EXCELLENT] win-chance points of the best
  * counts too). Wrong → kind feedback + the refutation line step by step; the attempt is recorded once per moment
- * (found = first try without the answer shown). Walks through today's pinned moments, then shows T2.
+ * (found = first try without the answer shown) and the position joins his spaced reviews.
+ *
+ * There is no daily plan or cap (wave 9): after [start], "Next moment" serves the selector's next untried moment
+ * from his games for as long as he wants; the summary only appears when Shah has no untried moment left.
  */
 class MomentTrainerViewModel(
     private val repo: TrainingRepository,
-    private val store: TodayPlanStore,
     private val judge: MoveJudge,
     private val settings: () -> CoachSettings,
     private val start: MomentKey,
@@ -112,8 +111,9 @@ class MomentTrainerViewModel(
     private val _state = MutableStateFlow(MomentTrainerUi())
     val state: StateFlow<MomentTrainerUi> = _state.asStateFlow()
 
-    private var keys: List<MomentKey> = listOf(start)
-    private var since: Long = 0
+    /** Moments shown in this run, in order (grows as he goes; no cap). */
+    private val keys = mutableListOf(start)
+    private var since: Long = clock.now()
     private var recorded = false
     private var recording: Job? = null
     private var judging: Job? = null
@@ -128,37 +128,29 @@ class MomentTrainerViewModel(
     private fun load(key: MomentKey) {
         viewModelScope.launch {
             _state.update { it.copy(phase = TrainerPhase.LOADING) }
-            val plan = runCatching { store.load() }.getOrNull()
-            if (plan != null && plan.day == clock.day(clock.now()) && key in plan.moments) {
-                keys = plan.moments; since = plan.createdAt
-            } else if (key !in keys || since == 0L) {
-                keys = listOf(key); since = clock.now()
-            }
+            if (key !in keys) keys += key
             recording?.join()
             val moment = runCatching { repo.observeMoments(listOf(key)).first().firstOrNull() }.getOrNull()
             if (moment == null) {
                 _state.update { it.copy(phase = TrainerPhase.MISSING, moment = null) }
                 return@launch
             }
-            show(moment, plan?.takeIf { it.day == clock.day(clock.now()) && key in it.moments })
+            show(moment)
         }
     }
 
-    private fun show(m: TrainingMoment, plan: TodayPlan?) {
+    private fun show(m: TrainingMoment) {
         recorded = false
         aiJob?.cancel()
         _state.value = MomentTrainerUi(
             phase = TrainerPhase.SOLVING,
             index = keys.indexOf(m.key).coerceAtLeast(0),
-            total = keys.size,
             moment = m,
             board = BoardUi(m.fen, interactive = true),
             feedback = MomentFeedback.Prompt(m.playedSan),
             explanation = factsText(m),
             aiAvailable = explainer?.available() == true,
-            puzzleMinRating = plan?.puzzleMin,
-            puzzleMaxRating = plan?.puzzleMax,
-            puzzleTheme = plan?.puzzleTheme ?: m.themes.firstNotNullOfOrNull { PuzzleThemeFor.pattern(it) },
+            puzzleTheme = m.themes.firstNotNullOfOrNull { PuzzleThemeFor.pattern(it) },
         )
     }
 
@@ -320,22 +312,28 @@ class MomentTrainerViewModel(
         recording = viewModelScope.launch { runCatching { repo.recordMomentAttempt(m.key, found, revealed) } }
     }
 
-    /** "Next moment", or T2 when this was the last one. */
+    /** "Next moment": the selector's next untried moment from his games; the summary only when none is left. */
     fun next() {
         val s = _state.value
         if (s.phase != TrainerPhase.SOLVED && s.phase != TrainerPhase.REVEALED) return
-        val nextKey = keys.getOrNull(s.index + 1)
-        _state.update { it.copy(phase = TrainerPhase.LOADING) }
-        if (nextKey != null) load(nextKey) else showSummary()
+        advance()
     }
 
-    /** "Skip" a moment without recording anything (it stays in today's plan). */
+    /** "Skip" a moment without recording anything (it stays untried and can come back later). */
     fun skip() {
         val s = _state.value
         if (!s.board.interactive) return
-        val nextKey = keys.getOrNull(s.index + 1)
+        advance()
+    }
+
+    private fun advance() {
         _state.update { it.copy(phase = TrainerPhase.LOADING) }
-        if (nextKey != null) load(nextKey) else showSummary()
+        viewModelScope.launch {
+            recording?.join()
+            val nextKey = runCatching { repo.observeCandidates(CANDIDATE_WINDOW).first() }.getOrDefault(emptyList())
+                .map { it.key }.firstOrNull { it !in keys }
+            if (nextKey != null) load(nextKey) else showSummary()
+        }
     }
 
     private fun showSummary() {
@@ -393,14 +391,15 @@ class MomentTrainerViewModel(
         /** A move within this many win-chance points of the engine's best counts as solved ("excellent"). */
         const val SUCCESS_LOSS = Thresholds.EXCELLENT
         const val REFUTATION_PLIES = 4
+        /** How many of the selector's best untried moments are looked at to find the next one (a window, not a cap). */
+        const val CANDIDATE_WINDOW = 50
 
         /**
          * Factory over `:core:data` + `:core:engine` (+ `:core:coach` for "Explain more" when a key is set).
-         * [start] = the moment to open (usually from Today's plan).
+         * [start] = the moment to open (from home, a game review or "Nadeem knows you").
          */
         fun factory(
             data: ShahData,
-            context: Context,
             engine: Engine,
             coachSettings: () -> CoachSettings,
             start: MomentKey,
@@ -408,7 +407,7 @@ class MomentTrainerViewModel(
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 MomentTrainerViewModel(
-                    ShahTrainingRepository(data), PrefsTodayPlanStore(context), EngineMoveJudge(engine), coachSettings, start,
+                    ShahTrainingRepository(data), EngineMoveJudge(engine), coachSettings, start,
                     coach?.let { CoachMomentExplainer(it, coachSettings) },
                 )
             }

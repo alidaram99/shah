@@ -2,6 +2,8 @@ package io.miro.shah.feature.today
 
 import android.content.Context
 import io.miro.shah.core.data.ShahData
+import io.miro.shah.core.data.db.CardKind
+import io.miro.shah.core.data.db.ReviewCardEntity
 import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.JobStatus
@@ -17,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -25,7 +28,7 @@ import kotlinx.serialization.json.Json
 /** [TrainingRepository] over `ShahData` (`:core:data`). */
 class ShahTrainingRepository(private val data: ShahData) : TrainingRepository {
 
-    // Games Today can train from: the example, bot games and published imports do not count (StudyFilter).
+    // Games the trainer can use: the example, bot games and published imports do not count (StudyFilter).
     override fun observeGameCount(): Flow<Int> = data.games.observeStudiedGames().map { it.size }.distinctUntilChanged()
 
     override fun observeCandidates(count: Int): Flow<List<TrainingMoment>> =
@@ -64,23 +67,11 @@ class ShahTrainingRepository(private val data: ShahData) : TrainingRepository {
 
     override suspend fun recordMomentAttempt(key: MomentKey, found: Boolean, revealed: Boolean) {
         data.profile.recordMomentAttempt(key.gameKey, key.ply, found, revealed)
+        // The position joins his spaced reviews (idempotent: an existing card keeps its schedule). This used to be
+        // the session's Fix step; it now happens for every moment he tries.
+        val pattern = runCatching { observeMoments(listOf(key)).first().firstOrNull() }.getOrNull()?.pattern
+        data.reviews.addToReviews(CardKind.MOMENT, ReviewCardEntity.momentRef(key.gameKey, key.ply), pattern, key.gameKey, key.ply)
     }
-}
-
-/** Today's plan in private SharedPreferences (`shah_today`). Small JSON; one plan per day. */
-class PrefsTodayPlanStore(context: Context) : TodayPlanStore {
-    private val prefs = context.applicationContext.getSharedPreferences("shah_today", Context.MODE_PRIVATE)
-    private val json = Json { ignoreUnknownKeys = true }
-
-    override suspend fun load(): TodayPlan? = withContext(Dispatchers.IO) {
-        prefs.getString(KEY, null)?.let { runCatching { json.decodeFromString(TodayPlan.serializer(), it) }.getOrNull() }
-    }
-
-    override suspend fun save(plan: TodayPlan) = withContext(Dispatchers.IO) {
-        prefs.edit().putString(KEY, json.encodeToString(TodayPlan.serializer(), plan)).apply()
-    }
-
-    private companion object { const val KEY = "plan" }
 }
 
 /**
