@@ -271,11 +271,11 @@ class PlayViewModel(
 
 // :core:data owns the database and supplies Room at runtime.
 @Suppress("MISSING_DEPENDENCY_SUPERCLASS", "MISSING_DEPENDENCY_CLASS")
-class PlayViewModelFactory(data: ShahData, engine: Engine) : ViewModelProvider.Factory by viewModelFactory {
+class PlayViewModelFactory(data: ShahData, engine: Engine) : ViewModelProvider.Factory by viewModelFactory({
     initializer {
         PlayViewModel(engine, PlayGameStore { game ->
             val dao = data.db.games()
             if (dao.get(game.key) == null) dao.insert(game)
         })
     }
-}
+})

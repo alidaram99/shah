@@ -112,7 +112,7 @@ class GamesViewModel(
 
 // :core:data owns the database and supplies Room at runtime.
 @Suppress("MISSING_DEPENDENCY_SUPERCLASS", "MISSING_DEPENDENCY_CLASS")
-class GamesViewModelFactory(data: ShahData) : ViewModelProvider.Factory by viewModelFactory {
+class GamesViewModelFactory(data: ShahData) : ViewModelProvider.Factory by viewModelFactory({
     initializer {
         val rows = data.games.observeGameList().combine(data.db.analyses().observeAllMoments()) { games, moments ->
             val counts = moments.filter { it.kind != "exercise" && it.origin != "exercise" }
@@ -121,4 +121,4 @@ class GamesViewModelFactory(data: ShahData) : ViewModelProvider.Factory by viewM
         }
         GamesViewModel(rows, { data.sync.sync() })
     }
-}
+})

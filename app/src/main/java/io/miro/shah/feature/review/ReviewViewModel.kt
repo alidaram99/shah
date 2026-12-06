@@ -462,9 +462,9 @@ class ReviewViewModel(
 }
 
 class ReviewViewModelFactory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach) :
-    ViewModelProvider.Factory by viewModelFactory {
+    ViewModelProvider.Factory by viewModelFactory({
         initializer { ReviewViewModel(gameId, ShahDataReviewSource(data), engine, coach) }
-    }
+    })
 
 /** The factual note handed to the coach with a position (moves in SAN, labels, verified facts only). */
 object CoachContext {
