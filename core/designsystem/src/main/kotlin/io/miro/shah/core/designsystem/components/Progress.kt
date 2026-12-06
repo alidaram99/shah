@@ -51,6 +51,7 @@ import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.board.PieceSet
 import io.miro.shah.core.designsystem.board.rememberPiecePainters
 import io.miro.shah.core.designsystem.icons.ShahIcons
+import io.miro.shah.core.designsystem.formatSignedNumber
 import io.miro.shah.core.designsystem.ltrIsolate
 
 enum class RingSize(val diameter: Dp, val stroke: Dp) { Inline(40.dp, 4.dp), Card(72.dp, 6.dp), Header(120.dp, 8.dp) }
@@ -151,7 +152,7 @@ private fun CapturedRow(captured: List<Piece>, advantage: Int, set: PieceSet) {
             }
             Spacer(Modifier.width(2.dp))
         }
-        if (advantage > 0) Text(ltrIsolate("+$advantage"), style = ShahTheme.type.caption.copy(fontFamily = ShahTheme.type.notation.fontFamily), color = c.textSecondary)
+        if (advantage > 0) Text(formatSignedNumber(advantage), style = ShahTheme.type.caption.copy(fontFamily = ShahTheme.type.notation.fontFamily), color = c.textSecondary)
     }
 }
 

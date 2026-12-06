@@ -1,8 +1,10 @@
 package io.miro.shah.core.designsystem.board
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.miro.shah.core.designsystem.BoardOverlay
+import io.miro.shah.core.designsystem.ShahBoardThemes
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares.sq
 import org.junit.Assert.assertEquals
@@ -139,6 +141,34 @@ class BoardGeometryTest {
         assertTrue(shouldDrawCoordinates(CoordinatesMode.Inside, 35f, 28f))
         // CoordinatesMode.Off never draws coordinates even on large boards.
         assertFalse(shouldDrawCoordinates(CoordinatesMode.Off, 50f, 28f))
+    }
+
+    @Test fun lastMoveAndSelectedUsePerSquareColourTokens() {
+        // P1-1: Light squares keep translucent saffron; dark squares use opaque warm gold (walnut tuned).
+        for (theme in ShahBoardThemes.all) {
+            assertEquals(BoardOverlay.lastMoveOnLight, BoardOverlay.lastMoveColor(theme, isLightSquare = true))
+            assertEquals(BoardOverlay.selectedOnLight, BoardOverlay.selectedColor(theme, isLightSquare = true))
+            assertEquals(Color(0xFFE8C45A), BoardOverlay.selectedColor(theme, isLightSquare = false))
+            assertEquals(1f, BoardOverlay.lastMoveColor(theme, isLightSquare = false).alpha, 1e-4f)
+            assertEquals(1f, BoardOverlay.selectedColor(theme, isLightSquare = false).alpha, 1e-4f)
+        }
+        assertEquals(Color(0xFFCCAD66), BoardOverlay.lastMoveColor(ShahBoardThemes.Lapis, isLightSquare = false))
+        assertEquals(Color(0xFFCCAD66), BoardOverlay.lastMoveColor(ShahBoardThemes.Slate, isLightSquare = false))
+        assertEquals(Color(0xFFCCAD66), BoardOverlay.lastMoveColor(ShahBoardThemes.HighContrast, isLightSquare = false))
+        assertEquals(Color(0xFFC39750), BoardOverlay.lastMoveColor(ShahBoardThemes.Walnut, isLightSquare = false))
+    }
+
+    @Test fun coordinatesDrawAbovePiecesAndBelowArrowsWithCornerPad() {
+        // P1-2: Coordinates layer sits after Pieces and before Arrows.
+        val piecesIdx = BoardDrawOrder.indexOf(BoardDrawLayer.Pieces)
+        val coordsIdx = BoardDrawOrder.indexOf(BoardDrawLayer.Coordinates)
+        val arrowsIdx = BoardDrawOrder.indexOf(BoardDrawLayer.Arrows)
+        assertTrue(piecesIdx in 0 until coordsIdx)
+        assertTrue(coordsIdx < arrowsIdx)
+
+        assertEquals(0.04f, BoardOverlay.coordPadOfSquare, 1e-5f)
+        assertEquals(Offset(4f, 2f), coordinateRankOffset(Offset(0f, 0f), 100f))
+        assertEquals(Offset(86f, 84f), coordinateFileOffset(Offset(0f, 0f), 100f, textWidthPx = 10, textHeightPx = 14))
     }
 
     private fun name(s: Int) = io.miro.shah.core.chess.Squares.name(s)

@@ -43,19 +43,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.miro.shah.core.designsystem.R
@@ -163,9 +172,86 @@ fun ShahSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
 // -------------------------------------------------------------------------------------------------
 
 /**
+ * Masks a saved secret as 8 bullets plus its last 4 characters ("••••••••3f9A", DESIGN-SYSTEM §8.13).
+ * Empty strings stay empty; values of 4 or fewer characters show 8 bullets only so short secrets
+ * are never revealed in full.
+ */
+class LastFourMask(
+    private val bulletCount: Int = 8,
+    private val visibleSuffix: Int = 4,
+    private val maskChar: Char = '•',
+) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val raw = text.text
+        if (raw.isEmpty()) return TransformedText(AnnotatedString(""), OffsetMapping.Identity)
+        val prefix = maskChar.toString().repeat(bulletCount)
+        val suffix = if (raw.length > visibleSuffix) raw.takeLast(visibleSuffix) else ""
+        val out = prefix + suffix
+        val mapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int {
+                val o = offset.coerceIn(0, raw.length)
+                if (suffix.isEmpty()) return (o * out.length / raw.length).coerceIn(0, out.length)
+                val hiddenLen = raw.length - suffix.length
+                return if (o <= hiddenLen) {
+                    (o * bulletCount / hiddenLen).coerceIn(0, bulletCount)
+                } else {
+                    (bulletCount + (o - hiddenLen)).coerceIn(0, out.length)
+                }
+            }
+
+            override fun transformedToOriginal(offset: Int): Int {
+                val t = offset.coerceIn(0, out.length)
+                if (suffix.isEmpty()) return (t * raw.length / out.length).coerceIn(0, raw.length)
+                val hiddenLen = raw.length - suffix.length
+                return if (t <= bulletCount) {
+                    (t * hiddenLen / bulletCount).coerceIn(0, hiddenLen)
+                } else {
+                    (hiddenLen + (t - bulletCount)).coerceIn(0, raw.length)
+                }
+            }
+        }
+        return TransformedText(AnnotatedString(out), mapping)
+    }
+}
+
+/** Resolves text/placeholder style for [ShahTextField]: forces LTR & left alignment when [forceLtr]. */
+internal fun resolveFieldTextStyle(
+    body: TextStyle,
+    notation: TextStyle,
+    forceLtr: Boolean,
+    color: Color,
+): TextStyle = if (forceLtr) {
+    notation.copy(
+        fontSize = body.fontSize,
+        color = color,
+        textDirection = TextDirection.Ltr,
+        textAlign = TextAlign.Left,
+    )
+} else {
+    body.copy(color = color)
+}
+
+/** Trailing Paste ghost button for secret/key inputs (DESIGN-SYSTEM §8.13). */
+@Composable
+fun PasteTrailingButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    ShahButton(
+        text = stringResource(R.string.action_paste),
+        onClick = onClick,
+        modifier = modifier,
+        variant = ButtonVariant.Ghost,
+        size = ButtonSize.Small,
+        enabled = enabled,
+        icon = ShahIcons.Paste,
+    )
+}
+
+/**
  * Filled text field: label ABOVE (not floating, keeps Arabic legible), `surfaceSunken`, radius `md`,
  * 56dp, 1dp `outlineStrong`. Focused: 2dp `primary`. Error: 2dp `danger` + icon + message. [secret]
- * masks the value (AI key): no reveal toggle.
+ * masks the value (AI key): no reveal toggle; when `secret && readOnly` (saved state) displays
+ * [LastFourMask] ("••••••••3f9A"). When `ltr || secret`, input and placeholder run LTR left-aligned
+ * while the label above stays in the app's reading direction. Use [trailing] for actions such as
+ * [PasteTrailingButton].
  */
 @Composable
 fun ShahTextField(
@@ -182,9 +268,11 @@ fun ShahTextField(
     ltr: Boolean = false,
     imeAction: ImeAction = ImeAction.Done,
     onImeAction: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = ShahTheme.colors
     var focused by remember { mutableStateOf(false) }
+    val forceLtr = ltr || secret
     val borderColor = when {
         error != null -> c.danger
         focused -> c.primary
@@ -192,8 +280,18 @@ fun ShahTextField(
         else -> c.outlineStrong
     }
     val borderW = if (error != null || focused) 2.dp else 1.dp
-    val textStyle = (if (ltr) ShahTheme.type.notation.copy(fontSize = ShahTheme.type.body.fontSize) else ShahTheme.type.body)
-        .copy(color = if (enabled) c.textPrimary else c.textDisabled)
+    val textStyle = resolveFieldTextStyle(
+        body = ShahTheme.type.body,
+        notation = ShahTheme.type.notation,
+        forceLtr = forceLtr,
+        color = if (enabled) c.textPrimary else c.textDisabled,
+    )
+    val placeholderStyle = textStyle.copy(color = c.textSecondary)
+    val visualTransformation = when {
+        secret && readOnly -> remember { LastFourMask() }
+        secret -> remember { PasswordVisualTransformation() }
+        else -> VisualTransformation.None
+    }
     val onIme by rememberUpdatedState(onImeAction)
     Column(modifier) {
         Text(label, style = ShahTheme.type.labelSmall, color = c.textSecondary, modifier = Modifier.padding(bottom = ShahSpace.xs))
@@ -206,10 +304,10 @@ fun ShahTextField(
                 singleLine = singleLine,
                 textStyle = textStyle,
                 cursorBrush = SolidColor(c.primary),
-                visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+                visualTransformation = visualTransformation,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text,
-                    autoCorrectEnabled = !secret && !ltr,
+                    autoCorrectEnabled = !forceLtr,
                     imeAction = imeAction,
                 ),
                 keyboardActions = KeyboardActions(onAny = { onIme?.invoke() }),
@@ -218,17 +316,35 @@ fun ShahTextField(
                     .onFocusChanged { focused = it.isFocused }
                     .semantics { if (error != null) error(error) },
                 decorationBox = { inner ->
-                    Box(
+                    Row(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
                             .background(if (readOnly) c.surface else c.surfaceSunken, ShahShape.input)
                             .border(borderW, borderColor, ShahShape.input)
-                            .padding(horizontal = ShahSpace.lg, vertical = ShahSpace.md),
-                        contentAlignment = Alignment.CenterStart,
+                            .padding(
+                                start = ShahSpace.lg,
+                                end = if (trailing != null) ShahSpace.xs else ShahSpace.lg,
+                                top = if (trailing != null) ShahSpace.xs else ShahSpace.md,
+                                bottom = if (trailing != null) ShahSpace.xs else ShahSpace.md,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (value.isEmpty() && placeholder != null) Text(placeholder, style = textStyle.copy(color = c.textSecondary))
-                        inner()
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            val fieldDirection = if (forceLtr) LayoutDirection.Ltr else LocalLayoutDirection.current
+                            CompositionLocalProvider(LocalLayoutDirection provides fieldDirection) {
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                                    if (value.isEmpty() && placeholder != null) {
+                                        Text(placeholder, style = placeholderStyle, modifier = Modifier.fillMaxWidth())
+                                    }
+                                    inner()
+                                }
+                            }
+                        }
+                        if (trailing != null) {
+                            Spacer(Modifier.width(ShahSpace.xs))
+                            trailing()
+                        }
                     }
                 },
             )

@@ -26,13 +26,18 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.board.ArrowLayouts
@@ -68,19 +73,31 @@ fun Evaluation.whiteShare(): Float = when (this) {
     is Evaluation.Mate -> if (moves > 0) 1f else if (moves < 0) 0f else 0.5f
 }
 
-/** Short label: "+1.4", "−0.8" (true minus), "0.0", "M3". Always Latin digits. */
+/**
+ * Short label for the eval bar: "+1.4", "−0.8" (true minus U+2212), "0.0", "+12" (no decimal at
+ * 10 or more), "M3". Always Latin digits.
+ */
 fun Evaluation.shortLabel(): String = when (this) {
     is Evaluation.Cp -> {
-        val v = abs(centipawns) / 100.0
-        val s = ((v * 10).roundToInt() / 10.0).toString()
-        when {
-            centipawns >= 5 -> "+$s"
-            centipawns <= -5 -> "−$s"
-            else -> "0.0"
+        val absCp = abs(centipawns)
+        val tenths = (absCp / 10.0).roundToInt()
+        if (tenths == 0) {
+            "0.0"
+        } else {
+            val sign = if (centipawns > 0) "+" else "−"
+            val magnitude = if (tenths >= 100) {
+                (absCp / 100.0).roundToInt().toString()
+            } else {
+                "${tenths / 10}.${tenths % 10}"
+            }
+            "$sign$magnitude"
         }
     }
     is Evaluation.Mate -> "M${abs(moves)}"
 }
+
+/** Font size (in sp) for the dp-sized eval bar number so it stays fixed across system font scales. */
+internal fun evalBarFontSizeSp(fontScale: Float): Float = 12f / fontScale.coerceAtLeast(0.5f)
 
 /** True when White is ahead (or equal). The number sits at the leading side's end of the bar. */
 val Evaluation.whiteLeads: Boolean get() = whiteShare() >= 0.5f
@@ -104,8 +121,17 @@ fun EvalBar(
     val target = evaluation?.whiteShare() ?: 0.5f
     val share by animateFloatAsState(target, if (reduce) tween(0) else tween(ShahMotion.evalBarMs, easing = ShahEasing.Standard), label = "eval")
     val measurer = rememberTextMeasurer()
-    val numberStyle = ShahTheme.type.caption.copy(fontFamily = ShahTheme.type.notation.fontFamily, fontFeatureSettings = "tnum", letterSpacing = ShahTheme.type.notation.letterSpacing)
-    val width: Dp = if (showNumber) 30.dp else ShahLayout.evalBarWidth
+    val density = LocalDensity.current
+    val fontScale = density.fontScale.coerceAtLeast(0.5f)
+    val numberStyle = ShahTheme.type.caption.copy(
+        fontFamily = ShahTheme.type.notation.fontFamily,
+        fontSize = evalBarFontSizeSp(fontScale).sp,
+        lineHeight = (16f / fontScale).sp,
+        fontFeatureSettings = "tnum",
+        letterSpacing = ShahTheme.type.notation.letterSpacing,
+        textAlign = TextAlign.Center,
+    )
+    val width: Dp = if (showNumber) ShahLayout.evalBarWidthWithNumber else ShahLayout.evalBarWidth
     val description = evaluation?.let { evalDescription(context, it) } ?: context.getString(R.string.state_loading)
     Box(
         modifier
@@ -122,7 +148,13 @@ fun EvalBar(
                 val top = if (whiteAtBottom) size.height - whiteH else 0f
                 drawRect(c.evalWhite, Offset(0f, top), Size(size.width, whiteH))
                 if (showNumber) {
-                    val layout = measurer.measure(evaluation.shortLabel(), numberStyle, layoutDirection = androidx.compose.ui.unit.LayoutDirection.Ltr)
+                    val layout = measurer.measure(
+                        evaluation.shortLabel(),
+                        numberStyle,
+                        softWrap = false,
+                        maxLines = 1,
+                        layoutDirection = LayoutDirection.Ltr,
+                    )
                     val leadsAtBottom = evaluation.whiteLeads == whiteAtBottom
                     val color = if (evaluation.whiteLeads) c.evalBlack else c.evalWhite
                     val pad = 4.dp.toPx()
@@ -135,8 +167,10 @@ fun EvalBar(
 }
 
 internal fun evalDescription(context: android.content.Context, e: Evaluation): String = when (e) {
-    is Evaluation.Mate -> context.getString(
-        R.string.eval_a11y_mate, abs(e.moves),
+    is Evaluation.Mate -> context.resources.getQuantityString(
+        R.plurals.eval_a11y_mate,
+        abs(e.moves),
+        abs(e.moves),
         context.getString(if (e.moves > 0) R.string.side_white else R.string.side_black),
     )
     is Evaluation.Cp -> when {
@@ -198,7 +232,8 @@ fun EvalGraph(
     val swingPly = remember(shares) {
         (1 until n).maxByOrNull { i -> abs((shares[i] ?: 0.5f) - (shares[i - 1] ?: 0.5f)) }?.plus(1) ?: 1
     }
-    val summary = context.getString(R.string.eval_graph_a11y, (n + 1) / 2, (swingPly + 1) / 2)
+    val moveCount = (n + 1) / 2
+    val summary = pluralStringResource(R.plurals.eval_graph_a11y, moveCount, moveCount, (swingPly + 1) / 2)
     val openLabel = context.getString(R.string.eval_graph_open_moves)
     val scrub by rememberUpdatedState(onScrub)
     val path = remember { Path() }

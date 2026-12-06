@@ -555,9 +555,37 @@ internal fun describeLegalMoves(context: android.content.Context, square: Int, p
 // Coordinates
 // -------------------------------------------------------------------------------------------------
 
+/** Canonical board canvas draw order (BOARD.md §1.4): coordinates sit over pieces and under arrows. */
+internal enum class BoardDrawLayer { Squares, Highlights, Pieces, Coordinates, Arrows, Badges, DragGhost }
+
+internal val BoardDrawOrder: List<BoardDrawLayer> = listOf(
+    BoardDrawLayer.Squares,
+    BoardDrawLayer.Highlights,
+    BoardDrawLayer.Pieces,
+    BoardDrawLayer.Coordinates,
+    BoardDrawLayer.Arrows,
+    BoardDrawLayer.Badges,
+    BoardDrawLayer.DragGhost,
+)
+
 /** True when inside coordinates should be drawn (hidden below [BoardOverlay.coordMinSquare]). */
 internal fun shouldDrawCoordinates(mode: CoordinatesMode, squarePx: Float, minSquarePx: Float): Boolean =
     mode == CoordinatesMode.Inside && squarePx >= minSquarePx
+
+/** Top-left draw offset for a bottom-right file coordinate label inside a square of [squarePx]. */
+internal fun coordinateFileOffset(squareTopLeft: Offset, squarePx: Float, textWidthPx: Int, textHeightPx: Int): Offset {
+    val pad = squarePx * BoardOverlay.coordPadOfSquare
+    return Offset(
+        squareTopLeft.x + squarePx - pad - textWidthPx,
+        squareTopLeft.y + squarePx - pad * 0.5f - textHeightPx,
+    )
+}
+
+/** Top-left draw offset for a top-left rank coordinate label inside a square of [squarePx]. */
+internal fun coordinateRankOffset(squareTopLeft: Offset, squarePx: Float): Offset {
+    val pad = squarePx * BoardOverlay.coordPadOfSquare
+    return Offset(squareTopLeft.x + pad, squareTopLeft.y + pad * 0.5f)
+}
 
 internal class CoordinateLabels(val files: List<TextLayoutResult>, val ranks: List<TextLayoutResult>)
 
@@ -634,8 +662,8 @@ private class BoardRender(
         rotatedIf(rot, pivot) {
             // 2. Highlights, bottom → top: last move, check, premove, selected, hint, key squares, legal, drag target.
             state.lastMove?.let { m ->
-                drawRect(BoardOverlay.lastMove, g.topLeft(m.from), squareSize)
-                drawRect(BoardOverlay.lastMove, g.topLeft(m.to), squareSize)
+                drawRect(BoardOverlay.lastMoveColor(theme, g.isLightSquare(m.from)), g.topLeft(m.from), squareSize)
+                drawRect(BoardOverlay.lastMoveColor(theme, g.isLightSquare(m.to)), g.topLeft(m.to), squareSize)
             }
             state.position.checkSquare?.let { drawCheck(it, 1f, c) }
             state.blinkSquare?.let { b -> if (blinkAlpha.floatValue > 0f) drawCheck(b, blinkAlpha.floatValue, c) }
@@ -643,7 +671,9 @@ private class BoardRender(
                 drawRect(BoardOverlay.premove, g.topLeft(m.from), squareSize)
                 drawRect(BoardOverlay.premove, g.topLeft(m.to), squareSize)
             }
-            (state.dragFrom ?: state.selected)?.let { drawRect(BoardOverlay.selected, g.topLeft(it), squareSize) }
+            (state.dragFrom ?: state.selected)?.let { sqIdx ->
+                drawRect(BoardOverlay.selectedColor(theme, g.isLightSquare(sqIdx)), g.topLeft(sqIdx), squareSize)
+            }
             decorations.hint?.let { h ->
                 val a = hintPulse?.value ?: 1f
                 innerStroke(h, BoardOverlay.hint.copy(alpha = a), BoardOverlay.hintStroke.toPx())
@@ -667,16 +697,19 @@ private class BoardRender(
             if (showFocus) state.keyboardCursor?.let { innerStroke(it, focusRing, 2.dp.toPx()) }
         }
 
-        // 3. Coordinates (never rotate; cross-fade during a flip; hidden on small boards < 28dp/sq).
+        // 3. Pieces (BOARD.md §1.4: pieces draw under coordinates so piece bases never cover corner labels).
+        rotatedIf(rot, pivot) {
+            drawPieces(rot)
+        }
+
+        // 4. Coordinates (drawn above pieces, below arrows; never rotate; hidden on small boards < 28dp/sq).
         if (shouldDrawCoordinates(coordinates, sq, BoardOverlay.coordMinSquare.toPx())) {
             if (flip < 1f) drawCoordinates(g.copy(orientation = g.orientation.opposite), 1f - flip)
             drawCoordinates(g, flip)
         }
 
+        // 5. Arrows.
         rotatedIf(rot, pivot) {
-            // 4. Pieces.
-            drawPieces(rot)
-            // 5. Arrows.
             val growing = grownFor.value == arrows
             val idx = ArrowLayouts.sharedTargetIndices(arrows.map { it.to } + state.userArrows.map { it.to })
             arrows.forEachIndexed { i, a -> drawArrow(a, if (growing) arrowGrow.value else 0f, idx[i], c) }
@@ -767,18 +800,17 @@ private class BoardRender(
     private fun DrawScope.drawCoordinates(g: BoardGeometry, alpha: Float) {
         if (alpha <= 0f) return
         val sq = g.squarePx
-        val pad = sq * 0.06f
         for (s in g.fileLabelSquares()) {
             val layout = coordLabels.files[Squares.file(s)]
             val tl = g.topLeft(s)
             val color = if (g.isLightSquare(s)) theme.coordOnLight else theme.coordOnDark
-            drawText(layout, color, Offset(tl.x + sq - pad - layout.size.width, tl.y + sq - pad * 0.6f - layout.size.height), alpha = alpha)
+            drawText(layout, color, coordinateFileOffset(tl, sq, layout.size.width, layout.size.height), alpha = alpha)
         }
         for (s in g.rankLabelSquares()) {
             val layout = coordLabels.ranks[Squares.rank(s)]
             val tl = g.topLeft(s)
             val color = if (g.isLightSquare(s)) theme.coordOnLight else theme.coordOnDark
-            drawText(layout, color, Offset(tl.x + pad, tl.y + pad * 0.6f), alpha = alpha)
+            drawText(layout, color, coordinateRankOffset(tl, sq), alpha = alpha)
         }
     }
 

@@ -47,6 +47,7 @@
     <string name="action_close">Close</string>
     <string name="action_back">Back</string>
     <string name="action_details">Details</string>
+    <string name="action_paste">Paste</string>
     <string name="state_loading_long">Still working…</string>
     <string name="state_offline">You\'re offline. Your games and the engine still work.</string>
     <string name="state_generic_error">Something went wrong.</string>
@@ -87,8 +88,22 @@
     <string name="eval_a11y_white_better">Evaluation: White better, about %1$s</string>
     <string name="eval_a11y_black_better">Evaluation: Black better, about %1$s</string>
     <string name="eval_a11y_equal">Evaluation: about equal</string>
-    <string name="eval_a11y_mate">Checkmate in %1$d moves for %2$s</string>
-    <string name="eval_graph_a11y">Advantage over the game, %1$d moves. Biggest swing at move %2$d.</string>
+    <plurals name="eval_a11y_mate">
+        <item quantity="one">Checkmate in %1$d move for %2$s</item>
+        <item quantity="other">Checkmate in %1$d moves for %2$s</item>
+    </plurals>
+    <plurals name="eval_graph_a11y">
+        <item quantity="one">Advantage over the game, %1$d move. Biggest swing at move %2$d.</item>
+        <item quantity="other">Advantage over the game, %1$d moves. Biggest swing at move %2$d.</item>
+    </plurals>
+    <plurals name="count_moves">
+        <item quantity="one">%1$d move</item>
+        <item quantity="other">%1$d moves</item>
+    </plurals>
+    <plurals name="count_moments">
+        <item quantity="one">%1$d moment</item>
+        <item quantity="other">%1$d moments</item>
+    </plurals>
     <string name="eval_graph_open_moves">Open moves</string>
 
     <!-- Move list -->

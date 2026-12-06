@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,15 +27,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
 import io.miro.shah.core.designsystem.BadgeTokens
 import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.R
@@ -55,10 +62,26 @@ data class MoveItem(val ply: Int, val san: String, val quality: MoveQuality? = n
 }
 
 /**
+ * Computes the `LazyRow` scroll offset (in pixels) that centres an item of [itemWidthPx] inside a
+ * viewport of [viewportWidthPx] (respecting [beforeContentPaddingPx]). Works identically in LTR
+ * and RTL because `LazyRow` interprets `scrollOffset` relative to its layout start edge.
+ */
+internal fun centeredScrollOffset(
+    viewportWidthPx: Int,
+    itemWidthPx: Int,
+    beforeContentPaddingPx: Int = 0,
+): Int {
+    if (viewportWidthPx <= 0) return 0
+    val clampedItem = itemWidthPx.coerceIn(0, viewportWidthPx)
+    return -((viewportWidthPx - clampedItem) / 2 - beforeContentPaddingPx).coerceAtLeast(0)
+}
+
+/**
  * Move strip (Play, Review): one horizontal line, 44dp, `surfaceSunken`. Move numbers only before
- * White's move; mini badge (14dp) before SAN for !!, !, ?!, ?, ??, miss (others only on the current
- * move). Current move = `primaryContainer` pill, kept centred. Direction follows READING direction
- * (LazyRow mirrors in RTL); each SAN is LTR-isolated so "Nxe5+" never reorders.
+ * White's move; mini badge (16dp; 18dp for star/diamond) AFTER SAN (`[number] SAN [badge]`) for
+ * !!, !, ?!, ?, ??, miss (others only on the current move). Current move = `primaryContainer` pill,
+ * kept centred. Direction follows READING direction (LazyRow mirrors in RTL); each SAN is
+ * LTR-isolated so "Nxe5+" never reorders.
  *
  * States: [loading] (3 skeleton pills), empty ("No moves yet"), analysing (badges fade in as
  * [MoveItem.quality] arrives — the colour animates at `short`).
@@ -72,6 +95,7 @@ fun MoveStrip(
     loading: Boolean = false,
 ) {
     val c = ShahTheme.colors
+    val density = LocalDensity.current
     val listState = rememberLazyListState()
     Box(modifier.fillMaxWidth().height(ShahLayout.moveStrip).background(c.surfaceSunken), contentAlignment = Alignment.CenterStart) {
         when {
@@ -85,11 +109,34 @@ fun MoveStrip(
             else -> {
                 LaunchedEffect(currentPly, moves.size) {
                     val index = (currentPly - 1).coerceIn(0, moves.lastIndex)
+                    val viewportWidth = snapshotFlow { listState.layoutInfo.viewportSize.width }
+                        .first { it > 0 }
                     val info = listState.layoutInfo
-                    val viewport = info.viewportEndOffset - info.viewportStartOffset
-                    val item = info.visibleItemsInfo.firstOrNull { it.index == index }
-                    val itemSize = item?.size ?: 64
-                    listState.animateScrollToItem(index, -(viewport / 2 - itemSize / 2).coerceAtLeast(0))
+                    val visible = info.visibleItemsInfo.firstOrNull { it.index == index }
+                    if (visible != null) {
+                        listState.animateScrollToItem(
+                            index,
+                            centeredScrollOffset(viewportWidth, visible.size, info.beforeContentPadding),
+                        )
+                    } else {
+                        val estimatedPx = with(density) { 64.dp.roundToPx() }
+                        listState.animateScrollToItem(
+                            index,
+                            centeredScrollOffset(viewportWidth, estimatedPx, info.beforeContentPadding),
+                        )
+                        val settled = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+                        if (settled != null && settled.size != estimatedPx) {
+                            val settledInfo = listState.layoutInfo
+                            listState.animateScrollToItem(
+                                index,
+                                centeredScrollOffset(
+                                    settledInfo.viewportSize.width,
+                                    settled.size,
+                                    settledInfo.beforeContentPadding,
+                                ),
+                            )
+                        }
+                    }
                 }
                 LazyRow(
                     state = listState,
@@ -137,8 +184,8 @@ private fun MoveStripItem(m: MoveItem, current: Boolean, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs),
         ) {
-            if (showBadge) MoveQualityBadge(m.quality!!, size = BadgeTokens.miniSize)
             Text(ltrIsolate(m.san), style = ShahTheme.type.notation, color = if (current) c.onPrimaryContainer else c.textPrimary, maxLines = 1, softWrap = false)
+            if (showBadge) MoveQualityBadge(m.quality!!, size = BadgeTokens.miniSize)
         }
     }
 }
@@ -146,6 +193,50 @@ private fun MoveStripItem(m: MoveItem, current: Boolean, onClick: () -> Unit) {
 /** A one-level variation shown under its parent row in the move table. */
 @Immutable
 data class MoveVariation(val afterPly: Int, val text: String)
+
+/** Splits a variation string ("7… Qg5 8. Nxf7 Qxg2") into individual notation tokens. */
+fun variationTokens(text: String): List<String> =
+    text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+
+/**
+ * Formats a variation string by wrapping EACH token in its own LTR isolate so the line follows
+ * reading direction (RTL in Arabic, LTR in English) while keeping each move number and SAN intact.
+ * When [rtl] is true, prepends RLM (`‏`) so plain paragraph direction stays RTL.
+ */
+fun formatVariationLine(text: String, rtl: Boolean = false): String {
+    val tokens = variationTokens(text)
+    if (tokens.isEmpty()) return ""
+    val joined = tokens.joinToString(" ") { ltrIsolate(it) }
+    return if (rtl) "‏$joined" else joined
+}
+
+/**
+ * Renders a variation line as a reading-direction `FlowRow` of individually LTR-isolated notation
+ * tokens (DESIGN-SYSTEM §8.6 / §10: timelines follow reading order in Arabic RTL and English LTR).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun VariationLine(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = ShahTheme.type.bodySmall,
+    color: Color = ShahTheme.colors.textSecondary,
+) {
+    val tokens = variationTokens(text)
+    val tokenStyle = style.copy(
+        fontFamily = ShahTheme.type.notation.fontFamily,
+        fontFeatureSettings = "tnum",
+    )
+    FlowRow(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = text },
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        for (tok in tokens) {
+            Text(ltrIsolate(tok), style = tokenStyle, color = color, maxLines = 1, softWrap = false)
+        }
+    }
+}
 
 /**
  * Move table (Review › "All moves" sheet): rows `n. | White | Black`, 40dp each; tap a cell to jump.
@@ -196,7 +287,7 @@ fun MoveTable(
             }
             if (variation != null && pair.any { it.ply == variation.afterPly }) {
                 Row(Modifier.fillMaxWidth().padding(start = ShahSpace.lg + 48.dp - ShahSpace.lg), verticalAlignment = Alignment.CenterVertically) {
-                    Text(ltrIsolate(variation.text), style = ShahTheme.type.bodySmall, color = c.textSecondary, modifier = Modifier.weight(1f))
+                    VariationLine(variation.text, Modifier.weight(1f))
                     if (onCloseVariation != null) ShahIconButton(ShahIcons.Close, stringResource(R.string.action_close), onCloseVariation, tint = c.textSecondary)
                 }
             }

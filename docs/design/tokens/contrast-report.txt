@@ -93,4 +93,8 @@ fixed #3E4654 on #DDE0E5   7.18 need 4.5 PASS (slate coord on light square)
 fixed #000000 on #6E7887   4.70 need 4.5 PASS (slate coord on dark square)
 fixed #2B303B on #F7F7F7  12.34 need 4.5 PASS (high-contrast coord on light)
 fixed #FFFFFF on #4A5160   7.96 need 4.5 PASS (high-contrast coord on dark)
+fixed #E0A526 on #2A4DB8   3.36 need 3.0 PASS (coach avatar saffron dots on light primary)
+fixed #F6F4EF on #2A4DB8   6.70 need 4.5 PASS (coach avatar bone silhouette on light primary)
+fixed #F0B640 on #22336E   6.49 need 3.0 PASS (coach avatar saffron dots on dark primaryContainer)
+fixed #F6F4EF on #22336E  10.81 need 4.5 PASS (coach avatar bone silhouette on dark primaryContainer)
 FAILS: 0

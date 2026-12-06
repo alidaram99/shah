@@ -38,8 +38,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.miro.shah.core.designsystem.InterFamily
 import io.miro.shah.core.designsystem.R
+import io.miro.shah.core.designsystem.ShahColors
 import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahShape
 import io.miro.shah.core.designsystem.ShahSpace
@@ -48,17 +56,83 @@ import io.miro.shah.core.designsystem.board.BoardDecorations
 import io.miro.shah.core.designsystem.board.ChessBoard
 import io.miro.shah.core.designsystem.board.ChessBoardState
 import io.miro.shah.core.designsystem.icons.ShahIcons
+import io.miro.shah.core.designsystem.ltrIsolate
 
 /** Coach message lifecycle (DESIGN-SYSTEM §8.8). */
 enum class CoachMessageState { Done, Streaming, Thinking, ToolWorking, Error, Stopped }
 
-/** 28dp coach avatar: crown-dots mark on `primaryContainer` (dots in saffron). */
+/** Bone silhouette tint for [CoachAvatar] (6.7:1 on light `primary`, 10.8:1 on dark `primaryContainer`). */
+internal val CoachAvatarSilhouetteColor = Color(0xFFF6F4EF)
+
+/** Avatar background: `primary` in light (saffron dots reach 3.36:1) and `primaryContainer` in dark (6.49:1). */
+internal fun coachAvatarBackground(colors: ShahColors): Color =
+    if (colors.isDark) colors.primaryContainer else colors.primary
+
+private val SAN_TOKEN_REGEX = Regex(
+    "(?<![A-Za-z0-9-])(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?(?![A-Za-z0-9=])",
+)
+private val BARE_SQUARE_REGEX = Regex("^[a-h][1-8]$")
+private val MOVE_NUMBER_PREFIX_REGEX = Regex("""\d+\.(?:\.\.|…)?\s*$""")
+
+/**
+ * Formats coach prose with inline move chips and notation font (DESIGN-SYSTEM §8.8):
+ * - SAN moves (`Nxe5`, `Qg5`, `exd5`, `e8=Q+`, `O-O`, `1. e4`) are wrapped in [ltrIsolate], styled
+ *   with Inter (`tnum`) + `surfaceSunken` background, and linked via [LinkAnnotation.Clickable]
+ *   calling [onSan].
+ * - Bare square names (`g2`, `e5`) receive [ltrIsolate] and Inter (`tnum`) without a link or chip fill.
+ */
+@Composable
+fun coachText(raw: String, onSan: (String) -> Unit): AnnotatedString =
+    coachText(raw, ShahTheme.colors.surfaceSunken, onSan)
+
+/** Pure overload of [coachText] taking an explicit [chipBackground] (usable in unit tests). */
+fun coachText(raw: String, chipBackground: Color, onSan: (String) -> Unit): AnnotatedString {
+    val notationStyle = SpanStyle(fontFamily = InterFamily, fontFeatureSettings = "tnum")
+    val chipStyle = notationStyle.copy(background = chipBackground)
+    return buildAnnotatedString {
+        var cursor = 0
+        for (match in SAN_TOKEN_REGEX.findAll(raw)) {
+            val start = match.range.first
+            val end = match.range.last + 1
+            if (start > cursor) append(raw.substring(cursor, start))
+            val token = match.value
+            val isBareSquare = BARE_SQUARE_REGEX.matches(token) &&
+                !MOVE_NUMBER_PREFIX_REGEX.containsMatchIn(raw.substring(0, start))
+            if (isBareSquare) {
+                withStyle(notationStyle) { append(ltrIsolate(token)) }
+            } else {
+                withLink(
+                    LinkAnnotation.Clickable(
+                        tag = token,
+                        styles = TextLinkStyles(style = chipStyle),
+                    ) { onSan(token) },
+                ) {
+                    withStyle(chipStyle) { append(ltrIsolate(token)) }
+                }
+            }
+            cursor = end
+        }
+        if (cursor < raw.length) append(raw.substring(cursor))
+    }
+}
+
+/**
+ * 28dp coach avatar: two-layer crown-dots mark (bone silhouette + saffron `accent` dots) on
+ * `primary` in light and `primaryContainer` in dark (DESIGN-SYSTEM §8.8).
+ */
 @Composable
 fun CoachAvatar(modifier: Modifier = Modifier) {
     val c = ShahTheme.colors
     val label = stringResource(R.string.coach_avatar)
-    Box(modifier.size(ShahLayout.coachAvatar).background(c.primaryContainer, CircleShape).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-        Icon(ShahIcons.CrownDots, contentDescription = null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
+    Box(
+        modifier
+            .size(ShahLayout.coachAvatar)
+            .background(coachAvatarBackground(c), CircleShape)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(ShahIcons.CrownDome, contentDescription = null, tint = CoachAvatarSilhouetteColor, modifier = Modifier.size(18.dp))
+        Icon(ShahIcons.CrownDotsOnly, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -103,14 +177,43 @@ fun CoachMessage(
                         Text(toolLine ?: "", style = ShahTheme.type.bodySmall, color = c.textSecondary)
                     }
                     else -> {
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(text, style = ShahTheme.type.body, color = if (error) c.onDangerContainer else c.onCoachBubble, modifier = Modifier.weight(1f, fill = false))
-                            if (state == CoachMessageState.Streaming) StreamingCaret()
+                        if (error) {
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                            ) {
+                                Icon(
+                                    ShahIcons.Error,
+                                    contentDescription = null,
+                                    tint = c.onDangerContainer,
+                                    modifier = Modifier.padding(top = 2.dp).size(20.dp),
+                                )
+                                Text(
+                                    text,
+                                    style = ShahTheme.type.body,
+                                    color = c.onDangerContainer,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                            }
+                        } else {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                Text(text, style = ShahTheme.type.body, color = c.onCoachBubble, modifier = Modifier.weight(1f, fill = false))
+                                if (state == CoachMessageState.Streaming) StreamingCaret()
+                            }
                         }
                         if (embeds != null) embeds()
                         if (checkedByEngine && !error) EngineEvidenceLine()
                         if (state == CoachMessageState.Stopped) Text(stringResource(R.string.coach_stopped), style = ShahTheme.type.caption, color = c.textSecondary)
-                        if (error && onRetry != null) ShahButton(stringResource(R.string.action_try_again), onRetry, variant = ButtonVariant.Ghost, size = ButtonSize.Small, icon = ShahIcons.Refresh)
+                        if (error && onRetry != null) {
+                            ShahButton(
+                                stringResource(R.string.action_try_again),
+                                onRetry,
+                                variant = ButtonVariant.Ghost,
+                                size = ButtonSize.Small,
+                                icon = ShahIcons.Refresh,
+                                contentColor = c.onDangerContainer,
+                            )
+                        }
                     }
                 }
             }
@@ -128,7 +231,17 @@ fun CoachMessage(
     toolLine: String? = null,
     onRetry: (() -> Unit)? = null,
     embeds: (@Composable ColumnScope.() -> Unit)? = null,
-) = CoachMessage(AnnotatedString(text), modifier, state, showAvatar, checkedByEngine, toolLine, onRetry, embeds)
+    onSanClick: ((String) -> Unit)? = null,
+) = CoachMessage(
+    text = if (onSanClick != null) coachText(text, onSanClick) else AnnotatedString(text),
+    modifier = modifier,
+    state = state,
+    showAvatar = showAvatar,
+    checkedByEngine = checkedByEngine,
+    toolLine = toolLine,
+    onRetry = onRetry,
+    embeds = embeds,
+)
 
 /** User message: end-aligned, `userBubble`, radius `lg` with the end-top corner at `xs`. */
 @Composable

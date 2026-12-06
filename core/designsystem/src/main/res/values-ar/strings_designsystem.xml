@@ -47,6 +47,7 @@
     <string name="action_close">إغلاق</string>
     <string name="action_back">رجوع</string>
     <string name="action_details">التفاصيل</string>
+    <string name="action_paste">لصق</string>
     <string name="state_loading_long">ما زلنا نعمل…</string>
     <string name="state_offline">أنت غير متصل. مبارياتك والمحرّك يعملون.</string>
     <string name="state_generic_error">حدث خطأ غير متوقع.</string>
@@ -87,8 +88,38 @@
     <string name="eval_a11y_white_better">التقييم: الأبيض أفضل، حوالي %1$s</string>
     <string name="eval_a11y_black_better">التقييم: الأسود أفضل، حوالي %1$s</string>
     <string name="eval_a11y_equal">التقييم: متعادل تقريبًا</string>
-    <string name="eval_a11y_mate">كش مات بعد %1$d نقلات لصالح %2$s</string>
-    <string name="eval_graph_a11y">الأفضلية خلال المباراة، %1$d نقلة. أكبر تحوّل عند النقلة %2$d.</string>
+    <plurals name="eval_a11y_mate">
+        <item quantity="zero">كش مات بعد %1$d نقلة لصالح %2$s</item>
+        <item quantity="one">كش مات بعد نقلة واحدة لصالح %2$s</item>
+        <item quantity="two">كش مات بعد نقلتين لصالح %2$s</item>
+        <item quantity="few">كش مات بعد %1$d نقلات لصالح %2$s</item>
+        <item quantity="many">كش مات بعد %1$d نقلة لصالح %2$s</item>
+        <item quantity="other">كش مات بعد %1$d نقلة لصالح %2$s</item>
+    </plurals>
+    <plurals name="eval_graph_a11y">
+        <item quantity="zero">الأفضلية خلال المباراة، %1$d نقلة. أكبر تحوّل عند النقلة %2$d.</item>
+        <item quantity="one">الأفضلية خلال المباراة، نقلة واحدة. أكبر تحوّل عند النقلة %2$d.</item>
+        <item quantity="two">الأفضلية خلال المباراة، نقلتان. أكبر تحوّل عند النقلة %2$d.</item>
+        <item quantity="few">الأفضلية خلال المباراة، %1$d نقلات. أكبر تحوّل عند النقلة %2$d.</item>
+        <item quantity="many">الأفضلية خلال المباراة، %1$d نقلة. أكبر تحوّل عند النقلة %2$d.</item>
+        <item quantity="other">الأفضلية خلال المباراة، %1$d نقلة. أكبر تحوّل عند النقلة %2$d.</item>
+    </plurals>
+    <plurals name="count_moves">
+        <item quantity="zero">%1$d نقلة</item>
+        <item quantity="one">نقلة واحدة</item>
+        <item quantity="two">نقلتان</item>
+        <item quantity="few">%1$d نقلات</item>
+        <item quantity="many">%1$d نقلة</item>
+        <item quantity="other">%1$d نقلة</item>
+    </plurals>
+    <plurals name="count_moments">
+        <item quantity="zero">%1$d لحظة</item>
+        <item quantity="one">لحظة واحدة</item>
+        <item quantity="two">لحظتان</item>
+        <item quantity="few">%1$d لحظات</item>
+        <item quantity="many">%1$d لحظة</item>
+        <item quantity="other">%1$d لحظة</item>
+    </plurals>
     <string name="eval_graph_open_moves">افتح النقلات</string>
 
     <!-- Move list -->

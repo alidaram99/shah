@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.miro.shah.core.designsystem.BadgeGlyph
 import io.miro.shah.core.designsystem.BadgeShape
 import io.miro.shah.core.designsystem.BadgeTokens
@@ -37,7 +38,25 @@ import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.label
+import kotlin.math.max
 import kotlin.math.sqrt
+
+/**
+ * Glyph text size in sp for a badge of [badgeDp] diameter: Inter Bold, `max(9sp, 0.55 * badgeDp)`,
+ * divided by [fontScale] so dp-sized badges do not overflow at 200% system font scale (BOARD.md §5).
+ */
+internal fun badgeGlyphFontSizeSp(badgeDp: Float, fontScale: Float = 1f): Float {
+    val target = max(BadgeTokens.glyphMinSize.value, badgeDp * BadgeTokens.glyphSizeOfBadge)
+    return target / fontScale.coerceAtLeast(0.5f)
+}
+
+/** Tight letter spacing (`-0.5sp` at 1x font scale) for two-character glyphs ("!!", "?!", "??"). */
+internal fun badgeGlyphLetterSpacingSp(glyphText: String, fontScale: Float = 1f): Float =
+    if (glyphText.length > 1) BadgeTokens.glyphTwoCharLetterSpacing.value / fontScale.coerceAtLeast(0.5f) else 0f
+
+/** Resolves effective badge diameter: mini badges expand to 18dp for diamond / 8-point star shapes. */
+internal fun resolveBadgeSize(quality: MoveQuality, requestedSize: Dp): Dp =
+    if (requestedSize == BadgeTokens.miniSize) BadgeTokens.miniSizeFor(quality.shape) else requestedSize
 
 /** Pre-measured glyphs for badges of one diameter (no allocation while drawing). */
 @Immutable
@@ -60,12 +79,19 @@ fun rememberBadgeGlyphs(diameterPx: Float): BadgeGlyphs {
     val book = rememberVectorPainter(ShahIcons.BookOpen)
     val eye = rememberVectorPainter(ShahIcons.EyeOffTarget)
     return remember(diameterPx, density, measurer, check, thumb, dot, book, eye) {
+        val badgeDp = with(density) { diameterPx.toDp().value }
+        val fontSize = badgeGlyphFontSizeSp(badgeDp, density.fontScale).sp
         val text = BadgeGlyph.entries.filter { it.text != null }.associateWith { g ->
-            val frac = if (g.text!!.length == 1) 0.62f else 0.50f
-            val fontSize = with(density) { (diameterPx * frac).toSp() }
+            val letterSpacing = badgeGlyphLetterSpacingSp(g.text!!, density.fontScale).sp
             measurer.measure(
                 g.text,
-                TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Bold, fontSize = fontSize, textAlign = TextAlign.Center, letterSpacing = with(density) { (-diameterPx * 0.03f).toSp() }),
+                TextStyle(
+                    fontFamily = InterFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = fontSize,
+                    textAlign = TextAlign.Center,
+                    letterSpacing = letterSpacing,
+                ),
                 // Glyphs are notation: "?!" must never reorder to "!?" in RTL.
                 layoutDirection = LayoutDirection.Ltr,
             )
@@ -153,7 +179,7 @@ fun badgeCenter(geometry: BoardGeometry, square: Int, diameterPx: Float): Offset
     return Offset(x, y)
 }
 
-/** Stand-alone badge for text and lists: 14dp mini (move strip) or 20dp full (coach line). */
+/** Stand-alone badge for text and lists: 16dp mini (18dp for star/diamond) or 20dp full (coach line). */
 @Composable
 fun MoveQualityBadge(
     quality: MoveQuality,
@@ -161,13 +187,14 @@ fun MoveQualityBadge(
     size: Dp = BadgeTokens.fullSize,
     withRing: Boolean = false,
 ) {
+    val effectiveSize = resolveBadgeSize(quality, size)
     val density = LocalDensity.current
-    val px = with(density) { size.toPx() }
+    val px = with(density) { effectiveSize.toPx() }
     val glyphs = rememberBadgeGlyphs(px)
     val ringColor = if (ShahTheme.colors.isDark) BadgeTokens.ringDark else BadgeTokens.ringLight
     val ringPx = if (withRing) with(density) { BadgeTokens.ringWidth.toPx() } else 0f
     val name = quality.label()
-    Canvas(modifier.size(size + if (withRing) 3.dp else 0.dp).semantics { contentDescription = name }) {
+    Canvas(modifier.size(effectiveSize + if (withRing) 3.dp else 0.dp).semantics { contentDescription = name }) {
         drawQualityBadge(quality, this.center, px, ringColor, ringPx, glyphs)
     }
 }

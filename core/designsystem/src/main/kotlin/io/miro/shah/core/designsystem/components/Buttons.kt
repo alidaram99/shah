@@ -91,6 +91,7 @@ fun ShahButton(
     loading: Boolean = false,
     icon: ImageVector? = null,
     fullWidth: Boolean = false,
+    contentColor: Color? = null,
 ) {
     val c = ShahTheme.colors
     val bc = c.buttonColors(variant)
@@ -107,7 +108,8 @@ fun ShahButton(
         pressed && variant == ButtonVariant.Primary -> bc.pressedFill
         else -> bc.fill
     }
-    val content = if (enabled) bc.content else c.textDisabled
+    val activeContent = contentColor ?: bc.content
+    val content = if (enabled) activeContent else c.textDisabled
     val loadingLabel = stringResource(R.string.state_loading)
     val hPad = if (variant == ButtonVariant.Ghost) ShahSpace.md else ShahSpace.xxl
 
@@ -139,7 +141,7 @@ fun ShahButton(
                 .clip(shape)
                 .drawWithContent {
                     drawRect(fill)
-                    if (pressed && variant != ButtonVariant.Primary && enabled) drawRect(bc.content.copy(alpha = ShahStateLayer.pressed))
+                    if (pressed && variant != ButtonVariant.Primary && enabled) drawRect(activeContent.copy(alpha = ShahStateLayer.pressed))
                     drawContent()
                 }
                 .then(if (bc.border != null) Modifier.border(BorderStroke(1.dp, if (enabled) bc.border else c.outline), shape) else Modifier)

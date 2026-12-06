@@ -59,7 +59,7 @@ object ShahIcons {
         }
     }
 
-    /** Brand mark: three saffron-able dots (ش) over a king-dome. Use with tint or [CrownDotsBrand]. Never mirrored. */
+    /** Brand mark: three saffron-able dots (ش) over a king-dome. Use with tint or two-layer [CrownDome] + [CrownDotsOnly]. Never mirrored. */
     val CrownDots: ImageVector by lazy {
         ImageVector.Builder("crown_dots", 24.dp, 24.dp, 24f, 24f).apply {
             path(fill = SolidColor(Color.Black)) { circle(8.6f, 6.2f, 1.6f); circle(15.4f, 6.2f, 1.6f); circle(12f, 2.9f, 1.6f) }
@@ -67,6 +67,23 @@ object ShahIcons {
                 moveTo(6f, 17f); curveTo(6f, 12.2f, 8.6f, 9.2f, 12f, 9.2f); curveTo(15.4f, 9.2f, 18f, 12.2f, 18f, 17f); close()
                 moveTo(5f, 18.5f); lineTo(19f, 18.5f); lineTo(19f, 21f); lineTo(5f, 21f); close()
             }
+        }.build()
+    }
+
+    /** King-dome silhouette layer of [CrownDots] (tinted bone `#F6F4EF` in the coach avatar). Never mirrored. */
+    val CrownDome: ImageVector by lazy {
+        ImageVector.Builder("crown_dome", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(6f, 17f); curveTo(6f, 12.2f, 8.6f, 9.2f, 12f, 9.2f); curveTo(15.4f, 9.2f, 18f, 12.2f, 18f, 17f); close()
+                moveTo(5f, 18.5f); lineTo(19f, 18.5f); lineTo(19f, 21f); lineTo(5f, 21f); close()
+            }
+        }.build()
+    }
+
+    /** Three crown dots (ش) layer of [CrownDots] (tinted saffron `accent` in the coach avatar). Never mirrored. */
+    val CrownDotsOnly: ImageVector by lazy {
+        ImageVector.Builder("crown_dots_only", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) { circle(8.6f, 6.2f, 1.6f); circle(15.4f, 6.2f, 1.6f); circle(12f, 2.9f, 1.6f) }
         }.build()
     }
 
@@ -177,6 +194,16 @@ object ShahIcons {
     val Play: ImageVector by lazy { fill("play") { moveTo(7f, 4.5f); lineTo(19.5f, 12f); lineTo(7f, 19.5f); close() } }
     val Copy: ImageVector by lazy {
         stroke("copy") { moveTo(8f, 8f); lineTo(20f, 8f); lineTo(20f, 20f); lineTo(8f, 20f); close(); moveTo(16f, 4f); lineTo(4f, 4f); lineTo(4f, 16f) }
+    }
+    /** Clipboard paste icon for secret/input fields (DESIGN-SYSTEM §8.13). Never mirrored. */
+    val Paste: ImageVector by lazy {
+        stroke("paste") {
+            moveTo(9f, 3f); lineTo(15f, 3f); lineTo(15f, 6f); lineTo(9f, 6f); close()
+            moveTo(9f, 4.5f); lineTo(6f, 4.5f); curveTo(5.2f, 4.5f, 4.5f, 5.2f, 4.5f, 6f)
+            lineTo(4.5f, 19.5f); curveTo(4.5f, 20.3f, 5.2f, 21f, 6f, 21f)
+            lineTo(18f, 21f); curveTo(18.8f, 21f, 19.5f, 20.3f, 19.5f, 19.5f)
+            lineTo(19.5f, 6f); curveTo(19.5f, 5.2f, 18.8f, 4.5f, 18f, 4.5f); lineTo(15f, 4.5f)
+        }
     }
     val Settings: ImageVector by lazy {
         stroke("settings") {
