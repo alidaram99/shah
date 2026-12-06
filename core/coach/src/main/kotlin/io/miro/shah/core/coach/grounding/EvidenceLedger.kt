@@ -55,7 +55,10 @@ class EvidenceLedger(state: LedgerState = LedgerState()) {
 
     /** All positions of a game or line (no backing: these are moves that were played, not recommendations). */
     @Synchronized
-    fun addPositions(start: Position, uci: List<String>) = Notation.walk(start, uci).forEach { addPosition(it.fen) }
+    fun addPositions(start: Position, uci: List<String>) {
+        addPosition(start.fen)
+        Notation.walk(start, uci).forEach { addPosition(it.fen) }
+    }
 
     @Synchronized
     fun addScore(score: Score?) {

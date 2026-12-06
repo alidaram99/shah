@@ -151,11 +151,13 @@ class GroundingGuard(private val language: CoachLanguage) {
         )
 
         fun normaliseDigits(s: String): String {
-            if (s.none { it in '٠'..'٩' || it in '۰'..'۹' }) return s
+            if (s.none { it in '٠'..'٬' || it in '۰'..'۹' }) return s
             return buildString(s.length) {
                 for (c in s) append(when (c) {
                     in '٠'..'٩' -> '0' + (c - '٠')
                     in '۰'..'۹' -> '0' + (c - '۰')
+                    '٫' -> '.' // Arabic decimal separator
+                    '٬' -> ',' // Arabic thousands separator
                     else -> c
                 })
             }
