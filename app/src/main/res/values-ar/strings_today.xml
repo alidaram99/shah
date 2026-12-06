@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- اليوم + مدرّب اللحظات (feature.today). عربية فصحى بسيطة (DESIGN-SYSTEM §9). -->
+<resources>
+    <string name="today_title">اليوم</string>
+    <string name="today_greeting_morning">صباح الخير</string>
+    <string name="today_greeting_afternoon">طاب يومك</string>
+    <string name="today_greeting_evening">مساء الخير</string>
+    <string name="today_greeting_named">%1$s يا %2$s</string>
+    <plurals name="today_streak">
+        <item quantity="zero">%s يوم متتالٍ</item>
+        <item quantity="one">يوم واحد متتالٍ</item>
+        <item quantity="two">يومان متتاليان</item>
+        <item quantity="few">%s أيام متتالية</item>
+        <item quantity="many">%s يوماً متتالياً</item>
+        <item quantity="other">%s يوم متتالٍ</item>
+    </plurals>
+    <string name="today_streak_start">عشر دقائق اليوم تبدأ سلسلتك.</string>
+    <string name="today_streak_keep">عشر دقائق اليوم تحافظ على سلسلتك.</string>
+    <string name="today_session_intro">حوالي 10 دقائق: 3 لحظات من مبارياتك، ثم بعض الألغاز.</string>
+    <string name="today_session_intro_puzzles">حوالي 10 دقائق من الألغاز المختارة لك.</string>
+    <string name="today_progress">أنجزت %1$s من %2$s</string>
+    <string name="today_progress_a11y">جلسة اليوم: أنجزت %1$s من %2$s خطوات</string>
+
+    <string name="today_moment_eyebrow">لحظتك · %1$s من %2$s</string>
+    <string name="today_vs">ضد %1$s</string>
+    <string name="today_vs_rating">ضد %1$s (%2$s)</string>
+    <string name="today_vs_unknown">مباراتك</string>
+    <string name="today_move_n">النقلة %1$s</string>
+    <string name="today_try_it">جرّب</string>
+    <string name="today_continue">تابع</string>
+
+    <string name="today_hook_lost_piece">خسرت %1$s هنا. هل تجد النقلة الآمنة؟</string>
+    <string name="today_hook_missed_tactic">كانت هنا %1$s. هل تجدها؟</string>
+    <string name="today_hook_missed_threat">كان لخصمك تهديد هنا. هل توقفه؟</string>
+    <string name="today_hook_missed_win">كانت لديك نقلة رابحة هنا. هل تجدها؟</string>
+    <string name="today_hook_generic">كلّفتك هذه النقلة. هل تجد نقلة أفضل؟</string>
+    <string name="today_piece_a_pawn">بيدقاً</string>
+    <string name="today_piece_a_knight">حصاناً</string>
+    <string name="today_piece_a_bishop">فيلاً</string>
+    <string name="today_piece_a_rook">قلعة</string>
+    <string name="today_piece_a_queen">وزيرك</string>
+    <string name="today_piece_a_king">المباراة</string>
+    <string name="today_motif_fork">شوكة</string>
+    <string name="today_motif_pin">ضربة تثبيت</string>
+    <string name="today_motif_skewer">ضربة سيخ</string>
+    <string name="today_motif_discovered">ضربة هجوم مكشوف</string>
+    <string name="today_motif_back_rank">كش مات على الصف الأخير</string>
+    <string name="today_motif_mate1">كش مات بنقلة واحدة</string>
+    <string name="today_motif_mate2">كش مات بنقلتين</string>
+    <string name="today_motif_trapped">قطعة محاصرة</string>
+    <string name="today_motif_hanging">قطعة مجانية</string>
+    <string name="today_motif_material">طريقة لكسب قطعة</string>
+
+    <string name="today_then">بعد ذلك</string>
+    <string name="today_puzzles_card">ألغاز: %1$s</string>
+    <string name="today_puzzles_card_body">%1$s من %2$s · حول %3$s</string>
+    <string name="today_puzzles_done_body">انتهت · %1$s ألغاز</string>
+    <string name="today_moments_list">لحظات اليوم</string>
+    <string name="today_status_found">وجدتها</string>
+    <string name="today_status_revisit">تعود لاحقاً</string>
+    <string name="today_status_todo">لم تبدأ</string>
+    <string name="today_open_game">افتح المباراة</string>
+    <string name="today_practice_game">مباراة تدريب ضد المحرّك</string>
+
+    <string name="today_done_title">أنهيت تدريب اليوم!</string>
+    <plurals name="today_done_found">
+        <item quantity="zero">وجدت %1$s من %2$s لحظات. نراك غداً.</item>
+        <item quantity="one">وجدت %1$s من %2$s لحظات. نراك غداً.</item>
+        <item quantity="two">وجدت %1$s من %2$s لحظات. نراك غداً.</item>
+        <item quantity="few">وجدت %1$s من %2$s لحظات. نراك غداً.</item>
+        <item quantity="many">وجدت %1$s من %2$s لحظات. نراك غداً.</item>
+        <item quantity="other">وجدت %1$s من %2$s لحظات. نراك غداً.</item>
+    </plurals>
+    <string name="today_done_puzzles_only">أنهيت ألغاز اليوم. نراك غداً.</string>
+    <string name="today_done_more">لغز آخر</string>
+    <string name="today_moments_done_title">انتهت اللحظات</string>
+    <string name="today_moments_done_body">وجدت %1$s من %2$s. والآن بعض الألغاز على أضعف فكرة عندك.</string>
+    <string name="today_start_puzzles">ابدأ الألغاز</string>
+
+    <string name="today_empty_title">لحظاتك تأتي من مبارياتك</string>
+    <string name="today_empty_body">استورد سجلّك من chesskey أو اربط Chess.com. شاه يحوّل أخطاءك أنت إلى تدريب.</string>
+    <string name="today_empty_action">استورد سجلّي</string>
+    <string name="today_empty_puzzles">جرّب بعض الألغاز في الأثناء</string>
+    <string name="today_preparing">نجهّز لحظات اليوم من مبارياتك… (%1$s من %2$s مباريات)</string>
+    <string name="today_preparing_body">يمكنك البدء بالألغاز ريثما أنتهي.</string>
+    <string name="today_no_moments_title">لم نجد لحظات جديدة في آخر مبارياتك</string>
+    <string name="today_no_moments_body">جميل. ألغاز على أضعف فكرة عندك جاهزة.</string>
+    <string name="today_review_latest">راجع آخر مباراة</string>
+    <string name="today_error_title">تعذّر تجهيز لحظات اليوم</string>
+    <string name="today_error_body">مبارياتك محفوظة. حاول مرة أخرى.</string>
+    <string name="today_loading">نجهّز تدريب اليوم…</string>
+
+    <string name="today_moment_title">اللحظة %1$s من %2$s</string>
+    <string name="today_moment_title_single">لحظتك</string>
+    <string name="today_caption">%1$s · %2$s · النقلة %3$s</string>
+    <string name="today_white_to_move">دور الأبيض.</string>
+    <string name="today_black_to_move">دور الأسود.</string>
+    <string name="today_prompt_played">في المباراة لعبت %1$s. ابحث عن نقلة أفضل.</string>
+    <string name="today_prompt_generic">ابحث عن أفضل نقلة.</string>
+    <string name="today_checking">أتحقّق…</string>
+    <string name="today_wrong_reply">ليست هذه. بعد %1$s يلعب خصمك %2$s.</string>
+    <string name="today_wrong_same">هذه نقلة المباراة نفسها. بعد %1$s يلعب خصمك %2$s.</string>
+    <string name="today_wrong_no_reply">ليست هذه: %1$s تعطي خصمك الأفضلية.</string>
+    <string name="today_wrong_again">خذ وقتك. انظر إلى ما يهاجمه خصمك.</string>
+    <string name="today_show_why">أرني لماذا</string>
+    <string name="today_back_to_position">رجوع إلى الموقف</string>
+    <string name="today_correct_best">تماماً! %1$s هي النقلة.</string>
+    <string name="today_correct_good">نقلة جيدة أيضاً! النقلة المفضّلة للمحرّك كانت %1$s.</string>
+    <string name="today_revealed">النقلة كانت %1$s. ستعود هذه اللحظة في يوم آخر.</string>
+    <string name="today_engine_error">تعذّر التحقق من نقلتك.</string>
+    <string name="today_why_title">ماذا حدث في المباراة</string>
+    <string name="today_hint">تلميح</string>
+    <string name="today_hint_more">تلميح آخر</string>
+    <string name="today_hint_piece">حرّك هذه القطعة.</string>
+    <string name="today_hint_move">هذه هي النقلة. العبها على الرقعة.</string>
+    <string name="today_show_answer">أرني الحل</string>
+    <string name="today_next_moment">اللحظة التالية</string>
+    <string name="today_finish">إنهاء</string>
+    <string name="today_skip">تخطَّ الآن</string>
+    <string name="today_ask_coach">اسأل المدرّب</string>
+    <string name="today_explain_more">اشرح أكثر</string>
+    <string name="today_explain_needs_key">أضف مفتاح AI لشرح أعمق</string>
+    <string name="today_missing_title">هذه اللحظة لم تعد متاحة</string>
+    <string name="today_missing_body">حُلّلت مباراتها من جديد. سيختار اليوم لحظة أخرى.</string>
+    <string name="today_close">إغلاق</string>
+    <string name="today_flip">اقلب الرقعة</string>
+
+    <string name="today_summary_well_done">أحسنت!</string>
+    <string name="today_summary_good_start">بداية جيدة</string>
+    <string name="today_summary_found_n">%1$s من %2$s</string>
+    <string name="today_summary_item">ضد %1$s · النقلة %2$s</string>
+    <string name="today_summary_item_unknown">مباراتك · النقلة %1$s</string>
+    <string name="today_puzzle_same_idea">ألغاز على نفس الفكرة</string>
+    <string name="today_back_to_today">رجوع لليوم</string>
+    <string name="today_time_rapid">سريع</string>
+    <string name="today_time_blitz">خاطف</string>
+    <string name="today_time_bullet">رصاصة</string>
+    <string name="today_time_daily">يومي</string>
+    <string name="today_time_other">مباراة</string>
+    <string name="today_refutation_next">النقلة التالية</string>
+    <string name="today_enter_move">أدخل نقلة</string>
+</resources>

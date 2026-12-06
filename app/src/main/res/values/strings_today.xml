@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today + Moment trainer (feature.today). EN. Arabic in values-ar/strings_today.xml. -->
+<resources>
+    <string name="today_title">Today</string>
+    <string name="today_greeting_morning">Good morning</string>
+    <string name="today_greeting_afternoon">Good afternoon</string>
+    <string name="today_greeting_evening">Good evening</string>
+    <!-- "Good morning, Ali" -->
+    <string name="today_greeting_named">%1$s, %2$s</string>
+    <plurals name="today_streak">
+        <item quantity="one">%s day in a row</item>
+        <item quantity="other">%s days in a row</item>
+    </plurals>
+    <string name="today_streak_start">Ten minutes today starts your streak.</string>
+    <string name="today_streak_keep">Ten minutes today keeps it going.</string>
+    <string name="today_session_intro">About 10 minutes: 3 moments from your games, then a few puzzles.</string>
+    <string name="today_session_intro_puzzles">About 10 minutes of puzzles picked for you.</string>
+    <!-- Session progress, e.g. "3 of 8 done" -->
+    <string name="today_progress">%1$s of %2$s done</string>
+    <string name="today_progress_a11y">Today\'s session: %1$s of %2$s steps done</string>
+
+    <string name="today_moment_eyebrow">Your moment · %1$s of %2$s</string>
+    <string name="today_vs">vs %1$s</string>
+    <string name="today_vs_rating">vs %1$s (%2$s)</string>
+    <string name="today_vs_unknown">Your game</string>
+    <string name="today_move_n">Move %1$s</string>
+    <string name="today_try_it">Try it</string>
+    <string name="today_continue">Continue</string>
+
+    <string name="today_hook_lost_piece">You lost %1$s here. Can you find the safe move?</string>
+    <string name="today_hook_missed_tactic">There was %1$s here. Can you find it?</string>
+    <string name="today_hook_missed_threat">Your opponent had a threat here. Can you stop it?</string>
+    <string name="today_hook_missed_win">You had a winning move here. Can you find it?</string>
+    <string name="today_hook_generic">This move cost you. Can you find a better one?</string>
+    <string name="today_piece_a_pawn">a pawn</string>
+    <string name="today_piece_a_knight">a knight</string>
+    <string name="today_piece_a_bishop">a bishop</string>
+    <string name="today_piece_a_rook">a rook</string>
+    <string name="today_piece_a_queen">your queen</string>
+    <string name="today_piece_a_king">the game</string>
+    <string name="today_motif_fork">a fork</string>
+    <string name="today_motif_pin">a pin</string>
+    <string name="today_motif_skewer">a skewer</string>
+    <string name="today_motif_discovered">a discovered attack</string>
+    <string name="today_motif_back_rank">a back-rank mate</string>
+    <string name="today_motif_mate1">a mate in one</string>
+    <string name="today_motif_mate2">a mate in two</string>
+    <string name="today_motif_trapped">a trapped piece</string>
+    <string name="today_motif_hanging">a free piece</string>
+    <string name="today_motif_material">a way to win material</string>
+
+    <string name="today_then">Then</string>
+    <string name="today_puzzles_card">Puzzles: %1$s</string>
+    <string name="today_puzzles_card_body">%1$s of %2$s · around %3$s</string>
+    <string name="today_puzzles_done_body">Done · %1$s puzzles</string>
+    <string name="today_moments_list">Today\'s moments</string>
+    <string name="today_status_found">Found</string>
+    <string name="today_status_revisit">Comes back later</string>
+    <string name="today_status_todo">To do</string>
+    <string name="today_open_game">Open the game</string>
+    <string name="today_practice_game">Practice game vs engine</string>
+
+    <string name="today_done_title">Done for today!</string>
+    <plurals name="today_done_found">
+        <item quantity="one">You found %1$s of %2$s moments. See you tomorrow.</item>
+        <item quantity="other">You found %1$s of %2$s moments. See you tomorrow.</item>
+    </plurals>
+    <string name="today_done_puzzles_only">Your puzzles are done. See you tomorrow.</string>
+    <string name="today_done_more">One more puzzle</string>
+    <string name="today_moments_done_title">Moments done</string>
+    <string name="today_moments_done_body">You found %1$s of %2$s. Now a few puzzles on your weakest idea.</string>
+    <string name="today_start_puzzles">Start puzzles</string>
+
+    <string name="today_empty_title">Your moments come from your games</string>
+    <string name="today_empty_body">Import your history from chesskey or link Chess.com. Shah turns your own mistakes into training.</string>
+    <string name="today_empty_action">Import my history</string>
+    <string name="today_empty_puzzles">Try some puzzles meanwhile</string>
+    <string name="today_preparing">Preparing today\'s moments from your games… (%1$s of %2$s games)</string>
+    <string name="today_preparing_body">You can start with puzzles while I look.</string>
+    <string name="today_no_moments_title">No new moments in your recent games</string>
+    <string name="today_no_moments_body">Nice. Puzzles on your weakest idea are ready.</string>
+    <string name="today_review_latest">Review your latest game</string>
+    <string name="today_error_title">Couldn\'t prepare today\'s moments</string>
+    <string name="today_error_body">Your games are safe. Try again.</string>
+    <string name="today_loading">Getting today ready…</string>
+
+    <!-- T1 Moment trainer -->
+    <string name="today_moment_title">Moment %1$s of %2$s</string>
+    <string name="today_moment_title_single">Your moment</string>
+    <string name="today_caption">%1$s · %2$s · move %3$s</string>
+    <string name="today_white_to_move">White to move.</string>
+    <string name="today_black_to_move">Black to move.</string>
+    <string name="today_prompt_played">In the game you played %1$s. Find a better move.</string>
+    <string name="today_prompt_generic">Find the best move.</string>
+    <string name="today_checking">Checking…</string>
+    <string name="today_wrong_reply">Not this one. After %1$s, your opponent plays %2$s.</string>
+    <string name="today_wrong_same">That\'s the move from your game. After %1$s, your opponent plays %2$s.</string>
+    <string name="today_wrong_no_reply">Not this one: %1$s gives your opponent the better game.</string>
+    <string name="today_wrong_again">Take your time. Look at what your opponent is attacking.</string>
+    <string name="today_show_why">Show me why</string>
+    <string name="today_back_to_position">Back to the position</string>
+    <string name="today_correct_best">Exactly! %1$s is the move.</string>
+    <string name="today_correct_good">Good move too! The engine\'s favourite was %1$s.</string>
+    <string name="today_revealed">The move was %1$s. This one will come back another day.</string>
+    <string name="today_engine_error">Couldn\'t check your move.</string>
+    <string name="today_why_title">What happened in the game</string>
+    <string name="today_hint">Hint</string>
+    <string name="today_hint_more">Another hint</string>
+    <string name="today_hint_piece">Move this piece.</string>
+    <string name="today_hint_move">This is the move. Play it on the board.</string>
+    <string name="today_show_answer">Show answer</string>
+    <string name="today_next_moment">Next moment</string>
+    <string name="today_finish">Finish</string>
+    <string name="today_skip">Skip for now</string>
+    <string name="today_ask_coach">Ask the coach</string>
+    <string name="today_explain_more">Explain more</string>
+    <string name="today_explain_needs_key">Add an AI key for deeper explanations</string>
+    <string name="today_missing_title">This moment is no longer available</string>
+    <string name="today_missing_body">Its game was analysed again. Today will pick another one.</string>
+    <string name="today_close">Close</string>
+    <string name="today_flip">Flip board</string>
+
+    <!-- T2 Moments done -->
+    <string name="today_summary_well_done">Well done!</string>
+    <string name="today_summary_good_start">Good start</string>
+    <string name="today_summary_found_n">%1$s of %2$s</string>
+    <string name="today_summary_item">vs %1$s · move %2$s</string>
+    <string name="today_summary_item_unknown">Your game · move %1$s</string>
+    <string name="today_puzzle_same_idea">Puzzles: same idea</string>
+    <string name="today_back_to_today">Back to Today</string>
+    <string name="today_time_rapid">Rapid</string>
+    <string name="today_time_blitz">Blitz</string>
+    <string name="today_time_bullet">Bullet</string>
+    <string name="today_time_daily">Daily</string>
+    <string name="today_time_other">Game</string>
+    <string name="today_refutation_next">Next move</string>
+    <string name="today_enter_move">Enter move</string>
+</resources>
