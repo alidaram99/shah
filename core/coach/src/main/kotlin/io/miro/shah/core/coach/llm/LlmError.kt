@@ -1,6 +1,8 @@
 package io.miro.shah.core.coach.llm
 
 import io.miro.shah.core.coach.config.CoachLanguage
+import io.miro.shah.core.coach.config.Provider
+import io.miro.shah.core.coach.trust.LimitKind
 
 /**
  * Error classes the UI can act on (SCREENS C1 error bubbles and S2 "Test connection" rows). [detail] is the
@@ -24,6 +26,10 @@ sealed class LlmError(val status: Int?, val detail: String?) {
     class Truncated(detail: String?) : LlmError(null, detail)
     class BadRequest(status: Int?, detail: String?) : LlmError(status, detail)
     class Unknown(status: Int?, detail: String?) : LlmError(status, detail)
+    /** A local spending/question limit stopped the call before anything was sent ([cap] in questions or USD). */
+    class LimitReached(val limit: LimitKind, val cap: Double) : LlmError(null, "local limit ${limit.name}")
+    /** The user has not allowed sending anything to this provider yet; nothing was sent. */
+    class ConsentNeeded(val provider: Provider) : LlmError(null, "no consent for ${provider.name}")
 
     val kind: String get() = this::class.simpleName.orEmpty()
 
@@ -52,7 +58,34 @@ object LlmErrorText {
         is LlmError.Truncated -> "انقطعت الإجابة قبل أن تكتمل. جرّب «طول الإجابة: طويلة»." to
             "The answer was cut off. Try Answer length: Long."
         is LlmError.BadRequest, is LlmError.Unknown -> "حدث خطأ غير متوقع." to "Something unexpected happened."
+        is LlmError.LimitReached -> limitText(error)
+        is LlmError.ConsentNeeded -> consentText(error.provider)
     })
+
+    /** Wraps Latin text (numbers, prices, names) so it reads correctly inside Arabic (U+2066 … U+2069). */
+    fun ltr(s: String) = "⁦$s⁩"
+
+    private fun usd(v: Double) = "$" + String.format(java.util.Locale.ROOT, "%.2f", v)
+
+    private fun limitText(e: LlmError.LimitReached): Pair<String, String> = when (e.limit) {
+        LimitKind.PAUSED -> "إنفاق AI متوقف مؤقتاً من الإعدادات. المدرّب الأساسي ما زال يساعدك." to
+            "AI spending is paused in Settings. The basic coach can still help."
+        LimitKind.DAILY_QUESTIONS -> {
+            val n = e.cap.toInt().toString()
+            "وصلت إلى حدّ أسئلة AI لليوم (${ltr(n)}). يتجدّد الحد غداً، ويمكنك تغييره من الإعدادات. المدرّب الأساسي ما زال يساعدك." to
+                "You've reached today's limit of $n AI questions. It resets tomorrow, or change it in Settings. The basic coach can still help."
+        }
+        LimitKind.DAILY_COST -> "وصلت إلى حدّ إنفاق AI لليوم (نحو ${ltr(usd(e.cap))}). يتجدّد غداً، ويمكنك تغييره من الإعدادات." to
+            "You've reached today's AI spending limit (about ${usd(e.cap)}). It resets tomorrow, or change it in Settings."
+        LimitKind.MONTHLY_COST -> "وصلت إلى حدّ إنفاق AI لهذا الشهر (نحو ${ltr(usd(e.cap))}). يمكنك تغييره من الإعدادات." to
+            "You've reached this month's AI spending limit (about ${usd(e.cap)}). You can change it in Settings."
+    }
+
+    private fun consentText(p: Provider): Pair<String, String> {
+        val name = if (p == Provider.OPENAI) "OpenAI" else "Anthropic"
+        return "لم يُرسَل شيء. قبل أن تصل أسئلتك إلى ${ltr(name)} اختر ما يمكن مشاركته من الإعدادات › مدرّب AI › الخصوصية." to
+            "Nothing was sent. Before your questions go to $name, choose what may be shared in Settings › AI coach › Privacy."
+    }
 
     /** The S2 "Test connection" result row. */
     fun test(error: LlmError, lang: CoachLanguage): String = pick(lang, when (error) {
@@ -61,6 +94,7 @@ object LlmErrorText {
             "هذا النموذج غير متاح لحسابك. اختر نموذجاً آخر." to "This model isn't available on your account. Pick another."
         is LlmError.Quota, is LlmError.RateLimited -> "وصلت للحد أو المزوّد مشغول. حاول لاحقاً." to "Limit reached or provider busy. Try later."
         is LlmError.NoNetwork -> "لا يوجد اتصال بالإنترنت." to "No internet connection."
+        is LlmError.LimitReached -> limitText(error)
         else -> "حدث خطأ غير متوقع." to "Something unexpected happened."
     })
 

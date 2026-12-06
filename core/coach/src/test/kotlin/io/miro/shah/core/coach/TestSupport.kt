@@ -147,3 +147,9 @@ class FakeEngine(private val answers: Map<String, (Position) -> EngineEval> = em
         return EngineEval(pos.fen, listOf(PvLine(1, Score.Cp(30), listOf(m), 18)))
     }
 }
+
+/**
+ * The mock server as a loopback URL. `server.url("/")` uses the reverse-DNS host name (on some machines not
+ * "localhost"), which the custom-endpoint rule (https only, except this phone) would rightly reject.
+ */
+fun localUrl(server: okhttp3.mockwebserver.MockWebServer): String = "http://127.0.0.1:${server.port}/"

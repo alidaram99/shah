@@ -51,6 +51,8 @@ data class LlmRequest(
     val allowTools: Boolean = true,
     /** Overrides [CoachSettings.maxOutputTokens] (used by the connection test). */
     val maxOutputTokens: Int? = null,
+    /** The S2 "Test connection" ping: carries no user data, so it needs no sharing consent (still metered). */
+    val connectionTest: Boolean = false,
 )
 
 enum class StopReason { END_TURN, TOOL_USE, MAX_TOKENS, REFUSAL, OTHER }

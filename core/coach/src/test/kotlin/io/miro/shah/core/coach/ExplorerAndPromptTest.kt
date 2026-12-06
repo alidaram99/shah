@@ -74,7 +74,9 @@ class ExplorerAndPromptTest {
         assertTrue(iraqi.contains("Name: Ali"))
         assertTrue(iraqi.contains("leaving pieces unprotected (6 games)"))
         assertTrue(iraqi.contains("Average accuracy: 71%"))
-        val std = CoachPrompts.system(CoachSettings(language = CoachLanguage.AR), null)
+        assertTrue(CoachPrompts.system(CoachSettings(language = CoachLanguage.AR), null).contains("not shared by the student"))
+        val std = CoachPrompts.system(CoachSettings(language = CoachLanguage.AR,
+            sharing = io.miro.shah.core.coach.trust.DataSharing(profile = true)), null)
         assertTrue(std.contains("Modern Standard Arabic"))
         assertFalse(std.contains("Iraqi"))
         assertTrue(std.contains("not available yet"))

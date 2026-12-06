@@ -37,6 +37,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
+import io.miro.shah.core.coach.trust.DataSharing
+import io.miro.shah.core.coach.trust.Minimizer
+import io.miro.shah.core.coach.trust.SharingCategory
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
@@ -54,8 +57,17 @@ class CoachToolbox(
     private val language: CoachLanguage = CoachLanguage.EN,
     private val templates: TemplateCoach = TemplateCoach(language),
     val facts: ChessFacts = ChessFacts(ports.engine),
+    /** M20: tools whose data the user has not allowed are not offered (null = all, for tests and the template coach). */
+    private val sharing: DataSharing? = null,
 ) {
-    val specs: List<ToolSpec> = listOf(
+    private fun allowed(tool: String): Boolean {
+        val category = SharingCategory.forTool(tool) ?: return true
+        return sharing?.allows(category) ?: true
+    }
+
+    val specs: List<ToolSpec> get() = allSpecs.filter { allowed(it.name) }
+
+    private val allSpecs: List<ToolSpec> = listOf(
         spec("analyse_position", "Ask the chess engine about a position (FEN). Returns the best lines in SAN with engine evaluations, " +
             "a plain verdict, and pieces that can be won right now. Use this before saying who is better or what the best move is.",
             props = mapOf("fen" to str("Position in FEN"), "lines" to int("Number of best lines, 1-3 (default 3)")), required = listOf("fen")),
@@ -99,19 +111,26 @@ class CoachToolbox(
     }
 
     /** Runs one tool call. Never throws (except cancellation): failures become an error result the model can read. */
-    suspend fun execute(call: ToolCall, ledger: EvidenceLedger): ToolResult = try {
-        val out = when (call.name) {
-            "analyse_position" -> analysePosition(call.input.reqString("fen"), call.input.optInt("lines", 3, 1..3), ledger)
-            "explain_move" -> explainMove(call.input.reqString("fen"), call.input.reqString("move"), ledger)
-            "get_game" -> getGame(call.input.reqString("game_id"), ledger)
-            "list_recent_games" -> listRecent(call.input.optInt("limit", 10, 1..20), ledger)
-            "get_key_moments" -> keyMoments(call.input.reqString("game_id"), ledger)
+    suspend fun execute(call: ToolCall, ledger: EvidenceLedger, minimizer: Minimizer? = null): ToolResult = try {
+        if (!allowed(call.name)) throw ToolInputException("the student has not allowed sharing this data with the AI; " +
+            "answer without it and mention they can allow it in Settings")
+        val input = minimizer?.let { m ->
+            val id = (call.input["game_id"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            if (id != null) JsonObject(call.input + ("game_id" to JsonPrimitive(m.realGameId(id)))) else call.input
+        } ?: call.input
+        val raw = when (call.name) {
+            "analyse_position" -> analysePosition(input.reqString("fen"), input.optInt("lines", 3, 1..3), ledger)
+            "explain_move" -> explainMove(input.reqString("fen"), input.reqString("move"), ledger)
+            "get_game" -> getGame(input.reqString("game_id"), ledger)
+            "list_recent_games" -> listRecent(input.optInt("limit", 10, 1..20), ledger)
+            "get_key_moments" -> keyMoments(input.reqString("game_id"), ledger)
             "get_profile" -> profile(ledger)
-            "opening_stats" -> openingStats(call.input.reqString("fen"), call.input.optIntOrNull("rating", 400..3500), ledger)
-            "find_puzzles" -> findPuzzles(call.input.reqString("theme"), call.input.optIntOrNull("rating", 400..3500),
-                call.input.optInt("count", 3, 1..5), ledger)
+            "opening_stats" -> openingStats(input.reqString("fen"), input.optIntOrNull("rating", 400..3500), ledger)
+            "find_puzzles" -> findPuzzles(input.reqString("theme"), input.optIntOrNull("rating", 400..3500),
+                input.optInt("count", 3, 1..5), ledger)
             else -> throw ToolInputException("unknown tool '${call.name}'")
         }
+        val out = minimizer?.json(raw) ?: raw
         ToolResult(call.id, call.name, out.toString())
     } catch (e: CancellationException) {
         throw e
