@@ -54,10 +54,13 @@ internal enum class SettingsPage(val route: String, val title: Int) {
     PRIVACY("settings/privacy", R.string.privacy_title),
     SOURCES("settings/sources", R.string.sources_title),
     BACKGROUND("settings/background", R.string.bg_title),
+    /** v0.2: daily study reminder (N2) and learning backup (B1). */
+    REMINDER("settings/reminder", R.string.mem_rem_title),
+    BACKUP("settings/backup", R.string.mem_bk_title),
 }
 
 @Composable
-internal fun SettingsScreen(page: SettingsPage, c: AppContainer, back: () -> Unit, open: (SettingsPage) -> Unit) {
+internal fun SettingsScreen(page: SettingsPage, c: AppContainer, back: () -> Unit, openMemory: () -> Unit = {}, open: (SettingsPage) -> Unit) {
     if (page == SettingsPage.IMPORT || page == SettingsPage.LINK) {
         val mode = if (page == SettingsPage.IMPORT) OnboardingMode.IMPORT else OnboardingMode.LINK_ACCOUNT
         OnboardingHost(viewModel { OnboardingViewModel(c, mode) }, back)
@@ -67,7 +70,7 @@ internal fun SettingsScreen(page: SettingsPage, c: AppContainer, back: () -> Uni
     val context = LocalContext.current
     ShellPage(page.title, back) {
         when (page) {
-            SettingsPage.MAIN -> listOf(SettingsPage.LANGUAGE, SettingsPage.APPEARANCE, SettingsPage.BOARD,
+            SettingsPage.MAIN -> listOf(SettingsPage.LANGUAGE, SettingsPage.APPEARANCE, SettingsPage.REMINDER, SettingsPage.BOARD,
                 SettingsPage.AI, SettingsPage.SOURCES, SettingsPage.DATA, SettingsPage.BACKGROUND, SettingsPage.PRIVACY,
                 SettingsPage.ABOUT).forEach { ShellLink(it.title) { open(it) } }
             SettingsPage.LANGUAGE -> Choices(
@@ -102,6 +105,8 @@ internal fun SettingsScreen(page: SettingsPage, c: AppContainer, back: () -> Uni
             SettingsPage.ABOUT -> AboutPage(c, open)
             SettingsPage.LICENCES -> LicencesPage()
             SettingsPage.UPDATES -> UpdateStatus(c.updater)
+            SettingsPage.REMINDER -> StudyReminderPage(c)
+            SettingsPage.BACKUP -> LearningBackupPage(c, openUpdates = { open(SettingsPage.UPDATES) }, openMemory = openMemory)
             SettingsPage.LINK, SettingsPage.IMPORT -> Unit
         }
     }

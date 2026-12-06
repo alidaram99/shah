@@ -138,6 +138,7 @@ class AppContainer(context: Context) {
     /** Called once from [ShahApplication.onCreate]: re-applies stored choices that live outside our prefs. */
     internal fun onAppStart() {
         updater.onAppStart()
+        io.miro.shah.settings.ReminderScheduler.onAppStart(app as android.app.Application) // v0.2: keep the daily study-reminder alarm armed
         if (settings.current.onboardingDone && coachSettings.current.autoReport) runCatching { autoReports.start() }
         if (settings.current.onboardingDone && settings.current.backgroundAnalysis) {
             appScope.launch { runCatching { applyBackgroundAnalysis(true) } }

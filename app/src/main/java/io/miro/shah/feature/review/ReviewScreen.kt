@@ -114,6 +114,8 @@ fun ReviewScreen(
     onBack: (() -> Unit)? = null,
     /** Settings › Board › Show evaluation number (P1-4: the bar widens to 36dp and prints the number). */
     showEvalNumber: Boolean = false,
+    /** v0.2 D1 "Did it repeat?" card under the coach summary; null = not shown (tests, previews). */
+    repeatCard: RepeatCardViewModel? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val arabic = LocalConfiguration.current.locales[0]?.language == "ar"
@@ -148,7 +150,7 @@ fun ReviewScreen(
                 AnalysisBanner(state.analysis, load.game.labelSource, onAnalyse = viewModel::analyseNow)
                 val ask: () -> Unit = { viewModel.coachRequest(arabic)?.let { (fen, ctx) -> onAskCoach(fen, ctx) } }
                 when (state.tab) {
-                    ReviewTab.SUMMARY -> SummaryTab(state, load.game, viewModel, onTrainMoment, ask)
+                    ReviewTab.SUMMARY -> SummaryTab(state, load.game, viewModel, onTrainMoment, ask, repeatCard)
                     ReviewTab.MOVES -> MovesTab(state, load.game, viewModel, ask, showEvalNumber)
                 }
             }
@@ -244,6 +246,7 @@ private fun ColumnScope.SummaryTab(
     vm: ReviewViewModel,
     onTrainMoment: (Long) -> Unit,
     ask: () -> Unit,
+    repeatCard: RepeatCardViewModel? = null,
 ) {
     val me = game.header.mySide ?: Side.WHITE
     val running = state.analysis is AnalysisUi.Running || state.analysis is AnalysisUi.Queued
@@ -253,6 +256,7 @@ private fun ColumnScope.SummaryTab(
     ) {
         Spacer(Modifier.height(ShahSpace.xs))
         SummaryCoachCard(state, game, me, running, ask, vm::showSan)
+        repeatCard?.let { RepeatCardSection(it, game, running, onOpenAt = vm::openAt) }
         AccuracyRow(game, me, running)
         if (game.hasEvals()) {
             val moments = game.moments.mapNotNull { m -> m.label?.let { m.ply to GameLabels.quality(it) } }.toMap()
