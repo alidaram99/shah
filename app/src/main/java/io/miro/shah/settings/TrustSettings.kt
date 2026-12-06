@@ -213,7 +213,7 @@ internal fun UsagePage(c: AppContainer) {
     val month = remember(tick) { c.usageLedger.monthTotals() }
 
     Note(stringResource(R.string.trust_usage_intro))
-    UsageCard(stringResource(R.string.trust_today), today, limits.dailyQuestions, limits.dailyMicros)
+    UsageCard(stringResource(R.string.trust_today), today, limits.dailyQuestions.takeIf { limits.questionsCapped }, limits.dailyMicros)
     UsageCard(stringResource(R.string.trust_month), month, null, limits.monthlyMicros)
     if (month.byModel.isNotEmpty()) {
         SectionTitle(stringResource(R.string.trust_by_model))
@@ -230,18 +230,19 @@ internal fun UsagePage(c: AppContainer) {
 
     SectionTitle(stringResource(R.string.trust_limits_title))
     Note(stringResource(R.string.trust_limits_sub))
+    val noLimit = stringResource(R.string.trust_no_limit)
     SwitchRow(stringResource(R.string.trust_pause), limits.paused, { on -> c.coachSettings.update { it.copy(limits = it.limits.copy(paused = on)) } },
         summary = stringResource(R.string.trust_pause_sub))
     Choices(R.string.trust_limit_questions, limits.dailyQuestions,
-        optionsWith(SpendingLimits.QUESTION_CHOICES, limits.dailyQuestions) { it.toString() }) { v ->
+        optionsWith(SpendingLimits.QUESTION_CHOICES, limits.dailyQuestions) { if (it == SpendingLimits.NO_LIMIT) noLimit else it.toString() }) { v ->
         c.coachSettings.update { it.copy(limits = it.limits.copy(dailyQuestions = v)) }
     }
     Choices(R.string.trust_limit_daily, limits.dailyUsd,
-        optionsWith(SpendingLimits.DAILY_USD_CHOICES, limits.dailyUsd) { ltrIsolate("$" + String.format(java.util.Locale.ROOT, "%.2f", it)) }) { v ->
+        optionsWith(SpendingLimits.DAILY_USD_CHOICES, limits.dailyUsd) { if (it <= 0.0) noLimit else ltrIsolate("$" + String.format(java.util.Locale.ROOT, "%.2f", it)) }) { v ->
         c.coachSettings.update { it.copy(limits = it.limits.copy(dailyUsd = v)) }
     }
     Choices(R.string.trust_limit_monthly, limits.monthlyUsd,
-        optionsWith(SpendingLimits.MONTHLY_USD_CHOICES, limits.monthlyUsd) { ltrIsolate("$" + String.format(java.util.Locale.ROOT, "%.2f", it)) }) { v ->
+        optionsWith(SpendingLimits.MONTHLY_USD_CHOICES, limits.monthlyUsd) { if (it <= 0.0) noLimit else ltrIsolate("$" + String.format(java.util.Locale.ROOT, "%.2f", it)) }) { v ->
         c.coachSettings.update { it.copy(limits = it.limits.copy(monthlyUsd = v)) }
     }
 
@@ -266,7 +267,7 @@ private fun UsageCard(title: String, totals: UsageTotals, questionLimit: Int?, c
         Stat(R.string.trust_stat_requests, ltrIsolate(totals.requests.toString()))
         Stat(R.string.trust_stat_input, ltrIsolate(compact(totals.inputTokens)))
         Stat(R.string.trust_stat_output, ltrIsolate(compact(totals.outputTokens)))
-        Stat(R.string.trust_stat_cost, ltrIsolate("${formatUsd(totals.costMicros)} / ${formatUsd(costCapMicros)}"))
+        Stat(R.string.trust_stat_cost, ltrIsolate(if (costCapMicros == Long.MAX_VALUE) formatUsd(totals.costMicros) else "${formatUsd(totals.costMicros)} / ${formatUsd(costCapMicros)}"))
     }
 }
 
