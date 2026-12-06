@@ -24,7 +24,7 @@ Design: `design-majlis/COACH-MODE.md` (chess-academy design folder, not in this 
 
 ## Known limits (honest)
 
-- 12 of 34 puzzle setups still have no board-proven cause (deflection, decoy, x-ray, quiet moves, mates in 3+ need the PV walker of COACH-BRAIN slices 2/5). They get the honest fallback: the better move with its idea, the engine's answer and the walked line with its material result.
+- 13 of 34 puzzle setups still have no board-proven cause (3 of those, P14/P23/P34, are not errors by the engine at all) (deflection, decoy, x-ray, quiet moves, mates in 3+ need the PV walker of COACH-BRAIN slices 2/5). They get the honest fallback: the better move with its idea, the engine's answer and the walked line with its material result.
 - Shah never produces BOOK yet; it reaches the coach through imported labels. BRILLIANT is never given in an already-decided position (16. Qb8+ is BEST by that rule).
 - Explanations are computed off the main thread and cached per move. Not yet measured on a phone.
 - Strings: the Iraqi wording needs Ali's read. Ask-before-reveal has no setting yet (always on, skip is one tap away).

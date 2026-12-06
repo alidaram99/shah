@@ -226,7 +226,7 @@ class GoldenCoachModeTest {
         }
         report.appendLine()
         report.appendLine("Classes seen: ${classes.toSortedMap()}")
-        report.appendLine("Setup moves classified as errors: $setupErrors / ${golden.size}; with a verified cause: $withCause")
+        report.appendLine("Puzzle setup moves classified as errors: $setupErrors / $puzzles; with a verified cause: $withCause / $puzzles")
         report.appendLine("must_mention squares present (setup moves with a cause): $mentionHit / $mentionTotal")
         report.appendLine("Claim-verifier issues: ${issues.size}")
         issues.take(40).forEach { report.appendLine("- $it") }
