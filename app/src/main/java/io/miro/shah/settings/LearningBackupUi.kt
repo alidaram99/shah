@@ -179,7 +179,7 @@ private fun Bullet(text: String) {
 // ============================================================================================ restore sheet (B3)
 
 @Composable
-private fun RestoreSheet(flow: RestoreFlow, vm: LearningBackupViewModel, onPickAgain: () -> Unit, openUpdates: () -> Unit, openMemory: () -> Unit) {
+internal fun RestoreSheet(flow: RestoreFlow, vm: LearningBackupViewModel, onPickAgain: () -> Unit, openUpdates: () -> Unit, openMemory: () -> Unit) {
     if (flow == RestoreFlow.Idle) return
     val dismissible = flow != RestoreFlow.Reading && !(flow is RestoreFlow.Preview && flow.working)
     ShahModalBottomSheet(onDismissRequest = vm::closeRestore, dismissible = dismissible) {

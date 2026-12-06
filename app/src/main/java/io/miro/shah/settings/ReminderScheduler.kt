@@ -160,6 +160,13 @@ object ReminderScheduler {
         ReminderRules.copyFor(snapshot(AppContainer.from(context).data))
     }.getOrNull()
 
+    /** Debug/test hook: posts [copy] now through the same builder (used by the debug gallery, never by the app). */
+    internal fun postNow(context: Context, copy: ReminderCopy, goalMinutes: Int = 10) {
+        ensureChannel(context)
+        val text = ReminderText.compose(localized(context), copy, goalMinutes)
+        post(context, text.title, text.body, canSnooze = true)
+    }
+
     private fun post(context: Context, title: String, body: String, canSnooze: Boolean) {
         val open = PendingIntent.getActivity(
             context, 0, Intent(Intent.ACTION_VIEW, Uri.parse(DEEP_LINK)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

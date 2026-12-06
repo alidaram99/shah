@@ -51,11 +51,12 @@ import java.util.Locale
 
 /** "8:00 PM" / "20:00": follows the phone's 12/24-hour setting, Western digits (DECISIONS Q3). */
 @Composable
-internal fun reminderTimeLabel(time: LocalTime): String {
+internal fun reminderTimeLabel(time: LocalTime, dayPeriod: Boolean = true): String {
     val context = LocalContext.current
     val h = time.hour
     val m = "%02d".format(time.minute)
     return if (android.text.format.DateFormat.is24HourFormat(context)) "%02d:%s".format(h, m)
+    else if (!dayPeriod) "${if (h % 12 == 0) 12 else h % 12}:$m"
     else "${if (h % 12 == 0) 12 else h % 12}:$m ${stringResource(if (h < 12) R.string.mem_time_am else R.string.mem_time_pm)}"
 }
 
@@ -248,7 +249,7 @@ fun StudyReminderPrimer(onDone: () -> Unit = {}, modifier: Modifier = Modifier) 
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
                     listOf(8 to R.string.mem_primer_morning, 20 to R.string.mem_primer_evening, 22 to R.string.mem_primer_night).forEach { (h, label) ->
-                        ShahFilterChip(stringResource(label, reminderTimeLabel(LocalTime.of(h, 0))), !custom && hour == h && minute == 0,
+                        ShahFilterChip(stringResource(label, reminderTimeLabel(LocalTime.of(h, 0), dayPeriod = false)), !custom && hour == h && minute == 0,
                             onClick = { custom = false; hour = h; minute = 0 })
                     }
                     ShahFilterChip(if (custom) reminderTimeLabel(time) else stringResource(R.string.mem_primer_other), custom, onClick = { picker = true })
