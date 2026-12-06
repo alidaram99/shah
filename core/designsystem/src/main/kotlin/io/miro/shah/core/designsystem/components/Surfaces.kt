@@ -62,7 +62,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.miro.shah.core.designsystem.BadgeTokens
+import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.R
+import io.miro.shah.core.designsystem.board.MoveQualityBadge
 import io.miro.shah.core.designsystem.ShahDuration
 import io.miro.shah.core.designsystem.ShahEasing
 import io.miro.shah.core.designsystem.ShahElevation
@@ -174,11 +177,21 @@ fun ShahSuggestionChip(label: String, onClick: () -> Unit, modifier: Modifier = 
     }
 }
 
-/** SAN inside text: `surfaceSunken` (+ 1dp `outline` border in dark), radius `sm`, notation style, LTR-isolated. Tap shows that position. */
+/**
+ * SAN inside text: `surfaceSunken` (+ 1dp `outline` border in dark), radius `sm`, notation style,
+ * LTR-isolated. Optional mini [quality] badge sits AFTER the SAN (matching strip & table). Tap
+ * shows that position.
+ */
 @Composable
-fun MoveChip(san: String, onClick: () -> Unit, modifier: Modifier = Modifier, current: Boolean = false) {
+fun MoveChip(
+    san: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    current: Boolean = false,
+    quality: MoveQuality? = null,
+) {
     val c = ShahTheme.colors
-    Box(
+    Row(
         modifier
             .heightIn(min = 32.dp)
             .clip(ShahShape.moveChip)
@@ -186,9 +199,11 @@ fun MoveChip(san: String, onClick: () -> Unit, modifier: Modifier = Modifier, cu
             .then(if (c.isDark && !current) Modifier.border(1.dp, c.outline, ShahShape.moveChip) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ShahSpace.sm, vertical = ShahSpace.xs),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs),
     ) {
         Text(ltrIsolate(san), style = ShahTheme.type.notation, color = if (current) c.onPrimaryContainer else c.textPrimary)
+        if (quality != null) MoveQualityBadge(quality, size = BadgeTokens.miniSize)
     }
 }
 

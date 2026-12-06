@@ -1,5 +1,7 @@
 package io.miro.shah.core.designsystem.components
 
+import androidx.compose.ui.unit.dp
+import io.miro.shah.core.designsystem.ShahLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,5 +30,18 @@ class EvaluationTest {
         assertEquals("M2", Evaluation.Mate(-2).shortLabel())
         assertTrue(Evaluation.Cp(10).whiteLeads)
         assertFalse(Evaluation.Mate(-1).whiteLeads)
+    }
+
+    @Test fun largeEvalOmitsDecimalAndBarIs36dpWithFontScaleInvariance() {
+        // P1-4: 1 decimal below 10 pawns, integer at >= 10 pawns so the number never clips.
+        assertEquals("+9.9", Evaluation.Cp(994).shortLabel())
+        assertEquals("+10", Evaluation.Cp(995).shortLabel())
+        assertEquals("+12", Evaluation.Cp(1240).shortLabel())
+        assertEquals("−10", Evaluation.Cp(-995).shortLabel())
+        assertEquals("−13", Evaluation.Cp(-1260).shortLabel())
+        assertEquals(36.dp, ShahLayout.evalBarWidthWithNumber)
+        // 12sp at 1x, 6sp at 2x fontScale => constant 12dp height at 200% system font scale.
+        assertEquals(12f, evalBarFontSizeSp(1f), 1e-4f)
+        assertEquals(6f, evalBarFontSizeSp(2f), 1e-4f)
     }
 }

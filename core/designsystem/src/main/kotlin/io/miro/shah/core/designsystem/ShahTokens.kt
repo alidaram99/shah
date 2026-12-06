@@ -285,13 +285,26 @@ object BadgeTokens {
     /** Badge diameter as a fraction of the square; never below [minSize]. */
     const val sizeOfSquare = 0.40f
     val minSize: Dp = 18.dp
-    val miniSize: Dp = 14.dp
+    /** Mini badge size for circular/rounded shapes in move lists and chips (BOARD.md §5). */
+    val miniSize: Dp = 16.dp
+    /** Bounding box for mini diamond and 8-point star badges so inner glyph area stays >= 12dp. */
+    val miniAngularSize: Dp = 18.dp
     val fullSize: Dp = 20.dp
     val ringWidth: Dp = 1.5.dp
     val ringLight = Color(0xFFFFFFFF)
     val ringDark = Color(0xFF0F1218)
     /** Fraction of the badge that overhangs the square's top-right corner (absolute; never mirrors in RTL). */
     const val overhang = 0.25f
+    /** Minimum text glyph size (at 1x font scale) and size fraction of the badge diameter. */
+    val glyphMinSize: TextUnit = 9.sp
+    const val glyphSizeOfBadge = 0.55f
+    val glyphTwoCharLetterSpacing: TextUnit = (-0.5).sp
+
+    /** Effective mini badge diameter for [shape]: 18dp for Star8/Diamond, 16dp for Circle/Rounded. */
+    fun miniSizeFor(shape: BadgeShape): Dp = when (shape) {
+        BadgeShape.Star8, BadgeShape.Diamond -> miniAngularSize
+        BadgeShape.Circle, BadgeShape.Rounded -> miniSize
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -320,8 +333,20 @@ object ShahBoardThemes {
 
 /** Square overlays (alpha already applied). Draw order: lastMove, check, premove, selected, hint, legal, dragTarget. */
 object BoardOverlay {
-    val lastMove = Color(0xFFF2C14E).copy(alpha = 0.45f)
-    val selected = Color(0xFFF2C14E).copy(alpha = 0.68f)
+    /** Last-move tint on light squares (unchanged blend). */
+    val lastMoveOnLight = Color(0xFFF2C14E).copy(alpha = 0.45f)
+    /** Solid last-move tint on lapis, slate and high-contrast dark squares (avoids khaki mix on blue). */
+    val lastMoveOnDark = Color(0xFFCCAD66)
+    /** Solid last-move tint on walnut dark squares (preserves walnut's warm blend). */
+    val lastMoveOnWalnutDark = Color(0xFFC39750)
+    /** Selected-square tint on light squares. */
+    val selectedOnLight = Color(0xFFF2C14E).copy(alpha = 0.68f)
+    /** Solid selected-square tint on dark squares (distinct from [lastMoveOnDark]). */
+    val selectedOnDark = Color(0xFFE8C45A)
+    /** Legacy alias for [lastMoveOnLight]; prefer [lastMoveColor] so dark squares use per-square-colour tokens. */
+    val lastMove = lastMoveOnLight
+    /** Legacy alias for [selectedOnLight]; prefer [selectedColor] so dark squares use per-square-colour tokens. */
+    val selected = selectedOnLight
     val legal = Color(0xFF1B1D24).copy(alpha = 0.24f)
     const val legalDotDiameterOfSquare = 0.30f
     const val legalCaptureRingOfSquare = 0.09f
@@ -336,9 +361,22 @@ object BoardOverlay {
     const val hintPulseMinAlpha = 0.55f
     /** Coordinate label size as a fraction of the square, min 9.sp. */
     const val coordSizeOfSquare = 0.20f
+    /** Corner inset for inside coordinate labels as a fraction of the square (BOARD.md §1.4 / §6). */
+    const val coordPadOfSquare = 0.04f
     val coordMinSize: TextUnit = 9.sp
     /** Minimum square size at which inside coordinate labels are drawn (BOARD.md §6). */
     val coordMinSquare: Dp = 28.dp
+
+    /** Per-square-colour last-move fill for [theme] and [isLightSquare] (BOARD.md §3). */
+    fun lastMoveColor(theme: BoardTheme, isLightSquare: Boolean): Color = when {
+        isLightSquare -> lastMoveOnLight
+        theme.id == ShahBoardThemes.Walnut.id -> lastMoveOnWalnutDark
+        else -> lastMoveOnDark
+    }
+
+    /** Per-square-colour selected-square fill for [theme] and [isLightSquare] (BOARD.md §3). */
+    fun selectedColor(theme: BoardTheme, isLightSquare: Boolean): Color =
+        if (isLightSquare) selectedOnLight else selectedOnDark
 }
 
 enum class ArrowKind(
@@ -522,6 +560,7 @@ object ShahLayout {
     val moveStrip: Dp = 44.dp
     val transportBar: Dp = 64.dp
     val evalBarWidth: Dp = 10.dp
+    val evalBarWidthWithNumber: Dp = 36.dp
     val maxContentWidth: Dp = 640.dp
     val coachAvatar: Dp = 28.dp
     val miniBoardMax: Dp = 280.dp

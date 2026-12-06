@@ -43,6 +43,9 @@ import io.miro.shah.core.designsystem.ShahBoardThemes
 import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.designsystem.components.PasteTrailingButton
+import io.miro.shah.core.designsystem.components.coachText
+import io.miro.shah.core.designsystem.formatEval
 import io.miro.shah.core.designsystem.board.BoardArrow
 import io.miro.shah.core.designsystem.board.BoardDecorations
 import io.miro.shah.core.designsystem.board.BoardInteraction
@@ -384,7 +387,10 @@ fun EvalSection() {
             EvalBar(Evaluation.Cp(-80), whiteAtBottom = true, showNumber = true)
             EvalBar(Evaluation.Mate(3), whiteAtBottom = false, showNumber = true)
             EvalBar(null, whiteAtBottom = true)
-            Caption(t("+1.4 · −0.8 (number on) · M3 flipped · loading", "+1.4 · −0.8 · M3 مقلوبة · تحميل"))
+            val e1 = formatEval(140, null)
+            val e2 = formatEval(-80, null)
+            val e3 = formatEval(null, 3)
+            Caption(t("$e1 · $e2 (number on) · $e3 flipped · loading", "$e1 · $e2 · $e3 مقلوبة · تحميل"))
         }
         EvalGraph(Samples.evals, keyMoments = mapOf(7 to MoveQuality.Mistake, 9 to MoveQuality.Blunder, 12 to MoveQuality.Brilliant), currentPly = 7)
     }
@@ -395,7 +401,10 @@ fun CoachSection() {
     Pad {
         UserMessage(t("Why was Nxe5 bad?", "لماذا كانت Nxe5 سيئة؟"))
         CoachMessage(
-            t("After Nxe5 Black plays Qg5: the queen attacks your knight and g2 at the same time.", "بعد Nxe5 يلعب الأسود Qg5: الوزير يهاجم حصانك وg2 في الوقت نفسه."),
+            coachText(
+                t("After Nxe5 Black plays Qg5: the queen attacks your knight and g2 at the same time.", "بعد Nxe5 يلعب الأسود Qg5: الوزير يهاجم حصانك وg2 في الوقت نفسه."),
+                onSan = {},
+            ),
             checkedByEngine = true,
         ) {
             val s = remember { Samples.reviewState() }
@@ -447,7 +456,8 @@ fun InputsSection() {
     Pad {
         ShahTextField(name, { name = it }, t("Chess.com username", "اسم المستخدم في Chess.com"), placeholder = "hikaru", ltr = true)
         ShahTextField("ali_9", {}, t("Chess.com username", "اسم المستخدم في Chess.com"), error = t("We couldn't find that player.", "لم نجد هذا اللاعب."), ltr = true)
-        ShahTextField("sk-ant-0000000000003f9A", {}, t("AI key", "مفتاح الذكاء الاصطناعي"), secret = true, readOnly = true)
+        ShahTextField("sk-ant-0000000000003f9A", {}, t("AI key (saved)", "مفتاح الذكاء الاصطناعي (محفوظ)"), secret = true, readOnly = true)
+        ShahTextField("", {}, t("AI key", "مفتاح الذكاء الاصطناعي"), placeholder = "sk-ant-...", secret = true, trailing = { PasteTrailingButton(onClick = {}) })
         ShahTextField("", {}, t("Disabled", "معطّل"), enabled = false)
     }
 }

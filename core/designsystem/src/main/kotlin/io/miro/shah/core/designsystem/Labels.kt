@@ -3,14 +3,81 @@ package io.miro.shah.core.designsystem
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.miro.shah.core.chess.Piece
 import io.miro.shah.core.chess.PieceKind
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares
+import io.miro.shah.core.designsystem.components.Evaluation
+import io.miro.shah.core.designsystem.components.shortLabel
+import kotlin.math.abs
 
 /** Unicode LTR isolate (U+2066 … U+2069): SAN, numbers, usernames inside RTL text (DESIGN-SYSTEM §10). */
 fun ltrIsolate(text: String): String = "⁦$text⁩"
+
+/**
+ * Formats an engine evaluation for inline text in both English and Arabic (DESIGN-SYSTEM §10):
+ * returns `ltrIsolate("+1.4")`, `ltrIsolate("−0.8")` (U+2212 minus), `ltrIsolate("+12")`,
+ * `ltrIsolate("0.0")`, `ltrIsolate("M3")`, or `ltrIsolate("−M3")`. Returns `""` when neither [cp]
+ * nor a non-zero [mate] is present.
+ */
+fun formatEval(cp: Int?, mate: Int?): String = when {
+    mate != null && mate != 0 -> ltrIsolate(if (mate > 0) "M$mate" else "−M${abs(mate)}")
+    cp != null -> ltrIsolate(Evaluation.Cp(cp).shortLabel())
+    else -> ""
+}
+
+/** Formats an [Evaluation] with LTR bidi isolation for inline text (coach copy, summaries, captions). */
+fun Evaluation.formatted(): String = when (this) {
+    is Evaluation.Cp -> formatEval(centipawns, null)
+    is Evaluation.Mate -> formatEval(null, moves)
+}
+
+/**
+ * Formats a signed integer (material advantage, rating/accuracy delta) using true minus (U+2212)
+ * and LTR isolation so the sign never detaches or flips in Arabic RTL.
+ */
+fun formatSignedNumber(value: Int): String = ltrIsolate(
+    when {
+        value > 0 -> "+$value"
+        value < 0 -> "−${abs(value)}"
+        else -> "0"
+    },
+)
+
+/** CLDR Arabic plural categories (zero, one, two, few, many, other). */
+enum class ArabicPluralCategory { Zero, One, Two, Few, Many, Other }
+
+/** Returns the CLDR Arabic plural category for non-negative integer [count] (uses `abs(count)`). */
+fun arabicPluralCategory(count: Int): ArabicPluralCategory {
+    val n = abs(count)
+    val mod100 = n % 100
+    return when {
+        n == 0 -> ArabicPluralCategory.Zero
+        n == 1 -> ArabicPluralCategory.One
+        n == 2 -> ArabicPluralCategory.Two
+        mod100 in 3..10 -> ArabicPluralCategory.Few
+        mod100 in 11..99 -> ArabicPluralCategory.Many
+        else -> ArabicPluralCategory.Other
+    }
+}
+
+/** Plural-aware move count ("1 move" / "5 moves" / «نقلة واحدة» / «نقلتان» / «5 نقلات»). */
+@Composable
+fun formatMoveCount(count: Int): String = pluralStringResource(R.plurals.count_moves, count, count)
+
+/** Non-composable plural-aware move count helper. */
+fun formatMoveCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_moves, count, count)
+
+/** Plural-aware key-moment count ("1 moment" / "3 moments" / «لحظة واحدة» / «لحظتان» / «3 لحظات»). */
+@Composable
+fun formatMomentCount(count: Int): String = pluralStringResource(R.plurals.count_moments, count, count)
+
+/** Non-composable plural-aware key-moment count helper. */
+fun formatMomentCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_moments, count, count)
 
 @get:StringRes
 val MoveQuality.labelRes: Int
