@@ -4,7 +4,7 @@ _Research worker for Miro, 2026-12-06. Public sources only. Nothing was copied: 
 
 **Scope rule (from STATUS.md, Ali 01:49):** Shah = chesskey features ∪ Chess.com features/experience. Chess.com stays the place Ali plays humans. Shah is where he learns. UX quality is a first-class requirement.
 
-**Plan mapped against:** `C:\Users\PREDATOR\AppData\Local\mirokey\default\work\own\chess-academy\PLAN-v2.md` (v0.1 → v1.0), read together with the detailed PLAN.md. Where an item overlaps the chesskey parity inventory (`work\090363d0…\FEATURE-PARITY.md`), the parity row ID is given (e.g. *FP-I7*) so the two lists can be merged without double-counting.
+**Plan mapped against:** `<CTO workspace>\PLAN-v2.md` (v0.1 → v1.0), read together with the detailed PLAN.md. Where an item overlaps the chesskey parity inventory (`work\090363d0…\FEATURE-PARITY.md`), the parity row ID is given (e.g. *FP-I7*) so the two lists can be merged without double-counting.
 
 ### Evidence tags (how sure each fact is)
 - **[H]** Chess.com help-centre article, fetched and read in this run (most pages say "updated" in 2026).

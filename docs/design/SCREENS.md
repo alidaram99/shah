@@ -108,9 +108,9 @@ States: none. This screen is static. It honours the system dark theme.
 │                                      │
 │ Username                             │  label
 │ ┌──────────────────────────────────┐ │
-│ │ alidaram9                      ✓ │ │  input, LTR always; ✓ after verification
+│ │ player_01                      ✓ │ │  input, LTR always; ✓ after verification
 │ └──────────────────────────────────┘ │
-│ ┌ (A) alidaram9 · Rapid 690 ───────┐ │  found card (after check)
+│ ┌ (A) player_01 · Rapid 690 ───────┐ │  found card (after check)
 │ └──────────────────────────────────┘ │
 │                                      │
 │ [           Continue             ]   │  primary; disabled when empty
@@ -339,7 +339,7 @@ States: loading (board skeleton + «نجلب لغزاً…» / "Fetching a puzzl
 │ │              BOARD               │ │  edge-to-edge
 │ │                                  │ │
 │ └──────────────────────────────────┘ │
-│ (A) alidaram9 · 690       ♞   10:00  │  your strip
+│ (A) player_01 · 690       ♞   10:00  │  your strip
 │ 1.e4 e5 2.Nf3 Nc6 [3.Bc4]            │  move strip
 │                                      │
 │         Your move                    │  status line (bodySmall, centred)
@@ -372,7 +372,7 @@ States:
 │                 ───                ✕ │
 │              You won!                │  display
 │          by checkmate · 34 moves     │  bodySmall
-│   (A) alidaram9   1 – 0   Engine L4  │  scores in notation style
+│   (A) player_01   1 – 0   Engine L4  │  scores in notation style
 │ [       Review this game         ]   │  primary
 │ [          Rematch               ]   │  secondary
 │          New settings                │  ghost
@@ -453,7 +453,7 @@ The screen opens on **Summary** the first time, and later on **Moves** at the la
 │┃│            BOARD                │  │  badge on destination square
 │┃│                                 │  │
 │┃└─────────────────────────────────┘  │
-│ (A) alidaram9 · 690                  │
+│ (A) player_01 · 690                  │
 │ …17.Nf3 Qe7 [18.Bd3 ??] Nxe5 19.…    │  move strip, current centred
 │ ┌──────────────────────────────────┐ │
 │ │ [??] Blunder · 18. Bd3           │ │  coach line card
@@ -601,7 +601,7 @@ States:
 ```
 ┌──────────────────────────────────────┐
 │ Me                               ⚙   │
-│ (A)  alidaram9                       │  56dp initial avatar; username LTR
+│ (A)  player_01                       │  56dp initial avatar; username LTR
 │      Chess.com Rapid                 │  caption
 │      690   ▁▂▃▅▃▂ 30 days            │  number + sparkline (reading direction)
 │                                      │
@@ -648,7 +648,7 @@ States:
 ┌──────────────────────────────────────┐
 │ ←  Settings                          │
 │ ACCOUNT                              │  group header (labelSmall, primary)
-│ 👤 Chess.com username   alidaram9  › │
+│ 👤 Chess.com username   player_01  › │
 │ ⟳  Sync games         2 min ago   › │
 │ ⇩  Import from chesskey            › │
 │ COACH                                │

@@ -67,7 +67,7 @@ Added/updated tests:
 - `board/BoardGeometryTest.kt`: `badgeCenter` always top-right with no RTL/layout-direction parameter and edge nudge preserved; `BoardOverlay.coordMinSquare == 28.dp` and `shouldDrawCoordinates` threshold (`< 28dp` hidden, `>= 28dp` shown, `CoordinatesMode.Off` hidden).
 - `DesignTokensP0Test.kt`: `BoardOverlay.coordMinSquare == 28.dp`, `DarkShahColors.surfaceSunken == #232835`, `LightShahColors.surfaceSunken == #ECE9E1`, dark `primaryContainer` / `onPrimaryContainer` / `outline`.
 
-Command (with `JAVA_HOME=C:\Users\PREDATOR\AppData\Local\Chesskey\toolchain\jdk-17.0.21.1+2`):
+Command (with `JAVA_HOME=%LOCALAPPDATA%\Chesskey\toolchain\jdk-17.0.21.1+2`):
 ```text
 .\gradlew.bat --no-daemon --offline '-Pshah.skipSigning=true' :core:designsystem:testDebugUnitTest --rerun-tasks
 ```

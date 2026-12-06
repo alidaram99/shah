@@ -5,7 +5,7 @@ Investigated 2026-12-06 (local time, Baghdad) on Ali's PC. Everything was read-o
 ## TL;DR
 
 * **The analyses live on the phone.** The Samsung S25 runs the signed release app `org.chesskey.study` (private Owner channel). ARCHITECTURE.md line 122: "The phone owns the game archive, analysis leases, per-position checkpoints and publication." The PC Worker only runs Stockfish searches on positions the phone sends and keeps a small delivery cache.
-* **The best PC-side source is the phone's own *audit report*:** `C:\Users\PREDATOR\Downloads\Mobile Devices\chesskey-archive-audit-40.json`, shared from the phone on 2026-12-03. It covers **299 analysed Chess.com games** (2023-07-17 → 2026-12-03) with Chess.com game uuid, owner colour, end time, game accuracy, **every owner move's classification** (7,461 moves), engine identity, pass and classifier versions, and chesskey's lifetime/30/90/365-day statistics. **It has no evals, no best moves, no lines, no opponent moves, no PGN and no moments.**
+* **The best PC-side source is the phone's own *audit report*:** `<phone share folder>\chesskey-archive-audit-40.json`, shared from the phone on 2026-12-03. It covers **299 analysed Chess.com games** (2023-07-17 → 2026-12-03) with Chess.com game uuid, owner colour, end time, game accuracy, **every owner move's classification** (7,461 moves), engine identity, pass and classifier versions, and chesskey's lifetime/30/90/365-day statistics. **It has no evals, no best moves, no lines, no opponent moves, no PGN and no moments.**
 * **Full per-move data** (evals, best lines, win %, themes, moments, exercises) exists only in the phone's Room database `databases/chesskey.db`. The release build is not debuggable, and `allowBackup="false"` excludes all data from backup. With no export feature, there is currently **no non-destructive way to copy it to the PC**. See "What cannot be imported".
 * **Generated bundle:** `C:\projects\shah\private\import\bundle-2026-12-06.json.gz` (gitignored). It contains 299 games, 299 analysed at `classifications` level, 7,461 classified owner moves, 0 moves with evals and 0 moments, with engine provenance. Its class totals and mean accuracy equal chesskey's own lifetime statistics exactly.
 
@@ -56,7 +56,7 @@ Worker processes `ChesskeyWorker.exe` and `ChesskeyRemote.exe` were running. The
 
 ### 1.3 PC — files shared from the phone
 
-`C:\Users\PREDATOR\Downloads\Mobile Devices\` is the phone-to-PC share folder.
+`<phone share folder>\` is the phone-to-PC share folder.
 
 | File | Size | Content |
 |---|---|---|
