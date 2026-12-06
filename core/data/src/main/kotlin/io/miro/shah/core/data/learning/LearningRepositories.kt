@@ -396,7 +396,10 @@ class SessionRepository internal constructor(
 
     /** Planner input from the database (also useful for previews and tests). */
     suspend fun plannerInput(date: LocalDate, now: Long = clock()): PlannerInput {
-        val snapshot = model.snapshot()
+        val hidden = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
+        val full = model.snapshot()
+        // A pattern the user hid is not used for Fix / Learn / the Play focus (M3); its cards are suspended, so Review skips it too.
+        val snapshot = if (hidden.isEmpty()) full else full.copy(weaknesses = full.weaknesses.filter { it.key !in hidden })
         val due = reviews.dueCards(limit = 100, now = now)
         val filter = StudyFilter(TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES)))
         val games = db.games().all().filter(filter::studied)

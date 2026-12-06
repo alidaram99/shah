@@ -30,6 +30,8 @@ object Keys {
     const val KV_RETENTION = "learning.retention"
     /** Daily session length in minutes (5 / 10 / 20, default 10). */
     const val KV_GOAL_MINUTES = "learning.goalMinutes"
+    /** Comma-separated pattern keys the user hid from "What the coach remembers" (v0.2 M3). Owner: `MemoryControls`. */
+    const val KV_HIDDEN_PATTERNS = "memory.hidden"
     fun archivesEtag(username: String) = "chesscom.archives.etag.$username"
 
     fun chesscomKey(uuid: String) = "chesscom:$uuid"

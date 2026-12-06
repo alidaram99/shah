@@ -47,6 +47,8 @@ data class LearningBackupFile(
     val facts: List<Fact> = emptyList(),
     val recurrences: List<Recurrence> = emptyList(),
     val sessions: List<Session> = emptyList(),
+    /** Patterns the user hid (M3). Added with the memory UI; older files simply do not have it. */
+    val hiddenPatterns: List<String> = emptyList(),
 ) {
     @Serializable data class Settings(val retention: Double? = null, val goalMinutes: Int? = null)
 
@@ -83,6 +85,44 @@ data class LearningBackupFile(
 
     @Serializable data class Step(val kind: String, val position: Int, val status: String, val payloadJson: String, val completedAt: Long? = null)
 }
+
+
+/** How a restore treats what is already on the phone (B3b). */
+enum class RestoreMode { MERGE, REPLACE }
+
+/** Headline numbers of a learning record, in the words of the B3b summary list. "Positions" = moment + puzzle cards. */
+data class BackupSummary(
+    val exportedAt: Long?,
+    val app: String?,
+    val positions: Int,
+    /** Patterns the coach has trained or mastered (the ones that carry learning state). */
+    val patterns: Int,
+    val hiddenPatterns: Int,
+    val streakDays: Int,
+    /** Completed sessions. */
+    val sessions: Int,
+)
+
+/**
+ * B3b: what restoring a file would do. [file] describes the file, [phone] what is there now (what Replace would
+ * remove). For Merge: [newPositions] added, [updatedPositions] replaced by a newer copy, [upToDatePositions] kept,
+ * [pendingLinks] positions (of the new/updated) whose game is not on the phone yet (they link after a sync).
+ * [status] ≠ OK ⇒ nothing else is meaningful.
+ */
+data class RestorePreview(
+    val status: RestoreReport.Status,
+    val message: String? = null,
+    val file: BackupSummary? = null,
+    val phone: BackupSummary? = null,
+    val newPositions: Int = 0,
+    val updatedPositions: Int = 0,
+    val upToDatePositions: Int = 0,
+    val pendingLinks: Int = 0,
+    /** The file holds no positions and no patterns (B3e "empty"). */
+    val emptyFile: Boolean = false,
+    /** Merging would change nothing (B3e "same as phone"). */
+    val nothingToMerge: Boolean = false,
+)
 
 /** Counts per table: rows added, rows replaced by a newer copy, rows kept because the local copy was newer/equal, rows refused. */
 data class MergeCount(val added: Int = 0, val replaced: Int = 0, val kept: Int = 0, val rejected: Int = 0)
@@ -133,7 +173,8 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 LearningBackupFile.Pattern(p.patternKey, p.occurrences, p.games, p.firstSeen, p.lastSeen, p.lastGame, p.trend, p.recentRate,
                     p.previousRate, p.trainedSince, p.lastRepeatedAt, p.cleanGames, p.masteredAt, p.updatedAt)
             },
-            facts = dao.facts().map { LearningBackupFile.Fact(it.key, it.value, it.provenance, it.confidence, it.sourceGames, it.updatedAt) },
+            // MEASURED facts (ratings, openings, results…) are derived from the games and re-made on the phone; they never leave it. A rating the user typed himself (`rating.*`) stays too.
+            facts = dao.facts().filter { it.provenance != FactProvenance.MEASURED.name && !it.key.startsWith("rating.") }.map { LearningBackupFile.Fact(it.key, it.value, it.provenance, it.confidence, it.sourceGames, it.updatedAt) },
             recurrences = dao.recurrences().map {
                 LearningBackupFile.Recurrence(it.patternKey, it.gameKey, it.ply, it.outcome, it.repeatedCount, it.avoidedCount, it.gameEndMs, it.detectedAt)
             },
@@ -141,6 +182,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 LearningBackupFile.Session(s.date, s.goalMinutes, s.seed, s.createdAt, s.completedAt, s.streak, s.updatedAt,
                     dao.steps(s.date).map { LearningBackupFile.Step(it.kind, it.position, it.status, it.payloadJson, it.completedAt) })
             },
+            hiddenPatterns = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS)).toList(),
         )
     }
 
@@ -152,29 +194,127 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         out.flush()
     }
 
-    suspend fun restoreFrom(input: InputStream): RestoreReport = restore(input.readBytes().toString(Charsets.UTF_8))
+    suspend fun restoreFrom(input: InputStream, mode: RestoreMode = RestoreMode.MERGE): RestoreReport =
+        restore(input.readBytes().toString(Charsets.UTF_8), mode)
 
-    suspend fun restore(text: String): RestoreReport {
+    /** Result of reading a backup file's text: the parsed [file], or the [failure] report. */
+    class Parsed internal constructor(val file: LearningBackupFile?, val failure: RestoreReport?)
+
+    /** Reads and validates the structure only; writes nothing. */
+    fun parse(text: String): Parsed {
         val root = try {
             JSON.parseToJsonElement(text).jsonObject
         } catch (e: Exception) {
-            return RestoreReport(RestoreReport.Status.NOT_A_BACKUP, "not JSON")
+            return Parsed(null, RestoreReport(RestoreReport.Status.NOT_A_BACKUP, "not JSON"))
         }
         val schema = runCatching { root["schema"]?.jsonPrimitive?.content }.getOrNull()
-            ?: return RestoreReport(RestoreReport.Status.NOT_A_BACKUP, "no schema")
-        if (!schema.startsWith(SCHEMA_PREFIX)) return RestoreReport(RestoreReport.Status.NOT_A_BACKUP, "schema $schema")
-        if (schema != SCHEMA) return RestoreReport(RestoreReport.Status.UNSUPPORTED_VERSION, "schema $schema")
-        val file = try {
-            JSON.decodeFromJsonElement(LearningBackupFile.serializer(), root)
+            ?: return Parsed(null, RestoreReport(RestoreReport.Status.NOT_A_BACKUP, "no schema"))
+        if (!schema.startsWith(SCHEMA_PREFIX)) return Parsed(null, RestoreReport(RestoreReport.Status.NOT_A_BACKUP, "schema $schema"))
+        if (schema != SCHEMA) return Parsed(null, RestoreReport(RestoreReport.Status.UNSUPPORTED_VERSION, "schema $schema"))
+        return try {
+            Parsed(JSON.decodeFromJsonElement(LearningBackupFile.serializer(), root), null)
         } catch (e: SerializationException) {
-            return RestoreReport(RestoreReport.Status.INVALID, e.message?.take(200))
+            Parsed(null, RestoreReport(RestoreReport.Status.INVALID, e.message?.take(200)))
         } catch (e: IllegalArgumentException) {
-            return RestoreReport(RestoreReport.Status.INVALID, e.message?.take(200))
+            Parsed(null, RestoreReport(RestoreReport.Status.INVALID, e.message?.take(200)))
         }
-        return merge(file)
     }
 
-    suspend fun merge(file: LearningBackupFile): RestoreReport = db.transaction {
+    /**
+     * Restores [text]. [RestoreMode.MERGE] (default) adds to what is on the phone; [RestoreMode.REPLACE] first deletes
+     * the whole learning record, then loads the file — both in one transaction (a broken file writes nothing).
+     */
+    suspend fun restore(text: String, mode: RestoreMode = RestoreMode.MERGE): RestoreReport {
+        val parsed = parse(text)
+        return parsed.failure ?: merge(parsed.file!!, mode)
+    }
+
+    /**
+     * What a restore of [text] would do, without writing anything (B3b). Status ≠ OK for files that cannot be restored.
+     * [RestorePreview.merge] is exact (it runs the real merge in a transaction that is rolled back).
+     */
+    suspend fun preview(text: String): RestorePreview {
+        val parsed = parse(text)
+        val file = parsed.file ?: return RestorePreview(parsed.failure!!.status, parsed.failure.message)
+        val localGames = db.games().all().mapTo(HashSet()) { it.key }
+        val sessions = dao.sessions()
+        val localCards = dao.cards().filter { it.kind in POSITION_KINDS }
+        // Positions: exact classification of the file's positions against the phone.
+        var new = 0; var updated = 0; var same = 0; var pending = 0
+        for (c in file.cards.filter { it.kind in POSITION_KINDS && valid<CardState>(it.state) }) {
+            val local = dao.card(c.kind, c.refKey)
+            when {
+                local == null -> new++
+                c.updatedAt > local.updatedAt -> updated++
+                else -> same++
+            }
+            if ((local == null || c.updatedAt > local.updatedAt) && c.gameKey != null && c.gameKey !in localGames) pending++
+        }
+        val hiddenBefore = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
+        val changes = dryRun(file)
+        val mergeChanges = changes.cards.added + changes.cards.replaced + changes.logs.added + changes.patterns.added +
+            changes.patterns.replaced + changes.facts.added + changes.facts.replaced + changes.recurrences.added +
+            changes.recurrences.replaced + changes.sessions.added + changes.sessions.replaced +
+            (file.hiddenPatterns.toSet() - hiddenBefore).size
+        return RestorePreview(
+            status = RestoreReport.Status.OK, message = null,
+            file = BackupSummary(
+                exportedAt = file.exportedAt, app = file.app,
+                positions = file.cards.count { it.kind in POSITION_KINDS },
+                patterns = file.patterns.count { it.trainedSince != null || it.masteredAt != null },
+                hiddenPatterns = file.hiddenPatterns.size,
+                streakDays = streakOf(file.sessions.map { DayStreak(it.date, it.completedAt != null, it.streak) }),
+                sessions = file.sessions.count { it.completedAt != null },
+            ),
+            phone = BackupSummary(
+                exportedAt = null, app = null,
+                positions = localCards.size,
+                patterns = dao.patterns().count { it.trainedSince != null || it.masteredAt != null },
+                hiddenPatterns = hiddenBefore.size,
+                streakDays = streakOf(sessions.map { DayStreak(it.date, it.completedAt != null, it.streak) }),
+                sessions = sessions.count { it.completedAt != null },
+            ),
+            newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
+            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty(),
+            nothingToMerge = mergeChanges == 0,
+        )
+    }
+
+    /** Runs the merge for real inside a transaction and rolls it back, returning exactly what it would have done. */
+    private suspend fun dryRun(file: LearningBackupFile): RestoreReport {
+        var report: RestoreReport? = null
+        try {
+            db.transaction {
+                report = mergeLocked(file)
+                throw DryRunDone()
+            }
+        } catch (_: DryRunDone) {
+            // rolled back on purpose
+        }
+        return report!!
+    }
+
+    private class DryRunDone : RuntimeException()
+
+    /** Deletes the whole learning record (cards, logs, patterns, facts, verdicts, sessions, hidden set). Used by replace and undo. */
+    suspend fun wipe() { db.transaction { wipeLocked() } }
+
+    private suspend fun wipeLocked() {
+        dao.deleteAllLogs(); dao.deleteAllCards(); dao.deleteAllPatterns(); dao.deleteAllFacts(); dao.deleteAllRecurrences()
+        dao.deleteAllSteps(); dao.deleteAllSessions()
+        db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, ""))
+    }
+
+    suspend fun merge(file: LearningBackupFile, mode: RestoreMode = RestoreMode.MERGE): RestoreReport = db.transaction {
+        if (mode == RestoreMode.REPLACE) {
+            wipeLocked()
+            // settings are "only when the phone has none": after a replace the file's win
+            db.sync().remove(Keys.KV_RETENTION); db.sync().remove(Keys.KV_GOAL_MINUTES)
+        }
+        mergeLocked(file)
+    }
+
+    private suspend fun mergeLocked(file: LearningBackupFile): RestoreReport {
         // ---- settings: only when the phone has none ----
         file.settings.retention?.let { if (db.sync().get(Keys.KV_RETENTION) == null) db.sync().put(KvEntity(Keys.KV_RETENTION, ReviewRepository.clampRetention(it).toString())) }
         file.settings.goalMinutes?.let { if (db.sync().get(Keys.KV_GOAL_MINUTES) == null) db.sync().put(KvEntity(Keys.KV_GOAL_MINUTES, SessionRules.goal(it).toString())) }
@@ -259,7 +399,11 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
             dao.putSteps(s.steps.map { SessionStepEntity(s.date, it.kind, it.position, it.status, it.payloadJson, it.completedAt) })
             sessions = if (local == null) sessions.copy(added = sessions.added + 1) else sessions.copy(replaced = sessions.replaced + 1)
         }
-        RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions)
+        // ---- hidden patterns: union ----
+        val hiddenNow = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
+        val hiddenAll = hiddenNow + file.hiddenPatterns.filter { it.isNotBlank() }
+        if (hiddenAll != hiddenNow) db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, hiddenAll.sorted().joinToString(",")))
+        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions)
     }
 
     companion object {
@@ -268,5 +412,14 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val JSON = Json { encodeDefaults = true; ignoreUnknownKeys = true; prettyPrint = false }
 
         private inline fun <reified E : Enum<E>> valid(name: String): Boolean = enumValues<E>().any { it.name == name }
+
+        /** Card kinds the player sees as "review positions" (a pattern card is bookkeeping, a lesson card is a placeholder). */
+        internal val POSITION_KINDS = setOf(CardKind.MOMENT.name, CardKind.PUZZLE.name)
+
+        /** Streak = the streak stored on the latest completed day (date, completed, streak), 0 when none. */
+        internal fun streakOf(days: List<DayStreak>): Int =
+            days.filter { it.completed }.maxByOrNull { it.date }?.streak ?: 0
     }
 }
+
+internal data class DayStreak(val date: String, val completed: Boolean, val streak: Int)
