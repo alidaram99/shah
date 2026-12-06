@@ -155,7 +155,7 @@ fun LoadingState(modifier: Modifier = Modifier, label: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ShahSpace.md),
     ) {
-        CircularProgressIndicator(Modifier.size(32.dp).semantics { contentDescription = loading }, color = c.primary, trackColor = c.surfaceSunken, strokeWidth = 3.dp)
+        CircularProgressIndicator(Modifier.size(32.dp).semantics { contentDescription = loading }, color = c.primary, trackColor = if (c.isDark) c.outline else c.surfaceSunken, strokeWidth = 3.dp)
         if (label != null) Text(label, style = ShahTheme.type.bodySmall, color = c.textSecondary, textAlign = TextAlign.Center)
         if (slow) Text(stringResource(R.string.state_loading_long), style = ShahTheme.type.bodySmall, color = c.textSecondary)
     }

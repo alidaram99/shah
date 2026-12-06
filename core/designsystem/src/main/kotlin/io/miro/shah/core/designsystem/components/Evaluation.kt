@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,11 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.designsystem.MoveQuality
+import io.miro.shah.core.designsystem.board.ArrowLayouts
+import io.miro.shah.core.designsystem.board.ArrowLegend
+import io.miro.shah.core.designsystem.board.BoardDecorations
 import io.miro.shah.core.designsystem.R
 import io.miro.shah.core.designsystem.ShahEasing
 import io.miro.shah.core.designsystem.ShahLayout
@@ -141,7 +146,10 @@ internal fun evalDescription(context: android.content.Context, e: Evaluation): S
     }
 }
 
-/** Board + eval bar at the board's inline-start. */
+/**
+ * Board + eval bar at the board's inline-start, plus [ArrowLegend] directly under the board when
+ * 2 or more distinct arrow kinds are visible (32dp height; placed below so the board never shifts).
+ */
 @Composable
 fun BoardWithEvalBar(
     evaluation: Evaluation?,
@@ -149,11 +157,21 @@ fun BoardWithEvalBar(
     modifier: Modifier = Modifier,
     showEvalBar: Boolean = true,
     showNumber: Boolean = false,
+    decorations: BoardDecorations = BoardDecorations.None,
+    lastMove: Move? = null,
     board: @Composable (Modifier) -> Unit,
 ) {
-    Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-        if (showEvalBar) EvalBar(evaluation, whiteAtBottom, showNumber = showNumber)
-        board(Modifier.weight(1f))
+    val legendKinds = remember(decorations.arrows, lastMove) {
+        ArrowLayouts.legendKinds(decorations.arrows, lastMove)
+    }
+    Column(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+            if (showEvalBar) EvalBar(evaluation, whiteAtBottom, showNumber = showNumber)
+            board(Modifier.weight(1f))
+        }
+        if (legendKinds.size >= 2) {
+            ArrowLegend(legendKinds)
+        }
     }
 }
 

@@ -1,6 +1,8 @@
 package io.miro.shah.core.designsystem.board
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import io.miro.shah.core.designsystem.BoardOverlay
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares.sq
 import org.junit.Assert.assertEquals
@@ -93,6 +95,50 @@ class BoardGeometryTest {
         val ctorParams = BoardGeometry::class.java.declaredConstructors.flatMap { it.parameterTypes.toList() }
         assertTrue(ctorParams.none { it.name.contains("LayoutDirection") })
         assertEquals(Offset(0f, 700f), BoardGeometry(800f).topLeft(sq("a1")))
+    }
+
+    @Test fun badgeCornerIsAlwaysTopRightWithEdgeNudge() {
+        // P0-2: badgeCenter takes no RTL / layout-direction parameter and always anchors to top-right.
+        val methods = Class.forName("io.miro.shah.core.designsystem.board.QualityBadgeKt")
+            .declaredMethods
+            .filter { it.name == "badgeCenter" }
+        assertEquals(1, methods.size)
+        assertTrue(methods.single().parameterTypes.none { it == Boolean::class.javaPrimitiveType || it.name.contains("LayoutDirection") })
+
+        val diameter = 40f // overhang = 0.25 * 40 = 10f
+        // Interior square e5 on 800px white board: topLeft = (400, 300), square = 100.
+        // Top-right corner with 25% overhang: x = 400 + 100 + 10 - 20 = 490, y = 300 - 10 + 20 = 310.
+        val e5White = badgeCenter(white, sq("e5"), diameter)
+        assertEquals(490f, e5White.x, 1e-4f)
+        assertEquals(310f, e5White.y, 1e-4f)
+
+        // Flipped board: e5 topLeft = (300, 400). Badge is STILL at top-right: x = 390, y = 410.
+        val e5Black = badgeCenter(black, sq("e5"), diameter)
+        assertEquals(390f, e5Black.x, 1e-4f)
+        assertEquals(410f, e5Black.y, 1e-4f)
+
+        // Board-edge nudge on h8 (top-right corner of white board, topLeft = (700, 0)): clamped inside [20, 780].
+        val h8Edge = badgeCenter(white, sq("h8"), diameter)
+        assertEquals(780f, h8Edge.x, 1e-4f)
+        assertEquals(20f, h8Edge.y, 1e-4f)
+
+        // a8 (top-left of white board, topLeft = (0, 0)): top-right of a8 does NOT collide with top-left rank '8'; y nudged to 20.
+        val a8Edge = badgeCenter(white, sq("a8"), diameter)
+        assertEquals(90f, a8Edge.x, 1e-4f)
+        assertEquals(20f, a8Edge.y, 1e-4f)
+    }
+
+    @Test fun coordinatesHiddenBelowMinSquareThreshold() {
+        assertEquals(28.dp, BoardOverlay.coordMinSquare)
+        // Small thumbnails (15dp, 23dp, 27.9dp squares) hide coordinates.
+        assertFalse(shouldDrawCoordinates(CoordinatesMode.Inside, 15f, 28f))
+        assertFalse(shouldDrawCoordinates(CoordinatesMode.Inside, 23f, 28f))
+        assertFalse(shouldDrawCoordinates(CoordinatesMode.Inside, 27.9f, 28f))
+        // >= 28dp (e.g. 28dp threshold, 35dp coach mini-board) draws coordinates.
+        assertTrue(shouldDrawCoordinates(CoordinatesMode.Inside, 28f, 28f))
+        assertTrue(shouldDrawCoordinates(CoordinatesMode.Inside, 35f, 28f))
+        // CoordinatesMode.Off never draws coordinates even on large boards.
+        assertFalse(shouldDrawCoordinates(CoordinatesMode.Off, 50f, 28f))
     }
 
     private fun name(s: Int) = io.miro.shah.core.chess.Squares.name(s)

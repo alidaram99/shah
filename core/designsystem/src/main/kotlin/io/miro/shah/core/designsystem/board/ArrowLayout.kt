@@ -2,8 +2,11 @@ package io.miro.shah.core.designsystem.board
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Squares
 import io.miro.shah.core.designsystem.ArrowGeometry
+import io.miro.shah.core.designsystem.ArrowKind
+import io.miro.shah.core.designsystem.labelRes
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -47,6 +50,7 @@ object ArrowLayouts {
         to: Int,
         progress: Float = 1f,
         targetOffsetIndex: Int = 0,
+        shaftOfSquare: Float = ArrowGeometry.shaft,
     ): ArrowLayout? {
         if (from == to || geometry.squarePx <= 0f) return null
         val sq = geometry.squarePx
@@ -94,9 +98,30 @@ object ArrowLayouts {
             headTip = tipNow,
             headLeft = base + perp * halfW,
             headRight = base - perp * halfW,
-            shaftWidth = ArrowGeometry.shaft * sq,
+            shaftWidth = shaftOfSquare * sq,
         )
     }
+
+    /**
+     * Arrows to draw on the board: suppresses [ArrowKind.Played] when its from/to already matches
+     * [lastMove] (the last-move square tint + badge already show it), and caps to [ArrowGeometry.maxVisible].
+     */
+    fun visibleArrows(arrows: List<BoardArrow>, lastMove: Move?): List<BoardArrow> =
+        arrows
+            .filterNot { it.kind == ArrowKind.Played && lastMove != null && it.from == lastMove.from && it.to == lastMove.to }
+            .take(ArrowGeometry.maxVisible)
+
+    /** Distinct labelled arrow kinds for [ArrowLegend] (at most [ArrowGeometry.maxVisible] = 3). */
+    fun legendKinds(arrows: List<BoardArrow>, lastMove: Move? = null): List<ArrowKind> =
+        visibleArrows(arrows, lastMove)
+            .map { it.kind }
+            .filter { it.labelRes != null }
+            .distinct()
+            .take(ArrowGeometry.maxVisible)
+
+    /** True when [ArrowLegend] should be shown (at least 2 distinct arrow kinds visible). */
+    fun shouldShowLegend(arrows: List<BoardArrow>, lastMove: Move? = null): Boolean =
+        legendKinds(arrows, lastMove).size >= 2
 
     /** Index of each arrow among arrows sharing its target (0 = first). */
     fun sharedTargetIndices(targets: List<Int>): List<Int> {

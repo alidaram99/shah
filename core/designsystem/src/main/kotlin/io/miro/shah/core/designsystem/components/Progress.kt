@@ -80,7 +80,7 @@ fun ProgressRing(done: Int, total: Int, modifier: Modifier = Modifier, size: Rin
             val inset = w / 2f
             val arcSize = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
             val tl = androidx.compose.ui.geometry.Offset(inset, inset)
-            drawArc(c.surfaceSunken, 0f, 360f, false, tl, arcSize, style = Stroke(w))
+            drawArc(if (c.isDark) c.outline else c.surfaceSunken, 0f, 360f, false, tl, arcSize, style = Stroke(w))
             val sweep = 360f * anim.value * (if (rtl) -1f else 1f)
             drawArc(if (complete) c.accent else c.primary, -90f, sweep, false, tl, arcSize, style = Stroke(w, cap = StrokeCap.Round))
         }
