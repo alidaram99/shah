@@ -79,6 +79,70 @@ fun formatMomentCount(count: Int): String = pluralStringResource(R.plurals.count
 fun formatMomentCount(context: Context, count: Int): String =
     context.resources.getQuantityString(R.plurals.count_moments, count, count)
 
+/** Plural-aware day count ("1 day" / "5 days" / «يوم واحد» / «يومان» / «5 أيام» / «11 يوماً»). */
+@Composable
+fun formatDayCount(count: Int): String = pluralStringResource(R.plurals.count_days, count, count)
+
+/** Non-composable plural-aware day count helper. */
+fun formatDayCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_days, count, count)
+
+/** Plural-aware review position count ("1 position" / "3 positions" / «موقف واحد» / «3 مواقف»). */
+@Composable
+fun formatPositionCount(count: Int): String = pluralStringResource(R.plurals.count_positions, count, count)
+
+/** Non-composable plural-aware review position count helper. */
+fun formatPositionCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_positions, count, count)
+
+/** Plural-aware puzzle count ("1 puzzle" / "3 puzzles" / «لغز واحد» / «3 ألغاز»). */
+@Composable
+fun formatPuzzleCount(count: Int): String = pluralStringResource(R.plurals.count_puzzles, count, count)
+
+/** Non-composable plural-aware puzzle count helper. */
+fun formatPuzzleCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_puzzles, count, count)
+
+/** Plural-aware game count ("1 game" / "5 games" / «مباراة واحدة» / «5 مباريات»). */
+@Composable
+fun formatGameCount(count: Int): String = pluralStringResource(R.plurals.count_games, count, count)
+
+/** Non-composable plural-aware game count helper. */
+fun formatGameCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_games, count, count)
+
+/** Plural-aware mistake count ("1 mistake" / "3 mistakes" / «خطأ واحد» / «3 أخطاء»). */
+@Composable
+fun formatMistakeCount(count: Int): String = pluralStringResource(R.plurals.count_mistakes, count, count)
+
+/** Non-composable plural-aware mistake count helper. */
+fun formatMistakeCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_mistakes, count, count)
+
+/** Plural-aware pattern count ("1 pattern" / "3 patterns" / «نمط واحد» / «3 أنماط»). */
+@Composable
+fun formatPatternCount(count: Int): String = pluralStringResource(R.plurals.count_patterns, count, count)
+
+/** Non-composable plural-aware pattern count helper. */
+fun formatPatternCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_patterns, count, count)
+
+/** Plural-aware week count ("1 week" / "3 weeks" / «أسبوع واحد» / «3 أسابيع»). */
+@Composable
+fun formatWeekCount(count: Int): String = pluralStringResource(R.plurals.count_weeks, count, count)
+
+/** Non-composable plural-aware week count helper. */
+fun formatWeekCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_weeks, count, count)
+
+/** Plural-aware month count ("1 month" / "3 months" / «شهر واحد» / «3 أشهر»). */
+@Composable
+fun formatMonthCount(count: Int): String = pluralStringResource(R.plurals.count_months, count, count)
+
+/** Non-composable plural-aware month count helper. */
+fun formatMonthCount(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.count_months, count, count)
+
 @get:StringRes
 val MoveQuality.labelRes: Int
     get() = when (this) {

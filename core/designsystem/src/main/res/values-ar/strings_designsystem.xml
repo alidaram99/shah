@@ -141,4 +141,144 @@
     <string name="a11y_disabled">معطّل</string>
     <string name="a11y_selected_tab">محدّد</string>
     <string name="a11y_new_items">جديد</string>
+
+    <!-- v0.2 session & memory plurals (00-OVERVIEW.md §5.1, §5.2 — all 6 CLDR Arabic forms) -->
+    <plurals name="count_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="count_positions">
+        <item quantity="zero">%1$d موقف</item>
+        <item quantity="one">موقف واحد</item>
+        <item quantity="two">موقفان</item>
+        <item quantity="few">%1$d مواقف</item>
+        <item quantity="many">%1$d موقفاً</item>
+        <item quantity="other">%1$d موقف</item>
+    </plurals>
+    <plurals name="count_puzzles">
+        <item quantity="zero">%1$d لغز</item>
+        <item quantity="one">لغز واحد</item>
+        <item quantity="two">لغزان</item>
+        <item quantity="few">%1$d ألغاز</item>
+        <item quantity="many">%1$d لغزاً</item>
+        <item quantity="other">%1$d لغز</item>
+    </plurals>
+    <plurals name="count_games">
+        <item quantity="zero">%1$d مباراة</item>
+        <item quantity="one">مباراة واحدة</item>
+        <item quantity="two">مباراتان</item>
+        <item quantity="few">%1$d مباريات</item>
+        <item quantity="many">%1$d مباراة</item>
+        <item quantity="other">%1$d مباراة</item>
+    </plurals>
+    <plurals name="count_mistakes">
+        <item quantity="zero">%1$d خطأ</item>
+        <item quantity="one">خطأ واحد</item>
+        <item quantity="two">خطآن</item>
+        <item quantity="few">%1$d أخطاء</item>
+        <item quantity="many">%1$d خطأً</item>
+        <item quantity="other">%1$d خطأ</item>
+    </plurals>
+    <plurals name="count_patterns">
+        <item quantity="zero">%1$d نمط</item>
+        <item quantity="one">نمط واحد</item>
+        <item quantity="two">نمطان</item>
+        <item quantity="few">%1$d أنماط</item>
+        <item quantity="many">%1$d نمطاً</item>
+        <item quantity="other">%1$d نمط</item>
+    </plurals>
+    <plurals name="count_weeks">
+        <item quantity="zero">%1$d أسبوع</item>
+        <item quantity="one">أسبوع واحد</item>
+        <item quantity="two">أسبوعان</item>
+        <item quantity="few">%1$d أسابيع</item>
+        <item quantity="many">%1$d أسبوعاً</item>
+        <item quantity="other">%1$d أسبوع</item>
+    </plurals>
+    <plurals name="count_months">
+        <item quantity="zero">%1$d شهر</item>
+        <item quantity="one">شهر واحد</item>
+        <item quantity="two">شهران</item>
+        <item quantity="few">%1$d أشهر</item>
+        <item quantity="many">%1$d شهراً</item>
+        <item quantity="other">%1$d شهر</item>
+    </plurals>
+    <plurals name="interval_in_days">
+        <item quantity="zero">بعد %1$d يوم</item>
+        <item quantity="one">بعد يوم واحد</item>
+        <item quantity="two">بعد يومين</item>
+        <item quantity="few">بعد %1$d أيام</item>
+        <item quantity="many">بعد %1$d يوماً</item>
+        <item quantity="other">بعد %1$d يوم</item>
+    </plurals>
+    <plurals name="interval_in_weeks">
+        <item quantity="zero">بعد %1$d أسبوع</item>
+        <item quantity="one">بعد أسبوع</item>
+        <item quantity="two">بعد أسبوعين</item>
+        <item quantity="few">بعد %1$d أسابيع</item>
+        <item quantity="many">بعد %1$d أسبوعاً</item>
+        <item quantity="other">بعد %1$d أسبوع</item>
+    </plurals>
+    <plurals name="interval_in_months">
+        <item quantity="zero">بعد %1$d شهر</item>
+        <item quantity="one">بعد شهر</item>
+        <item quantity="two">بعد شهرين</item>
+        <item quantity="few">بعد %1$d أشهر</item>
+        <item quantity="many">بعد %1$d شهراً</item>
+        <item quantity="other">بعد %1$d شهر</item>
+    </plurals>
+
+    <!-- v0.2 SessionStepper & StepHeader (08-COMPONENTS-AND-TOKENS.md §1, §2) -->
+    <string name="session_step_of">الخطوة %1$d من %2$d</string>
+    <string name="session_step_state_upcoming">لم تبدأ</string>
+    <string name="session_step_state_in_progress">جارية</string>
+    <string name="session_step_state_done">تمّت</string>
+    <string name="session_step_state_skipped">تخطّيتها</string>
+    <string name="session_step_state_rest">لا شيء اليوم</string>
+    <string name="session_step_state_preparing">نجهّزها</string>
+    <string name="session_step_info">معلومات الخطوة</string>
+    <string name="session_step_fix">صحّح</string>
+    <string name="session_step_learn">تعلّم</string>
+    <string name="session_step_review">راجع</string>
+    <string name="session_step_play">العب</string>
+
+    <!-- v0.2 StreakChip (08-COMPONENTS-AND-TOKENS.md §3) -->
+    <string name="streak_a11y">السلسلة: %1$s</string>
+    <string name="streak_a11y_not_counted_today">السلسلة: %1$s، لم يُحتسب اليوم بعد</string>
+
+    <!-- v0.2 RecallRatingBar (08-COMPONENTS-AND-TOKENS.md §4, 02-SESSION-STEPS.md §S3b) -->
+    <string name="recall_grade_again">خمّنتها</string>
+    <string name="recall_grade_hard">بصعوبة</string>
+    <string name="recall_grade_good">عرفتها</string>
+    <string name="recall_grade_easy">سهلة جداً</string>
+    <string name="recall_interval_moment">بعد قليل</string>
+    <string name="recall_interval_tomorrow">غداً</string>
+    <string name="recall_hint_caption">استخدمت تلميحاً، لذلك سنعيدها قريباً.</string>
+    <string name="recall_a11y_next">%1$s. موعدها التالي %2$s.</string>
+    <string name="recall_a11y_next_with_date">%1$s. موعدها التالي %2$s، %3$s.</string>
+    <string name="recall_a11y_suggested_suffix">مقترح.</string>
+
+    <!-- v0.2 AddedToMemoryChip (08-COMPONENTS-AND-TOKENS.md §5) -->
+    <string name="memory_added_prefix">أُضيف إلى مراجعاتك</string>
+    <string name="memory_added_chip">%1$s · موعده: %2$s</string>
+    <string name="memory_added_a11y">%1$s. يعود %2$s. يشرح المزيد.</string>
+
+    <!-- v0.2 TrendChip (08-COMPONENTS-AND-TOKENS.md §7) -->
+    <string name="trend_improving">يتحسّن</string>
+    <string name="trend_steady">ثابت</string>
+    <string name="trend_attention">يحتاج انتباهاً</string>
+    <string name="trend_came_back">عاد للظهور</string>
+    <string name="trend_too_early">من المبكر الحكم</string>
+    <string name="trend_mastered">أتقنته</string>
+
+    <!-- v0.2 RepeatMarker & RepeatTimeline (08-COMPONENTS-AND-TOKENS.md §9, 05-DID-IT-REPEAT.md) -->
+    <string name="repeat_status_repeated">تكرّر</string>
+    <string name="repeat_status_avoided">تجنّبته</string>
+    <string name="repeat_status_untested">لم يظهر</string>
+    <string name="repeat_status_didnt_repeat">لم يتكرّر</string>
+    <string name="repeat_status_mixed">تكرّر وتجنّبته</string>
 </resources>

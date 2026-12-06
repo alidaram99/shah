@@ -108,6 +108,30 @@ import io.miro.shah.core.designsystem.components.VariationBar
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
+import io.miro.shah.core.designsystem.components.session.AddedToMemoryChip
+import io.miro.shah.core.designsystem.components.session.PatternTrend
+import io.miro.shah.core.designsystem.components.session.RecallGrade
+import io.miro.shah.core.designsystem.components.session.RecallRatingBar
+import io.miro.shah.core.designsystem.components.session.RecallRatingOption
+import io.miro.shah.core.designsystem.components.session.RepeatMarker
+import io.miro.shah.core.designsystem.components.session.RepeatMarkerSize
+import io.miro.shah.core.designsystem.components.session.RepeatOutcome
+import io.miro.shah.core.designsystem.components.session.RepeatTimeline
+import io.miro.shah.core.designsystem.components.session.RepeatTimelineRow
+import io.miro.shah.core.designsystem.components.session.SessionProgress
+import io.miro.shah.core.designsystem.components.session.SessionProgressBar
+import io.miro.shah.core.designsystem.components.session.SessionSegment
+import io.miro.shah.core.designsystem.components.session.SessionSegmentState
+import io.miro.shah.core.designsystem.components.session.SessionStepItem
+import io.miro.shah.core.designsystem.components.session.SessionStepState
+import io.miro.shah.core.designsystem.components.session.SessionStepper
+import io.miro.shah.core.designsystem.components.session.SessionStepperLayout
+import io.miro.shah.core.designsystem.components.session.StepHeader
+import io.miro.shah.core.designsystem.components.session.StreakChip
+import io.miro.shah.core.designsystem.components.session.TrendChip
+import io.miro.shah.core.designsystem.components.session.TrendChipSize
+import io.miro.shah.core.designsystem.components.session.formatRecallInterval
+import io.miro.shah.core.designsystem.components.session.repeatOutcomeLabel
 
 /**
  * Debug-only component gallery for design review (لمسة). Every section is also a stand-alone
@@ -152,6 +176,12 @@ val GallerySections: List<Pair<String, @Composable () -> Unit>> = listOf(
     "Banners and snackbar" to { BannersSection() },
     "Empty, loading, error" to { StatesSection() },
     "Progress and player strip" to { ProgressSection() },
+    "v0.2 · Session stepper" to { SessionStepperSection() },
+    "v0.2 · Step header & progress" to { StepHeaderProgressSection() },
+    "v0.2 · Streak & memory chips" to { StreakAndMemoryChipsSection() },
+    "v0.2 · Recall rating bar" to { RecallRatingSection() },
+    "v0.2 · Trend chips" to { TrendChipSection() },
+    "v0.2 · Repeat markers & timeline" to { RepeatMarkerSection() },
 )
 
 @Composable
@@ -533,6 +563,245 @@ fun ProgressSection() {
 @ShahPreviews @Composable private fun PreviewBanners() = GalleryTheme { BannersSection() }
 @ShahPreviews @Composable private fun PreviewStates() = GalleryTheme { StatesSection() }
 @ShahPreviews @Composable private fun PreviewProgress() = GalleryTheme { ProgressSection() }
+
+// ------------------------------------------------------------------------------------------------- v0.2 session & memory
+
+@Composable
+fun SessionStepperSection() {
+    Pad {
+        Caption(t("Horizontal — in progress (Done · InProgress 2/3 · Upcoming · Upcoming)", "أفقي — قيد التقدّم"))
+        ShahCard {
+            SessionStepper(
+                steps = listOf(
+                    SessionStepItem(1, t("Fix", "صحّح"), t("1 move", "نقلة واحدة"), SessionStepState.Done),
+                    SessionStepItem(
+                        number = 2,
+                        label = t("Learn", "تعلّم"),
+                        caption = t("Forks", "الشوكة"),
+                        state = SessionStepState.InProgress,
+                        progress = 2f / 3f,
+                        progressDescription = t("2 of 3 puzzles", "2 من 3 ألغاز"),
+                    ),
+                    SessionStepItem(3, t("Review", "راجع"), t("3 due", "3 حان وقتها"), SessionStepState.Upcoming),
+                    SessionStepItem(4, t("Play", "العب"), t("Rapid", "سريع"), SessionStepState.Upcoming),
+                ),
+                onStepClick = {},
+                animateInitialDraw = false,
+            )
+        }
+        Caption(t("All remaining states (Current · Skipped · Rest · Preparing)", "بقية الحالات (الحالية · تخطّيتها · لا شيء · نجهّزها)"))
+        ShahCard {
+            SessionStepper(
+                steps = listOf(
+                    SessionStepItem(1, t("Fix", "صحّح"), t("1 move", "نقلة واحدة"), SessionStepState.Current),
+                    SessionStepItem(2, t("Learn", "تعلّم"), t("Skipped", "تخطّيتها"), SessionStepState.Skipped),
+                    SessionStepItem(3, t("Review", "راجع"), t("Starts tomorrow", "تبدأ غداً"), SessionStepState.Rest),
+                    SessionStepItem(4, t("Play", "العب"), t("Analysing…", "قيد التحليل…"), SessionStepState.Preparing),
+                ),
+                onStepClick = {},
+                animateInitialDraw = false,
+            )
+        }
+        Caption(t("Vertical layout (auto at fontScale >= 1.5 or width < 320dp)", "التخطيط العمودي (تلقائي عند تكبير الخط ≥ 1.5)"))
+        ShahCard {
+            SessionStepper(
+                steps = listOf(
+                    SessionStepItem(1, t("Fix", "صحّح"), t("Hanging pieces", "القطع المعلّقة"), SessionStepState.Done),
+                    SessionStepItem(2, t("Learn", "تعلّم"), t("Forks · 1 of 3", "الشوكة · 1 من 3"), SessionStepState.InProgress, progress = 1f / 3f),
+                    SessionStepItem(3, t("Review", "راجع"), t("Starts tomorrow", "تبدأ غداً"), SessionStepState.Rest),
+                    SessionStepItem(4, t("Play", "العب"), t("10+5 Rapid", "سريع 10+5"), SessionStepState.Upcoming),
+                ),
+                onStepClick = {},
+                layout = SessionStepperLayout.Vertical,
+            )
+        }
+    }
+}
+
+@Composable
+fun StepHeaderProgressSection() {
+    Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+        StepHeader(
+            title = t("Learn · Step 2 of 4", "تعلّم · الخطوة 2 من 4"),
+            onClose = {},
+            onInfo = {},
+            onOverflow = {},
+            progress = SessionProgress(
+                listOf(
+                    SessionSegment(SessionSegmentState.Done),
+                    SessionSegment(SessionSegmentState.InProgress, progress = 0.67f),
+                    SessionSegment(SessionSegmentState.Upcoming),
+                    SessionSegment(SessionSegmentState.Upcoming),
+                ),
+            ),
+        )
+        StepHeader(
+            title = t("Review · Step 3 of 4 (elevated)", "راجع · الخطوة 3 من 4 (مرفوع)"),
+            onClose = {},
+            elevated = true,
+            onInfo = {},
+            onOverflow = {},
+            progress = SessionProgress(
+                listOf(
+                    SessionSegment(SessionSegmentState.Done),
+                    SessionSegment(SessionSegmentState.Done),
+                    SessionSegment(SessionSegmentState.Rest),
+                    SessionSegment(SessionSegmentState.Skipped),
+                ),
+            ),
+        )
+        Pad {
+            Caption(t("Progress bar · all done", "شريط التقدّم · مكتمل"))
+            SessionProgressBar(
+                segments = List(4) { SessionSegment(SessionSegmentState.Done) },
+                animate = false,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StreakAndMemoryChipsSection() {
+    Pad {
+        Caption(t("StreakChip: counted today (accent) · not counted yet (outlineStrong) · 0 (hidden)", "شريحة السلسلة: احتُسب اليوم · لم يُحتسب بعد · 0 مخفية"))
+        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.md), verticalAlignment = Alignment.CenterVertically) {
+            StreakChip(streakDays = 5, countedToday = true, onClick = {})
+            StreakChip(streakDays = 5, countedToday = false, onClick = {})
+            StreakChip(streakDays = 0, countedToday = false, onClick = {}) // renders nothing
+        }
+        Caption(t("AddedToMemoryChip", "شريحة الإضافة للمراجعة"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            AddedToMemoryChip(nextReviewLabel = formatRecallInterval(1), onClick = {})
+            AddedToMemoryChip(nextReviewLabel = formatRecallInterval(3), onClick = {})
+        }
+    }
+}
+
+@Composable
+fun RecallRatingSection() {
+    val options = listOf(
+        RecallRatingOption(RecallGrade.Again, formatRecallInterval(1), nextDateLabel = t("Monday 7 Dec", "الإثنين 7 كانون الأول")),
+        RecallRatingOption(RecallGrade.Hard, formatRecallInterval(2), nextDateLabel = t("Tuesday 8 Dec", "الثلاثاء 8 كانون الأول")),
+        RecallRatingOption(RecallGrade.Good, formatRecallInterval(5), nextDateLabel = t("Friday 11 Dec", "الجمعة 11 كانون الأول")),
+        RecallRatingOption(RecallGrade.Easy, formatRecallInterval(14), nextDateLabel = t("Sunday 20 Dec", "الأحد 20 كانون الأول")),
+    )
+    var selected by remember { mutableStateOf<RecallGrade?>(null) }
+    Pad {
+        Caption(t("Default (4 grades; Good suggested)", "افتراضي (4 خيارات؛ عرفتها مقترح)"))
+        RecallRatingBar(
+            options = options,
+            onSelect = { selected = it },
+            title = t("How well did you know it?", "إلى أي مدى عرفتها؟"),
+            selectedGrade = selected,
+        )
+        Caption(t("Hint used (3 grades; Easy hidden, Hard suggested)", "بعد تلميح (3 خيارات؛ بصعوبة مقترح)"))
+        RecallRatingBar(
+            options = options,
+            onSelect = {},
+            hintUsed = true,
+        )
+        Caption(t("Committing (disabled <= 150ms, no spinner; Hard selected)", "قيد الحفظ (معطّل مؤقتاً بلا مؤشّر دوران)"))
+        RecallRatingBar(
+            options = options,
+            onSelect = {},
+            committing = true,
+            selectedGrade = RecallGrade.Hard,
+        )
+        Caption(t("2×2 grid variant (auto at fontScale >= 1.5)", "شبكة 2×2 (تلقائي عند تكبير الخط ≥ 1.5)"))
+        RecallRatingBar(
+            options = options,
+            onSelect = {},
+            useGridOverride = true,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TrendChipSection() {
+    Pad {
+        Caption(t("Normal (28dp · PatternCard)", "عادي (28dp)"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            PatternTrend.entries.forEach { TrendChip(trend = it, size = TrendChipSize.Normal) }
+        }
+        Caption(t("Large (36dp · M2 detail, tappable 48dp hit)", "كبير (36dp · قابل للنقر)"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+            PatternTrend.entries.forEach { TrendChip(trend = it, size = TrendChipSize.Large, onClick = {}) }
+        }
+    }
+}
+
+@Composable
+fun RepeatMarkerSection() {
+    val sampleTimeline = listOf(
+        RepeatOutcome.Repeated, RepeatOutcome.Repeated, RepeatOutcome.Untested,
+        RepeatOutcome.Mixed, RepeatOutcome.Avoided, RepeatOutcome.Untested,
+        RepeatOutcome.Avoided, RepeatOutcome.Repeated, RepeatOutcome.Avoided, RepeatOutcome.Avoided,
+    )
+    Pad {
+        ShahCard {
+            Caption(t("Markers on surface (16dp compact & 20dp large): Repeated · Avoided · Untested · Mixed", "العلامات على surface (16dp و20dp)"))
+            Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.lg), verticalAlignment = Alignment.CenterVertically) {
+                RepeatOutcome.entries.forEach { RepeatMarker(outcome = it, size = RepeatMarkerSize.Compact) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.lg), verticalAlignment = Alignment.CenterVertically) {
+                RepeatOutcome.entries.forEach { RepeatMarker(outcome = it, size = RepeatMarkerSize.Large) }
+            }
+            Caption(t("Compact RepeatTimeline (10 games; 5 + '+5' at fontScale >= 1.5)", "الخط الزمني المختصر (10 مباريات)"))
+            RepeatTimeline(outcomes = sampleTimeline)
+            Caption(t("RepeatTimelineRow helper (D1/D2 rows)", "صفوف هل تكرّر؟"))
+            RepeatTimelineRow(
+                outcome = RepeatOutcome.Avoided,
+                title = t("Hanging pieces", "القطع المعلّقة"),
+                statusLabel = repeatOutcomeLabel(RepeatOutcome.Avoided),
+                detail = t("2 chances, both handled.", "فرصتان، تعاملت معهما جيداً."),
+                onClick = {},
+            )
+            RepeatTimelineRow(
+                outcome = RepeatOutcome.Repeated,
+                title = t("Missed threats", "التهديدات الفائتة"),
+                statusLabel = repeatOutcomeLabel(RepeatOutcome.Repeated),
+                leadingDetailSlot = { MoveChip("23.Nxe5", quality = MoveQuality.Mistake, onClick = {}) },
+                detail = t("ignored Qh4.", "تجاهلت Qh4."),
+                onClick = {},
+            )
+            RepeatTimelineRow(
+                outcome = RepeatOutcome.Mixed,
+                title = t("Forks", "الشوكة"),
+                statusLabel = repeatOutcomeLabel(RepeatOutcome.Mixed),
+                detail = t("Repeated once, avoided twice.", "تكرّر مرة وتجنّبته مرتين."),
+                onClick = {},
+            )
+            RepeatTimelineRow(
+                outcome = RepeatOutcome.Untested,
+                title = t("Two-move tactics", "تكتيك نقلتين"),
+                statusLabel = repeatOutcomeLabel(RepeatOutcome.Untested),
+                onClick = null,
+            )
+        }
+    }
+}
+
+@ShahPreviews @Composable private fun PreviewSessionStepper() = GalleryTheme { SessionStepperSection() }
+@ShahPreviews @Composable private fun PreviewStepHeaderProgress() = GalleryTheme { StepHeaderProgressSection() }
+@ShahPreviews @Composable private fun PreviewStreakAndMemoryChips() = GalleryTheme { StreakAndMemoryChipsSection() }
+@ShahPreviews @Composable private fun PreviewRecallRating() = GalleryTheme { RecallRatingSection() }
+@ShahPreviews @Composable private fun PreviewTrendChip() = GalleryTheme { TrendChipSection() }
+@ShahPreviews @Composable private fun PreviewRepeatMarker() = GalleryTheme { RepeatMarkerSection() }
+
+@Preview(name = "v0.2 · EN · 200% font", locale = "en", fontScale = 2f, widthDp = 412, heightDp = 2400, showBackground = true)
+@Composable
+private fun PreviewV02LargeFont() = GalleryTheme {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        SessionStepperSection()
+        StepHeaderProgressSection()
+        StreakAndMemoryChipsSection()
+        RecallRatingSection()
+        TrendChipSection()
+        RepeatMarkerSection()
+    }
+}
 
 @Preview(name = "Gallery · EN · 200% font", locale = "en", fontScale = 2f, widthDp = 412, heightDp = 1600, showBackground = true)
 @Composable

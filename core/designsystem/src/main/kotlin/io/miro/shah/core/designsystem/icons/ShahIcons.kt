@@ -214,6 +214,79 @@ object ShahIcons {
         }
     }
 
+    // --- v0.2 session & memory icons (08-COMPONENTS-AND-TOKENS.md §1, §5, §7, §10) ----------------
+    /** Horizontal dash for skipped stepper nodes (08 §1). Never mirrored. */
+    val Dash: ImageVector by lazy { stroke("dash") { moveTo(6f, 12f); lineTo(18f, 12f) } }
+
+    /** Calendar + cycle repeat icon for spaced-repetition chips and Review step (08 §5, §10). Never mirrored. */
+    val EventRepeat: ImageVector by lazy {
+        stroke("event_repeat") {
+            moveTo(8f, 3f); lineTo(8f, 6f); moveTo(16f, 3f); lineTo(16f, 6f)
+            moveTo(4f, 9f); lineTo(20f, 9f)
+            moveTo(11f, 19f); lineTo(6f, 19f); curveTo(4.9f, 19f, 4f, 18.1f, 4f, 17f)
+            lineTo(4f, 7f); curveTo(4f, 5.9f, 4.9f, 5f, 6f, 5f)
+            lineTo(18f, 5f); curveTo(19.1f, 5f, 20f, 5.9f, 20f, 7f); lineTo(20f, 11f)
+            moveTo(20.5f, 16.5f); arcTo(3.5f, 3.5f, 0f, true, true, 18.8f, 13.5f)
+            moveTo(19.5f, 11.8f); lineTo(19.5f, 14.3f); lineTo(17f, 14.3f)
+        }
+    }
+
+    /** Quality-over-time improving trend arrow (08 §7). Auto-mirrored for RTL time axis. */
+    val TrendingUp: ImageVector by lazy {
+        stroke("trending_up", autoMirror = true) {
+            moveTo(3f, 17f); lineTo(9f, 11f); lineTo(13f, 15f); lineTo(20.5f, 7.5f)
+            moveTo(15.5f, 7.5f); lineTo(20.5f, 7.5f); lineTo(20.5f, 12.5f)
+        }
+    }
+
+    /** Quality-over-time steady trend arrow (08 §7). Auto-mirrored for RTL time axis. */
+    val TrendingFlat: ImageVector by lazy {
+        stroke("trending_flat", autoMirror = true) {
+            moveTo(4f, 12f); lineTo(20f, 12f)
+            moveTo(15.5f, 7.5f); lineTo(20f, 12f); lineTo(15.5f, 16.5f)
+        }
+    }
+
+    /** Quality-over-time needs-attention trend arrow (08 §7). Auto-mirrored for RTL time axis. */
+    val TrendingDown: ImageVector by lazy {
+        stroke("trending_down", autoMirror = true) {
+            moveTo(3f, 7f); lineTo(9f, 13f); lineTo(13f, 9f); lineTo(20.5f, 16.5f)
+            moveTo(15.5f, 16.5f); lineTo(20.5f, 16.5f); lineTo(20.5f, 11.5f)
+        }
+    }
+
+    /** Replay icon for "Came back" trend (08 §7). Never mirrored. */
+    val Replay: ImageVector by lazy {
+        stroke("replay") {
+            moveTo(12f, 5f); arcTo(7f, 7f, 0f, true, true, 5.6f, 14.8f)
+            moveTo(12f, 5f); lineTo(8.5f, 5f)
+            moveTo(11f, 2.5f); lineTo(8.5f, 5f); lineTo(11f, 7.5f)
+        }
+    }
+
+    /** Hourglass icon for "Too early to tell" trend (08 §7). Never mirrored. */
+    val HourglassEmpty: ImageVector by lazy {
+        stroke("hourglass_empty") {
+            moveTo(6f, 3f); lineTo(18f, 3f)
+            moveTo(6f, 21f); lineTo(18f, 21f)
+            moveTo(7.5f, 3f); lineTo(7.5f, 7f); curveTo(7.5f, 9.5f, 12f, 11.2f, 12f, 12f)
+            curveTo(12f, 12.8f, 7.5f, 14.5f, 7.5f, 17f); lineTo(7.5f, 21f)
+            moveTo(16.5f, 3f); lineTo(16.5f, 7f); curveTo(16.5f, 9.5f, 12f, 11.2f, 12f, 12f)
+            curveTo(12f, 12.8f, 16.5f, 14.5f, 16.5f, 17f); lineTo(16.5f, 21f)
+        }
+    }
+
+    /**
+     * Monochrome 8-point star (Rub el Hizb — two overlapping squares at 0° and 45°, matching
+     * BOARD §5 brilliant shape) for "Mastered" trend and streak lines (08 §7, 05 §D1).
+     */
+    val EightPointStar: ImageVector by lazy {
+        fill("eight_point_star") {
+            moveTo(5.5f, 5.5f); lineTo(18.5f, 5.5f); lineTo(18.5f, 18.5f); lineTo(5.5f, 18.5f); close()
+            moveTo(12f, 2.81f); lineTo(21.19f, 12f); lineTo(12f, 21.19f); lineTo(2.81f, 12f); close()
+        }
+    }
+
     private val SunRays = listOf(
         floatArrayOf(12f, 2f, 12f, 4.5f), floatArrayOf(12f, 19.5f, 12f, 22f), floatArrayOf(2f, 12f, 4.5f, 12f), floatArrayOf(19.5f, 12f, 22f, 12f),
         floatArrayOf(4.9f, 4.9f, 6.7f, 6.7f), floatArrayOf(17.3f, 17.3f, 19.1f, 19.1f), floatArrayOf(4.9f, 19.1f, 6.7f, 17.3f), floatArrayOf(17.3f, 6.7f, 19.1f, 4.9f),
