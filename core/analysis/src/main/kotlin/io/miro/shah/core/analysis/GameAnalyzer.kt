@@ -133,6 +133,8 @@ object GameAnalyzer {
                 continue
             }
             val top = best.firstMove == move.uci
+            /** The engine's second line (for "the only good move"); only meaningful when the move is its first. */
+            val second = if (top) parentEval?.lines?.getOrNull(1) else null
             val winBest = maxOf(WinChance.forSide(bestScore, side), if (top) WinChance.forSide(playedScore, side) else 0.0)
             val winPlayed = if (top) winBest else minOf(WinChance.forSide(playedScore, side), winBest)
             val loss = (winBest - winPlayed).coerceAtLeast(0.0)
@@ -160,9 +162,14 @@ object GameAnalyzer {
                 namedChance = namedChance || bestScore.mating == side && Detectors.tacticFor(parent, Role.MISSED, parentEval)?.mateIn != null,
                 sacrifice = sacrifice != null && Board.captured(parent, move)?.let { it.kind.value >= 3 } != true &&
                     !recaptures(positions, game, i),
+                secondBestGap = second?.let { winBest - WinChance.forSide(it.score, side) },
+                onlyMoveExcluded = parent.legalMoves().size <= 2 || recaptures(positions, game, i) || child.isCheckmate ||
+                    Board.captured(parent, move)?.let { it.kind.value >= 3 && Board.hanging(parent, move.to) } == true,
             )
             val cls = if (forced) MoveClass.BEST else Classifier.classify(decision)
             if (cls != MoveClass.BRILLIANT) facts.removeAll { it is SacrificeFact }
+            if (cls == MoveClass.GREAT && second != null) facts += OnlyMoveFact(winBest, WinChance.forSide(second.score, side),
+                VerifiedLine.of(parent, second.pv.take(8)))
             val themes = themes(facts, cls, loss, clock, tc?.baseMs)
             moves += MoveAnalysis(i, side, move.uci, san, parent.fen, phases[i - 1], cls, forced, winBest, winPlayed, loss,
                 if (forced) null else WinChance.moveAccuracy(loss), engine, facts, themes, clock, spent)
@@ -222,7 +229,7 @@ object GameAnalyzer {
                 addMotif(f.motif)
             }
             is SacrificeFact -> add(Theme.SACRIFICE)
-            is EngineFact -> Unit
+            is EngineFact, is OnlyMoveFact -> Unit
         }
         if (clock != null && base != null && base > 0 && clock < base / 10 && loss >= Thresholds.MISTAKE && cls.isError) add(Theme.TIME_PRESSURE)
     }
