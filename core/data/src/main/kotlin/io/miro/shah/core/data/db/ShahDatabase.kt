@@ -32,6 +32,14 @@ import androidx.room.migration.Migration
         KvEntity::class,
         ImportBatchEntity::class,
         ImportIssueEntity::class,
+        // v3 (v0.2 learning memory, see LearningEntities.kt)
+        ReviewCardEntity::class,
+        ReviewLogEntity::class,
+        PlayerPatternEntity::class,
+        PlayerFactEntity::class,
+        RecurrenceEventEntity::class,
+        DailySessionEntity::class,
+        SessionStepEntity::class,
     ],
 )
 abstract class ShahDatabase : RoomDatabase() {
@@ -43,9 +51,10 @@ abstract class ShahDatabase : RoomDatabase() {
     abstract fun puzzles(): PuzzleDao
     abstract fun sync(): SyncDao
     abstract fun imports(): ImportDao
+    abstract fun learning(): LearningDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val NAME = "shah.db"
 
         /** The app database (WAL, all known migrations; no destructive fallback). */
@@ -87,7 +96,40 @@ object ShahMigrations {
         "ALTER TABLE `import_issues` ADD COLUMN `rawPgn` TEXT",
     )
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * v2 → v3 (v0.2 "the coach remembers"): seven new tables for spaced repetition, the player model, "did it
+     * repeat?" and the daily session. Additive only: no existing table is touched. The CREATE statements are
+     * Room's own (copied from `schemas/…/3.json`; `LearningMigrationTest` checks them column by column).
+     */
+    val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            V2_TO_V3.forEach { sql -> connection.prepare(sql).use { it.step() } }
+        }
+
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            V2_TO_V3.forEach(db::execSQL)
+        }
+    }
+
+    internal val V2_TO_V3 = listOf(
+        "CREATE TABLE IF NOT EXISTS `review_cards` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `refKey` TEXT NOT NULL, `patternKey` TEXT, `gameKey` TEXT, `ply` INTEGER, `due` INTEGER NOT NULL, `stability` REAL NOT NULL, `difficulty` REAL NOT NULL, `reps` INTEGER NOT NULL, `lapses` INTEGER NOT NULL, `lastReview` INTEGER, `state` TEXT NOT NULL, `suspended` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL)",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_review_cards_kind_refKey` ON `review_cards` (`kind`, `refKey`)",
+        "CREATE INDEX IF NOT EXISTS `index_review_cards_due` ON `review_cards` (`due`)",
+        "CREATE INDEX IF NOT EXISTS `index_review_cards_patternKey` ON `review_cards` (`patternKey`)",
+        "CREATE TABLE IF NOT EXISTS `review_logs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `cardId` INTEGER NOT NULL, `rating` TEXT NOT NULL, `state` TEXT NOT NULL, `elapsedDays` INTEGER NOT NULL, `scheduledDays` INTEGER NOT NULL, `stability` REAL NOT NULL, `difficulty` REAL NOT NULL, `previousDue` INTEGER, `reviewedAt` INTEGER NOT NULL, `source` TEXT NOT NULL, `gameKey` TEXT, FOREIGN KEY(`cardId`) REFERENCES `review_cards`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_review_logs_cardId_reviewedAt_source` ON `review_logs` (`cardId`, `reviewedAt`, `source`)",
+        "CREATE INDEX IF NOT EXISTS `index_review_logs_reviewedAt` ON `review_logs` (`reviewedAt`)",
+        "CREATE TABLE IF NOT EXISTS `player_patterns` (`patternKey` TEXT NOT NULL, `occurrences` INTEGER NOT NULL, `games` INTEGER NOT NULL, `firstSeen` INTEGER, `lastSeen` INTEGER, `lastGame` TEXT, `trend` TEXT NOT NULL, `recentRate` REAL NOT NULL, `previousRate` REAL NOT NULL, `trainedSince` INTEGER, `lastRepeatedAt` INTEGER, `cleanGames` INTEGER NOT NULL, `masteredAt` INTEGER, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`patternKey`))",
+        "CREATE TABLE IF NOT EXISTS `player_facts` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, `provenance` TEXT NOT NULL, `confidence` REAL NOT NULL, `sourceGames` TEXT, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`key`))",
+        "CREATE TABLE IF NOT EXISTS `recurrence_events` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `patternKey` TEXT NOT NULL, `gameKey` TEXT NOT NULL, `ply` INTEGER, `outcome` TEXT NOT NULL, `repeatedCount` INTEGER NOT NULL, `avoidedCount` INTEGER NOT NULL, `gameEndMs` INTEGER, `detectedAt` INTEGER NOT NULL)",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_recurrence_events_patternKey_gameKey` ON `recurrence_events` (`patternKey`, `gameKey`)",
+        "CREATE INDEX IF NOT EXISTS `index_recurrence_events_gameKey` ON `recurrence_events` (`gameKey`)",
+        "CREATE INDEX IF NOT EXISTS `index_recurrence_events_detectedAt` ON `recurrence_events` (`detectedAt`)",
+        "CREATE TABLE IF NOT EXISTS `daily_sessions` (`date` TEXT NOT NULL, `goalMinutes` INTEGER NOT NULL, `seed` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `completedAt` INTEGER, `streak` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`date`))",
+        "CREATE TABLE IF NOT EXISTS `session_steps` (`date` TEXT NOT NULL, `kind` TEXT NOT NULL, `position` INTEGER NOT NULL, `status` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `completedAt` INTEGER, PRIMARY KEY(`date`, `kind`), FOREIGN KEY(`date`) REFERENCES `daily_sessions`(`date`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+    )
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }
 
 /**

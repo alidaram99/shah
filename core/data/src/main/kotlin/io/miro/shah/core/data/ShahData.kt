@@ -36,6 +36,8 @@ class ShahData(
     private val clock: () -> Long = System::currentTimeMillis,
     /** Where original PGN files are kept byte-for-byte (C8); null = not kept (tests). */
     private val originalsDir: () -> java.io.File? = { null },
+    /** Time zone of "today" for the daily session and FSRS day counting (the phone's zone in the app). */
+    private val zone: () -> java.time.ZoneId = { java.time.ZoneId.systemDefault() },
 ) {
     val importer: BundleImporter by lazy { BundleImporter(db, clock) }
     val sync: ChessComSync by lazy { ChessComSync(db, chessCom, clock) }
@@ -47,7 +49,26 @@ class ShahData(
     /** PGN file/paste import (C2–C8, F18). */
     val pgnImporter: io.miro.shah.core.data.library.PgnImporter by lazy { io.miro.shah.core.data.library.PgnImporter(db, originalsDir, clock) }
 
-    private val pipeline by lazy { AnalysisPipeline(db, evaluatorFactory(), clock) }
+    // ---- v0.2 learning memory (schema v3, see NOTES-memory-core.md) ----
+    /** Spaced repetition (FSRS v5) over review cards. */
+    val reviews: io.miro.shah.core.data.learning.ReviewRepository by lazy { io.miro.shah.core.data.learning.ReviewRepository(db, clock, zone) }
+    /** The persisted player model (patterns, facts, mastery). */
+    val playerModel: io.miro.shah.core.data.learning.PlayerModelRepository by lazy { io.miro.shah.core.data.learning.PlayerModelRepository(db, clock) }
+    /** The daily 4-step session (FIX, LEARN, REVIEW, PLAY). */
+    val sessions: io.miro.shah.core.data.learning.SessionRepository by lazy {
+        io.miro.shah.core.data.learning.SessionRepository(db, clock, zone, playerModel, reviews)
+    }
+    /** Backup/restore of the learning history ("shah.learning/v1"). */
+    val learningBackup: io.miro.shah.core.data.learning.LearningBackup by lazy { io.miro.shah.core.data.learning.LearningBackup(db, clock) }
+    /** "Did it repeat?" after each analysed game (called by the analysis pipeline). */
+    val learningLoop: io.miro.shah.core.data.learning.LearningLoop by lazy {
+        io.miro.shah.core.data.learning.LearningLoop(db, clock, reviews, playerModel)
+    }
+
+    private val pipeline by lazy { AnalysisPipeline(db, evaluatorFactory(), clock, onAnalysed = { key ->
+        learningLoop.onGameAnalysed(key)
+        learningLoop.catchUp()
+    }) }
 
     /** The analysis pipeline (starts the engine lazily on first use). */
     fun analysisPipeline(): AnalysisPipeline = pipeline

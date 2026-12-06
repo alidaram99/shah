@@ -99,7 +99,7 @@ object ProfileAggregates {
     )
 
     /** Themes that describe something good: never counted as a weakness. */
-    private val POSITIVE = setOf(
+    internal val POSITIVE = setOf(
         "WON_MATERIAL", "KEPT_ADVANTAGE", "DELIVERED_MATE", "PLAYED_TACTIC", "SACRIFICE", "GOOD_DEFENCE", "CONVERTED",
     )
 
@@ -140,7 +140,7 @@ object ProfileAggregates {
     /** gameKey → source of the labels used ("shah-engine" / "chesskey-import"). */
     fun labelSources(analyses: List<AnalysisEntity>): Map<String, String> = statsAnalyses(analyses).mapValues { it.value.source }
 
-    private fun canShowPatterns(a: AnalysisEntity) = a.source == AnalysisSource.SHAH_ENGINE || a.level == "full"
+    internal fun canShowPatterns(a: AnalysisEntity) = a.source == AnalysisSource.SHAH_ENGINE || a.level == "full"
 
     /** Owner moves of the chosen analyses, minus UNSETTLED ones. */
     fun statsMoves(analyses: Map<String, AnalysisEntity>, ownerMoves: List<MoveEntity>): List<MoveEntity> {

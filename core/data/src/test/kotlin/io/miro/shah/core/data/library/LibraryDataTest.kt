@@ -106,8 +106,8 @@ class LibraryDataTest {
     @Test fun migrationFromV1MatchesV2SchemaAndKeepsData() {
         fun schema(v: Int) = Json.parseToJsonElement(File("schemas/io.miro.shah.core.data.db.ShahDatabase/$v.json").readText())
             .jsonObject["database"]!!.jsonObject
-        assertEquals(2, ShahDatabase.VERSION)
-        assertEquals(listOf(1 to 2), ShahMigrations.ALL.map { it.startVersion to it.endVersion })
+        assertTrue(ShahDatabase.VERSION >= 2)
+        assertEquals(1 to 2, ShahMigrations.ALL.first().let { it.startVersion to it.endVersion })
         DriverManager.getConnection("jdbc:sqlite::memory:").use { c ->
             c.createStatement().use { st ->
                 val v1 = schema(1)
@@ -197,9 +197,12 @@ class LibraryDataTest {
             }
             DriverManager.getConnection("jdbc:sqlite:${file.path}").use { c ->
                 c.createStatement().use { st ->
-                    st.executeQuery("PRAGMA user_version").use { rs -> rs.next(); assertEquals(2, rs.getInt(1)) }
+                    // Room walks every migration up to the current version (v1 → v2 → v3 since schema v3).
+                    st.executeQuery("PRAGMA user_version").use { rs -> rs.next(); assertEquals(ShahDatabase.VERSION, rs.getInt(1)) }
+                    val latest = Json.parseToJsonElement(File("schemas/io.miro.shah.core.data.db.ShahDatabase/${ShahDatabase.VERSION}.json").readText())
+                        .jsonObject["database"]!!.jsonObject["identityHash"]!!.jsonPrimitive.content
                     st.executeQuery("SELECT identity_hash FROM room_master_table").use { rs ->
-                        rs.next(); assertEquals("fee8a47cf7d8018426054f7142fce72c", rs.getString(1))
+                        rs.next(); assertEquals(latest, rs.getString(1))
                     }
                 }
             }

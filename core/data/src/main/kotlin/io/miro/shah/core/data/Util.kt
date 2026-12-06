@@ -26,6 +26,10 @@ object Keys {
     const val KV_BACKGROUND_ANALYSIS = "analysis.background"
     /** Epoch ms of the last sync attempt (successful or not), for "sync on open" spacing. */
     const val KV_LAST_SYNC_ATTEMPT = "chesscom.lastSyncAttemptAt"
+    /** FSRS retention target (0.70–0.97, default 0.9), v0.2 learning. */
+    const val KV_RETENTION = "learning.retention"
+    /** Daily session length in minutes (5 / 10 / 20, default 10). */
+    const val KV_GOAL_MINUTES = "learning.goalMinutes"
     fun archivesEtag(username: String) = "chesscom.archives.etag.$username"
 
     fun chesscomKey(uuid: String) = "chesscom:$uuid"

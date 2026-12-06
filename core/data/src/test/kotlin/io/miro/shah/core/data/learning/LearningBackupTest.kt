@@ -1,0 +1,118 @@
+package io.miro.shah.core.data.learning
+
+import io.miro.shah.core.data.Keys
+import io.miro.shah.core.data.ShahData
+import io.miro.shah.core.data.Times
+import io.miro.shah.core.data.analysis.FakeEvaluator
+import io.miro.shah.core.data.db.CardKind
+import io.miro.shah.core.data.db.KvEntity
+import io.miro.shah.core.data.db.Rating
+import io.miro.shah.core.data.db.RecurrenceEventEntity
+import io.miro.shah.core.data.db.SessionStepKind
+import io.miro.shah.core.data.db.StepStatus
+import io.miro.shah.core.data.testing.TestDb
+import io.miro.shah.core.sources.chesscom.ChessComClient
+import io.miro.shah.core.sources.http.SourceHttpClient
+import java.time.ZoneOffset
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LearningBackupTest {
+    private var now = 1_800_000_000_000L
+    private val dbA = TestDb.create()
+    private val dbB = TestDb.create()
+    private fun data(db: io.miro.shah.core.data.db.ShahDatabase) =
+        ShahData(db, SourceHttpClient(), ChessComClient(SourceHttpClient()), { null }, { FakeEvaluator() }, { now }, zone = { ZoneOffset.UTC })
+    private val a = data(dbA)
+    private val b = data(dbB)
+
+    @After fun close() { dbA.close(); dbB.close() }
+
+    /** Some history on phone A: cards with reviews, a trained pattern, a fact, a verdict, a finished session step. */
+    private suspend fun history() {
+        val m = a.reviews.ensureMomentCard("chesscom:g1", 14, "HANGING_PIECE")
+        a.reviews.review(m.id, Rating.GOOD)
+        now += 3 * Times.DAY_MS
+        a.reviews.review(m.id, Rating.AGAIN)
+        a.reviews.reviewPuzzle("00sHx", Rating.HARD, "FORK")
+        a.playerModel.putFact("goal", "1000 rapid")
+        dbA.learning().putRecurrence(listOf(RecurrenceEventEntity(patternKey = "HANGING_PIECE", gameKey = "chesscom:g2", ply = 9,
+            outcome = "AVOIDED", avoidedCount = 1, gameEndMs = now, detectedAt = now)))
+        a.reviews.setRetention(0.85)
+        a.sessions.setGoalMinutes(20)
+        val s = a.sessions.todaySession()
+        a.sessions.setStepStatus(s.date, SessionStepKind.LEARN, StepStatus.DONE)
+    }
+
+    @Test fun exportRestoreRoundTrip() = runBlocking {
+        history()
+        val json = a.learningBackup.exportJson("0.2.0-test")
+        val root = Json.parseToJsonElement(json).jsonObject
+        assertEquals("shah.learning/v1", root["schema"]!!.jsonPrimitive.content)
+        assertFalse("no PGN or usernames in the file", json.contains("[Event") || json.contains("fixtureowner"))
+
+        val r = b.learningBackup.restore(json)
+        assertEquals(RestoreReport.Status.OK, r.status)
+        assertEquals(MergeCount(added = 4), r.cards) // moment, its pattern card, puzzle, its pattern card
+        assertEquals(MergeCount(added = 3), r.logs)
+        assertEquals(1, r.sessions.added); assertEquals(1, r.recurrences.added)
+        // Same content (ids aside) on B.
+        val exportedB = b.learningBackup.export()
+        val exportedA = a.learningBackup.export()
+        assertEquals(exportedA.copy(exportedAt = 0, app = null), exportedB.copy(exportedAt = 0))
+        assertEquals("0.85", dbB.sync().get(Keys.KV_RETENTION)); assertEquals("20", dbB.sync().get(Keys.KV_GOAL_MINUTES))
+        // The restored card keeps its FSRS state and is scheduled from it.
+        val card = b.reviews.card(CardKind.MOMENT, "chesscom:g1@14")!!
+        assertEquals(1, card.lapses); assertEquals(2, card.reps)
+        // Restoring the same file again adds nothing.
+        val twice = b.learningBackup.restore(json)
+        assertEquals(MergeCount(kept = 4), twice.cards); assertEquals(MergeCount(kept = 3), twice.logs)
+        assertEquals(MergeCount(kept = 1), twice.sessions)
+    }
+
+    @Test fun restoreNeverOverwritesNewerLocalData() = runBlocking {
+        history()
+        val file = a.learningBackup.export()
+        // Phone B already has a NEWER review of the same moment, an OLDER fact, its own settings.
+        now += 10 * Times.DAY_MS
+        val local = b.reviews.ensureMomentCard("chesscom:g1", 14, "HANGING_PIECE")
+        b.reviews.review(local.id, Rating.EASY)
+        dbB.learning().putFacts(listOf(io.miro.shah.core.data.db.PlayerFactEntity("goal", "old goal", "SELF_REPORTED", 1.0, null, 1)))
+        dbB.sync().put(KvEntity(Keys.KV_RETENTION, "0.8"))
+
+        val r = b.learningBackup.merge(file)
+        assertEquals(RestoreReport.Status.OK, r.status)
+        val card = b.reviews.card(CardKind.MOMENT, "chesscom:g1@14")!!
+        assertEquals("local newer card kept", 1, card.reps); assertEquals(0, card.lapses)
+        assertEquals("the moment card and B's newer HANGING_PIECE pattern card", 2, r.cards.kept)
+        assertEquals("logs are a union", 3, b.reviews.logs(card.id).size)
+        assertEquals("older local fact replaced", "1000 rapid", dbB.learning().fact("goal")!!.value)
+        assertEquals(1, r.facts.replaced)
+        assertEquals("local setting kept", "0.8", dbB.sync().get(Keys.KV_RETENTION))
+    }
+
+    @Test fun badFilesWriteNothing() = runBlocking {
+        assertEquals(RestoreReport.Status.NOT_A_BACKUP, b.learningBackup.restore("{ nope").status)
+        assertEquals(RestoreReport.Status.NOT_A_BACKUP, b.learningBackup.restore("""{"format":"shah.chesskey-import"}""").status)
+        assertEquals(RestoreReport.Status.UNSUPPORTED_VERSION, b.learningBackup.restore("""{"schema":"shah.learning/v2","exportedAt":1}""").status)
+        assertEquals(RestoreReport.Status.INVALID, b.learningBackup.restore("""{"schema":"shah.learning/v1"}""").status)
+        // Unknown enum values are refused row by row; the rest is restored.
+        val odd = """{"schema":"shah.learning/v1","exportedAt":1,"cards":[
+            {"kind":"MOVIE","refKey":"x","due":1,"stability":0,"difficulty":0,"reps":0,"lapses":0,"state":"NEW","createdAt":1,"updatedAt":1},
+            {"kind":"PUZZLE","refKey":"p1","due":1,"stability":0,"difficulty":0,"reps":0,"lapses":0,"state":"NEW","createdAt":1,"updatedAt":1}],
+            "logs":[{"cardKind":"PUZZLE","cardRef":"missing","rating":"GOOD","state":"NEW","elapsedDays":0,"scheduledDays":3,
+            "stability":3,"difficulty":5,"reviewedAt":1,"source":"USER"}]}"""
+        val r = b.learningBackup.restore(odd)
+        assertEquals(RestoreReport.Status.OK, r.status)
+        assertEquals(MergeCount(added = 1, rejected = 1), r.cards)
+        assertEquals(MergeCount(rejected = 1), r.logs)
+        assertTrue(dbB.learning().cards().single().refKey == "p1")
+    }
+}
