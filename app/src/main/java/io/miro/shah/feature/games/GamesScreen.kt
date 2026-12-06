@@ -137,7 +137,8 @@ fun GamesScreen(
             PullToRefreshBox(state.refreshing, viewModel::refresh, modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                    // Keep the last game card scrolling clear of the Extended FAB, including at large font scales.
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 112.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (state.loadFailed) item {

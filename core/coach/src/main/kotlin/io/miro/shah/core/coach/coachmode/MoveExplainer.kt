@@ -489,13 +489,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val spent = ctx.spentMs
         val rushed = spent != null && spent < 5_000 && (ctx.verdict == Verdict.BLUNDER || ctx.verdict == Verdict.MISTAKE)
         val q = when {
-            main is MissedThreatFact -> t("Before you move, ask: what does my opponent want after his last move?",
+            main is MissedThreatFact -> t("Before you move, ask: what does my opponent want after that last move?",
                 "قبل أن تتحرك اسأل: ماذا يريد الخصم بعد نقلته الأخيرة؟", "قبل ما تحرك اسأل: شنو يريد الخصم بعد نقلته الأخيرة؟")
             (main is HangingPieceFact && main.role == Role.ALLOWED) || (main is TacticFact && main.role == Role.ALLOWED) -> {
                 val greedy = Board.isCapture(ctx.parent, ctx.move)
-                if (greedy) t("Before you take something, ask: why did he leave it? What happens after I take?",
+                if (greedy) t("Before you take something, ask: why did my opponent leave it? What happens after I take?",
                     "قبل أن تأخذ شيئاً اسأل: لماذا تركه؟ وماذا يحدث بعد أن آخذ؟", "قبل ما تاخذ شي اسأل: ليش خلّاه؟ وشنو يصير بعد ما آخذ؟")
-                else t("Before you let go of the piece, ask: what does my move leave undefended, and what checks and captures does he get?",
+                else t("Before you let go of the piece, ask: what does my move leave undefended, and what checks and captures does my opponent get?",
                     "قبل أن تترك القطعة اسأل: ماذا تترك نقلتي بلا حماية، وما الكش والأخذ المتاح للخصم؟",
                     "قبل ما تترك القطعة اسأل: شنو راح يبقى بلا حماية بعد نقلتي، وشنو الكش والأخذ اللي يصير للخصم؟")
             }
@@ -523,9 +523,9 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 "الفكرة: القطعة الواقفة أمام ملكها أو وزيرها يمكن مهاجمتها مرة بعد مرة.", "الفكرة اللي تحفظها: القطعة الواگفة گدام ملكها أو وزيرها تگدر تهجم عليها مرة ورا مرة.")
             motif == Motif.MATE_IN_1 || motif == Motif.MATE_IN_2 || motif == Motif.BACK_RANK_MATE -> t("The idea to keep: every move, look at the checks first — one of them may be mate.",
                 "الفكرة: في كل نقلة انظر إلى الكش أولاً — قد يكون أحدها كش مات.", "الفكرة اللي تحفظها: كل نقلة شوف الكشّات أول شي — يمكن وحدة منهن كش مات.")
-            motif != null -> t("The idea to keep: checks, captures, threats — for you first, then for him.", "الفكرة: الكش، الأخذ، التهديد — لك أولاً ثم للخصم.",
+            motif != null -> t("The idea to keep: checks, captures, threats — for you first, then for your opponent.", "الفكرة: الكش، الأخذ، التهديد — لك أولاً ثم للخصم.",
                 "الفكرة اللي تحفظها: الكش، الأخذ، التهديد — إلك أول، وبعدين للخصم.")
-            parried -> t("Good habit: you answered his threat before your own plans.", "عادة جيدة: عالجت تهديد الخصم قبل خططك.", "عادة زينة: عالجت تهديد الخصم قبل خططك.")
+            parried -> t("Good habit: you answered your opponent's threat before your own plans.", "عادة جيدة: عالجت تهديد الخصم قبل خططك.", "عادة زينة: عالجت تهديد الخصم قبل خططك.")
             else -> t("The question that finds moves like this: what is my worst piece, and where does it do more?",
                 "السؤال الذي يجد نقلات كهذه: ما أضعف قطعة عندي، وأين تعمل أكثر؟", "السؤال اللي يلگى هيچ نقلات: شنو أضعف قطعة عندي، ووين تشتغل أكثر؟")
         }

@@ -166,6 +166,10 @@ class GoldenCoachModeTest {
         assertTrue("$label: short line", e.short.text.isNotBlank())
         if (e.verdict != Verdict.FORCED) assertTrue("$label: thinking row", e.rows.any { it.kind == RowKind.THINK })
         assertTrue("$label: ≤ 5 sentences in WHY", (e.rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.size ?: 0) <= 5)
+        if (c.language == CoachLanguage.EN) {
+            val thinkText = e.rows.filter { it.kind == RowKind.THINK }.flatMap { it.sentences }.joinToString(" ") { it.text }
+            assertTrue("$label: gendered opponent pronoun in THINK: $thinkText", !Regex("""\b(he|him|his)\b""", RegexOption.IGNORE_CASE).containsMatchIn(thinkText))
+        }
         if (c.language == CoachLanguage.AR) {
             // Every move and square inside Arabic text is isolated left-to-right.
             val text = e.allSentences.joinToString(" ") { it.text }
@@ -452,5 +456,35 @@ class GoldenCoachModeTest {
             s.copy(text = s.text + " العب Qh5."),
         )
         for (mu in mutations) assertTrue("mutation must fail: ${mu.text}", ClaimVerifier.check(mu, e.grounds, e.verdict, ctx.you).isNotEmpty())
+    }
+
+    @Test
+    fun revealWordingSaysBetterMoveForErrorsInEnAndAr() {
+        val p = golden.first { it.s("id") == "P04-fork" }
+        val m = analyse("P04-fork", p.s("fen_before_setup"), p["setup_move"]!!.jsonObject.s("uci"), null)[0]
+        val ctx = context(m, Position.fromFen(p.s("fen_before_setup")).sideToMove)
+        val expected = listOf("The better move was ", "النقلة الأفضل كانت ", "النقلة الأحسن چانت ")
+        for ((c, prefix) in coaches.zip(expected)) {
+            val e = MoveExplainer(c).explain(ctx)
+            val d = MomentDialog(ctx, e, c)
+            val start = d.start()
+            if (start.step == DialogStep.ASK) {
+                val right = start.chips.map { it.id }.first { id -> id != MomentDialog.NONE && MomentDialog(ctx, e, c).select(id).step == DialogStep.TRY }
+                d.select(right)
+            }
+            val rev = d.reveal()
+            val msg = rev.feedback?.text.orEmpty()
+            assertTrue("expected prefix '$prefix' in '$msg'", msg.startsWith(prefix))
+        }
+        // Positive (GREAT) moment still asks for the played move.
+        val posCtx = ctx.copy(verdict = Verdict.GREAT)
+        val posExpected = listOf("The move was ", "النقلة كانت ", "النقلة چانت ")
+        for ((c, prefix) in coaches.zip(posExpected)) {
+            val e = MoveExplainer(c).explain(posCtx)
+            val d = MomentDialog(posCtx, e, c)
+            d.start()
+            val msg = d.reveal().feedback?.text.orEmpty()
+            assertTrue("expected positive prefix '$prefix' in '$msg'", msg.startsWith(prefix))
+        }
     }
 }

@@ -128,4 +128,21 @@ class EvalGraphSeriesTest {
         }
         assertEquals(1, EvalGraphGeometry.plyAt(500f, 1, w, pad, false))
     }
+
+    @Test fun measuredSpanIsNullWhenEmptyAndOmitsUnmeasuredPrefix() {
+        val w = 1000f
+        val pad = 10f
+        assertNull(EvalGraphGeometry.measuredSpan(-1, 14, w, pad, rtl = false))
+        assertNull(EvalGraphGeometry.measuredSpan(0, 0, w, pad, rtl = false))
+        // Full game measured from index 0 spans the entire width in both directions.
+        assertEquals(0f to w, EvalGraphGeometry.measuredSpan(0, 14, w, pad, rtl = false))
+        assertEquals(0f to w, EvalGraphGeometry.measuredSpan(0, 14, w, pad, rtl = true))
+        // Analysis still running (only the final checkmate at index 13 known): prefix stays neutral.
+        val ltr = EvalGraphGeometry.measuredSpan(13, 14, w, pad, rtl = false)!!
+        assertEquals(990f, ltr.first, 1e-3f)
+        assertEquals(1000f, ltr.second, 1e-3f)
+        val rtl = EvalGraphGeometry.measuredSpan(13, 14, w, pad, rtl = true)!!
+        assertEquals(0f, rtl.first, 1e-3f)
+        assertEquals(10f, rtl.second, 1e-3f)
+    }
 }

@@ -102,6 +102,17 @@ object EvalGraphGeometry {
         return pad + (width - 2 * pad) * (if (rtl) 1f - f else f)
     }
 
+    /**
+     * Horizontal pixel span `(left, right)` covered by measured / continued evaluations, or `null` when nothing is
+     * measured yet. Regions before [firstMeasured] stay neutral so an in-progress graph never reads as Black winning.
+     */
+    fun measuredSpan(firstMeasured: Int, n: Int, width: Float, pad: Float, rtl: Boolean): Pair<Float, Float>? {
+        if (n <= 0 || firstMeasured !in 0 until n) return null
+        val startEdge = if (firstMeasured == 0) (if (rtl) width else 0f) else x(firstMeasured, n, width, pad, rtl)
+        val endEdge = if (rtl) 0f else width
+        return minOf(startEdge, endEdge) to maxOf(startEdge, endEdge)
+    }
+
     /** Ply (1-based, as the scrub callback wants it) under pointer position [px]: index + 1, clamped into the game. */
     fun plyAt(px: Float, n: Int, width: Float, pad: Float, rtl: Boolean): Int {
         if (n <= 1) return 1
