@@ -407,12 +407,14 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
             .sortedWith(compareByDescending<String> { pos[it]?.kind?.value ?: 0 }.thenBy { it }).take(2)
         return (answers.take(2) + others).sorted().map { sq ->
             val p = PieceOn.at(pos, Squares.sq(sq))
-            Chip(sq, if (p != null) "${pieceGlyph(p.kind)} ${n(sq)}" else n(sq))
+            Chip(sq, if (p != null) "${pieceGlyph(p.kind, p.side)} ${n(sq)}" else n(sq))
         }
     }
 
-    private fun pieceGlyph(k: PieceKind) = when (k) {
+    private fun pieceGlyph(k: PieceKind, side: io.miro.shah.core.chess.Side) = if (side == io.miro.shah.core.chess.Side.WHITE) when (k) {
         PieceKind.KING -> "♔"; PieceKind.QUEEN -> "♕"; PieceKind.ROOK -> "♖"; PieceKind.BISHOP -> "♗"; PieceKind.KNIGHT -> "♘"; PieceKind.PAWN -> "♙"
+    } else when (k) {
+        PieceKind.KING -> "♚"; PieceKind.QUEEN -> "♛"; PieceKind.ROOK -> "♜"; PieceKind.BISHOP -> "♝"; PieceKind.KNIGHT -> "♞"; PieceKind.PAWN -> "♟"
     }
 
     private fun cap(s: String) = if (ar) s else s.replaceFirstChar { it.uppercase() }
