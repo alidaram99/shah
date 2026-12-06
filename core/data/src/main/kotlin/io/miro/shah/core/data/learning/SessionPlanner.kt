@@ -68,6 +68,8 @@ data class PlannerInput(
     val seed: Long = SessionRules.seedFor(date),
     /** Patterns used by the Learn step on the previous days (newest first), to vary the idea. */
     val recentLearn: List<String> = emptyList(),
+    /** Cards due up to this instant count as due today (the end of the session day; default [now]). */
+    val dueBy: Long = now,
 )
 
 /** Plans a day. Implementations must be pure and deterministic for the same input (including [PlannerInput.seed]). */
@@ -83,6 +85,19 @@ object SessionRules {
     const val RECENT_DAYS = 30
     const val DEFAULT_THEME = "hangingPiece"
     const val DEFAULT_PATTERN = "HANGING_PIECE"
+    /** The session day starts at 04:00 local time (DECISIONS Q-D1): a session at 01:30 counts for the evening before. */
+    const val DAY_START_HOUR = 4
+
+    /** The session day of [now] in [zone] (04:00 boundary). */
+    fun sessionDate(now: Long, zone: java.time.ZoneId): LocalDate =
+        java.time.Instant.ofEpochMilli(now).atZone(zone).minusHours(DAY_START_HOUR.toLong()).toLocalDate()
+
+    /** First instant of the session day [date] (04:00 local). */
+    fun dayStart(date: LocalDate, zone: java.time.ZoneId): Long =
+        date.atTime(DAY_START_HOUR, 0).atZone(zone).toInstant().toEpochMilli()
+
+    /** First instant of the session day after the one containing [now]. */
+    fun nextDayStart(now: Long, zone: java.time.ZoneId): Long = dayStart(sessionDate(now, zone).plusDays(1), zone)
 
     fun goal(minutes: Int): Int = GOALS.minBy { kotlin.math.abs(it - minutes) }
     fun fixCount(goal: Int) = when (goal(goal)) { 5 -> 1; 10 -> 2; else -> 3 }
@@ -121,7 +136,7 @@ class DefaultSessionPlanner : SessionPlanner {
         val learn = pickLearn(input)
         val fixRefs = fix.map { ReviewCardEntity.momentRef(it.gameKey, it.ply) }.toSet()
         val review = input.dueCards
-            .filter { !it.suspended && it.due <= input.now }
+            .filter { !it.suspended && it.due <= maxOf(input.now, input.dueBy) }
             .filterNot { it.kind == CardKind.MOMENT.name && it.refKey in fixRefs }
             .sortedWith(compareBy<ReviewCardEntity> { it.due }.thenBy { it.id })
             .take(SessionRules.reviewCount(goal))

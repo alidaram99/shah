@@ -24,7 +24,6 @@ import io.miro.shah.core.data.db.transaction
 import io.miro.shah.core.data.library.StudyFilter
 import io.miro.shah.core.data.library.TimeClasses
 import io.miro.shah.core.data.profile.ProfileAggregates
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +95,32 @@ class ReviewRepository internal constructor(
 
     suspend fun ensurePatternCard(patternKey: String, now: Long = clock()) =
         ensureCard(CardKind.PATTERN, patternKey, patternKey, now = now)
+
+    /**
+     * Adds a position to the reviews with its **first due date** at the start of the next session day (04:00
+     * tomorrow): "Added to your reviews · back tomorrow". The card stays NEW (no answer is logged), so the first
+     * real answer tomorrow sets its memory. An existing card is returned unchanged (never pulled earlier or later).
+     */
+    suspend fun addToReviews(kind: CardKind, refKey: String, patternKey: String? = null, gameKey: String? = null, ply: Int? = null, now: Long = clock()): ReviewCardEntity =
+        db.transaction {
+            dao.card(kind.name, refKey) ?: run {
+                val due = SessionRules.nextDayStart(now, zone())
+                ReviewCardEntity(kind = kind.name, refKey = refKey, patternKey = patternKey, gameKey = gameKey, ply = ply,
+                    due = due, createdAt = now, updatedAt = now).let { it.copy(id = dao.insertCard(it)) }
+            }
+        }
+
+    /**
+     * Undoes one answer made by [review]: the card goes back to [previous] and the log is removed, in one
+     * transaction. Used by the Review step's "Undo" snackbar and "That was a mis-tap". The "trained" mark of the
+     * pattern is kept (it only records that training started).
+     */
+    suspend fun undoReview(previous: ReviewCardEntity, result: ScheduleResult) {
+        db.transaction {
+            dao.deleteLog(result.log.cardId, result.log.reviewedAt, result.log.source)
+            dao.updateCard(previous)
+        }
+    }
 
     /** Due cards at [now], most overdue first. */
     suspend fun dueCards(limit: Int = 50, now: Long = clock()): List<ReviewCardEntity> = dao.due(now, limit)
@@ -387,7 +412,8 @@ class SessionRepository internal constructor(
 ) {
     private val dao get() = db.learning()
 
-    fun today(now: Long = clock()): LocalDate = Instant.ofEpochMilli(now).atZone(zone()).toLocalDate()
+    /** The session day of [now]: it starts at 04:00 local ([SessionRules.DAY_START_HOUR], DECISIONS Q-D1). */
+    fun today(now: Long = clock()): LocalDate = SessionRules.sessionDate(now, zone())
 
     suspend fun goalMinutes(): Int = parseGoal(db.sync().get(Keys.KV_GOAL_MINUTES))
     fun observeGoalMinutes(): Flow<Int> = db.sync().observe(Keys.KV_GOAL_MINUTES).map(::parseGoal)
@@ -397,7 +423,9 @@ class SessionRepository internal constructor(
     /** Planner input from the database (also useful for previews and tests). */
     suspend fun plannerInput(date: LocalDate, now: Long = clock()): PlannerInput {
         val snapshot = model.snapshot()
-        val due = reviews.dueCards(limit = 100, now = now)
+        // A card due any time before the next session day starts is due today ("tomorrow" = tomorrow's session).
+        val dueBy = SessionRules.dayStart(date.plusDays(1), zone()) - 1
+        val due = reviews.dueCards(limit = 100, now = maxOf(now, dueBy))
         val filter = StudyFilter(TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES)))
         val games = db.games().all().filter(filter::studied)
         val keys = games.mapTo(HashSet()) { it.key }
@@ -413,7 +441,7 @@ class SessionRepository internal constructor(
         }.filter { ReviewCardEntity.momentRef(it.ref.gameKey, it.ref.ply) !in carded }
         val recentLearn = dao.sessions().filter { it.date < date.toString() }.sortedByDescending { it.date }.take(3)
             .mapNotNull { s -> dao.steps(s.date).firstOrNull { it.kind == SessionStepKind.LEARN.name }?.let { (StepPayload.decode(it.payloadJson) as? StepPayload.Learn)?.pattern } }
-        return PlannerInput(date, now, snapshot, due, moments, goalMinutes(), SessionRules.seedFor(date), recentLearn)
+        return PlannerInput(date, now, snapshot, due, moments, goalMinutes(), SessionRules.seedFor(date), recentLearn, dueBy = maxOf(now, dueBy))
     }
 
     /** Computes a plan without storing it. */
@@ -448,6 +476,10 @@ class SessionRepository internal constructor(
     }
 
     suspend fun session(date: LocalDate): DailySession? = load(date)
+
+    /** Session days with at least one DONE step (the v0.2 streak counts a day once one step is done). */
+    suspend fun activeDays(): Set<LocalDate> =
+        dao.allSteps().filter { it.status == StepStatus.DONE.name }.mapTo(HashSet()) { LocalDate.parse(it.date) }
 
     fun observeSession(date: LocalDate = today()): Flow<DailySession?> =
         combine(dao.observeSession(date.toString()), dao.observeSteps(date.toString())) { s, steps -> s?.let { toModel(it, steps) } }

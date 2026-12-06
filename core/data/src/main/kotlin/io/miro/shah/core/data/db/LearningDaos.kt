@@ -46,6 +46,10 @@ interface LearningDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertLog(log: ReviewLogEntity): Long
 
+    /** Removes one answer (the session's "Undo" / "That was a mis-tap"); the unique key is (card, time, source). */
+    @Query("DELETE FROM review_logs WHERE cardId = :cardId AND reviewedAt = :reviewedAt AND source = :source")
+    suspend fun deleteLog(cardId: Long, reviewedAt: Long, source: String): Int
+
     @Query("SELECT * FROM review_logs WHERE cardId = :cardId ORDER BY reviewedAt, id")
     suspend fun logs(cardId: Long): List<ReviewLogEntity>
 
