@@ -569,8 +569,8 @@ private fun rememberCoordinateLabels(squarePx: Float): CoordinateLabels {
         val size = with(density) { (px / fontScale).toDp().value }.sp
         val style = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Bold, fontSize = size, lineHeight = size)
         CoordinateLabels(
-            files = ('a'..'h').map { measurer.measure(it.toString(), style) },
-            ranks = ('1'..'8').map { measurer.measure(it.toString(), style) },
+            files = ('a'..'h').map { measurer.measure(it.toString(), style, layoutDirection = LayoutDirection.Ltr) },
+            ranks = ('1'..'8').map { measurer.measure(it.toString(), style, layoutDirection = LayoutDirection.Ltr) },
         )
     }
 }
@@ -675,7 +675,7 @@ private class BoardRender(
             // 4. Pieces.
             drawPieces(rot)
             // 5. Arrows.
-            val growing = grownFor.value === arrows
+            val growing = grownFor.value == arrows
             val idx = ArrowLayouts.sharedTargetIndices(arrows.map { it.to } + state.userArrows.map { it.to })
             arrows.forEachIndexed { i, a -> drawArrow(a, if (growing) arrowGrow.value else 0f, idx[i], c) }
             state.userArrows.forEachIndexed { i, a -> drawArrow(a, 1f, idx[arrows.size + i], c) }

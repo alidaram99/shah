@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.miro.shah.core.designsystem.BadgeGlyph
 import io.miro.shah.core.designsystem.BadgeShape
@@ -65,6 +66,8 @@ fun rememberBadgeGlyphs(diameterPx: Float): BadgeGlyphs {
             measurer.measure(
                 g.text,
                 TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Bold, fontSize = fontSize, textAlign = TextAlign.Center, letterSpacing = with(density) { (-diameterPx * 0.03f).toSp() }),
+                // Glyphs are notation: "?!" must never reorder to "!?" in RTL.
+                layoutDirection = LayoutDirection.Ltr,
             )
         }
         val icons = mapOf(

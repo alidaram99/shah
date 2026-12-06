@@ -117,7 +117,7 @@ fun EvalBar(
                 val top = if (whiteAtBottom) size.height - whiteH else 0f
                 drawRect(c.evalWhite, Offset(0f, top), Size(size.width, whiteH))
                 if (showNumber) {
-                    val layout = measurer.measure(evaluation.shortLabel(), numberStyle)
+                    val layout = measurer.measure(evaluation.shortLabel(), numberStyle, layoutDirection = androidx.compose.ui.unit.LayoutDirection.Ltr)
                     val leadsAtBottom = evaluation.whiteLeads == whiteAtBottom
                     val color = if (evaluation.whiteLeads) c.evalBlack else c.evalWhite
                     val pad = 4.dp.toPx()
@@ -196,7 +196,8 @@ fun EvalGraph(
             .pointerInput(n, rtl) {
                 fun plyAt(x: Float): Int {
                     if (n <= 1) return 1
-                    val fx = (x / size.width).coerceIn(0f, 1f)
+                    val pad = 8.dp.toPx()
+                    val fx = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
                     val f = if (rtl) 1f - fx else fx
                     return (f * (n - 1)).roundToInt() + 1
                 }
@@ -205,7 +206,8 @@ fun EvalGraph(
             .pointerInput(n, rtl) {
                 fun plyAt(x: Float): Int {
                     if (n <= 1) return 1
-                    val fx = (x / size.width).coerceIn(0f, 1f)
+                    val pad = 8.dp.toPx()
+                    val fx = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
                     val f = if (rtl) 1f - fx else fx
                     return (f * (n - 1)).roundToInt() + 1
                 }
@@ -214,15 +216,19 @@ fun EvalGraph(
     ) {
         drawRect(c.evalBlack)
         if (n == 0) return@Canvas
+        val padX = 8.dp.toPx() // keeps the first/last diamond inside the graph
+        val w = size.width - 2 * padX
         fun x(i: Int): Float {
             val f = if (n <= 1) 0f else i.toFloat() / (n - 1)
-            return if (rtl) size.width * (1f - f) else size.width * f
+            return padX + if (rtl) w * (1f - f) else w * f
         }
         fun y(i: Int): Float = size.height * (1f - (shares[i] ?: 0.5f))
         path.rewind()
-        path.moveTo(x(0), size.height)
+        path.moveTo(if (rtl) size.width else 0f, size.height)
+        path.lineTo(if (rtl) size.width else 0f, y(0))
         for (i in 0 until n) path.lineTo(x(i), y(i))
-        path.lineTo(x(n - 1), size.height)
+        path.lineTo(if (rtl) 0f else size.width, y(n - 1))
+        path.lineTo(if (rtl) 0f else size.width, size.height)
         path.close()
         drawPath(path, c.evalWhite)
         drawLine(c.outlineStrong, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())

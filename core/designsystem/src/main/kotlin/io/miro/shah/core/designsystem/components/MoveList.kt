@@ -115,8 +115,9 @@ private fun MoveStripItem(m: MoveItem, current: Boolean, onClick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (m.isWhite) {
             Text(
-                "${m.moveNumber}.", style = ShahTheme.type.caption.copy(fontFamily = ShahTheme.type.notation.fontFamily),
-                color = c.textSecondary, modifier = Modifier.padding(start = ShahSpace.sm, end = ShahSpace.xxs),
+                ltrIsolate("${m.moveNumber}."), style = ShahTheme.type.caption.copy(fontFamily = ShahTheme.type.notation.fontFamily),
+                color = c.textSecondary, maxLines = 1, softWrap = false,
+                modifier = Modifier.padding(start = ShahSpace.sm, end = ShahSpace.xxs),
             )
         }
         Row(
@@ -137,7 +138,7 @@ private fun MoveStripItem(m: MoveItem, current: Boolean, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs),
         ) {
             if (showBadge) MoveQualityBadge(m.quality!!, size = BadgeTokens.miniSize)
-            Text(ltrIsolate(m.san), style = ShahTheme.type.notation, color = if (current) c.onPrimaryContainer else c.textPrimary)
+            Text(ltrIsolate(m.san), style = ShahTheme.type.notation, color = if (current) c.onPrimaryContainer else c.textPrimary, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -169,7 +170,7 @@ fun MoveTable(
         val rows = moves.groupBy { it.moveNumber }
         for ((n, pair) in rows) {
             Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("$n.", style = ShahTheme.type.notation, color = c.textSecondary, modifier = Modifier.width(48.dp).padding(start = ShahSpace.lg))
+                Text(ltrIsolate("$n."), style = ShahTheme.type.notation, color = c.textSecondary, modifier = Modifier.width(48.dp).padding(start = ShahSpace.lg))
                 for (isWhite in listOf(true, false)) {
                     val m = pair.firstOrNull { it.isWhite == isWhite }
                     Box(Modifier.weight(1f).fillMaxHeight().padding(2.dp)) {
