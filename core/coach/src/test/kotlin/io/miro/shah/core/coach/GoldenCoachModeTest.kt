@@ -166,6 +166,10 @@ class GoldenCoachModeTest {
         assertTrue("$label: short line", e.short.text.isNotBlank())
         if (e.verdict != Verdict.FORCED) assertTrue("$label: thinking row", e.rows.any { it.kind == RowKind.THINK })
         assertTrue("$label: ≤ 5 sentences in WHY", (e.rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.size ?: 0) <= 5)
+        if (c.language == CoachLanguage.EN) {
+            val thinkText = e.rows.filter { it.kind == RowKind.THINK }.flatMap { it.sentences }.joinToString(" ") { it.text }
+            assertTrue("$label: gendered opponent pronoun in THINK: $thinkText", !Regex("""\b(he|him|his)\b""", RegexOption.IGNORE_CASE).containsMatchIn(thinkText))
+        }
         if (c.language == CoachLanguage.AR) {
             // Every move and square inside Arabic text is isolated left-to-right.
             val text = e.allSentences.joinToString(" ") { it.text }

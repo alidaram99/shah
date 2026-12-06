@@ -213,7 +213,7 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
                     "نقلة الخصم الأخيرة خلّت شي. شنو تگدر تربح؟ اضغطه."), setOf(f.piece.square), chipsForOpp(parent, setOf(f.piece.square)), null)
             f is TacticFact && f.role == Role.MISSED && f.targets.any { it.side != mover } -> {
                 val targets = f.targets.filter { it.side != mover }.map { it.square }.toSet()
-                Ask("chance", ctx.fenBefore, t("You had a strong shot here. Which of his pieces can you win? Tap it.", "كانت لديك ضربة قوية هنا. أي قطعة للخصم يمكنك كسبها؟ اضغطها.",
+                Ask("chance", ctx.fenBefore, t("You had a strong shot here. Which of your opponent's pieces can you win? Tap it.", "كانت لديك ضربة قوية هنا. أي قطعة للخصم يمكنك كسبها؟ اضغطها.",
                     "چان عندك ضربة قوية هنا. ياهي قطعة الخصم اللي تگدر تربحها؟ اضغطها."), targets, chipsForOpp(parent, targets), null)
             }
             else -> null
@@ -238,7 +238,7 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
 
     /** A board-true reason why a tapped square is not the answer. */
     private fun whyWrong(a: Ask, answer: String): String {
-        if (answer == NONE) return t("There is one. Look at what his pieces attack.", "يوجد تهديد. انظر إلى ما تهاجمه قطعه.", "أكو تهديد. شوف شنو تهجم عليه قطعه.")
+        if (answer == NONE) return t("There is one. Look at what your opponent's pieces attack.", "يوجد تهديد. انظر إلى ما تهاجمه قطعه.", "أكو تهديد. شوف شنو تهجم عليه قطعه.")
         val pos = Position.fromFen(a.fen)
         val sq = Squares.parse(answer) ?: return t("Not that one.", "ليست هذه.", "مو هاي.")
         val p = PieceOn.at(pos, sq) ?: return t("There is no piece on ${n(answer)}.", "لا توجد قطعة على ${n(answer)}.", "ماكو قطعة على ${n(answer)}.")
@@ -322,8 +322,8 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
             Motif.SKEWER -> t("Look for a skewer.", "ابحث عن سيخ.", "دوّر على سيخ.")
             Motif.DISCOVERED_ATTACK -> t("Look for a discovered attack: move one piece to unleash another.", "ابحث عن هجوم مكشوف.", "دوّر على هجوم مكشوف: حرّك قطعة حتى تفتح طريق لقطعة ثانية.")
             Motif.MATE_IN_1, Motif.MATE_IN_2, Motif.BACK_RANK_MATE -> t("Look at every check: one of them is mate.", "انظر إلى كل كش: أحدها كش مات.", "شوف كل الكشّات: وحدة منهن كش مات.")
-            Motif.HANGING_PIECE -> t("Something of his is not protected.", "إحدى قطعه غير محمية.", "أكو قطعة إله مو محمية.")
-            Motif.TRAPPED_PIECE -> t("One of his pieces has no safe square.", "إحدى قطعه ليس لها مربع آمن.", "أكو قطعة إله ما عندها مربع آمن.")
+            Motif.HANGING_PIECE -> t("One of your opponent's pieces is not protected.", "إحدى قطعه غير محمية.", "أكو قطعة إله مو محمية.")
+            Motif.TRAPPED_PIECE -> t("One of your opponent's pieces has no safe square.", "إحدى قطعه ليس لها مربع آمن.", "أكو قطعة إله ما عندها مربع آمن.")
             else -> t("The right move protects what is attacked and leaves nothing loose.", "النقلة الصحيحة تحمي المهاجَم ولا تترك شيئاً بلا حماية.",
                 "النقلة الصح تحمي اللي مهجوم عليه وما تخلّي شي بلا حماية.")
         }
