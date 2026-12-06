@@ -77,6 +77,7 @@ class ChessComSync(
     suspend fun sync(username: String? = null, onProgress: (SyncProgress) -> Unit = {}): SyncReport = withContext(Dispatchers.IO) {
         val user = (username ?: db.sync().get(Keys.KV_USERNAME))?.let(ChessComClient::normalizeUsername)
             ?: return@withContext SyncReport(SyncReport.Status.NO_USERNAME, message = "no Chess.com username linked")
+        db.sync().put(KvEntity(Keys.KV_LAST_SYNC_ATTEMPT, clock().toString()))
         val months = when (val r = archives(user)) {
             is Either.Left -> return@withContext r.value
             is Either.Right -> r.value
@@ -190,6 +191,7 @@ class ChessComSync(
             myAccuracy = if (keepAcc) e.myAccuracy else f.myAccuracy,
             opponentAccuracy = if (keepAcc) e.opponentAccuracy else f.opponentAccuracy,
             accuracySource = if (keepAcc) e.accuracySource else f.accuracySource,
+            human = f.human ?: e.human,
         )
     }
 
@@ -237,6 +239,7 @@ class ChessComSync(
             accuracySource = if (myAcc != null) "chesscom" else null,
             chesscomAccuracyWhite = g.accuracies?.white, chesscomAccuracyBlack = g.accuracies?.black,
             createdAt = now, updatedAt = now,
+            human = !io.miro.shah.core.data.library.BotDetector.isBotName(if (color == "white") g.black.username else g.white.username),
         )
     }
 

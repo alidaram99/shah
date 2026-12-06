@@ -73,8 +73,12 @@ class AnalysisPipeline(
 
     suspend fun upgradeImported(): Boolean = db.sync().get(Keys.KV_UPGRADE_IMPORTED)?.toBooleanStrictOrNull() ?: true
 
+    /** The background queue: studied games only (see `GameDao.needingAnalysis`). */
     suspend fun pending(limit: Int = 1000): List<GameEntity> =
-        db.games().needingAnalysis(upgradeImported(), maxAttempts, limit)
+        db.games().needingAnalysis(
+            upgradeImported(), maxAttempts, limit,
+            io.miro.shah.core.data.library.TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES)).toList(),
+        )
 
     /**
      * Analyses pending games, newest synced games first, until none is left, [maxGames] are done or [budgetMs] is
@@ -188,18 +192,26 @@ class AnalysisPipeline(
         val multiPv = engineKey.split(';').firstOrNull { it.startsWith("mpv") }?.drop(3)?.toIntOrNull()
         val ownerAcc = mySide?.let { a.accuracy[it] }
         val oppAcc = mySide?.let { a.accuracy[it.opposite] }
+        val fresh = AnalysisEntity(
+            gameKey = game.key, source = AnalysisSource.SHAH_ENGINE, level = "full", status = AnalysisStatus.READY,
+            engineId = engineKey, engineName = engineName.substringBefore(' ').ifEmpty { null },
+            engineVersion = engineName.substringAfter(' ', "").ifEmpty { null }, engineDevice = "phone",
+            depth = depth, multiPv = multiPv, classifier = CLASSIFIER,
+            accuracyWhite = a.accuracy[Side.WHITE], accuracyBlack = a.accuracy[Side.BLACK], accuracyOwner = ownerAcc,
+            phaseAccuracyJson = phaseJson(a), winGraphJson = json.encodeToString(ListSerializer(Double.serializer().nullable), a.winGraph),
+            createdAt = now,
+        )
         db.transaction {
-            val id = db.analyses().insert(
-                AnalysisEntity(
-                    gameKey = game.key, source = AnalysisSource.SHAH_ENGINE, level = "full", status = AnalysisStatus.READY,
-                    engineId = engineKey, engineName = engineName.substringBefore(' ').ifEmpty { null },
-                    engineVersion = engineName.substringAfter(' ', "").ifEmpty { null }, engineDevice = "phone",
-                    depth = depth, multiPv = multiPv, classifier = CLASSIFIER,
-                    accuracyWhite = a.accuracy[Side.WHITE], accuracyBlack = a.accuracy[Side.BLACK], accuracyOwner = ownerAcc,
-                    phaseAccuracyJson = phaseJson(a), winGraphJson = json.encodeToString(ListSerializer(Double.serializer().nullable), a.winGraph),
-                    createdAt = now,
-                ),
-            )
+            val others = db.analyses().forGame(game.key)
+            // E8: a Shah row already stored (a concurrent run) is never replaced by an equal or weaker one.
+            val previous = others.firstOrNull { it.source == AnalysisSource.SHAH_ENGINE }
+            if (previous != null) {
+                if (!EvidenceRank.mayReplace(EvidenceRank.of(previous), EvidenceRank.of(fresh))) return@transaction
+                db.analyses().delete(previous.id)
+            }
+            // E8: the game's headline accuracy follows the strongest evidence; a deeper imported review keeps its number.
+            val strongerElsewhere = others.any { it.source != AnalysisSource.SHAH_ENGINE && EvidenceRank.of(it) >= EvidenceRank.of(fresh) && it.status == AnalysisStatus.READY }
+            val id = db.analyses().insert(fresh)
             db.analyses().insertMoves(a.moves.map { moveRow(id, game, it, evals.getOrNull(it.ply - 1), mySide) })
             val byPly = a.moves.associateBy { it.ply }
             db.analyses().insertMoments(a.keyMoments.map { k ->
@@ -215,13 +227,14 @@ class AnalysisPipeline(
                     solutions = best?.uci?.firstOrNull(), line = best?.uci?.joinToString(" "),
                 )
             })
-            val fresh = db.games().get(game.key) ?: game
+            val current = db.games().get(game.key) ?: game
+            val useShah = ownerAcc != null && !strongerElsewhere
             db.games().update(
-                fresh.copy(
-                    plies = fresh.plies ?: g.plyCount,
-                    myAccuracy = ownerAcc ?: fresh.myAccuracy,
-                    opponentAccuracy = if (ownerAcc != null) oppAcc else fresh.opponentAccuracy,
-                    accuracySource = if (ownerAcc != null) AnalysisSource.SHAH_ENGINE else fresh.accuracySource,
+                current.copy(
+                    plies = current.plies ?: g.plyCount,
+                    myAccuracy = if (useShah) ownerAcc else current.myAccuracy,
+                    opponentAccuracy = if (useShah) oppAcc else current.opponentAccuracy,
+                    accuracySource = if (useShah) AnalysisSource.SHAH_ENGINE else current.accuracySource,
                     updatedAt = now,
                 ),
             )

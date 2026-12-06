@@ -42,11 +42,19 @@ interface GameDao {
      * that already has evals (`full`) are never re-analysed; classification-only imports are included only when
      * [includeImported] (they gain evals and moments beside the kept chesskey labels). Games whose job failed
      * [maxAttempts] times are left out. Synced games first, newest first.
+     *
+     * Only studied games are queued in the background (`StudyFilter`): no bot games (D6), no example, imported
+     * files only when declared as the user's own (F18), Chess.com games only of [timeClasses] (D4). Every other
+     * game can still be analysed on request from Review.
      */
     @Query(
         """
         SELECT g.* FROM games g
         WHERE g.pgn IS NOT NULL AND g.result IN ('1-0', '0-1', '1/2-1/2')
+          AND g.origin NOT IN ('example', 'shah-play')
+          AND (g.human IS NULL OR g.human = 1)
+          AND (g.origin NOT IN ('pgn-file', 'pgn-paste') OR g.declaredSource = 'own')
+          AND (g.origin NOT IN ('chesscom-sync', 'chesskey-import') OR g.timeClass IS NULL OR g.timeClass IN (:timeClasses))
           AND NOT EXISTS (SELECT 1 FROM analyses a WHERE a.gameKey = g.`key` AND a.source = 'shah-engine')
           AND NOT EXISTS (SELECT 1 FROM analyses a WHERE a.gameKey = g.`key` AND a.source = 'chesskey-import'
                           AND a.level = 'full' AND a.status = 'ready')
@@ -58,7 +66,23 @@ interface GameDao {
         LIMIT :limit
         """
     )
-    suspend fun needingAnalysis(includeImported: Boolean, maxAttempts: Int, limit: Int): List<GameEntity>
+    suspend fun needingAnalysis(includeImported: Boolean, maxAttempts: Int, limit: Int, timeClasses: List<String>): List<GameEntity>
+
+    @Query("SELECT * FROM games WHERE chesscomId = :id LIMIT 1")
+    suspend fun byChesscomId(id: String): GameEntity?
+
+    @Query("SELECT COUNT(*) FROM games WHERE origin = :origin")
+    suspend fun countByOrigin(origin: String): Int
+
+    /** D8 "remove synced games": analyses, moves and moments go with them (foreign-key cascade). */
+    @Query("DELETE FROM games WHERE origin = :origin")
+    suspend fun deleteByOrigin(origin: String): Int
+
+    @Query("UPDATE games SET human = :human WHERE `key` = :key")
+    suspend fun setHuman(key: String, human: Boolean)
+
+    @Query("SELECT * FROM games WHERE human IS NULL")
+    suspend fun withoutHumanFlag(): List<GameEntity>
 }
 
 @Dao
@@ -271,6 +295,9 @@ interface SyncDao {
 
     @Query("DELETE FROM kv WHERE `key` = :key")
     suspend fun remove(key: String)
+
+    @Query("DELETE FROM sync_months WHERE username = :username")
+    suspend fun deleteMonths(username: String)
 }
 
 @Dao
@@ -289,4 +316,7 @@ interface ImportDao {
 
     @Query("SELECT * FROM import_issues WHERE batchId = :batchId")
     suspend fun issues(batchId: Long): List<ImportIssueEntity>
+
+    @Query("SELECT * FROM import_batches WHERE id = :id")
+    suspend fun batch(id: Long): ImportBatchEntity?
 }

@@ -3,6 +3,7 @@ package io.miro.shah.core.data.importer
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import io.miro.shah.core.data.analysis.EvidenceRank
 import io.miro.shah.core.data.db.transaction
 import io.miro.shah.core.data.Keys
 import io.miro.shah.core.data.Outcomes
@@ -136,6 +137,7 @@ class BundleImporter(
                     bundleCreatedAt = null, status = if (report.ok) "ok" else "failed",
                     imported = report.imported, updated = report.updated, skipped = report.skipped,
                     failed = report.failed, pendingPgn = report.pendingPgn, message = report.message ?: report.status.name,
+                    kind = "bundle",
                 ),
             )
             if (report.issues.isNotEmpty()) {
@@ -237,14 +239,31 @@ class BundleImporter(
                     analysisChanged = true
                 }
             } else {
-                previous?.let { db.analyses().delete(it.id) }
                 val moves0 = prepared.moves
                 val verdict = if (merged.pgn == null) null else ImportedAnalysisVerifier.check(merged, prepared.analysis, moves0)
-                status = when {
+                val candidateStatus = when {
                     merged.pgn == null -> AnalysisStatus.PENDING_PGN
                     verdict == null -> AnalysisStatus.READY
                     else -> AnalysisStatus.REJECTED
                 }
+                // E8: a newer export that is weaker (shallower pass, fewer labelled moves, unusable) never replaces
+                // what is stored; the stored review stays and the report says why.
+                if (previous != null) {
+                    val stored = EvidenceRank.of(previous, db.analyses().moves(previous.id).count { it.classification != null }, merged.plies)
+                    val incoming = EvidenceRank.of(prepared.analysis.copy(status = candidateStatus), moves0.count { it.classification != null }, merged.plies)
+                    if (!EvidenceRank.mayReplace(stored, incoming)) {
+                        counts.issues += ImportReport.Issue(merged.key, "kept-stronger", "kept the stronger analysis already stored")
+                        when (previous.status) {
+                            AnalysisStatus.PENDING_PGN -> counts.pending++
+                            AnalysisStatus.READY -> counts.ready++
+                            AnalysisStatus.REJECTED -> counts.rejected++
+                        }
+                        if (existing == null) counts.imported++ else if (gameChanged) counts.updated++ else counts.skipped++
+                        return
+                    }
+                    db.analyses().delete(previous.id)
+                }
+                status = candidateStatus
                 val id = db.analyses().insert(prepared.analysis.copy(gameKey = merged.key, status = status, statusReason = verdict))
                 db.analyses().insertMoves(moves0.map { it.copy(analysisId = id, gameKey = merged.key) })
                 db.analyses().insertMoments(prepared.moments.map { it.copy(analysisId = id, gameKey = merged.key) })

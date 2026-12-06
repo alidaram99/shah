@@ -14,6 +14,16 @@ object Keys {
     const val KV_PUZZLES_ASSET = "puzzles.asset"
     /** "true"/"false": add Shah evals beside classification-only chesskey imports (default true). */
     const val KV_UPGRADE_IMPORTED = "analysis.upgradeImported"
+    /** Chess.com numeric player id seen when the account was linked (D1; lets a later rename be recognised). */
+    const val KV_PLAYER_ID = "chesscom.playerId"
+    /** "true"/"false": hourly background sync while linked (D3; default true). */
+    const val KV_AUTO_SYNC = "chesscom.autoSync"
+    /** Comma-separated Chess.com time classes the user studies (D4; default all four). */
+    const val KV_TIME_CLASSES = "chesscom.timeClasses"
+    /** Mirror of the app's background-analysis consent, so workers can read it (E7). Absent = not allowed. */
+    const val KV_BACKGROUND_ANALYSIS = "analysis.background"
+    /** Epoch ms of the last sync attempt (successful or not), for "sync on open" spacing. */
+    const val KV_LAST_SYNC_ATTEMPT = "chesscom.lastSyncAttemptAt"
     fun archivesEtag(username: String) = "chesscom.archives.etag.$username"
 
     fun chesscomKey(uuid: String) = "chesscom:$uuid"

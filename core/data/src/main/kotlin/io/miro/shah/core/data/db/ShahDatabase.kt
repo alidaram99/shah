@@ -45,7 +45,7 @@ abstract class ShahDatabase : RoomDatabase() {
     abstract fun imports(): ImportDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val NAME = "shah.db"
 
         /** The app database (WAL, all known migrations; no destructive fallback). */
@@ -58,7 +58,36 @@ abstract class ShahDatabase : RoomDatabase() {
 
 /** Migrations from v1 on. v1 is the first shipped schema (`schemas/…ShahDatabase/1.json`). */
 object ShahMigrations {
-    val ALL: Array<Migration> = arrayOf()
+    /**
+     * v1 → v2 (wave 4 library): bot flag, import-source declaration and original-file reference on games;
+     * kind/encoding/original/declaration on import batches; verbatim record on import issues. Only nullable
+     * columns are added, so every v1 row stays valid and nothing is rewritten.
+     */
+    val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+        // Driver mode (JVM tests) and SupportSQLite mode (the app) call different overloads.
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            V1_TO_V2.forEach { sql -> connection.prepare(sql).use { it.step() } }
+        }
+
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            V1_TO_V2.forEach(db::execSQL)
+        }
+    }
+
+    internal val V1_TO_V2 = listOf(
+        "ALTER TABLE `games` ADD COLUMN `human` INTEGER",
+        "ALTER TABLE `games` ADD COLUMN `declaredSource` TEXT",
+        "ALTER TABLE `games` ADD COLUMN `sourceName` TEXT",
+        "ALTER TABLE `games` ADD COLUMN `importBatchId` INTEGER",
+        "ALTER TABLE `games` ADD COLUMN `originalSha` TEXT",
+        "ALTER TABLE `import_batches` ADD COLUMN `kind` TEXT",
+        "ALTER TABLE `import_batches` ADD COLUMN `encoding` TEXT",
+        "ALTER TABLE `import_batches` ADD COLUMN `originalSha` TEXT",
+        "ALTER TABLE `import_batches` ADD COLUMN `declaredSource` TEXT",
+        "ALTER TABLE `import_issues` ADD COLUMN `rawPgn` TEXT",
+    )
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
 }
 
 /**

@@ -128,10 +128,13 @@ object ProfileAggregates {
 
     // ---- choosing one analysis per game ----
 
-    /** gameKey → the analysis used for statistics (READY only; Shah first). */
+    /**
+     * gameKey → the analysis used for statistics: READY only, the strongest evidence per game (E8,
+     * [io.miro.shah.core.data.analysis.EvidenceRank]); equal evidence keeps the earlier row.
+     */
     fun statsAnalyses(analyses: List<AnalysisEntity>): Map<String, AnalysisEntity> =
         analyses.filter { it.status == AnalysisStatus.READY }.groupBy { it.gameKey }.mapValues { (_, list) ->
-            list.firstOrNull { it.source == AnalysisSource.SHAH_ENGINE } ?: list.first()
+            io.miro.shah.core.data.analysis.EvidenceRank.strongest(list)!!
         }
 
     /** gameKey → source of the labels used ("shah-engine" / "chesskey-import"). */

@@ -1,0 +1,1563 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "fee8a47cf7d8018426054f7142fce72c",
+    "entities": [
+      {
+        "tableName": "games",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `chesscomUuid` TEXT, `chesscomId` TEXT, `url` TEXT, `origin` TEXT NOT NULL, `chesskeyGameId` TEXT, `chesskeyRevision` TEXT, `pgn` TEXT, `white` TEXT, `black` TEXT, `whiteRating` INTEGER, `blackRating` INTEGER, `myColor` TEXT, `timeClass` TEXT, `timeControl` TEXT, `rated` INTEGER, `result` TEXT, `myOutcome` TEXT, `termination` TEXT, `startFen` TEXT, `plies` INTEGER, `endTimeMs` INTEGER, `openingName` TEXT, `eco` TEXT, `myAccuracy` REAL, `opponentAccuracy` REAL, `accuracySource` TEXT, `chesscomAccuracyWhite` REAL, `chesscomAccuracyBlack` REAL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `human` INTEGER, `declaredSource` TEXT, `sourceName` TEXT, `importBatchId` INTEGER, `originalSha` TEXT, PRIMARY KEY(`key`))",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "chesscomUuid",
+            "columnName": "chesscomUuid",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "chesscomId",
+            "columnName": "chesscomId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "url",
+            "columnName": "url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "origin",
+            "columnName": "origin",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "chesskeyGameId",
+            "columnName": "chesskeyGameId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "chesskeyRevision",
+            "columnName": "chesskeyRevision",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pgn",
+            "columnName": "pgn",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "white",
+            "columnName": "white",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "black",
+            "columnName": "black",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "whiteRating",
+            "columnName": "whiteRating",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "blackRating",
+            "columnName": "blackRating",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "myColor",
+            "columnName": "myColor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeClass",
+            "columnName": "timeClass",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeControl",
+            "columnName": "timeControl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rated",
+            "columnName": "rated",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "result",
+            "columnName": "result",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "myOutcome",
+            "columnName": "myOutcome",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "termination",
+            "columnName": "termination",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startFen",
+            "columnName": "startFen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "plies",
+            "columnName": "plies",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endTimeMs",
+            "columnName": "endTimeMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "openingName",
+            "columnName": "openingName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "eco",
+            "columnName": "eco",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "myAccuracy",
+            "columnName": "myAccuracy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "opponentAccuracy",
+            "columnName": "opponentAccuracy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "accuracySource",
+            "columnName": "accuracySource",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "chesscomAccuracyWhite",
+            "columnName": "chesscomAccuracyWhite",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "chesscomAccuracyBlack",
+            "columnName": "chesscomAccuracyBlack",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "human",
+            "columnName": "human",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "declaredSource",
+            "columnName": "declaredSource",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sourceName",
+            "columnName": "sourceName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "importBatchId",
+            "columnName": "importBatchId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originalSha",
+            "columnName": "originalSha",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_games_chesscomUuid",
+            "unique": true,
+            "columnNames": [
+              "chesscomUuid"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_games_chesscomUuid` ON `${TABLE_NAME}` (`chesscomUuid`)"
+          },
+          {
+            "name": "index_games_endTimeMs",
+            "unique": false,
+            "columnNames": [
+              "endTimeMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_games_endTimeMs` ON `${TABLE_NAME}` (`endTimeMs`)"
+          },
+          {
+            "name": "index_games_timeClass",
+            "unique": false,
+            "columnNames": [
+              "timeClass"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_games_timeClass` ON `${TABLE_NAME}` (`timeClass`)"
+          }
+        ]
+      },
+      {
+        "tableName": "analyses",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `gameKey` TEXT NOT NULL, `source` TEXT NOT NULL, `level` TEXT NOT NULL, `status` TEXT NOT NULL, `statusReason` TEXT, `engineId` TEXT, `engineName` TEXT, `engineVersion` TEXT, `engineDevice` TEXT, `nodesPerPosition` INTEGER, `engineQuality` TEXT, `depth` INTEGER, `multiPv` INTEGER, `pass` TEXT, `classifier` TEXT, `accuracyVersion` TEXT, `knowledgeVersion` TEXT, `evidenceKey` TEXT, `publishedAtMs` INTEGER, `sourceKinds` TEXT, `accuracyWhite` REAL, `accuracyBlack` REAL, `accuracyOwner` REAL, `phaseAccuracyJson` TEXT, `winGraphJson` TEXT, `ownerFindingsJson` TEXT, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`gameKey`) REFERENCES `games`(`key`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "level",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "statusReason",
+            "columnName": "statusReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "engineId",
+            "columnName": "engineId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "engineName",
+            "columnName": "engineName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "engineVersion",
+            "columnName": "engineVersion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "engineDevice",
+            "columnName": "engineDevice",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nodesPerPosition",
+            "columnName": "nodesPerPosition",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "engineQuality",
+            "columnName": "engineQuality",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "depth",
+            "columnName": "depth",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "multiPv",
+            "columnName": "multiPv",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pass",
+            "columnName": "pass",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "classifier",
+            "columnName": "classifier",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "accuracyVersion",
+            "columnName": "accuracyVersion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "knowledgeVersion",
+            "columnName": "knowledgeVersion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evidenceKey",
+            "columnName": "evidenceKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "publishedAtMs",
+            "columnName": "publishedAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sourceKinds",
+            "columnName": "sourceKinds",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "accuracyWhite",
+            "columnName": "accuracyWhite",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "accuracyBlack",
+            "columnName": "accuracyBlack",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "accuracyOwner",
+            "columnName": "accuracyOwner",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "phaseAccuracyJson",
+            "columnName": "phaseAccuracyJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "winGraphJson",
+            "columnName": "winGraphJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ownerFindingsJson",
+            "columnName": "ownerFindingsJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_analyses_gameKey_source",
+            "unique": true,
+            "columnNames": [
+              "gameKey",
+              "source"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_analyses_gameKey_source` ON `${TABLE_NAME}` (`gameKey`, `source`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "games",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "gameKey"
+            ],
+            "referencedColumns": [
+              "key"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "moves",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`analysisId` INTEGER NOT NULL, `ply` INTEGER NOT NULL, `gameKey` TEXT NOT NULL, `source` TEXT NOT NULL, `side` TEXT NOT NULL, `owner` INTEGER NOT NULL, `uci` TEXT, `san` TEXT, `fenBefore` TEXT, `classification` TEXT, `state` TEXT, `previousClassification` TEXT, `evalBeforeCp` INTEGER, `evalBeforeMate` INTEGER, `evalAfterCp` INTEGER, `evalAfterMate` INTEGER, `winBefore` REAL, `winAfter` REAL, `loss` REAL, `accuracy` REAL, `bestUci` TEXT, `pv` TEXT, `linesJson` TEXT, `playedRank` INTEGER, `depth` INTEGER, `phase` TEXT, `themes` TEXT, `opening` TEXT, `clockMsAfter` INTEGER, `spentMs` INTEGER, `factsJson` TEXT, PRIMARY KEY(`analysisId`, `ply`), FOREIGN KEY(`analysisId`) REFERENCES `analyses`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "analysisId",
+            "columnName": "analysisId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ply",
+            "columnName": "ply",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "side",
+            "columnName": "side",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "owner",
+            "columnName": "owner",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uci",
+            "columnName": "uci",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "san",
+            "columnName": "san",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fenBefore",
+            "columnName": "fenBefore",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "classification",
+            "columnName": "classification",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "previousClassification",
+            "columnName": "previousClassification",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evalBeforeCp",
+            "columnName": "evalBeforeCp",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "evalBeforeMate",
+            "columnName": "evalBeforeMate",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "evalAfterCp",
+            "columnName": "evalAfterCp",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "evalAfterMate",
+            "columnName": "evalAfterMate",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "winBefore",
+            "columnName": "winBefore",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "winAfter",
+            "columnName": "winAfter",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "loss",
+            "columnName": "loss",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "accuracy",
+            "columnName": "accuracy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bestUci",
+            "columnName": "bestUci",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pv",
+            "columnName": "pv",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "linesJson",
+            "columnName": "linesJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "playedRank",
+            "columnName": "playedRank",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "depth",
+            "columnName": "depth",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "phase",
+            "columnName": "phase",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "themes",
+            "columnName": "themes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "opening",
+            "columnName": "opening",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "clockMsAfter",
+            "columnName": "clockMsAfter",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "spentMs",
+            "columnName": "spentMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "factsJson",
+            "columnName": "factsJson",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "analysisId",
+            "ply"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_moves_gameKey",
+            "unique": false,
+            "columnNames": [
+              "gameKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_moves_gameKey` ON `${TABLE_NAME}` (`gameKey`)"
+          },
+          {
+            "name": "index_moves_owner_classification",
+            "unique": false,
+            "columnNames": [
+              "owner",
+              "classification"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_moves_owner_classification` ON `${TABLE_NAME}` (`owner`, `classification`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "analyses",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "analysisId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "moments",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `analysisId` INTEGER NOT NULL, `gameKey` TEXT NOT NULL, `source` TEXT NOT NULL, `ply` INTEGER NOT NULL, `side` TEXT, `kind` TEXT NOT NULL, `origin` TEXT, `moveClass` TEXT, `loss` REAL, `explained` INTEGER NOT NULL, `priority` REAL, `themes` TEXT, `factsJson` TEXT, `fen` TEXT, `playedUci` TEXT, `bestUci` TEXT, `solutions` TEXT, `line` TEXT, FOREIGN KEY(`analysisId`) REFERENCES `analyses`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analysisId",
+            "columnName": "analysisId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ply",
+            "columnName": "ply",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "side",
+            "columnName": "side",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origin",
+            "columnName": "origin",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "moveClass",
+            "columnName": "moveClass",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "loss",
+            "columnName": "loss",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "explained",
+            "columnName": "explained",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priority",
+            "columnName": "priority",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "themes",
+            "columnName": "themes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "factsJson",
+            "columnName": "factsJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fen",
+            "columnName": "fen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "playedUci",
+            "columnName": "playedUci",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bestUci",
+            "columnName": "bestUci",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "solutions",
+            "columnName": "solutions",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "line",
+            "columnName": "line",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_moments_analysisId",
+            "unique": false,
+            "columnNames": [
+              "analysisId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_moments_analysisId` ON `${TABLE_NAME}` (`analysisId`)"
+          },
+          {
+            "name": "index_moments_gameKey_ply",
+            "unique": false,
+            "columnNames": [
+              "gameKey",
+              "ply"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_moments_gameKey_ply` ON `${TABLE_NAME}` (`gameKey`, `ply`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "analyses",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "analysisId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "moment_attempts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `gameKey` TEXT NOT NULL, `ply` INTEGER NOT NULL, `found` INTEGER NOT NULL, `revealed` INTEGER NOT NULL, `attemptedAt` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ply",
+            "columnName": "ply",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "found",
+            "columnName": "found",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "revealed",
+            "columnName": "revealed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attemptedAt",
+            "columnName": "attemptedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_moment_attempts_gameKey_ply",
+            "unique": false,
+            "columnNames": [
+              "gameKey",
+              "ply"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_moment_attempts_gameKey_ply` ON `${TABLE_NAME}` (`gameKey`, `ply`)"
+          }
+        ]
+      },
+      {
+        "tableName": "position_evals",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`gameKey` TEXT NOT NULL, `idx` INTEGER NOT NULL, `engineKey` TEXT NOT NULL, `evalJson` TEXT, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`gameKey`, `idx`))",
+        "fields": [
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idx",
+            "columnName": "idx",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "engineKey",
+            "columnName": "engineKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "evalJson",
+            "columnName": "evalJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "gameKey",
+            "idx"
+          ]
+        }
+      },
+      {
+        "tableName": "analysis_jobs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`gameKey` TEXT NOT NULL, `status` TEXT NOT NULL, `positionsDone` INTEGER NOT NULL, `positionsTotal` INTEGER NOT NULL, `attempts` INTEGER NOT NULL, `error` TEXT, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`gameKey`))",
+        "fields": [
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "positionsDone",
+            "columnName": "positionsDone",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "positionsTotal",
+            "columnName": "positionsTotal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attempts",
+            "columnName": "attempts",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "error",
+            "columnName": "error",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "gameKey"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_analysis_jobs_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_analysis_jobs_status` ON `${TABLE_NAME}` (`status`)"
+          }
+        ]
+      },
+      {
+        "tableName": "profile_snapshots",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `takenAt` INTEGER NOT NULL, `timeClass` TEXT, `rating` INTEGER, `payloadJson` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "takenAt",
+            "columnName": "takenAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeClass",
+            "columnName": "timeClass",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rating",
+            "columnName": "rating",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "payloadJson",
+            "columnName": "payloadJson",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_profile_snapshots_kind_timeClass_takenAt",
+            "unique": false,
+            "columnNames": [
+              "kind",
+              "timeClass",
+              "takenAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_profile_snapshots_kind_timeClass_takenAt` ON `${TABLE_NAME}` (`kind`, `timeClass`, `takenAt`)"
+          }
+        ]
+      },
+      {
+        "tableName": "puzzles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `fen` TEXT NOT NULL, `moves` TEXT NOT NULL, `rating` INTEGER NOT NULL, `ratingDeviation` INTEGER NOT NULL, `popularity` INTEGER NOT NULL, `nbPlays` INTEGER NOT NULL, `themes` TEXT NOT NULL, `gameUrl` TEXT, `openingTags` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fen",
+            "columnName": "fen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "moves",
+            "columnName": "moves",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rating",
+            "columnName": "rating",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ratingDeviation",
+            "columnName": "ratingDeviation",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "popularity",
+            "columnName": "popularity",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nbPlays",
+            "columnName": "nbPlays",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "themes",
+            "columnName": "themes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameUrl",
+            "columnName": "gameUrl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "openingTags",
+            "columnName": "openingTags",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_puzzles_rating",
+            "unique": false,
+            "columnNames": [
+              "rating"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_puzzles_rating` ON `${TABLE_NAME}` (`rating`)"
+          }
+        ]
+      },
+      {
+        "tableName": "puzzle_themes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`theme` TEXT NOT NULL, `puzzleId` TEXT NOT NULL, `rating` INTEGER NOT NULL, PRIMARY KEY(`theme`, `puzzleId`), FOREIGN KEY(`puzzleId`) REFERENCES `puzzles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "theme",
+            "columnName": "theme",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "puzzleId",
+            "columnName": "puzzleId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rating",
+            "columnName": "rating",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "theme",
+            "puzzleId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_puzzle_themes_theme_rating",
+            "unique": false,
+            "columnNames": [
+              "theme",
+              "rating"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_puzzle_themes_theme_rating` ON `${TABLE_NAME}` (`theme`, `rating`)"
+          },
+          {
+            "name": "index_puzzle_themes_puzzleId",
+            "unique": false,
+            "columnNames": [
+              "puzzleId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_puzzle_themes_puzzleId` ON `${TABLE_NAME}` (`puzzleId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "puzzles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "puzzleId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "puzzle_attempts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `puzzleId` TEXT NOT NULL, `theme` TEXT, `puzzleRating` INTEGER NOT NULL, `solved` INTEGER NOT NULL, `hintUsed` INTEGER NOT NULL, `msSpent` INTEGER, `attemptedAt` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "puzzleId",
+            "columnName": "puzzleId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "theme",
+            "columnName": "theme",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "puzzleRating",
+            "columnName": "puzzleRating",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "solved",
+            "columnName": "solved",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hintUsed",
+            "columnName": "hintUsed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "msSpent",
+            "columnName": "msSpent",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "attemptedAt",
+            "columnName": "attemptedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_puzzle_attempts_puzzleId",
+            "unique": false,
+            "columnNames": [
+              "puzzleId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_puzzle_attempts_puzzleId` ON `${TABLE_NAME}` (`puzzleId`)"
+          },
+          {
+            "name": "index_puzzle_attempts_theme",
+            "unique": false,
+            "columnNames": [
+              "theme"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_puzzle_attempts_theme` ON `${TABLE_NAME}` (`theme`)"
+          },
+          {
+            "name": "index_puzzle_attempts_attemptedAt",
+            "unique": false,
+            "columnNames": [
+              "attemptedAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_puzzle_attempts_attemptedAt` ON `${TABLE_NAME}` (`attemptedAt`)"
+          }
+        ]
+      },
+      {
+        "tableName": "opening_stats",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`color` TEXT NOT NULL, `name` TEXT NOT NULL, `family` TEXT NOT NULL, `games` INTEGER NOT NULL, `wins` INTEGER NOT NULL, `draws` INTEGER NOT NULL, `losses` INTEGER NOT NULL, `lastPlayedMs` INTEGER, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`color`, `name`))",
+        "fields": [
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "family",
+            "columnName": "family",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "games",
+            "columnName": "games",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wins",
+            "columnName": "wins",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draws",
+            "columnName": "draws",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "losses",
+            "columnName": "losses",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastPlayedMs",
+            "columnName": "lastPlayedMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "color",
+            "name"
+          ]
+        }
+      },
+      {
+        "tableName": "sync_months",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`username` TEXT NOT NULL, `year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `url` TEXT, `etag` TEXT, `lastModified` TEXT, `fetchedAt` INTEGER NOT NULL, `games` INTEGER NOT NULL, `closed` INTEGER NOT NULL, PRIMARY KEY(`username`, `year`, `month`))",
+        "fields": [
+          {
+            "fieldPath": "username",
+            "columnName": "username",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "year",
+            "columnName": "year",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "month",
+            "columnName": "month",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "url",
+            "columnName": "url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "etag",
+            "columnName": "etag",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastModified",
+            "columnName": "lastModified",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetchedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "games",
+            "columnName": "games",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "closed",
+            "columnName": "closed",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "username",
+            "year",
+            "month"
+          ]
+        }
+      },
+      {
+        "tableName": "kv",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `value` TEXT, PRIMARY KEY(`key`))",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        }
+      },
+      {
+        "tableName": "import_batches",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startedAt` INTEGER NOT NULL, `finishedAt` INTEGER, `fileName` TEXT, `formatVersion` INTEGER, `bundleCreatedAt` TEXT, `status` TEXT NOT NULL, `imported` INTEGER NOT NULL, `updated` INTEGER NOT NULL, `skipped` INTEGER NOT NULL, `failed` INTEGER NOT NULL, `pendingPgn` INTEGER NOT NULL, `message` TEXT, `kind` TEXT, `encoding` TEXT, `originalSha` TEXT, `declaredSource` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "startedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finishedAt",
+            "columnName": "finishedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fileName",
+            "columnName": "fileName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "formatVersion",
+            "columnName": "formatVersion",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bundleCreatedAt",
+            "columnName": "bundleCreatedAt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imported",
+            "columnName": "imported",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updated",
+            "columnName": "updated",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "skipped",
+            "columnName": "skipped",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "failed",
+            "columnName": "failed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pendingPgn",
+            "columnName": "pendingPgn",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "message",
+            "columnName": "message",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "encoding",
+            "columnName": "encoding",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "originalSha",
+            "columnName": "originalSha",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "declaredSource",
+            "columnName": "declaredSource",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "import_issues",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `batchId` INTEGER NOT NULL, `gameKey` TEXT, `kind` TEXT NOT NULL, `reason` TEXT NOT NULL, `rawPgn` TEXT, FOREIGN KEY(`batchId`) REFERENCES `import_batches`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "batchId",
+            "columnName": "batchId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameKey",
+            "columnName": "gameKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reason",
+            "columnName": "reason",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rawPgn",
+            "columnName": "rawPgn",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_import_issues_batchId",
+            "unique": false,
+            "columnNames": [
+              "batchId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_import_issues_batchId` ON `${TABLE_NAME}` (`batchId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "import_batches",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "batchId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fee8a47cf7d8018426054f7142fce72c')"
+    ]
+  }
+}

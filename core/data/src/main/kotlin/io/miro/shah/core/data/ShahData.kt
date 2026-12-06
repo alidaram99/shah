@@ -34,6 +34,8 @@ class ShahData(
     private val puzzleAsset: () -> InputStream?,
     private val evaluatorFactory: () -> PositionEvaluator,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Where original PGN files are kept byte-for-byte (C8); null = not kept (tests). */
+    private val originalsDir: () -> java.io.File? = { null },
 ) {
     val importer: BundleImporter by lazy { BundleImporter(db, clock) }
     val sync: ChessComSync by lazy { ChessComSync(db, chessCom, clock) }
@@ -42,6 +44,8 @@ class ShahData(
     val account: AccountRepository by lazy { AccountRepository(db, chessCom) }
     val imports: ImportHistory by lazy { ImportHistory(db) }
     val puzzles: PuzzleRepository by lazy { PuzzleRepository(db, puzzleAsset, clock) }
+    /** PGN file/paste import (C2–C8, F18). */
+    val pgnImporter: io.miro.shah.core.data.library.PgnImporter by lazy { io.miro.shah.core.data.library.PgnImporter(db, originalsDir, clock) }
 
     private val pipeline by lazy { AnalysisPipeline(db, evaluatorFactory(), clock) }
 
@@ -71,6 +75,7 @@ class ShahData(
                     }
                 },
                 evaluatorFactory = { EnginePositionEvaluator(Stockfish.engine(app), settings) },
+                originalsDir = { java.io.File(app.filesDir, "originals") },
             )
         }
     }
