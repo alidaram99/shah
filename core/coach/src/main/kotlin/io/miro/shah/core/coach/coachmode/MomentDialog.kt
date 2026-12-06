@@ -276,8 +276,12 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
 
     private fun hintMarks(): List<Mark> {
         val out = ArrayList<Mark>()
-        if (hint >= 2) explanation.keySquares.ifEmpty { listOfNotNull(target?.let { Move.parse(it) }?.let { Squares.name(it.to) }) }
-            .forEach { out += Mark(it, MarkKind.TARGET) }
+        // H2 rings what matters in the position on the board (before the move): his threatened piece or the chance
+        // to win; when the error "allowed" something, the squares after the move mean nothing yet, so ring where
+        // the right move goes instead.
+        val beforeMove = ctx.facts.any { it is MissedThreatFact || (it is TacticFact && it.role == Role.MISSED) || (it is HangingPieceFact && it.role == Role.MISSED) }
+        val targetTo = listOfNotNull(target?.let { Move.parse(it) }?.let { Squares.name(it.to) })
+        if (hint >= 2) (if (beforeMove || positive) explanation.keySquares.ifEmpty { targetTo } else targetTo).forEach { out += Mark(it, MarkKind.TARGET) }
         if (hint >= 4) target?.let { Move.parse(it) }?.let { out += Mark(Squares.name(it.from), MarkKind.PIECE) }
         return out
     }
