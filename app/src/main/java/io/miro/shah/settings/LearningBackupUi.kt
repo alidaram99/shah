@@ -140,7 +140,7 @@ private fun lastBackupText(ms: Long?): String {
     val zone = ZoneId.systemDefault()
     val date = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
     val days = ChronoUnit.DAYS.between(date, java.time.LocalDate.now(zone)).toInt().coerceAtLeast(0)
-    val text = DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(date)
+    val text = io.miro.shah.feature.memory.memoryDate(ms, "d MMMM yyyy")
     val ago = when (days) {
         0 -> stringResource(R.string.mem_bk_today)
         1 -> stringResource(R.string.mem_bk_yesterday)
@@ -205,7 +205,7 @@ private fun PreviewContent(flow: RestoreFlow.Preview, vm: LearningBackupViewMode
     val p = flow.preview
     val file = p.file ?: return
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    val saved = file.exportedAt?.let { DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())) }
+    val saved = file.exportedAt?.let { io.miro.shah.feature.memory.memoryDate(it, "d MMMM yyyy") }
     ShahSheetContent(
         title = stringResource(R.string.mem_bk_preview_title),
         supporting = listOfNotNull(saved?.let { stringResource(R.string.mem_bk_saved_on, it) }, file.app?.let { stringResource(R.string.mem_bk_by_version, ltrIsolate(it)) })

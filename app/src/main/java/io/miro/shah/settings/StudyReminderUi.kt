@@ -84,12 +84,13 @@ internal fun ColumnScope.StudyReminderPage(c: AppContainer) {
         ReminderScheduler.setPrefs(context, next)
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        ReminderScheduler.onPermissionResult(context)
         blocked = ReminderScheduler.isBlocked(context)
-        if (granted && !blocked) save(prefs.copy(enabled = true))
+        if (granted && ReminderScheduler.canPost(context)) save(prefs.copy(enabled = true))
     }
     fun turnOn() {
         ReminderScheduler.ensureChannel(context)
-        if (ReminderScheduler.needsRuntimePermission() && ReminderScheduler.isBlocked(context)) {
+        if (ReminderScheduler.shouldRequestPermission(context)) {
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else save(prefs.copy(enabled = true))
     }
@@ -214,7 +215,7 @@ fun StudyReminderPrimer(onDone: () -> Unit = {}, modifier: Modifier = Modifier) 
     val store = remember { ReminderStore(context) }
     val show = rememberSaveable {
         PrimerPolicy.shouldShow(store.primerAsks, store.primerLastAskMs, System.currentTimeMillis(),
-            reminderOn = store.reminder.enabled, blocked = false)
+            reminderOn = store.reminder.enabled, blocked = ReminderScheduler.isBlocked(context))
             .also { if (it) { store.primerAsks = store.primerAsks + 1; store.primerLastAskMs = System.currentTimeMillis() } }
     }
     if (!show) return
@@ -233,7 +234,8 @@ fun StudyReminderPrimer(onDone: () -> Unit = {}, modifier: Modifier = Modifier) 
         onDone()
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) enable() else { stage = PrimerStage.DENIED; onDone() }
+        ReminderScheduler.onPermissionResult(context)
+        if (granted && ReminderScheduler.canPost(context)) enable() else { stage = PrimerStage.DENIED; onDone() }
     }
 
     ShahCard(modifier.fillMaxWidth()) {
@@ -258,7 +260,8 @@ fun StudyReminderPrimer(onDone: () -> Unit = {}, modifier: Modifier = Modifier) 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     ShahButton(stringResource(R.string.mem_primer_not_now), { stage = PrimerStage.DECLINED; onDone() }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
                     ShahButton(stringResource(R.string.mem_primer_remind), {
-                        if (ReminderScheduler.needsRuntimePermission() && ReminderScheduler.isBlocked(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        if (ReminderScheduler.shouldRequestPermission(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        else if (!ReminderScheduler.canPost(context)) { stage = PrimerStage.DENIED; onDone() }
                         else enable()
                     }, variant = ButtonVariant.Secondary, size = ButtonSize.Small)
                 }

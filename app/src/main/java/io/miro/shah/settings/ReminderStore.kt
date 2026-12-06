@@ -34,6 +34,11 @@ class ReminderStore(private val prefs: SharedPreferences) {
         get() = prefs.getString(SNOOZED, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         set(v) { prefs.edit().putString(SNOOZED, v?.toString()).apply() }
 
+    /** Android's POST_NOTIFICATIONS dialog was shown once (so Settings explains instead of asking again). */
+    var permissionAsked: Boolean
+        get() = prefs.getBoolean(PERM_ASKED, false)
+        set(v) { prefs.edit().putBoolean(PERM_ASKED, v).apply() }
+
     var primerAsks: Int
         get() = prefs.getInt(PRIMER_ASKS, 0)
         set(v) { prefs.edit().putInt(PRIMER_ASKS, v).apply() }
@@ -60,6 +65,7 @@ class ReminderStore(private val prefs: SharedPreferences) {
         private const val DAYS = "reminder.days"
         private const val LAST_POSTED = "reminder.lastPosted"
         private const val SNOOZED = "reminder.snoozed"
+        private const val PERM_ASKED = "reminder.permissionAsked"
         private const val PRIMER_ASKS = "primer.asks"
         private const val PRIMER_LAST = "primer.lastAsk"
         private const val FOREGROUND = "app.lastForeground"

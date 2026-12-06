@@ -38,9 +38,10 @@ class DebugSeedReceiver : BroadcastReceiver() {
         c.appScope.launch {
             try {
                 when (val cmd = intent.getStringExtra("cmd")) {
-                    "seed" -> { clear(c.data); seed(c.data, 24) }
-                    "few" -> { clear(c.data); seed(c.data, 3) }
+                    "seed" -> { keep(context, c.data); clear(c.data); seed(c.data, 24) }
+                    "few" -> { keep(context, c.data); clear(c.data); seed(c.data, 3) }
                     "clear" -> clear(c.data)
+                    "restore" -> java.io.File(context.filesDir, KEPT).takeIf { it.isFile }?.let { clear(c.data); c.data.learningBackup.restore(it.readText(), io.miro.shah.core.data.learning.RestoreMode.REPLACE) }
                     "ui" -> {
                         intent.getStringExtra("lang")?.let { l ->
                             val lang = if (l == "ar") AppLanguage.ARABIC else AppLanguage.ENGLISH
@@ -58,6 +59,12 @@ class DebugSeedReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }
+    }
+
+    /** Keeps the learning record that was on the phone before the first seed (once), so "restore" can put it back. */
+    private suspend fun keep(context: Context, data: ShahData) {
+        val f = java.io.File(context.filesDir, KEPT)
+        if (!f.exists()) f.writeText(data.learningBackup.exportJson("debug-before-seed"))
     }
 
     private suspend fun clear(data: ShahData) {
@@ -103,7 +110,7 @@ class DebugSeedReceiver : BroadcastReceiver() {
         ))
         dao.putRecurrence(GalleryData.events().map { it.copy(id = 0, detectedAt = it.detectedAt) })
         GalleryData.cards().take(24).forEach { dao.insertCard(it.copy(id = 0)) }
-        val due = dao.cards().filter { it.due <= now }.take(2)
+        val due = dao.cards().filter { it.due <= now && it.kind == "MOMENT" }.take(2)
         due.forEach { data.reviews.review(it.id, Rating.GOOD) }
         data.memory.hide("ALLOWED_TACTIC")
         val zone = ZoneId.systemDefault()
@@ -138,6 +145,7 @@ class DebugSeedReceiver : BroadcastReceiver() {
 
     companion object {
         const val ORIGIN = "seed-debug"
+        const val KEPT = "debug-learning-before-seed.json"
         const val ME = "shahplayer"
         const val START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
     }

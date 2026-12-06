@@ -14,6 +14,8 @@
 
     <!-- ===================== M1 What the coach remembers ===================== -->
     <string name="mem_title">What the coach remembers</string>
+    <!-- Q-C1: the short form only where space is tight (top bar at large font sizes). -->
+    <string name="mem_title_short">Coach memory</string>
     <plurals name="mem_intro">
         <item quantity="one">I\'ve studied your game. Here\'s what I\'ve noticed, and what we\'re working on.</item>
         <item quantity="other">I\'ve studied %s of your games. Here\'s what I\'ve noticed, and what we\'re working on.</item>

@@ -57,7 +57,8 @@ fun MemoryScreen(viewModel: MemoryViewModel, actions: MemoryActions, modifier: M
     }
     Box(modifier.fillMaxSize().background(ShahTheme.colors.bg)) {
         Column(Modifier.fillMaxSize()) {
-            ShahTopBar(stringResource(R.string.mem_title), onBack = actions.onBack)
+            val tight = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+            ShahTopBar(stringResource(if (tight) R.string.mem_title_short else R.string.mem_title), onBack = actions.onBack)
             when (val s = state) {
                 MemoryUi.Loading -> MemoryLoading()
                 MemoryUi.Empty -> EmptyState(

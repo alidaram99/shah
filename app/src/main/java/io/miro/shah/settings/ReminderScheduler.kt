@@ -94,22 +94,33 @@ object ReminderScheduler {
         nm.createNotificationChannel(channel)
     }
 
-    /** Android would not show our notification: permission refused (API 33+), notifications off for the app, or the channel off. */
-    fun isBlocked(context: Context): Boolean {
+    /** Android would not show our notification right now (permission refused, notifications off for the app, or the channel off). */
+    fun canPost(context: Context): Boolean {
         val app = context.applicationContext
-        if (!NotificationManagerCompat.from(app).areNotificationsEnabled()) return true
+        if (!NotificationManagerCompat.from(app).areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return true
+        ) return false
         if (Build.VERSION.SDK_INT >= 26) {
             val channel = app.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL_ID)
-            if (channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE) return true
+            if (channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE) return false
         }
-        return false
+        return true
     }
 
-    /** True when Android shows a runtime permission dialog for notifications (API 33+). */
-    fun needsRuntimePermission(): Boolean = Build.VERSION.SDK_INT >= 33
+    /** API 33+: the runtime permission has not been asked for yet, so a dialog can still be shown (the switch must stay usable). */
+    fun shouldRequestPermission(context: Context): Boolean {
+        val app = context.applicationContext
+        return Build.VERSION.SDK_INT >= 33 && !store(app).permissionAsked &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    }
+
+    /** Call with the result of Android's permission dialog (a second ask is not offered: Settings explains instead). */
+    fun onPermissionResult(context: Context) { store(context).permissionAsked = true }
+
+    /** The state the settings page shows as "blocked by Android": cannot post, and a dialog cannot fix it. */
+    fun isBlocked(context: Context): Boolean = !canPost(context) && !shouldRequestPermission(context)
+
 
     fun openAndroidSettings(context: Context) {
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -136,7 +147,7 @@ object ReminderScheduler {
         val data = AppContainer.from(app).data
         val session = runBlocking { snapshot(data) }
         val decision = ReminderRules.decide(
-            ReminderRules.Delivery(now, zone, store.reminder, store.lastPostedDate, session, store.lastForegroundMs, !isBlocked(app), snoozed),
+            ReminderRules.Delivery(now, zone, store.reminder, store.lastPostedDate, session, store.lastForegroundMs, canPost(app), snoozed),
         )
         if (decision is ReminderRules.Decision.Show) {
             ensureChannel(app)

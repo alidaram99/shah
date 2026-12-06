@@ -41,7 +41,7 @@ rule reads `SessionRepository.todaySession().isComplete` at delivery time, so as
 ## 3. Changes outside `:app` (additive, no schema change)
 
 `:core:data` was extended (the data layer had no hide, preview, replace or snapshot support); every change is additive and tested
-(`MemoryControlsAndBackupTest`, 6 tests; `LearningBackupTest` untouched and green):
+(`MemoryControlsAndBackupTest`, 7 tests; `LearningBackupTest` untouched and green):
 
 * `MemoryRules` (thresholds the UI reads: `MIN_PATTERN_GAMES` = 5 (Q-M1), `TREND_WINDOW` = 10, `MASTERY_GAMES` = 5, …) and
   `MemoryControls` (`ShahData.memory`): `hide` / `show` / `observeHidden`. The hidden set is one KV row (`memory.hidden`). Hide
@@ -94,10 +94,65 @@ rule reads `SessionRepository.todaySession().isComplete` at delivery time, so as
 
 ## 6. Tests and verification
 
-(see the end of this file — filled after the final run)
+New tests (all synthetic data): `:app` **72** + `:core:data` **7** = **79 new test methods** (the full run counts below show the totals).
+
+| Suite | Tests | What it pins |
+|---|---|---|
+| `MemoryModelTest` (app) | 17 | M1 states (empty, few games below `MemoryRules.MIN_PATTERN_GAMES`, normal, all mastered, hidden), trend mapping, timeline = last 10 verdicts oldest first, two-state fallback, due buckets in the phone's zone, ring counts, M2 timeline order / tappable rows / in-memory count, sparkline direction (RTL) |
+| `MemoryViewModelTest` (app) | 4 | hide → Hidden section + event, Undo (show), failed hide, error → retry, detail loads extras |
+| `RepeatCardTest` (app) | 14 | D1 absent (no tracked patterns, not his game, hidden), present, ordering, "Show all", mixed, **two-state fallback**, clean game, streak, short game, analysing, "after 5 games", error/loading |
+| `ReminderRulesTest` (app) | 18 | next trigger (day selection, past times, zone change), quiet hours 22:30–08:00, **skip if the session is done today**, **a simulated week posts at most one per day**, recently opened, blocked, snooze rules, N3 copy variants, `SessionSnapshot.of(DailySession)`, primer: ≤ 2 asks and ≥ 7 days apart, preset |
+| `LearningBackupViewModelTest` (app) | 13 | export ok / failure / dated name, preview counts, every B3e error, merge direct, Replace asks first, snapshot before restore, **Undo restore** (same day only), failed restore leaves nothing |
+| `MemoryStringsTest` (app) | 6 | **AR = EN keys** (strings and plurals), all six Arabic plural forms, no `%d`, argument sets match, Arabic really Arabic, titles verbatim, banned words absent |
+| `MemoryControlsAndBackupTest` (core:data) | 7 | hide suspends / show resumes + spreads overdue, hidden pattern leaves the session plan, **export content scan** (no username, opponents, PGN, URLs, `chess.com`, Elo values, opening names, ratings, secrets), preview counts (merge/replace) and "writes nothing", Replace = file, snapshot Undo, hidden union, bad files |
+
+Full run, JDK 17, offline, this PC:
+
+```
+./gradlew --no-daemon --offline -Pshah.skipSigning=true test :app:assembleDebug --rerun-tasks
+BUILD SUCCESSFUL in 3m 11s — 359 actionable tasks: 359 executed (re-run after the last code change)
+```
+Debug unit tests (JUnit XML): `:app` 152 · `:core:data` 111 (1 skipped) · `:core:coach` 83 · `:core:designsystem` 92 · `:core:update` 46 ·
+`:core:engine` 41 · `:core:analysis` 45 · `:core:chess` 31 · `:core:sources` 27 (2 skipped) = **628, 0 failures, 0 errors, 3 skipped**
+(opt-in live tests). Baseline reported by memory-core: 517.
 
 ## 7. Debug tools (debug build only)
 
 `app/src/debug`: `MemoryGalleryActivity` (all screens/states on fake data; `adb shell am start -n io.miro.shah.debug/io.miro.shah.debug.MemoryGalleryActivity --es screen m1_ready --es lang ar --ez dark true [--ef font 2.0] [--es pattern KEY]`)
 and `DebugSeedReceiver` (`--es cmd seed|few|clear|ui|notify`; 24 invented studied games + learning record; removes only what it added).
 Neither exists in release builds.
+
+## 8. Renders and device checks
+
+`docs/design/renders/v0.2-memory/` — every new screen/state in **AR-RTL dark** and **EN-LTR light** (`<screen>-ar-dark.png`, `<screen>-en-light.png`;
+the debug gallery on fake data: m1-ready/few/empty/error/loading/first-day/nothing-due/all-mastered, me-card, m2-hanging/mastered/hidden/tactic, d1 (all
+states in one scroll), primer, reminder, backup, bk-merge/replace/replace-dialog/done/undone/err-not/err-newer/err-damaged/err-same), plus **EN at 200 % font**
+(`*-en-font200.png`: m1-ready, d1, primer, reminder, me-card, m2-hanging) and `device/` (the real app on emulator-5554 with real data from the debug seeder
+and the real system dialogs). I looked at them; what I fixed from them: the primer chips said "Morning 8:00 AM" (now "Morning 8:00"), M1's title was cut
+at 200 % (now the short form "Coach memory" from fontScale 1.3, Q-C1), AR sheets rendered in English in the gallery (gallery fix only), and the
+Settings reminder switch was disabled before Android's permission dialog had ever been shown (now it asks; "blocked" only after a refusal or when
+notifications/channel are off).
+
+Verified **on the emulator** (API 36, x86_64, debug build, real code paths): hide → snackbar Undo → Hidden section → Show (KV and cards updated);
+D1 card on a real Review Summary and the row tap opening Moves at ply 6 (Nf6 ??); the Me entry card; M1/M2 on 28 games / 24 verdicts;
+reminder switch → Android permission dialog → alarm armed for 20:00 (`dumpsys alarm`), switch off → alarm cancelled; the `study_reminder` notification
+(title, body, "Later" action) and a tap on it opening the app; backup export through the system "Save" dialog (file `shah-learning-2026-12-06.json`,
+22 KB, scanned: no username, opponent name, `chess.com`, `http`, `[Event`); restoring that same file from the system "Open" dialog → "Everything in the file
+is already on this phone." **Not** verified on the device: a boot / time-zone broadcast re-arming the alarm (the shell may not send protected broadcasts;
+only the code path exists), the daily alarm actually firing at 20:00, and a merge/replace restore of a *different* file (covered by `:core:data` tests and the
+sheet renders). Data left on the emulator: the session worker's learning record was kept and put back (`--es cmd restore`); my seeded games were removed;
+the reminder is off; app language en / theme light as found; `shah_memory_prefs` holds my primer/permission flags.
+
+## 9. Shared files I touched (merge notes, all small)
+
+| File | Edit |
+|---|---|
+| `navigation/ShahNavigation.kt` | imports; `memoryActions`; `memoryEntry =` slot on Me; routes `memory` and `memory/pattern/{key}`; `repeatCard =` on the Review route; `openMemory =` on the settings screens (all contiguous / one-liners) |
+| `navigation/ShellRoutes.kt` | `MEMORY`, `MEMORY_PATTERN`, `memoryPattern()`, and in `externalRoute`: `"memory"` and `"session" -> TODAY` (**the session worker should replace the `session` line**) |
+| `AndroidManifest.xml` | `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `ReminderReceiver` (not exported; boot / time-zone / clock / package-replaced), `shah://session` and `shah://memory` hosts |
+| `AppContainer.kt` | one line in `onAppStart`: `ReminderScheduler.onAppStart(app)` (channel, foreground tracking, re-arm the alarm) |
+| `settings/SettingsScreen.kt`, `ServiceSettings.kt` | pages `REMINDER` (third in the list, after Appearance) and `BACKUP` (row in Data); `SettingsScreen` gets `openMemory` (defaulted) |
+| `feature/me/MeScreen.kt` | optional `memoryEntry` slot; the v0.1 "Your top patterns" list is skipped while it is present |
+| `feature/review/ReviewScreen.kt` | optional `repeatCard` parameter, one line under the coach summary |
+| `:core:data` | see §3 (`ShahData.memory`, `MemoryControls`, backup preview/replace/wipe, `Keys.KV_HIDDEN_PATTERNS`, DAO deletes, planner filters hidden) |
+| `app/src/debug/**` | gallery + seeder (debug only) |
