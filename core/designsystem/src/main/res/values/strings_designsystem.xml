@@ -52,4 +52,62 @@
     <string name="state_generic_error">Something went wrong.</string>
     <string name="coach_checked_by_engine">Checked by the engine</string>
     <string name="coach_open_on_board">Open on board</string>
+    <!-- Board: accessibility, controls, move input -->
+    <string name="a11y_board">Chess board</string>
+    <string name="a11y_selected">selected</string>
+    <string name="a11y_last_move">last move</string>
+    <string name="a11y_in_check">in check</string>
+    <string name="a11y_describe_position">Describe position</string>
+    <string name="a11y_show_legal_moves">Show legal moves for this piece</string>
+    <string name="a11y_enter_move_by_list">Enter move by list</string>
+    <!-- "Black: knight to e5" -->
+    <string name="a11y_move_announce">%1$s: %2$s to %3$s</string>
+    <string name="a11y_move_announce_capture">%1$s: %2$s takes %3$s</string>
+    <string name="a11y_check_suffix">check</string>
+    <string name="a11y_position_side">%1$s: %2$s</string>
+    <string name="a11y_none">none</string>
+    <string name="a11y_legal_moves_for">%1$s can go to %2$s</string>
+    <string name="a11y_no_legal_moves">No legal moves</string>
+    <string name="side_white">White</string>
+    <string name="side_black">Black</string>
+    <string name="board_flip">Flip board</string>
+    <string name="board_enter_move">Enter move</string>
+    <string name="board_copy_fen">Copy position (FEN)</string>
+    <string name="promote_to">Promote to %1$s</string>
+    <string name="move_input_title">Enter move</string>
+    <string name="move_input_piece">Piece</string>
+    <string name="move_input_destination">Destination</string>
+    <string name="move_input_text_label">Or type a move</string>
+    <string name="move_input_text_hint">Nf3 or g1f3</string>
+    <string name="move_input_play">Play move</string>
+    <string name="move_input_invalid">That move isn\'t legal here.</string>
+    <string name="move_input_choose">Choose</string>
+
+    <!-- Eval -->
+    <string name="eval_a11y_white_better">Evaluation: White better, about %1$s</string>
+    <string name="eval_a11y_black_better">Evaluation: Black better, about %1$s</string>
+    <string name="eval_a11y_equal">Evaluation: about equal</string>
+    <string name="eval_a11y_mate">Checkmate in %1$d moves for %2$s</string>
+    <string name="eval_graph_a11y">Advantage over the game, %1$d moves. Biggest swing at move %2$d.</string>
+    <string name="eval_graph_open_moves">Open moves</string>
+
+    <!-- Move list -->
+    <string name="moves_empty">No moves yet</string>
+    <string name="moves_variation">Variation</string>
+    <string name="moves_back_to_game">Back to game</string>
+
+    <!-- Coach -->
+    <string name="coach_thinking">Thinking…</string>
+    <string name="coach_stopped">Stopped</string>
+    <string name="coach_avatar">Coach</string>
+    <string name="coach_try_position">Try this position</string>
+
+    <!-- Common -->
+    <string name="state_loading">Loading</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_more">More options</string>
+    <string name="progress_a11y">%1$d of %2$d done</string>
+    <string name="a11y_disabled">disabled</string>
+    <string name="a11y_selected_tab">selected</string>
+    <string name="a11y_new_items">New</string>
 </resources>
