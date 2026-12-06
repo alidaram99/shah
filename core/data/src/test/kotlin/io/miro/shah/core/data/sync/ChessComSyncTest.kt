@@ -90,6 +90,26 @@ class ChessComSyncTest {
     private val oct = Instant.parse("2026-10-20T10:00:00Z").epochSecond
     private val nov = Instant.parse("2026-11-10T10:00:00Z").epochSecond
 
+    /** S1: the pause is checked inside the sync itself, so every entry point (worker, open, onboarding, refresh) honours it. */
+    @Test fun pausedSyncMakesNoRequestAndRecordsNoAttempt() = runBlocking {
+        month("2026/10", "m10-a", game(1, oct))
+        month("2026/11", "m11-a", game(2, nov))
+        db.sync().put(KvEntity(Keys.KV_USERNAME, Fixtures.OWNER))
+        db.sync().put(KvEntity(Keys.KV_SYNC_PAUSED, "true"))
+        val paused = sync.sync()
+        assertEquals(SyncReport.Status.PAUSED, paused.status)
+        assertEquals(0, paused.newGames)
+        assertTrue("no request while paused: $requests", requests.isEmpty())
+        assertNull(db.sync().get(Keys.KV_LAST_SYNC_ATTEMPT))
+        assertEquals(0, db.games().observeAll().first().size)
+
+        db.sync().put(KvEntity(Keys.KV_SYNC_PAUSED, "false"))
+        val resumed = sync.sync()
+        assertEquals(SyncReport.Status.OK, resumed.status)
+        assertEquals(2, resumed.newGames)
+        assertEquals(SyncPolicy.Next.STOP, SyncPolicy.next(SyncReport.Status.PAUSED))
+    }
+
     @Test fun firstSyncThenIncremental() = runBlocking {
         month("2026/10", "m10-a", game(1, oct))
         month("2026/11", "m11-a", game(2, nov, accuracies = 81.0 to 40.0), game(3, nov + 60, ownerWhite = false, whiteResult = "win", blackResult = "resigned"))

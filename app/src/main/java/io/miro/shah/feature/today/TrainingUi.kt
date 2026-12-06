@@ -48,6 +48,9 @@ fun trPlural(id: Int, count: Int, vararg args: Any?): String = pluralStringResou
 /** SAN / squares inside text never reorder in RTL. */
 fun san(s: String): String = ltrIsolate(s)
 
+/** P1-9: a SAN chip in coach text that has no natural target on this screen (the move is not in a game being browsed). */
+val NoSanAction: (String) -> Unit = {}
+
 @Composable
 fun isArabicUi(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
 

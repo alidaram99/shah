@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -66,6 +67,8 @@ import io.miro.shah.core.designsystem.components.BoardWithEvalBar
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
 import io.miro.shah.core.designsystem.components.ChipRow
+import io.miro.shah.core.designsystem.components.VariationLine
+import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.components.CoachMessage
 import io.miro.shah.core.designsystem.components.EmptyState
 import io.miro.shah.core.designsystem.components.ErrorState
@@ -104,6 +107,8 @@ fun ReviewScreen(
     onTrainMoment: (momentId: Long) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    /** Settings › Board › Show evaluation number (P1-4: the bar widens to 36dp and prints the number). */
+    showEvalNumber: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val arabic = LocalConfiguration.current.locales[0]?.language == "ar"
@@ -139,7 +144,7 @@ fun ReviewScreen(
                 val ask: () -> Unit = { viewModel.coachRequest(arabic)?.let { (fen, ctx) -> onAskCoach(fen, ctx) } }
                 when (state.tab) {
                     ReviewTab.SUMMARY -> SummaryTab(state, load.game, viewModel, onTrainMoment, ask)
-                    ReviewTab.MOVES -> MovesTab(state, load.game, viewModel, ask)
+                    ReviewTab.MOVES -> MovesTab(state, load.game, viewModel, ask, showEvalNumber)
                 }
             }
         }
@@ -242,7 +247,7 @@ private fun ColumnScope.SummaryTab(
         verticalArrangement = Arrangement.spacedBy(ShahSpace.lg),
     ) {
         Spacer(Modifier.height(ShahSpace.xs))
-        SummaryCoachCard(state, game, me, running, ask)
+        SummaryCoachCard(state, game, me, running, ask, vm::showSan)
         AccuracyRow(game, me, running)
         if (game.hasEvals()) {
             val moments = game.moments.mapNotNull { m -> m.label?.let { m.ply to GameLabels.quality(it) } }.toMap()
@@ -279,7 +284,7 @@ private fun ColumnScope.SummaryTab(
 }
 
 @Composable
-private fun SummaryCoachCard(state: ReviewUiState, game: ReviewGame, me: Side, running: Boolean, ask: () -> Unit) {
+private fun SummaryCoachCard(state: ReviewUiState, game: ReviewGame, me: Side, running: Boolean, ask: () -> Unit, onSan: (String) -> Unit) {
     val myAcc = game.accuracy[me]?.roundToInt()
     val text = buildString {
         myAcc?.let { append(stringResource(R.string.review_summary_accuracy, it)).append(' ') }
@@ -291,13 +296,13 @@ private fun SummaryCoachCard(state: ReviewUiState, game: ReviewGame, me: Side, r
                 append(' ').append(state.summaryMomentText)
             }
             game.shahAnalysed && game.moments.none { it.mine && it.label?.isError == true } -> append(stringResource(R.string.review_summary_clean))
-            game.labelSource == LabelSource.CHESSKEY -> append(stringResource(R.string.review_summary_chesskey, game.plies.count { it.owner && it.label?.isError == true }))
+            game.labelSource == LabelSource.CHESSKEY -> append(game.plies.count { it.owner && it.label?.isError == true }.let { pluralStringResource(R.plurals.review_summary_chesskey, it, it) })
             running -> append(stringResource(R.string.review_summary_waiting))
             else -> append(stringResource(R.string.review_summary_none))
         }
     }.trim()
     Box(Modifier.clickable(onClickLabel = stringResource(R.string.review_ask_coach_game), onClick = ask)) {
-        CoachMessage(text = text, checkedByEngine = game.shahAnalysed)
+        CoachMessage(text = text, checkedByEngine = game.shahAnalysed, onSanClick = onSan)
     }
 }
 
@@ -418,7 +423,7 @@ private fun MoveTypes(game: ReviewGame, me: Side) {
 // ================================================================== Moves (R1b)
 
 @Composable
-private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: ReviewViewModel, ask: () -> Unit) {
+private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: ReviewViewModel, ask: () -> Unit, showEvalNumber: Boolean) {
     val view = state.board() ?: return
     val boardState = rememberChessBoardState(BoardPosition.fromFen(view.fen) ?: BoardPosition.Start)
     LaunchedEffect(view.fen, view.lastMove) {
@@ -449,7 +454,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             evaluation = game.evals.getOrNull(evalIndex),
             whiteAtBottom = bottomSide == Side.WHITE,
             showEvalBar = game.hasEvals(),
-            showNumber = false,
+            showNumber = showEvalNumber,
             decorations = decorations,
             lastMove = view.lastMove,
         ) { m ->
@@ -472,7 +477,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         }
         Box(Modifier.padding(ShahLayout.screenPadding)) {
             when (val m = state.mode) {
-                ReviewMode.Browse -> CoachLine(state, game, vm, ask)
+                ReviewMode.Browse -> CoachLine(state, vm, ask)
                 is ReviewMode.BestLine -> BestLineCard(game, m, vm, ask)
                 is ReviewMode.Retry -> RetryCard(game, m, vm, ask)
             }
@@ -530,7 +535,7 @@ private fun ModeBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CoachLine(state: ReviewUiState, game: ReviewGame, vm: ReviewViewModel, ask: () -> Unit) {
+private fun CoachLine(state: ReviewUiState, vm: ReviewViewModel, ask: () -> Unit) {
     val exp = state.explanation
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         if (exp == null) {
@@ -552,7 +557,9 @@ private fun CoachLine(state: ReviewUiState, game: ReviewGame, vm: ReviewViewMode
             analysing -> stringResource(R.string.review_move_analysing)
             else -> stringResource(R.string.review_move_no_data)
         }
-        Text(body, style = ShahTheme.type.body, color = if (exp.body != null) ShahTheme.colors.textPrimary else ShahTheme.colors.textSecondary)
+        val bodyColor = if (exp.body != null) ShahTheme.colors.textPrimary else ShahTheme.colors.textSecondary
+        if (exp.body != null) Text(coachText(body, vm::showSan), style = ShahTheme.type.body, color = bodyColor)
+        else Text(body, style = ShahTheme.type.body, color = bodyColor)
         if (exp.labelSource == LabelSource.CHESSKEY) {
             Text(stringResource(R.string.review_label_from_chesskey), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
         }
@@ -576,7 +583,7 @@ private fun BestLineCard(game: ReviewGame, m: ReviewMode.BestLine, vm: ReviewVie
             m.loading && m.line.isEmpty() -> Text(stringResource(R.string.review_best_loading), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
             m.line.isEmpty() -> Text(stringResource(R.string.review_best_unavailable), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
             else -> {
-                Text(ltrIsolate(numberedLine(m.startFen, m.line)), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary)
+                VariationLine(numberedLine(m.startFen, m.line), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary)
                 Text(stringResource(R.string.review_best_step, m.index, m.line.size), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
                 Text(stringResource(R.string.review_checked_by_engine), style = ShahTheme.type.caption, color = ShahTheme.colors.success)
             }

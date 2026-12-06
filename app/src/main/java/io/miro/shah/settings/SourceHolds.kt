@@ -1,5 +1,7 @@
 package io.miro.shah.settings
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+
 import io.miro.shah.core.coach.config.CoachSettings
 import io.miro.shah.core.coach.config.Provider
 
@@ -20,6 +22,20 @@ enum class SourceHold {
                 if (!coach.sharing.allows(coach.provider)) add(AI_NOT_ALLOWED)
                 else if (!coach.sharing.gameHistory) add(AI_GAMES_NOT_SHARED)
             }
+        }
+    }
+}
+
+/**
+ * S1: copies the "Chess.com paused" setting to the database (via [write]) whenever it changes, then re-applies the
+ * sync schedule ([applied]). `ChessComSync` reads the copy before doing anything, so the Games refresh, onboarding,
+ * "Sync now", Settings, the hourly worker and sync on open all honour the pause through one check.
+ */
+class PauseMirror(private val write: suspend (Boolean) -> Unit, private val applied: suspend () -> Unit) {
+    suspend fun collect(paused: kotlinx.coroutines.flow.Flow<Boolean>) {
+        paused.distinctUntilChanged().collect { value ->
+            write(value)
+            applied()
         }
     }
 }

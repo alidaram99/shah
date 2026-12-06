@@ -142,7 +142,7 @@
     <string name="bg_next">Next run around %1$s</string>
     <string name="bg_analyse_now">Analyse new games now</string>
     <string name="bg_sync_title">Chess.com sync</string>
-    <string name="bg_sync_body">Runs when you tap Sync, and on pages that refresh your games. It does not run on its own in the background in this version.</string>
+    <string name="bg_sync_body">About once an hour while your account is linked and the battery is not low, when the app opens, and when you tap Sync. Needs internet. Switch it off in “Add games”, or pause Chess.com under “Sources and permissions”.</string>
     <string name="bg_update_title">App updates</string>
     <string name="bg_update_body">When the app starts, at most once a day. Needs internet. Nothing is installed without your tap.</string>
     <string name="bg_ai_title">AI coach</string>

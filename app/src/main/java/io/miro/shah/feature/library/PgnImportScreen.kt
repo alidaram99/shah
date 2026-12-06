@@ -106,7 +106,7 @@ private fun ColumnScope.InputStage(state: PgnImportState, vm: PgnImportViewModel
     SectionHeader(stringResource(R.string.lib_import_paste_title))
     ShahTextField(
         value = state.pasteText, onValueChange = vm::setPasteText, label = stringResource(R.string.lib_import_paste_label),
-        placeholder = stringResource(R.string.lib_import_paste_hint), singleLine = false,
+        placeholder = stringResource(R.string.lib_import_paste_hint), singleLine = false, ltr = true,
         modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {

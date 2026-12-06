@@ -29,11 +29,12 @@ object SyncPolicy {
     const val BACKOFF_SECONDS = 15 * 60L
 
     /** Automatic sync runs only while an account is linked and the user has not turned it off. */
-    fun allowed(username: String?, autoSync: Boolean): Boolean = !username.isNullOrBlank() && autoSync
+    fun allowed(username: String?, autoSync: Boolean, paused: Boolean = false): Boolean =
+        !username.isNullOrBlank() && autoSync && !paused
 
     /** Sync when the app opens unless one ran (or was tried) in the last [OPEN_MIN_INTERVAL_MS]. */
-    fun shouldSyncOnOpen(username: String?, autoSync: Boolean, lastAttemptMs: Long?, now: Long): Boolean =
-        allowed(username, autoSync) && (lastAttemptMs == null || now - lastAttemptMs >= OPEN_MIN_INTERVAL_MS || now < lastAttemptMs)
+    fun shouldSyncOnOpen(username: String?, autoSync: Boolean, lastAttemptMs: Long?, now: Long, paused: Boolean = false): Boolean =
+        allowed(username, autoSync, paused) && (lastAttemptMs == null || now - lastAttemptMs >= OPEN_MIN_INTERVAL_MS || now < lastAttemptMs)
 
     /** Network for Chess.com and battery not low (only "low" while unplugged = charging or battery OK). */
     val constraints: Constraints = Constraints.Builder()
@@ -49,7 +50,7 @@ object SyncPolicy {
         // Chess.com asked us to wait or the network failed: try again later with backoff.
         SyncReport.Status.RATE_LIMITED, SyncReport.Status.FAILED -> Next.RETRY
         // Nothing to do until the user links a (valid) account again.
-        SyncReport.Status.NO_USERNAME, SyncReport.Status.NOT_FOUND -> Next.STOP
+        SyncReport.Status.NO_USERNAME, SyncReport.Status.NOT_FOUND, SyncReport.Status.PAUSED -> Next.STOP
     }
 
     /** E7: queue background analysis when the sync brought games and the user allows background analysis. */
@@ -77,7 +78,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val data = ShahData.get(applicationContext)
         val db = data.db
-        if (!SyncPolicy.allowed(db.sync().get(Keys.KV_USERNAME), data.account.autoSync())) return Result.success()
+        if (!SyncPolicy.allowed(db.sync().get(Keys.KV_USERNAME), data.account.autoSync(), data.account.syncPaused())) return Result.success()
         val report = LibrarySync.run(applicationContext, data)
         return when (SyncPolicy.next(report.status)) {
             SyncPolicy.Next.SUCCESS -> Result.success()
@@ -111,7 +112,7 @@ object SyncScheduler {
     /** Applies the stored choice: hourly sync while linked and allowed, nothing otherwise. */
     suspend fun apply(context: Context, db: ShahDatabase, autoSync: Boolean) {
         val wm = WorkManager.getInstance(context)
-        if (SyncPolicy.allowed(db.sync().get(Keys.KV_USERNAME), autoSync)) {
+        if (SyncPolicy.allowed(db.sync().get(Keys.KV_USERNAME), autoSync, db.sync().get(Keys.KV_SYNC_PAUSED)?.toBooleanStrictOrNull() == true)) {
             wm.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, periodicRequest())
         } else {
             wm.cancelUniqueWork(PERIODIC)
@@ -122,7 +123,8 @@ object SyncScheduler {
     /** App opened: one sync soon when allowed and none ran in the last 10 minutes. */
     suspend fun onAppOpen(context: Context, db: ShahDatabase, autoSync: Boolean, now: Long = System.currentTimeMillis()) {
         val last = db.sync().get(Keys.KV_LAST_SYNC_ATTEMPT)?.toLongOrNull()
-        if (SyncPolicy.shouldSyncOnOpen(db.sync().get(Keys.KV_USERNAME), autoSync, last, now)) {
+        val paused = db.sync().get(Keys.KV_SYNC_PAUSED)?.toBooleanStrictOrNull() == true
+        if (SyncPolicy.shouldSyncOnOpen(db.sync().get(Keys.KV_USERNAME), autoSync, last, now, paused)) {
             WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP, nowRequest())
         }
     }

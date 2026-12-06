@@ -499,6 +499,7 @@ private fun ColumnScope.ImportResult(phase: ImportPhase.Finished, vm: Onboarding
                     }
                     SyncOutcome.Status.RATE_LIMITED -> ResultLine(ShahIcons.Warning, stringResource(R.string.onb_rate_limited), c.warning)
                     SyncOutcome.Status.NOT_FOUND -> ResultLine(ShahIcons.Warning, stringResource(R.string.onb_sync_not_found), c.warning)
+                    SyncOutcome.Status.PAUSED -> ResultLine(ShahIcons.Info, stringResource(R.string.hold_chesscom_paused), c.textSecondary)
                     else -> ResultLine(ShahIcons.Warning, stringResource(R.string.onb_sync_failed), c.warning)
                 }
             }

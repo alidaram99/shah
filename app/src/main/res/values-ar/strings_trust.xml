@@ -142,7 +142,7 @@
     <string name="bg_next">التشغيل التالي نحو %1$s</string>
     <string name="bg_analyse_now">حلّل المباريات الجديدة الآن</string>
     <string name="bg_sync_title">مزامنة Chess.com</string>
-    <string name="bg_sync_body">تعمل عند الضغط على «مزامنة» وفي الصفحات التي تحدّث مبارياتك. لا تعمل وحدها في الخلفية في هذا الإصدار.</string>
+    <string name="bg_sync_body">مرة كل ساعة تقريباً ما دام حسابك مربوطاً والبطارية غير منخفضة، وعند فتح التطبيق، وعند الضغط على «مزامنة». تحتاج إنترنت. يمكنك إيقافها من «أضف مباريات» أو إيقاف Chess.com من «المصادر والأذونات».</string>
     <string name="bg_update_title">تحديثات التطبيق</string>
     <string name="bg_update_body">عند تشغيل التطبيق، مرة في اليوم على الأكثر. تحتاج إنترنت. لا يُثبَّت شيء بدون ضغطتك.</string>
     <string name="bg_ai_title">مدرّب الذكاء الاصطناعي</string>

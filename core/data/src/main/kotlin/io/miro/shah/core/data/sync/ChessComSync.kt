@@ -51,7 +51,8 @@ data class SyncReport(
     val retryAtMillis: Long? = null,
     val message: String? = null,
 ) {
-    enum class Status { OK, NO_USERNAME, NOT_FOUND, RATE_LIMITED, FAILED }
+    /** [PAUSED]: the user paused Chess.com (S1); nothing was requested. */
+    enum class Status { OK, NO_USERNAME, NOT_FOUND, RATE_LIMITED, FAILED, PAUSED }
 }
 
 data class SyncProgress(val monthsDone: Int, val monthsTotal: Int, val newGames: Int)
@@ -83,6 +84,10 @@ class ChessComSync(
     suspend fun sync(username: String? = null, onProgress: (SyncProgress) -> Unit = {}): SyncReport = SYNC_LOCK.withLock { syncLocked(username, onProgress) }
 
     private suspend fun syncLocked(username: String?, onProgress: (SyncProgress) -> Unit): SyncReport = withContext(Dispatchers.IO) {
+        // The one guard for every entry point (worker, sync on open, onboarding, pull-to-refresh, "Sync now", Settings).
+        if (db.sync().get(Keys.KV_SYNC_PAUSED)?.toBooleanStrictOrNull() == true) {
+            return@withContext SyncReport(SyncReport.Status.PAUSED, message = "Chess.com sync is paused")
+        }
         val user = (username ?: db.sync().get(Keys.KV_USERNAME))?.let(ChessComClient::normalizeUsername)
             ?: return@withContext SyncReport(SyncReport.Status.NO_USERNAME, message = "no Chess.com username linked")
         db.sync().put(KvEntity(Keys.KV_LAST_SYNC_ATTEMPT, clock().toString()))

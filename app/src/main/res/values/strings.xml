@@ -103,6 +103,7 @@
     <string name="settings_saved">Saved on this device</string>
     <string name="settings_save">Save</string>
     <string name="settings_clear">Clear</string>
+    <string name="settings_replace">Replace</string>
     <string name="settings_secret_error">Could not update secure storage.</string>
     <string name="settings_consent">Nothing is sent to an AI provider until you allow it in Privacy and sharing. Then only your questions, the positions you ask about, and the extra data you switch on are sent.</string>
     <string name="settings_test">Test connection</string>
@@ -274,7 +275,10 @@
     <string name="review_start">Start review</string>
     <string name="review_start_position">Starting position</string>
     <string name="review_summary_accuracy">Your accuracy was %1$d%%.</string>
-    <string name="review_summary_chesskey">Imported moves to revisit: %1$d.</string>
+    <plurals name="review_summary_chesskey">
+        <item quantity="one">%1$d imported move to revisit.</item>
+        <item quantity="other">%1$d imported moves to revisit.</item>
+    </plurals>
     <string name="review_summary_clean">The analysis found no mistakes to revisit.</string>
     <string name="review_summary_key_moment">Start with %1$s.</string>
     <string name="review_summary_none">Analyse this game to find moments worth revisiting.</string>
@@ -297,7 +301,10 @@
     <string name="games_black">Black</string>
     <string name="games_sync_error">Couldn’t sync from Chess.com. Your saved games are here.</string>
     <string name="games_sync_none">No new games</string>
-    <string name="games_sync_count">New games added: %1$d</string>
+    <plurals name="games_sync_count">
+        <item quantity="one">%1$d new game added</item>
+        <item quantity="other">%1$d new games added</item>
+    </plurals>
     <string name="games_link_first">Link a Chess.com account to sync.</string>
     <string name="games_retry">Try again</string>
     <string name="games_add">Add my games</string>
@@ -314,7 +321,6 @@
     <string name="games_analysis_done">Analysis complete</string>
     <string name="games_your_rating">Your rating %1$d</string>
     <string name="games_accuracy_value">Accuracy %1$d%%</string>
-    <string name="games_moment_count">Key moments: %1$d</string>
     <string name="games_time_classical">Classical</string>
     <string name="play_title">New game vs engine</string>
     <string name="play_level">Level %1$d</string>
@@ -350,6 +356,5 @@
     <string name="play_saving">Saving your game…</string>
     <string name="play_save_error">Couldn’t save your game.</string>
     <string name="play_no_moves">There are no moves to review.</string>
-    <string name="play_moves">Plies: %1$d</string>
     <string name="nav_moment_unavailable">This training moment is no longer available.</string>
 </resources>

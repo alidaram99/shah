@@ -107,6 +107,7 @@ class OnboardingViewModel(private val c: AppContainer, val mode: OnboardingMode)
             SyncReport.Status.NO_USERNAME -> SyncOutcome.Status.NO_USERNAME
             SyncReport.Status.NOT_FOUND -> SyncOutcome.Status.NOT_FOUND
             SyncReport.Status.RATE_LIMITED -> SyncOutcome.Status.RATE_LIMITED
+            SyncReport.Status.PAUSED -> SyncOutcome.Status.PAUSED
             SyncReport.Status.FAILED -> SyncOutcome.Status.FAILED
         },
         newGames = newGames, updatedGames = updatedGames, joinedImports = joinedImports, failedMonths = failedMonths.size,

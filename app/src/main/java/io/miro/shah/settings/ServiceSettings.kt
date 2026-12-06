@@ -1,13 +1,16 @@
 package io.miro.shah.settings
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,7 +22,9 @@ import io.miro.shah.core.coach.llm.ConnectionResult
 import io.miro.shah.core.coach.llm.LlmError
 import io.miro.shah.core.data.analysis.AnalysisScheduler
 import io.miro.shah.core.data.sync.SyncReport
+import io.miro.shah.core.designsystem.components.PasteTrailingButton
 import io.miro.shah.core.designsystem.components.ShahSwitchRow
+import io.miro.shah.core.designsystem.components.ShahTextField
 import io.miro.shah.security.TokenStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +70,7 @@ internal fun CoachSettingsScreen(c: AppContainer, open: (SettingsPage) -> Unit) 
     }
     EndpointField(c, settings)
     key(provider) {
-        SecretEditor(R.string.settings_key, { c.aiKeys.get(provider) != null },
+        SecretEditor(R.string.settings_key, { c.aiKeys.get(provider) },
             { c.aiKeys.put(provider, it) }, { c.aiKeys.remove(provider) }) { hasKey, changed ->
             key(settings, changed) {
                 val scope = rememberCoroutineScope()
@@ -122,14 +127,14 @@ internal fun DataSettings(c: AppContainer, prefs: AppPrefs, open: (SettingsPage)
         is SyncStatus.Finished -> Text(when (status.report.status) {
             SyncReport.Status.OK -> stringResource(R.string.settings_sync_done, status.report.newGames, status.report.failedMonths.size)
             SyncReport.Status.NO_USERNAME -> stringResource(R.string.settings_sync_no_user)
+            SyncReport.Status.PAUSED -> stringResource(R.string.hold_chesscom_paused)
             SyncReport.Status.NOT_FOUND -> stringResource(R.string.onb_sync_not_found)
             SyncReport.Status.RATE_LIMITED -> stringResource(R.string.onb_rate_limited)
             SyncReport.Status.FAILED -> stringResource(R.string.onb_sync_failed)
         })
         SyncStatus.Failed -> Text(stringResource(R.string.onb_sync_failed))
-        SyncStatus.Paused -> Text(stringResource(R.string.hold_chesscom_paused))
     }
-    SecretEditor(R.string.settings_lichess, { c.tokens.get(TokenStore.LICHESS) != null },
+    SecretEditor(R.string.settings_lichess, { c.tokens.get(TokenStore.LICHESS) },
         { c.tokens.put(TokenStore.LICHESS, it) }, { c.tokens.remove(TokenStore.LICHESS) })
 }
 
@@ -138,8 +143,6 @@ private sealed interface SyncStatus {
     data class Working(val done: Int = 0, val total: Int = 0) : SyncStatus
     data class Finished(val report: SyncReport) : SyncStatus
     data object Failed : SyncStatus
-    /** S1: the user paused Chess.com sync. */
-    data object Paused : SyncStatus
 }
 
 private class ManualSync(private val c: AppContainer) : ViewModel() {
@@ -147,7 +150,6 @@ private class ManualSync(private val c: AppContainer) : ViewModel() {
 
     fun start() {
         if (status.value is SyncStatus.Working) return
-        if (c.settings.current.chessComPaused) { status.value = SyncStatus.Paused; return }
         status.value = SyncStatus.Working()
         c.appScope.launch {
             try {
@@ -166,24 +168,34 @@ private class ManualSync(private val c: AppContainer) : ViewModel() {
     }
 }
 
+/**
+ * API key / token editor (P1-12/P1-13). The saved value is never put in UI state: only its last four characters are
+ * kept, shown as "••••••••3f9A" in a read-only field. A new value is typed or pasted into an LTR secret field.
+ * The window is FLAG_SECURE while the editor is on screen (no screenshots, no recents thumbnail).
+ */
 @Composable
 private fun SecretEditor(
     label: Int,
-    exists: () -> Boolean,
+    secret: () -> String?,
     save: (String) -> Unit,
     clear: () -> Unit,
     actions: @Composable (Boolean, Int) -> Unit = { _, _ -> },
 ) {
+    SecureWindow()
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
     var draft by remember { mutableStateOf("") }
-    var stored by remember { mutableStateOf(false) }
+    var tail by remember { mutableStateOf<String?>(null) }
+    var replacing by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
     var changed by remember { mutableIntStateOf(0) }
+    val stored = tail != null
     suspend fun refresh(operation: () -> Unit = {}) {
         try {
-            stored = withContext(Dispatchers.IO) { operation(); exists() }
+            tail = withContext(Dispatchers.IO) { operation(); secret()?.let { secretTail(it) } }
             draft = ""
+            replacing = false
             failed = false
             changed++
         } catch (cancelled: CancellationException) {
@@ -195,22 +207,67 @@ private fun SecretEditor(
         }
     }
     LaunchedEffect(Unit) { refresh() }
-    OutlinedTextField(draft, { draft = it }, modifier = Modifier.fillMaxWidth(), enabled = !busy,
-        label = { Text(stringResource(label)) }, singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-    if (stored) Text(stringResource(R.string.settings_saved))
+    val title = stringResource(label)
+    if (stored && !replacing) {
+        ShahTextField(maskedSaved(tail.orEmpty()), {}, title, Modifier.fillMaxWidth(), readOnly = true, secret = true, ltr = true)
+        Text(stringResource(R.string.settings_saved), style = MaterialTheme.typography.bodySmall)
+    } else {
+        ShahTextField(draft, { draft = it }, title, Modifier.fillMaxWidth(), enabled = !busy, secret = true, ltr = true,
+            trailing = { PasteTrailingButton({ clipboard.getText()?.text?.let { draft = it.trim() } }, enabled = !busy) })
+    }
     if (failed) Text(stringResource(R.string.settings_secret_error), color = MaterialTheme.colorScheme.error)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(enabled = !busy && draft.isNotBlank(), onClick = {
-            val value = draft.trim()
-            busy = true
-            scope.launch { refresh { save(value) } }
-        }) { Text(stringResource(R.string.settings_save)) }
+        if (stored && !replacing) {
+            Button(enabled = !busy, onClick = { replacing = true }) { Text(stringResource(R.string.settings_replace)) }
+        } else {
+            Button(enabled = !busy && draft.isNotBlank(), onClick = {
+                val value = draft.trim()
+                busy = true
+                scope.launch { refresh { save(value) } }
+            }) { Text(stringResource(R.string.settings_save)) }
+        }
         TextButton(enabled = !busy && stored, onClick = {
             busy = true
             scope.launch { refresh(clear) }
         }) { Text(stringResource(R.string.settings_clear)) }
     }
     actions(stored && !busy, changed)
+}
+
+/** The only part of a saved secret the UI ever holds. */
+internal fun secretTail(secret: String): String = secret.takeLast(4)
+
+/** Read-only display value for [secretTail]: the design system's last-4 mask turns it into "••••••••3f9A". */
+internal fun maskedSaved(tail: String): String = "••••$tail"
+
+/** Reference-counted FLAG_SECURE: several secret editors on one screen share one flag. */
+internal class SecureWindowGate(private val apply: (Boolean) -> Unit) {
+    private var holders = 0
+    fun acquire() { if (holders++ == 0) apply(true) }
+    fun release() { if (holders > 0 && --holders == 0) apply(false) }
+}
+
+@Composable
+private fun SecureWindow() {
+    val activity = LocalContext.current.findActivity() ?: return
+    DisposableEffect(activity) {
+        val gate = gates.getOrPut(activity) {
+            SecureWindowGate { on ->
+                if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+        gate.acquire()
+        onDispose {
+            gate.release()
+        }
+    }
+}
+
+private val gates = java.util.WeakHashMap<Activity, SecureWindowGate>()
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

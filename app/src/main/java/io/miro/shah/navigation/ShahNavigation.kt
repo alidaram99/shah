@@ -26,6 +26,8 @@ import io.miro.shah.feature.me.MeScreen
 import io.miro.shah.feature.me.MeViewModel
 import io.miro.shah.feature.play.PlayScreen
 import io.miro.shah.sound.PlaySoundEffect
+import io.miro.shah.sound.PuzzleSoundEffect
+import io.miro.shah.sound.ReviewSoundEffect
 import io.miro.shah.feature.play.PlayViewModel
 import io.miro.shah.feature.puzzles.PuzzleScreen
 import io.miro.shah.feature.puzzles.PuzzleViewModel
@@ -207,12 +209,14 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val config = container.effectiveCoachSettings()
                 val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(id, container.data,
                     container.engine, TemplateCoach(config.language, config.dialect), ply))
+                ReviewSoundEffect(vm.state, { container.settings.current.sounds }, container.boardSounds)
                 val scope = rememberCoroutineScope()
                 val context = LocalContext.current
                 val momentUnavailable = stringResource(R.string.nav_moment_unavailable)
                 ReviewScreen(
                     vm,
                     onBack = back,
+                    showEvalNumber = prefs.showEvalNumber,
                     onTrainMoment = { momentId ->
                         scope.launch {
                             val moment = try {
@@ -273,7 +277,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             }
             composable(ShellRoutes.PUZZLE, arguments = optionalStrings(ShellRoutes.puzzleArgs)) {
                 val filter = ShellRoutes.puzzleFilter(it.arguments::text)
-                PuzzleScreen(viewModel(factory = PuzzleViewModel.factory(container.data, filter)), onBack = back)
+                val puzzles: PuzzleViewModel = viewModel(factory = PuzzleViewModel.factory(container.data, filter))
+                PuzzleSoundEffect(puzzles.state, { container.settings.current.sounds }, container.boardSounds)
+                PuzzleScreen(puzzles, onBack = back)
             }
             SettingsPage.entries.forEach { page ->
                 composable(page.route) {

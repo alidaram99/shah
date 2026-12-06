@@ -197,7 +197,7 @@ private fun PlayFinished(session: PlaySession, result: PlayResult, vm: PlayViewM
     }
     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(title), style = ShahTheme.type.title)
-        Text(stringResource(reason) + " · " + stringResource(R.string.play_moves, session.moves.size))
+        Text(stringResource(reason) + " · " + io.miro.shah.core.designsystem.formatMoveCount(session.moves.size))
         val savedId = result.savedId
         when {
             result.saveFailed -> {

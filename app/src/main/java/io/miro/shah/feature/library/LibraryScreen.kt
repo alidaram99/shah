@@ -145,6 +145,7 @@ private fun SyncResult(r: SyncReport) {
         SyncReport.Status.NOT_FOUND -> stringResource(R.string.lib_sync_not_found)
         SyncReport.Status.NO_USERNAME -> stringResource(R.string.lib_sync_no_user)
         SyncReport.Status.FAILED -> stringResource(R.string.lib_sync_failed)
+        SyncReport.Status.PAUSED -> stringResource(R.string.hold_chesscom_paused)
     }
     InlineBanner(text, kind = if (r.status == SyncReport.Status.OK) BannerKind.Success else BannerKind.Warning)
 }
