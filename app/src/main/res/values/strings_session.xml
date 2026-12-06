@@ -153,7 +153,7 @@
     <string name="session_nothing_review_title">Nothing to review today</string>
     <string name="session_reviews_start_title">Reviews start tomorrow</string>
     <string name="session_reviews_start_body">What you fixed today comes back tomorrow.</string>
-    <string name="session_more_due">%1$s more due.</string>
+    <string name="session_more_due">Still due today: %1$s.</string>
     <string name="session_review_more">Review more</string>
     <string name="session_save_error">Couldn\'t save your progress</string>
     <string name="session_save_error_body">Your answer is kept. Try again.</string>

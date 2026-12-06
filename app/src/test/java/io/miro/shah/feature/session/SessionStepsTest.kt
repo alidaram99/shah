@@ -175,6 +175,11 @@ class SessionStepsTest {
         vm.hint(); vm.onMove("d1d8"); advanceUntilIdle()
         vm.rate(Rating.EASY); runCurrent() // not offered after a hint
         assertEquals(ReviewPhase.FOUND, vm.state.value.phase)
+        // Undo keeps the hint rule (3 buttons, Hard suggested) on the graded position.
+        vm.rate(Rating.HARD); runCurrent()
+        vm.undo(); runCurrent()
+        assertEquals(ReviewPhase.FOUND, vm.state.value.phase)
+        assertTrue(vm.state.value.hintUsed)
         vm.rate(Rating.HARD); advanceUntilIdle()
         assertEquals(ReviewPhase.COMPLETE, vm.state.value.phase)
         assertEquals(StepStatus.DONE, ports.sessions.value.getValue(day).step(SessionStepKind.REVIEW).status)

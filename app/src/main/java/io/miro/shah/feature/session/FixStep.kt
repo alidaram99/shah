@@ -249,6 +249,8 @@ private fun FixBoard(
         when {
             feedback == MomentFeedback.EngineError -> ErrorState(tr(R.string.session_check_error), "", trainer::retryCheck)
             feedback is MomentFeedback.Prompt || feedback == null -> CoachMessage(fixPrompt(s.pattern, moment), onSanClick = NoSanAction)
+            // S1b "Answer shown": «الحل: …» (the chip says when it comes back).
+            feedback is MomentFeedback.Revealed -> CoachMessage(tr(R.string.session_review_revealed, san(feedback.bestSan)), onSanClick = NoSanAction)
             else -> CoachMessage(momentFeedback(feedback, moment.mySide),
                 state = if (feedback == MomentFeedback.Checking) CoachMessageState.Thinking else CoachMessageState.Done, onSanClick = NoSanAction)
         }

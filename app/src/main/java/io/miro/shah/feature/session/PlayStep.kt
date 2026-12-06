@@ -217,7 +217,7 @@ fun PlayStepScreen(
         }
         InlineBanner(tr(R.string.session_play_banner), kind = BannerKind.Info)
         Text(tr(R.string.session_fair_play), style = ShahTheme.type.caption, color = c.textSecondary)
-        if (s.found == null && s.wait == PlayWait.NONE) Text(tr(R.string.session_play_pick_time), style = ShahTheme.type.caption, color = c.textSecondary)
+        if (s.found == null && s.wait == PlayWait.NONE && s.hasUsername) Text(tr(R.string.session_play_pick_time), style = ShahTheme.type.caption, color = c.textSecondary)
         WaitCard(s, viewModel::check, onOpenSettings)
     }
 }
@@ -225,7 +225,8 @@ fun PlayStepScreen(
 @Composable
 private fun PlanLine(n: Int, text: String) {
     Row(Modifier.padding(top = ShahSpace.sm)) {
-        Text("$n.", style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
+        // ①/② sit at the inline-start and never reorder (02 RTL specifics).
+        Text(if (n == 1) "①" else "②", style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
         androidx.compose.foundation.layout.Spacer(Modifier.width(ShahSpace.sm))
         Text(text, style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
     }

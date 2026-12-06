@@ -65,6 +65,10 @@ data class ReviewUi(
     val task: ReviewTask? = null,
     val board: BoardUi = BoardUi(Position.START.fen),
     val hintLevel: Int = 0,
+    /** A hint was used on this position (kept across the moves of a puzzle; decides the hint rule). */
+    val usedHint: Boolean = false,
+    /** A puzzle continues after the opponent's reply («أكمل!»). */
+    val continued: Boolean = false,
     /** Live intervals (days) per grade from the scheduler, for the rating bar. */
     val intervals: Map<Rating, Int> = emptyMap(),
     /** SAN of the wrong first move / of the answer. */
@@ -85,7 +89,7 @@ data class ReviewUi(
     val nextDueAfterToday: Long? = null,
     val next: NextTarget? = null,
 ) {
-    val hintUsed: Boolean get() = hintLevel > 0
+    val hintUsed: Boolean get() = usedHint || hintLevel > 0
 }
 
 /**
@@ -111,8 +115,9 @@ class ReviewStepViewModel(
     private var misTapUsed = false
     /** The Again recorded for a missed position (undone by "That was a mis-tap"). */
     private var autoAgain: Pair<ReviewCardEntity, ScheduleResult>? = null
-    /** The last rating, for Undo. */
-    private var lastRated: Triple<ReviewCardEntity, ScheduleResult, Int>? = null
+    /** The last rating, for Undo: the card before it, the answer, the position index and the exact task shown. */
+    private data class Rated(val before: ReviewCardEntity, val result: ScheduleResult, val index: Int, val task: ReviewTask, val hintUsed: Boolean)
+    private var lastRated: Rated? = null
     private var pendingRating: Rating? = null
     private var snackJob: Job? = null
     private var judging: Job? = null
@@ -157,7 +162,7 @@ class ReviewStepViewModel(
         }
         step = 0; misTapUsed = false; autoAgain = null
         _state.update {
-            it.copy(phase = ReviewPhase.SOLVING, index = index, total = ids.size, task = task, hintLevel = 0, intervals = emptyMap(),
+            it.copy(phase = ReviewPhase.SOLVING, index = index, total = ids.size, task = task, hintLevel = 0, usedHint = false, continued = false, intervals = emptyMap(),
                 wrongSan = null, answerSan = null, revealed = false, misTapAvailable = false, checkError = false,
                 board = BoardUi(task.fen, lastMoveUci = null, version = it.board.version + 1, interactive = true))
         }
@@ -215,7 +220,9 @@ class ReviewStepViewModel(
                 delay(replyDelayMs)
                 val reply = t.line[step++]
                 val next = after.play(reply)
-                _state.update { it.copy(board = BoardUi(next.fen, reply, BoardMotion.OPPONENT, it.board.version + 1, interactive = step < t.line.size)) }
+                // The hint ladder starts again for the next move; "a hint was used" is kept for the grade.
+                _state.update { it.copy(board = BoardUi(next.fen, reply, BoardMotion.OPPONENT, it.board.version + 1, interactive = step < t.line.size),
+                    usedHint = it.hintUsed, hintLevel = 0, continued = true) }
                 if (step >= t.line.size) found()
             }
             return
@@ -350,7 +357,7 @@ class ReviewStepViewModel(
             val r = port.review(t.card.id, rating)
             pendingRating = null
             val idx = _state.value.index
-            lastRated = Triple(before, r, idx)
+            lastRated = Rated(before, r, idx, t, _state.value.hintUsed)
             record(t.card.id, rating)
             val days = r.log.scheduledDays.coerceAtLeast(1)
             showSnack(RatedSnack(rating, days, idx, _state.value.extra))
@@ -387,7 +394,9 @@ class ReviewStepViewModel(
     /** Undo: the grade is removed (card + log restored) and the graded position comes back with the bar shown. */
     fun undo() {
         val rated = lastRated ?: return
-        val (before, result, index) = rated
+        val before = rated.before
+        val result = rated.result
+        val index = rated.index
         lastRated = null
         snackJob?.cancel()
         viewModelScope.launch {
@@ -400,14 +409,15 @@ class ReviewStepViewModel(
                     // Undoing the last grade re-opens the step.
                     _state.update { it.copy(session = runCatching { port.setStatus(session.date, StepKind.REVIEW, StepStatus.PENDING) }.getOrDefault(session)) }
                 }
-                val task = task(before.id)
+                // The very position that was graded (a PATTERN card's puzzle is not picked again).
+                val task: ReviewTask? = rated.task.copy(card = before)
                 val intervals = runCatching { port.preview(before.id) }.getOrDefault(emptyMap())
                 if (task != null) {
                     val solved = finalPosition(task)
                     _state.update {
                         it.copy(phase = ReviewPhase.FOUND, index = index, task = task, intervals = intervals, snack = null,
                             foundSan = task.best?.let { b -> runCatching { Position.fromFen(task.fen).uciToSan(b) }.getOrNull() },
-                            hintLevel = 0, revealed = false, wrongSan = null, misTapAvailable = false,
+                            hintLevel = 0, usedHint = rated.hintUsed, continued = false, revealed = false, wrongSan = null, misTapAvailable = false,
                             board = BoardUi(solved.first, solved.second, BoardMotion.NONE, it.board.version + 1))
                     }
                 } else _state.update { it.copy(snack = null) }

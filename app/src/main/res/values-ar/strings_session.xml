@@ -61,7 +61,7 @@
     <string name="session_meta_fix">نقلة واحدة · حوالي دقيقتين</string>
     <string name="session_meta_learn">فكرة واحدة · 3 ألغاز · حوالي 3 دقائق</string>
     <string name="session_meta_review">%1$s · حوالي %2$s</string>
-    <string name="session_meta_play">مباراة واحدة بنظام 10+5، على Chess.com أو هنا</string>
+    <string name="session_meta_play">مباراة واحدة بنظام ⁦10+5⁩، على Chess.com أو هنا</string>
     <string name="session_start_step">ابدأ هذه الخطوة</string>
     <string name="session_do_again">أعدها</string>
     <string name="session_not_now">ليس الآن</string>
@@ -134,7 +134,7 @@
     <!-- S3 -->
     <string name="session_review_ctx_game">%1$s من %2$s · من مباراتك %3$s · %4$s</string>
     <string name="session_review_ctx_games">%1$s من %2$s · من مبارياتك · %3$s</string>
-    <string name="session_review_ctx_puzzle">%1$s من %2$s · لغز %3$s · %4$s</string>
+    <string name="session_review_ctx_puzzle">%1$s من %2$s · لغز: %3$s · %4$s</string>
     <string name="session_ago_today">اليوم</string>
     <string name="session_ago">قبل %1$s</string>
     <string name="session_review_prompt">رأيت هذا الموقف من قبل. ماذا تلعب؟</string>
@@ -165,7 +165,7 @@
 
     <!-- S4 -->
     <string name="session_play_title">مباراة سريعة واحدة</string>
-    <string name="session_play_body">العب مباراة واحدة بنظام 10+5. خذ وقتك.</string>
+    <string name="session_play_body">العب مباراة واحدة بنظام ⁦10+5⁩. خذ وقتك.</string>
     <string name="session_plan_eyebrow">خطتك لهذه المباراة</string>
     <string name="session_plan_line1">قبل كل نقلة: الكش، الأكل، التهديد.</string>
     <string name="session_play_banner">عندما تنتهي، يراجعها شاه، وتأتي خطوة «صحّح» في الغد منها.</string>
@@ -173,7 +173,7 @@
     <string name="session_play_chesscom">العب على Chess.com</string>
     <string name="session_play_engine">العب ضد المحرّك هنا</string>
     <string name="session_not_today">ليس اليوم</string>
-    <string name="session_play_pick_time">يفتح Chess.com صفحة اللعب؛ اختر 10+5 هناك.</string>
+    <string name="session_play_pick_time">يفتح Chess.com صفحة اللعب؛ اختر ⁦10+5⁩ هناك.</string>
     <string name="session_looking">نبحث عن مباراتك الجديدة…</string>
     <string name="session_found_analysing">وجدناها: %1$s · %2$s. نحلّلها الآن (%3$s).</string>
     <string name="session_found">وجدناها: %1$s · %2$s.</string>

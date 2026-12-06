@@ -13,6 +13,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -104,7 +105,8 @@ fun ReviewStepScreen(viewModel: ReviewStepViewModel, onClose: () -> Unit, onNext
         s.snack?.let { snack ->
             ShahSnackbar(
                 tr(R.string.session_saved, recallGradeLabel(snack.rating.grade()), formatRecallInterval(snack.days)),
-                Modifier.align(Alignment.BottomCenter).padding(ShahSpace.lg)
+                // Above the step's action row, so Hint / Show answer stay reachable while it shows (8 s).
+                Modifier.align(Alignment.BottomCenter).padding(start = ShahSpace.lg, end = ShahSpace.lg, bottom = 112.dp)
                     .semantics { customActions = listOf(CustomAccessibilityAction("undo") { viewModel.undo(); true }) },
                 actionLabel = tr(R.string.session_undo), onAction = viewModel::undo,
             )
@@ -190,7 +192,11 @@ private fun Position(s: ReviewUi, vm: ReviewStepViewModel, fraction: Float, menu
             ReviewPhase.SAVE_ERROR -> ErrorState(tr(R.string.session_save_error), tr(R.string.session_save_error_body), vm::retrySave)
             ReviewPhase.CHECKING -> CoachMessage(tr(R.string.session_checking), state = CoachMessageState.Thinking, onSanClick = NoSanAction)
             else -> {
-                CoachMessage(if (s.checkError) tr(R.string.session_check_error) else tr(R.string.session_review_prompt), onSanClick = NoSanAction)
+                CoachMessage(when {
+                    s.checkError -> tr(R.string.session_check_error)
+                    s.continued -> tr(R.string.session_keep_going)
+                    else -> tr(R.string.session_review_prompt)
+                }, onSanClick = NoSanAction)
                 when (t.lastTime) {
                     LastTime.FOUND -> R.string.session_last_found
                     LastTime.FOUND_HINT -> R.string.session_last_hint
