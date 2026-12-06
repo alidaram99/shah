@@ -303,6 +303,8 @@
     <string name="review_corrupt_title">لا نستطيع فتح هذه المباراة</string>
     <string name="review_fewer_types">أنواع نقلات أقل</string>
     <string name="review_key_moments">اللحظات المهمّة</string>
+    <string name="review_graph_stopped_mate">عُثر على كش مات · توقّف التحليل</string>
+    <string name="review_graph_stopped">لم تُحلَّل هذه النقلات</string>
     <string name="review_label_from_chesskey">تصنيف النقلة من chesskey</string>
     <string name="review_labels_chesskey">تصنيفات النقلات من chesskey</string>
     <string name="review_mode_best_line">معاينة الخط الأفضل</string>

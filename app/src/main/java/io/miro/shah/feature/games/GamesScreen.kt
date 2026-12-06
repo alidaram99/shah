@@ -20,6 +20,7 @@ import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.JobStatus
 import io.miro.shah.core.data.sync.SyncReport
 import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.designsystem.components.ShahCard
 import io.miro.shah.core.designsystem.components.ShahTextField
 import io.miro.shah.core.designsystem.components.SkeletonBlock
 import io.miro.shah.core.designsystem.ltrIsolate
@@ -56,7 +57,7 @@ fun GamesScreen(
         Column(Modifier.fillMaxSize().padding(inset)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text(stringResource(R.string.games_title), style = ShahTheme.type.title)
+                Text(stringResource(R.string.games_title), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary)
                 TextButton(onClick = {
                     search = !search
                     if (!search) viewModel.filter(filters.copy(query = ""))
@@ -149,8 +150,8 @@ fun GamesScreen(
                             Text(stringResource(R.string.games_filtered_empty))
                             TextButton(onClick = { viewModel.filter(GamesFilters()) }) { Text(stringResource(R.string.games_clear)) }
                         } else {
-                            Text(stringResource(R.string.games_empty), style = ShahTheme.type.title)
-                            Text(stringResource(R.string.games_empty_body))
+                            Text(stringResource(R.string.games_empty), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary)
+                            Text(stringResource(R.string.games_empty_body), color = ShahTheme.colors.textSecondary)
                             if (onAddGames != null) Button(onClick = onAddGames) { Text(stringResource(R.string.games_add)) }
                             if (onExample != null) TextButton(onClick = onExample) { Text(stringResource(R.string.games_example)) }
                             TextButton(onClick = onPlay) { Text(stringResource(R.string.games_practice)) }
@@ -163,6 +164,7 @@ fun GamesScreen(
                                     ?: stringResource(R.string.games_unknown_date),
                                 Modifier.fillMaxWidth().background(ShahTheme.colors.bg).padding(vertical = 8.dp),
                                 style = ShahTheme.type.labelSmall,
+                                color = ShahTheme.colors.textSecondary,
                             )
                         }
                         items(rows, key = { it.item.game.key }) { row -> GameCard(row) { onOpenGame(row.item.game.key) } }
@@ -201,16 +203,19 @@ private fun GameCard(row: GamesRow, onClick: () -> Unit) {
         GameOutcome.LOSS -> ShahTheme.colors.danger
         else -> ShahTheme.colors.textSecondary
     }
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.height(IntrinsicSize.Min)) {
+    // Design-system card + explicit text roles (textPrimary / textSecondary on `surface`): the old Material Card
+    // inherited a grey content colour that read as disabled (v0.1.1 walkthrough).
+    val colors = ShahTheme.colors
+    ShahCard(onClick = onClick, modifier = Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             Spacer(Modifier.width(4.dp).fillMaxHeight().background(stripe))
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(title, Modifier.weight(1f), style = ShahTheme.type.titleSmall)
-                    dayLabel(h.endTimeMs)?.let { Text(it, style = ShahTheme.type.caption) }
+                    Text(title, Modifier.weight(1f), style = ShahTheme.type.titleSmall, color = colors.textPrimary)
+                    dayLabel(h.endTimeMs)?.let { Text(it, style = ShahTheme.type.caption, color = colors.textSecondary) }
                 }
-                Text(listOfNotNull(outcomeWord(h.outcome), timeClassLabel(h.timeClass), GameLabels.timeControl(h.timeControl)?.let(::ltrIsolate), h.opening, sourceLabel(h.source), stringResource(R.string.games_vs_computer).takeIf { h.source != io.miro.shah.feature.review.GameSourceKind.SHAH && !io.miro.shah.core.data.library.StudyFilter.isHuman(item.game) }).joinToString(" · "), style = ShahTheme.type.bodySmall)
-                Text(listOfNotNull(h.myRating?.let { stringResource(R.string.games_your_rating, it) }, accuracy?.let { stringResource(R.string.games_accuracy_value, it.roundToInt()) }, analysis?.let { io.miro.shah.core.designsystem.formatMomentCount(row.keyMoments) }, status).joinToString(" · "), style = ShahTheme.type.caption)
+                Text(listOfNotNull(outcomeWord(h.outcome), timeClassLabel(h.timeClass), GameLabels.timeControl(h.timeControl)?.let(::ltrIsolate), h.opening, sourceLabel(h.source), stringResource(R.string.games_vs_computer).takeIf { h.source != io.miro.shah.feature.review.GameSourceKind.SHAH && !io.miro.shah.core.data.library.StudyFilter.isHuman(item.game) }).joinToString(" · "), style = ShahTheme.type.bodySmall, color = colors.textPrimary)
+                Text(listOfNotNull(h.myRating?.let { stringResource(R.string.games_your_rating, it) }, accuracy?.let { stringResource(R.string.games_accuracy_value, it.roundToInt()) }, analysis?.let { io.miro.shah.core.designsystem.formatMomentCount(row.keyMoments) }, status).joinToString(" · "), style = ShahTheme.type.caption, color = colors.textSecondary)
             }
         }
     }

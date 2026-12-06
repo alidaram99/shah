@@ -212,6 +212,8 @@
     <string name="review_corrupt_title">We can’t open this game</string>
     <string name="review_fewer_types">Fewer move types</string>
     <string name="review_key_moments">Key moments</string>
+    <string name="review_graph_stopped_mate">Mate found · analysis stopped</string>
+    <string name="review_graph_stopped">Not analysed from here</string>
     <string name="review_label_from_chesskey">Classification imported from chesskey</string>
     <string name="review_labels_chesskey">Move classifications from chesskey</string>
     <string name="review_mode_best_line">Best line preview</string>
