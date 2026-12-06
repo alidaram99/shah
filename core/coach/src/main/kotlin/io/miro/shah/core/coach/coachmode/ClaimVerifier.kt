@@ -20,7 +20,7 @@ object ClaimVerifier {
     private val squareRe = Regex("(?<![A-Za-z])([a-h][1-8])(?![0-9])")
     private val pieceEn = Regex("(your opponent's |your |the white |the black )?(king|queen|rook|bishop|knight|pawn) on ([a-h][1-8])", RegexOption.IGNORE_CASE)
     private val pieceAr = Regex("(ال)?(ملك|وزير|رخ|فيل|حصان|بيدق)(ك)?( الخصم| الأبيض| الأسود)? على ([a-h][1-8])")
-    private val numberRe = Regex("(\\d+)\\s*(points?|نقاط|نقطة|%)")
+    private val numberRe = Regex("(\\d+)\\s*((?:material )?points?|نقاط|نقطة|%)")
 
     private val motifLexicon: List<Pair<MotifWord, Regex>> = listOf(
         MotifWord.FORK to Regex("fork|شوكة", RegexOption.IGNORE_CASE),
@@ -32,6 +32,18 @@ object ClaimVerifier {
         MotifWord.TRAPPED to Regex("trapped|محاصر", RegexOption.IGNORE_CASE),
         MotifWord.FREE_PIECE to Regex("for free|no defender|undefended|ببلاش|بلا حماية|بلا مقابل|loose|معلّق", RegexOption.IGNORE_CASE),
         MotifWord.SACRIFICE to Regex("sacrific|gave up|تضحية|ضحّيت|ضحّى", RegexOption.IGNORE_CASE),
+        MotifWord.DOUBLE_CHECK to Regex("double check|كش مزدوج", RegexOption.IGNORE_CASE),
+        MotifWord.REMOVE_DEFENDER to Regex("remov(?:al|e|es) (?:of )?the defender|إزالة المدافع", RegexOption.IGNORE_CASE),
+        MotifWord.ATTRACTION to Regex("decoy|استدراج", RegexOption.IGNORE_CASE),
+        MotifWord.DEFLECTION to Regex("deflection|إبعاد المدافع", RegexOption.IGNORE_CASE),
+        MotifWord.INTERFERENCE to Regex("interference|قطع خط الدفاع", RegexOption.IGNORE_CASE),
+        MotifWord.CLEARANCE to Regex("clearance|إخلاء الخط", RegexOption.IGNORE_CASE),
+        MotifWord.X_RAY to Regex("x-ray|هجوم عبر القطع", RegexOption.IGNORE_CASE),
+        MotifWord.INTERMEZZO to Regex("intermediate move|intermezzo|نقلة بينية", RegexOption.IGNORE_CASE),
+        MotifWord.PROMOTION to Regex("promotion|ترقية", RegexOption.IGNORE_CASE),
+        MotifWord.EN_PASSANT to Regex("en passant|أخذ بالتجاوز", RegexOption.IGNORE_CASE),
+        MotifWord.SMOTHERED_MATE to Regex("smothered mate|كش مات خنقاً", RegexOption.IGNORE_CASE),
+        MotifWord.ATTACK_AND_CAPTURE to Regex("attacks .+ and later captures it|يهاجم .+ ثم يأخذه", RegexOption.IGNORE_CASE),
         MotifWord.THREAT to Regex("threat|يهدد|تهديد", RegexOption.IGNORE_CASE),
     )
 

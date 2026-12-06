@@ -9,8 +9,8 @@ import io.miro.shah.core.chess.Squares
 import kotlinx.serialization.Serializable
 
 /**
- * How a fact is known. RULES: proven on the board (legal moves, attacks, a forced material or mate search over
- * every defence). ENGINE: taken from the engine's evaluation or lines. The coach must keep them apart.
+ * How a fact is known. RULES: verified from the board. A forced search proves an outcome over all defences.
+ * A walked variation verifies only what happens along that line. ENGINE: evaluation or choice of variation.
  */
 @Serializable
 enum class Certainty { RULES, ENGINE }

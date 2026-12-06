@@ -77,16 +77,19 @@ object Board {
         return if (side == Side.WHITE) white else -white
     }
 
-    fun isCapture(pos: Position, m: Move): Boolean {
-        val mover = pos[m.from] ?: return false
-        return pos[m.to] != null || (mover.kind == PieceKind.PAWN && Squares.file(m.from) != Squares.file(m.to))
+    /** Captured piece's actual square for a legal move, including en passant. */
+    fun captureSquare(pos: Position, move: Move): Int? {
+        val mover = pos[move.from] ?: return null
+        if (pos[move.to] != null) return move.to
+        return (move.to + if (mover.side == Side.WHITE) -8 else 8).takeIf {
+            mover.kind == PieceKind.PAWN && move.to == pos.epSquare &&
+                Squares.file(move.from) != Squares.file(move.to)
+        }
     }
 
-    fun captured(pos: Position, m: Move): Piece? {
-        val mover = pos[m.from] ?: return null
-        return pos[m.to] ?: if (mover.kind == PieceKind.PAWN && Squares.file(m.from) != Squares.file(m.to))
-            Piece(mover.side.opposite, PieceKind.PAWN) else null
-    }
+    fun isCapture(pos: Position, m: Move): Boolean = captureSquare(pos, m) != null
+
+    fun captured(pos: Position, m: Move): Piece? = captureSquare(pos, m)?.let { pos[it] }
 
     /** Enemy pieces worth at least a knight (or the king) that the piece on [sq] attacks and could win. */
     fun forkTargets(pos: Position, sq: Int): List<Int> {
@@ -115,7 +118,7 @@ object Board {
 
     /**
      * Legal captures and promotions for the side to move, generated without the full move generator
-     * (en passant omitted). Ordered most valuable victim first.
+     * (including en passant). Ordered most valuable victim first.
      */
     fun captures(pos: Position): List<Move> {
         val side = pos.sideToMove
@@ -125,7 +128,14 @@ object Board {
             if (p.side != side) continue
             val lastRank = if (side == Side.WHITE) 7 else 0
             for (to in attacks(pos, from)) {
-                val t = pos[to] ?: continue
+                val t = pos[to]
+                if (t == null) {
+                    if (p.kind == PieceKind.PAWN && to == pos.epSquare) {
+                        val ep = Move(from, to)
+                        if (pos.isLegal(ep)) out += ep
+                    }
+                    continue
+                }
                 if (t.side == side || t.kind == PieceKind.KING) continue
                 if (!Rules.canReachUnderPin(pos, from, to)) continue
                 out += Move(from, to, if (p.kind == PieceKind.PAWN && Squares.rank(to) == lastRank) PieceKind.QUEEN else null)

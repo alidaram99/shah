@@ -13,7 +13,9 @@ import io.miro.shah.core.analysis.PieceOn
 import io.miro.shah.core.analysis.Role
 import io.miro.shah.core.analysis.OnlyMoveFact
 import io.miro.shah.core.analysis.SacrificeFact
+import io.miro.shah.core.analysis.PvCauseFact
 import io.miro.shah.core.analysis.TacticFact
+import io.miro.shah.core.coach.coachmode.sentences
 import io.miro.shah.core.analysis.Theme
 import io.miro.shah.core.analysis.Thresholds
 import io.miro.shah.core.analysis.VerifiedLine
@@ -47,6 +49,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     fun fact(f: Fact, you: Side? = null, mover: Side? = null): String = when (f) {
         is TacticFact -> tactic(f, you)
+        is PvCauseFact -> f.sentences(this).joinToString(" ")
         is HangingPieceFact -> hanging(f, you)
         is MissedThreatFact -> missedThreat(f, you)
         is EngineFact -> engine(f, you, mover)

@@ -211,14 +211,16 @@ object Motifs {
         var p = pos
         val out = ArrayList<PieceOn>()
         for (m in line) {
-            if (p.sideToMove == side) Board.captured(p, m)?.let { out += PieceOn.of(it, m.to) }
+            if (p.sideToMove == side) {
+                Board.captureSquare(p, m)?.let { PieceOn.at(p, it) }?.let(out::add)
+            }
             p = Rules.play(p, m)
         }
         return out
     }
 
     /** (pinner, behind) when the piece on [sq] is pinned by a slider of the other side to its king or a costlier piece. */
-    private fun pinnedBy(pos: Position, sq: Int): Pair<Int, Int>? {
+    internal fun pinnedBy(pos: Position, sq: Int): Pair<Int, Int>? {
         val victim = pos[sq] ?: return null
         for (s in pos.squaresOf(victim.side.opposite)) {
             for ((front, back) in rays(pos, s)) {
@@ -231,7 +233,7 @@ object Motifs {
     }
 
     /** (front, back) enemy pairs on the lines of the slider on [sq]. */
-    private fun rays(pos: Position, sq: Int): List<Pair<Int, Int>> {
+    internal fun rays(pos: Position, sq: Int): List<Pair<Int, Int>> {
         val p = pos[sq] ?: return emptyList()
         val dirs = when (p.kind) {
             PieceKind.BISHOP -> Board.bishopDirs

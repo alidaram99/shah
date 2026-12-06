@@ -139,8 +139,8 @@ object GameAnalyzer {
             val winPlayed = if (top) winBest else minOf(WinChance.forSide(playedScore, side), winBest)
             val loss = (winBest - winPlayed).coerceAtLeast(0.0)
             val replyUci = playedLine?.pv?.drop(1)?.takeIf { it.isNotEmpty() } ?: childEval?.best?.pv.orEmpty()
-            val engine = EngineFact(winBest, winPlayed, loss, VerifiedLine.of(parent, best.pv.take(8)),
-                VerifiedLine.of(child, replyUci.take(8)), bestScore, playedScore)
+            val engine = EngineFact(winBest, winPlayed, loss, VerifiedLine.of(parent, best.pv.take(PvWalker.MAX_PLIES)),
+                VerifiedLine.of(child, replyUci.take(PvWalker.MAX_PLIES - 1)), bestScore, playedScore)
 
             val facts = ArrayList<Fact>()
             if (!forced && loss >= options.explainFrom) facts += explainError(parent, move, parentEval, childEval)
@@ -209,7 +209,38 @@ object GameAnalyzer {
         missedFree?.let(out::add)
         if (missed != null && (missed.line.uci.first() != missedFree?.capture?.uci?.first() ||
                 missed.motif !in setOf(Motif.HANGING_PIECE, Motif.WINS_MATERIAL))) out += missed
-        return out.sortedByDescending { weight(it) }
+        val ranked = out.sortedByDescending { weight(it) }
+        val missingAllowed = threat == null && hangingNow == null && allowed == null
+        val missingMissed = missed == null && missedFree == null
+        return ranked + pvCauses(parent, move, parentEval, childEval, missingAllowed, missingMissed)
+    }
+
+    private fun pvCauses(
+        parent: Position,
+        move: Move,
+        parentEval: EngineEval?,
+        childEval: EngineEval?,
+        missingAllowed: Boolean,
+        missingMissed: Boolean,
+    ): List<PvCauseFact> {
+        val best = parentEval?.best
+        val played = parentEval?.lineFor(move.uci)
+        val childBest = childEval?.best
+        val reply = played?.pv?.drop(1)?.takeIf { it.isNotEmpty() } ?: childBest?.pv.orEmpty()
+        val playedScore = played?.score ?: childBest?.score
+        val allowed = if (missingAllowed) PvWalker.refutationCause(parent, move, reply) else null
+        val missed = if (missingMissed && best != null && best.firstMove != move.uci &&
+            playedScore != null && WinChance.forSide(best.score, parent.sideToMove) >
+                WinChance.forSide(playedScore, parent.sideToMove) &&
+            !(best.score.mating == parent.sideToMove && playedScore.mating == parent.sideToMove)) {
+            val better = PvWalker.walk(parent, best.pv)?.toCause(Role.MISSED)
+            better?.takeUnless { chance ->
+                chance.materialGain?.let { gain ->
+                    PvWalker.walk(parent, listOf(move.uci) + reply)?.let { it.observedNet >= gain } == true
+                } == true
+            }
+        } else null
+        return listOfNotNull(allowed, missed)
     }
 
     private fun weight(f: Fact): Int = when (f) {
@@ -229,7 +260,7 @@ object GameAnalyzer {
                 addMotif(f.motif)
             }
             is SacrificeFact -> add(Theme.SACRIFICE)
-            is EngineFact, is OnlyMoveFact -> Unit
+            is EngineFact, is OnlyMoveFact, is PvCauseFact -> Unit
         }
         if (clock != null && base != null && base > 0 && clock < base / 10 && loss >= Thresholds.MISTAKE && cls.isError) add(Theme.TIME_PRESSURE)
     }

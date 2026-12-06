@@ -21,6 +21,7 @@ class WholeGameTest {
         is SacrificeFact -> listOf(f.line)
         is EngineFact -> listOfNotNull(f.best, f.reply)
         is OnlyMoveFact -> listOfNotNull(f.second)
+        is PvCauseFact -> listOf(f.line)
     }
 
     @Test fun everyDetectorOnEveryPlyProducesOnlyLegalLines() {

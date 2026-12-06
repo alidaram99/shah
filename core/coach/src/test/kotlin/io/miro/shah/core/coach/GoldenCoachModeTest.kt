@@ -2,13 +2,18 @@ package io.miro.shah.core.coach
 
 import io.miro.shah.core.analysis.Bound
 import io.miro.shah.core.analysis.EngineEval
+import io.miro.shah.core.analysis.EngineFact
 import io.miro.shah.core.analysis.GameAnalyzer
 import io.miro.shah.core.analysis.HangingPieceFact
 import io.miro.shah.core.analysis.MoveClass
 import io.miro.shah.core.analysis.Role
 import io.miro.shah.core.analysis.TacticFact
+import io.miro.shah.core.analysis.VerifiedLine
 import io.miro.shah.core.analysis.MoveAnalysis
+import io.miro.shah.core.analysis.Fact
+import io.miro.shah.core.analysis.PvCauseFact
 import io.miro.shah.core.analysis.PvLine
+import io.miro.shah.core.analysis.PvMotif
 import io.miro.shah.core.analysis.Score
 import io.miro.shah.core.chess.Game
 import io.miro.shah.core.chess.Position
@@ -21,11 +26,13 @@ import io.miro.shah.core.coach.coachmode.MoveExplainer
 import io.miro.shah.core.coach.coachmode.MoveExplanation
 import io.miro.shah.core.coach.coachmode.Recall
 import io.miro.shah.core.coach.coachmode.RowKind
+import io.miro.shah.core.coach.coachmode.Sentence
 import io.miro.shah.core.coach.coachmode.TryResult
 import io.miro.shah.core.coach.coachmode.Verdict
 import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.config.Dialect
 import io.miro.shah.core.coach.template.TemplateCoach
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -234,6 +241,49 @@ class GoldenCoachModeTest {
         dumpSamples("coach-mode-samples-puzzles.json")
         println(report)
         assertEquals("unsupported claims:\n" + issues.take(20).joinToString("\n"), 0, issues.size)
+    }
+
+
+    @Test
+    fun walkedCausesAreGroundedAfterPersistence() {
+        val cases = mapOf(
+            "P10-skewer" to PvMotif.SKEWER,
+            "P29-promotion" to PvMotif.PROMOTION,
+            "P30-enPassant" to PvMotif.EN_PASSANT,
+            "P31-quietMove" to PvMotif.MATE_THREAT,
+            "P32-defensiveMove" to PvMotif.ATTACK_AND_CAPTURE,
+        )
+        val serializer = ListSerializer(Fact.serializer())
+        for ((id, motif) in cases) {
+            val p = golden.single { it.s("id") == id }
+            val start = p.s("fen_before_setup")
+            val setup = p["setup_move"]!!.jsonObject.s("uci")
+            val move = analyse(id, start, setup, null).single()
+            val ctx = context(move, Position.fromFen(start).sideToMove)
+            val stored = json.decodeFromString(serializer, json.encodeToString(serializer, ctx.facts))
+            assertEquals(ctx.facts, stored)
+            val cause = stored.filterIsInstance<PvCauseFact>().first { it.role == Role.ALLOWED }
+            assertEquals(motif, cause.hit?.motif)
+            assertEquals(setup, cause.line.uci.first())
+            for (e in check(id, ctx.copy(facts = stored))) {
+                val grounded = e.rows.first { it.kind == RowKind.WHY }.sentences.first { "pvCause" in it.refs }
+                val invented = Sentence("A smothered mate.", grounded.refs)
+                assertTrue(ClaimVerifier.check(invented, e.grounds, e.verdict, ctx.you).any { it.kind == "motif" })
+            }
+            if (motif == PvMotif.SKEWER) {
+                val legacy = ctx.copy(facts = stored.filterIsInstance<EngineFact>())
+                assertTrue(check("$id legacy", legacy).all { "pvCause" in it.grounds })
+                val engine = legacy.facts.filterIsInstance<EngineFact>().single()
+                val parent = Position.fromFen(start)
+                val reply = requireNotNull(engine.reply)
+                val shortened = VerifiedLine.of(parent.play(setup), reply.uci.take(1))
+                val withoutPayoff = legacy.copy(facts = listOf(engine.copy(reply = shortened)))
+                val explanations = check("$id truncated", withoutPayoff)
+                assertTrue(explanations.all { "pvCause" !in it.grounds })
+                assertTrue(explanations.first().allSentences.any { "cause is unverified" in it.text })
+            }
+        }
+        assertTrue(issues.joinToString("\n"), issues.isEmpty())
     }
 
     private val games = json.parseToJsonElement(res("golden/golden-engine.json")).jsonObject["games"]!!.jsonObject

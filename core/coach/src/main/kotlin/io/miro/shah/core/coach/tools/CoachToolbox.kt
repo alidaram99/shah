@@ -11,6 +11,7 @@ import io.miro.shah.core.analysis.PieceOn
 import io.miro.shah.core.analysis.OnlyMoveFact
 import io.miro.shah.core.analysis.SacrificeFact
 import io.miro.shah.core.analysis.Score
+import io.miro.shah.core.analysis.PvCauseFact
 import io.miro.shah.core.analysis.TacticFact
 import io.miro.shah.core.analysis.VerifiedLine
 import io.miro.shah.core.analysis.WinChance
@@ -432,6 +433,21 @@ class CoachToolbox(
     private fun factJson(f: Fact, ledger: EvidenceLedger): JsonObject = buildJsonObject {
         put("certainty", f.certainty.name.lowercase())
         when (f) {
+            is PvCauseFact -> {
+                ledger.addLine(f.line)
+                f.materialGain?.let(ledger::addMaterial)
+                put("type", "observed_pv_cause")
+                put("role", f.role.name.lowercase())
+                put("side", f.side.name.lowercase())
+                put("line", f.line.text)
+                put("ends_in_checkmate", f.mateInLine != null)
+                f.materialGain?.let { put("observed_material_points", it) }
+                f.hit?.let {
+                    put("motif", it.motif.name.lowercase())
+                    put("motif_ply", it.ply)
+                    put("payoff_ply", it.payoffPly)
+                }
+            }
             is TacticFact -> {
                 ledger.addLine(f.line); f.materialGain?.let(ledger::addMaterial); f.mateIn?.let(ledger::addMate)
                 put("type", "tactic"); put("motif", f.motif.name.lowercase()); put("role", f.role.name.lowercase())
