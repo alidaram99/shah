@@ -80,6 +80,8 @@ data class MomentTrainerUi(
     val aiAvailable: Boolean = false,
     val summary: List<SummaryItem> = emptyList(),
     val puzzleTheme: String? = null,
+    val puzzleMinRating: Int? = null,
+    val puzzleMaxRating: Int? = null,
 ) {
     val hasNext: Boolean get() = index + 1 < total
 }
@@ -113,6 +115,7 @@ class MomentTrainerViewModel(
     private var keys: List<MomentKey> = listOf(start)
     private var since: Long = 0
     private var recorded = false
+    private var recording: Job? = null
     private var judging: Job? = null
     private var aiJob: Job? = null
     private var replay: List<Pair<String, String>> = emptyList()
@@ -128,19 +131,20 @@ class MomentTrainerViewModel(
             val plan = runCatching { store.load() }.getOrNull()
             if (plan != null && plan.day == clock.day(clock.now()) && key in plan.moments) {
                 keys = plan.moments; since = plan.createdAt
-            } else if (key !in keys) {
+            } else if (key !in keys || since == 0L) {
                 keys = listOf(key); since = clock.now()
             }
+            recording?.join()
             val moment = runCatching { repo.observeMoments(listOf(key)).first().firstOrNull() }.getOrNull()
             if (moment == null) {
                 _state.update { it.copy(phase = TrainerPhase.MISSING, moment = null) }
                 return@launch
             }
-            show(moment, plan?.puzzleTheme)
+            show(moment, plan?.takeIf { it.day == clock.day(clock.now()) && key in it.moments })
         }
     }
 
-    private fun show(m: TrainingMoment, theme: String?) {
+    private fun show(m: TrainingMoment, plan: TodayPlan?) {
         recorded = false
         aiJob?.cancel()
         _state.value = MomentTrainerUi(
@@ -152,7 +156,9 @@ class MomentTrainerViewModel(
             feedback = MomentFeedback.Prompt(m.playedSan),
             explanation = factsText(m),
             aiAvailable = explainer?.available() == true,
-            puzzleTheme = theme ?: m.themes.firstNotNullOfOrNull { PuzzleThemeFor.pattern(it) },
+            puzzleMinRating = plan?.puzzleMin,
+            puzzleMaxRating = plan?.puzzleMax,
+            puzzleTheme = plan?.puzzleTheme ?: m.themes.firstNotNullOfOrNull { PuzzleThemeFor.pattern(it) },
         )
     }
 
@@ -311,7 +317,7 @@ class MomentTrainerViewModel(
     private fun record(m: TrainingMoment, found: Boolean, revealed: Boolean) {
         if (recorded) return
         recorded = true
-        viewModelScope.launch { runCatching { repo.recordMomentAttempt(m.key, found, revealed) } }
+        recording = viewModelScope.launch { runCatching { repo.recordMomentAttempt(m.key, found, revealed) } }
     }
 
     /** "Next moment", or T2 when this was the last one. */
@@ -319,18 +325,23 @@ class MomentTrainerViewModel(
         val s = _state.value
         if (s.phase != TrainerPhase.SOLVED && s.phase != TrainerPhase.REVEALED) return
         val nextKey = keys.getOrNull(s.index + 1)
+        _state.update { it.copy(phase = TrainerPhase.LOADING) }
         if (nextKey != null) load(nextKey) else showSummary()
     }
 
     /** "Skip" a moment without recording anything (it stays in today's plan). */
     fun skip() {
         val s = _state.value
+        if (!s.board.interactive) return
         val nextKey = keys.getOrNull(s.index + 1)
+        _state.update { it.copy(phase = TrainerPhase.LOADING) }
         if (nextKey != null) load(nextKey) else showSummary()
     }
 
     private fun showSummary() {
+        aiJob?.cancel()
         viewModelScope.launch {
+            recording?.join()
             val attempts = runCatching { repo.observeMomentAttempts().first() }.getOrDefault(emptyList())
             val moments = runCatching { repo.observeMoments(keys).first() }.getOrDefault(emptyList())
             val items = moments.map { SummaryItem(it.key, it.opponent, it.moveNumber, TodayLogic.status(it.key, attempts, since)) }
@@ -365,7 +376,7 @@ class MomentTrainerViewModel(
                             is CoachEvent.ToolRunning -> cur.copy(toolLine = ev.label)
                             is CoachEvent.Text -> cur.copy(text = cur.text + ev.text, toolLine = null)
                             is CoachEvent.Done -> cur.copy(text = ev.reply.text, streaming = false, toolLine = null,
-                                checkedByEngine = ev.reply.lines.any { it.engineBacked } || ev.reply.toolsUsed.any { t -> t in ENGINE_TOOLS })
+                                checkedByEngine = ev.reply.lines.any { it.engineBacked })
                             is CoachEvent.Failed -> cur.copy(streaming = false, toolLine = null, error = ev.message)
                         })
                     }
@@ -382,7 +393,6 @@ class MomentTrainerViewModel(
         /** A move within this many win-chance points of the engine's best counts as solved ("excellent"). */
         const val SUCCESS_LOSS = Thresholds.EXCELLENT
         const val REFUTATION_PLIES = 4
-        private val ENGINE_TOOLS = setOf("analyse_position", "explain_move")
 
         /**
          * Factory over `:core:data` + `:core:engine` (+ `:core:coach` for "Explain more" when a key is set).

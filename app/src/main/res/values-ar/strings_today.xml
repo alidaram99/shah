@@ -137,4 +137,6 @@
     <string name="today_time_bullet">رصاصة</string>
     <string name="today_time_daily">يومي</string>
     <string name="today_time_other">مباراة</string>
+    <string name="today_refutation_next">النقلة التالية</string>
+    <string name="today_enter_move">أدخل نقلة</string>
 </resources>

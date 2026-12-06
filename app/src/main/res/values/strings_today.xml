@@ -133,4 +133,6 @@
     <string name="today_time_bullet">Bullet</string>
     <string name="today_time_daily">Daily</string>
     <string name="today_time_other">Game</string>
+    <string name="today_refutation_next">Next move</string>
+    <string name="today_enter_move">Enter move</string>
 </resources>
