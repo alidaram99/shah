@@ -124,5 +124,4 @@ Strings: `values` and `values-ar` both 353 `<string>/<plurals>` entries (was 351
 `review_graph_stopped`), keys identical.
 
 Emulator: APK built with `-Pshah.skipSigning=true -Pshah.engine.emulator=true :app:assembleDebug`, installed over the
-v0.1.1 debug build (app data kept). Left as found except: system font scale 2.0, dark mode and AR app locale are whatever the
-last walk set (see end of session), and the debug DB is restored to its original evals.
+v0.1.1 debug build (app data kept). Left as found except that the debug build is now the v0.1.2-fixes APK; font scale 1.0, light mode and English app locale were reset at the end, and the debug DB evals changed for the stopped-data test are restored.
