@@ -125,7 +125,7 @@ fun MomentTrainerScreen(
 }
 
 @Composable
-private fun momentFeedback(feedback: MomentFeedback?, side: Side): String = when (feedback) {
+internal fun momentFeedback(feedback: MomentFeedback?, side: Side): String = when (feedback) {
     is MomentFeedback.Prompt -> tr(if (side == Side.WHITE) R.string.today_white_to_move else R.string.today_black_to_move) + " " +
         (feedback.playedSan?.let { tr(R.string.today_prompt_played, san(it)) } ?: tr(R.string.today_prompt_generic))
     MomentFeedback.Checking -> tr(R.string.today_checking)

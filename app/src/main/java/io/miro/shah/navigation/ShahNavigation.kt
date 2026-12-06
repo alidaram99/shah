@@ -36,8 +36,6 @@ import io.miro.shah.feature.review.ReviewViewModel
 import io.miro.shah.feature.today.MomentKey
 import io.miro.shah.feature.today.MomentTrainerScreen
 import io.miro.shah.feature.today.MomentTrainerViewModel
-import io.miro.shah.feature.today.TodayScreen
-import io.miro.shah.feature.today.TodayViewModel
 import io.miro.shah.settings.AppPrefs
 import io.miro.shah.settings.PositionPreview
 import io.miro.shah.settings.ShellPage
@@ -123,18 +121,10 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val pendingNotes by container.updater.whatsNew.collectAsStateWithLifecycle()
                 val updateNotes: (@Composable () -> Unit)? =
                     if (pendingNotes != null) ({ InstalledUpdateNotes(container.updater) }) else null
-                TodayScreen(
-                    viewModel(factory = TodayViewModel.factory(container.data, container.app)),
-                    onOpenMoment = openMoment,
-                    onOpenPuzzles = openPuzzles,
-                    onImportHistory = openImport,
-                    onOpenGame = openReview,
-                    onOpenReview = { nav.openTab(ShellRoutes.GAMES) },
-                    onPlay = openPlay,
-                    updateNotes = updateNotes,
-                    onBrowsePuzzles = { nav.navigate(ShellRoutes.puzzles()) },
-                )
+                // v0.2: the session hub (H1) replaces the v0.1 Today content; see SessionNavigation.kt.
+                TodaySessionRoute(container, nav, updateNotes)
             }
+            sessionGraph(container, nav, openReview)
             composable(ShellRoutes.MOMENT, arguments = listOf(
                 navArgument("gameId") { type = NavType.StringType },
                 navArgument("ply") { type = NavType.IntType },

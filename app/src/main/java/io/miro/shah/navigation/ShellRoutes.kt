@@ -85,6 +85,8 @@ internal object ShellRoutes {
             "position", "coach" -> query["fen"]?.takeIf { it.length in 1..128 }?.let {
                 if (uri.host == "coach") coach(CoachAttachment(fen = it)) else position(it)
             }
+            // v0.2: shah://session (next undone step) and shah://session/step/{fix|learn|review|play}.
+            "session" -> SessionRoutes.external(uri.rawPath)
             // A5: a PGN opened or shared from another app waits in IncomingImports; the link only opens the screen.
             "import" -> pgnImport("shared")
             else -> null

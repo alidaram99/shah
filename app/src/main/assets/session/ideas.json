@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "_note": "Learn-step ideas (S2a). Text by the session builder, checked against the example positions by IdeaTextsTest (rules library). Arabic: simple Modern Standard Arabic. Squares, SAN and FEN never translate.",
+  "aliases": {
+    "MISSED_FREE_PIECE": "HANGING_PIECE",
+    "ALLOWED_TACTIC": "MISSED_THREAT",
+    "ALLOWED_MATE": "MISSED_MATE",
+    "BACK_RANK": "MISSED_MATE"
+  },
+  "ideas": [
+    {
+      "pattern": "HANGING_PIECE",
+      "puzzleThemes": ["hangingPiece"],
+      "title": { "ar": "القطع المعلّقة", "en": "Undefended pieces" },
+      "body": {
+        "ar": "القطعة التي لا يحميها شيء يمكن أخذها مجاناً. قبل كل نقلة، انظر إلى قطعك: هل هناك قطعة مهدَّدة وغير محمية؟ احمِها أو حرّكها. ثم انظر إلى قطع خصمك: القطعة المجانية لك.",
+        "en": "A piece with no defender can be taken for free. Before every move, look at your pieces: is one attacked and not protected? Defend it or move it. Then look at your opponent's pieces: a free piece is yours to take."
+      },
+      "playTip": { "ar": "انتبه لقطعك غير المحمية.", "en": "Watch for undefended pieces." },
+      "example": {
+        "fen": "6k1/5ppp/8/8/3n4/8/5PPP/3R2K1 w - - 0 1",
+        "moves": ["d1d4"],
+        "arrows": [{ "ply": 0, "from": "d1", "to": "d4", "kind": "idea" }],
+        "caption": { "ar": "الحصان الأسود على d4 بلا حماية: Rxd4 تكسبه.", "en": "The black knight on d4 has no defender: Rxd4 wins it." }
+      }
+    },
+    {
+      "pattern": "MISSED_THREAT",
+      "puzzleThemes": ["defensiveMove"],
+      "title": { "ar": "تهديد الخصم", "en": "Your opponent's threat" },
+      "body": {
+        "ar": "كل نقلة يلعبها خصمك تريد شيئاً. قبل أن تردّ، اسأل: ماذا تهاجم الآن؟ ابحث عن الكش والأكل والتهديد ضدك. أوقف التهديد أولاً، ثم تابع خطتك.",
+        "en": "Every move your opponent makes wants something. Before you answer, ask: what does it attack now? Look for checks, captures and threats against you. Stop the threat first, then follow your own plan."
+      },
+      "playTip": { "ar": "بعد كل نقلة لخصمك، اسأل: ماذا يهدد؟", "en": "After each of your opponent's moves, ask: what does it threaten?" },
+      "example": {
+        "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "moves": ["g7g6"],
+        "arrows": [
+          { "ply": 0, "from": "h5", "to": "f7", "kind": "threat" },
+          { "ply": 0, "from": "c4", "to": "f7", "kind": "threat" },
+          { "ply": 1, "from": "g6", "to": "h5", "kind": "idea" }
+        ],
+        "caption": { "ar": "الأبيض يهدد Qxf7 كش مات. g6 تسدّ طريق الوزير وتهاجمه.", "en": "White threatens Qxf7, mate. g6 blocks the queen and attacks it." }
+      }
+    },
+    {
+      "pattern": "FORK",
+      "puzzleThemes": ["fork"],
+      "title": { "ar": "الشوكة", "en": "The fork" },
+      "body": {
+        "ar": "قطعة واحدة تهاجم شيئين معاً. خصمك يستطيع إنقاذ واحد فقط. الحصان أفضل من يفعلها، لكن كل قطعة تستطيع. ابحث عن مربع تهاجم منه الملك وقطعة ثمينة معاً.",
+        "en": "One piece attacks two things at once. Your opponent can save only one. Knights are best at it, but every piece can fork. Look for a square where your piece hits the king and something valuable together."
+      },
+      "playTip": { "ar": "ابحث عن الشوكات: فكرة اليوم.", "en": "Look for forks: today's idea." },
+      "example": {
+        "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+        "moves": ["d5c7", "e8d7", "c7a8"],
+        "arrows": [
+          { "ply": 0, "from": "d5", "to": "c7", "kind": "idea" },
+          { "ply": 1, "from": "c7", "to": "e8", "kind": "idea" },
+          { "ply": 1, "from": "c7", "to": "a8", "kind": "idea" }
+        ],
+        "caption": { "ar": "Nc7+ تهاجم الملك والقلعة معاً. بعد هروب الملك تأخذ القلعة.", "en": "Nc7+ attacks the king and the rook at once. After the king moves, the rook falls." }
+      }
+    },
+    {
+      "pattern": "PIN",
+      "puzzleThemes": ["pin"],
+      "title": { "ar": "التثبيت", "en": "The pin" },
+      "body": {
+        "ar": "القطعة المثبَّتة لا تستطيع التحرك دون أن تكشف ما هو أثمن خلفها. إذا كان الملك خلفها فلا تستطيع التحرك أبداً. هاجم القطعة المثبَّتة مرة أخرى، بجندي مثلاً: لن تستطيع الهرب.",
+        "en": "A pinned piece cannot move without exposing something more valuable behind it. If the king is behind it, it cannot move at all. Attack the pinned piece again, for example with a pawn: it cannot run away."
+      },
+      "playTip": { "ar": "ابحث عن التثبيت: قطعة أمام الملك أو الوزير.", "en": "Look for pins: a piece in front of a king or queen." },
+      "example": {
+        "fen": "4k3/8/2n5/8/B2P4/8/8/4K3 w - - 0 1",
+        "moves": ["d4d5", "e8d8", "d5c6"],
+        "arrows": [
+          { "ply": 0, "from": "a4", "to": "e8", "kind": "idea" },
+          { "ply": 0, "from": "d4", "to": "d5", "kind": "idea" },
+          { "ply": 2, "from": "d5", "to": "c6", "kind": "idea" }
+        ],
+        "caption": { "ar": "الحصان على c6 مثبَّت أمام الملك. d5 تهاجمه ولا يستطيع الحركة.", "en": "The knight on c6 is pinned to the king. d5 attacks it, and it cannot move." }
+      }
+    },
+    {
+      "pattern": "MISSED_MATE",
+      "puzzleThemes": ["mateIn1", "mateIn2", "mate"],
+      "title": { "ar": "كش مات بنقلة أو نقلتين", "en": "Mate in one or two" },
+      "body": {
+        "ar": "قبل أي نقلة أخرى، جرّب في ذهنك كل كش تملكه. الكش الذي لا يترك للملك مربعاً هو كش مات. الملك المحصور خلف جنوده هدف معروف: قلعة أو وزير على الصف الأخير ينهي المباراة.",
+        "en": "Before any other move, try every check you have in your head. A check that leaves the king no square is mate. A king stuck behind its own pawns is a classic target: a rook or queen on the back rank ends the game."
+      },
+      "playTip": { "ar": "قبل كل نقلة، انظر إلى كل كش تملكه.", "en": "Before each move, look at every check you have." },
+      "example": {
+        "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+        "moves": ["d1d8"],
+        "arrows": [{ "ply": 0, "from": "d1", "to": "d8", "kind": "idea" }],
+        "caption": { "ar": "Rd8 كش مات: جنود الملك تسدّ طريق هروبه.", "en": "Rd8 is mate: the king's own pawns block its escape." }
+      }
+    }
+  ],
+  "fallback": {
+    "pattern": "GENERIC",
+    "puzzleThemes": [],
+    "title": { "ar": "فكرة اليوم", "en": "Today's idea" },
+    "body": {
+      "ar": "قبل كل نقلة، انظر إلى ثلاثة أشياء: الكش والأكل والتهديد. ابدأ بنقلة خصمك الأخيرة: ماذا تريد؟ ثم ابحث عن الكش والأكل عندك. هذه العادة تنقذ مباريات أكثر من أي افتتاح.",
+      "en": "Before every move, look at three things: checks, captures and threats. Start with your opponent's last move: what does it want? Then look for your own checks and captures. This habit saves more games than any opening."
+    },
+    "playTip": { "ar": "قبل كل نقلة: الكش، الأكل، التهديد.", "en": "Before every move: checks, captures, threats." }
+  }
+}
