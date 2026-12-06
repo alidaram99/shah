@@ -9,6 +9,14 @@ import io.miro.shah.core.analysis.EngineFact
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
+import io.miro.shah.core.coach.coachmode.CoachTurn
+import io.miro.shah.core.coach.coachmode.DialogStep
+import io.miro.shah.core.coach.coachmode.Expect
+import io.miro.shah.core.coach.coachmode.LineKind
+import io.miro.shah.core.coach.coachmode.MarkKind
+import io.miro.shah.core.coach.coachmode.MomentDialog
+import io.miro.shah.core.coach.coachmode.MoveExplainer
+import io.miro.shah.core.coach.coachmode.MoveExplanation
 import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.data.GameDetail
 import io.miro.shah.core.data.ShahData
@@ -26,7 +34,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
 /** The data the review needs: `:core:data` in the app, a fake in tests. */
 interface ReviewSource {
@@ -77,6 +88,12 @@ sealed interface RetryFeedback {
 sealed interface ReviewMode {
     data object Browse : ReviewMode
 
+    /** Coach mode: a shown line (punishment, best line, the played idea) stepped on the board with captions. */
+    data class Line(val play: LinePlayback) : ReviewMode
+
+    /** Coach mode: the moment dialog for [forPly] (ask → try → hints → explain → follow-up → transfer). */
+    data class Dialog(val forPly: Int) : ReviewMode
+
     /** Stepping through the engine's best line instead of move [forPly]. [index] 0 = the position before it. */
     data class BestLine(val forPly: Int, val startFen: String, val line: List<String>, val index: Int, val loading: Boolean = false) : ReviewMode {
         val fen: String get() = fenAfter(startFen, line.take(index))
@@ -117,6 +134,10 @@ data class BoardView(
     val badge: Pair<Int, MoveLabel>?,
     /** Side that may move on the board (retry mode), else null = read only. */
     val movable: Side?,
+    /** Key squares ringed by the coach (targets, the piece in danger). */
+    val circles: List<String> = emptyList(),
+    /** Hint ladder H4: the piece to move (pulsing ring). */
+    val hint: String? = null,
 )
 
 data class ReviewUiState(
@@ -132,6 +153,20 @@ data class ReviewUiState(
     val summaryMomentText: String? = null,
     val summaryMomentPly: Int? = null,
     val engineAvailable: Boolean = true,
+    /** Coach mode explanation of the current move (three depths); null while computing or without a label. */
+    val coachMode: MoveExplanation? = null,
+    val coachLoading: Boolean = false,
+    /** Depth 2 (full reasoning) is open. */
+    val fullDepth: Boolean = false,
+    /** The moment dialog's current turn (mode [ReviewMode.Dialog]). */
+    val dialog: CoachTurn? = null,
+    /** A move tried in the dialog (board shows it with its badge and the engine's answer). */
+    val dialogTried: String? = null,
+    val dialogTriedLabel: MoveLabel? = null,
+    val dialogReply: String? = null,
+    val dialogJudging: Boolean = false,
+    /** One-shot: open puzzles with this theme ("same idea, new position"). */
+    val transferTheme: String? = null,
 ) {
     val game: ReviewGame? get() = (load as? ReviewLoad.Ready)?.game
     val currentPly: ReviewPly? get() = game?.plies?.getOrNull(index - 1)
@@ -161,17 +196,62 @@ data class ReviewUiState(
                 },
                 movable = if (m.awaitingMove) m.side else null,
             )
+            is ReviewMode.Line -> {
+                val step = m.play.step
+                BoardView(
+                    fen = m.play.fen, lastMove = m.play.lastMove,
+                    arrows = listOfNotNull(m.play.line.steps.getOrNull(m.play.index)?.let { ArrowSpec.of(it.uci, ArrowRole.THREAT) }),
+                    badge = step?.badge?.toLabel()?.let { l -> Move.parse(step.uci)!!.to to l }, movable = null,
+                )
+            }
+            is ReviewMode.Dialog -> {
+                val t = dialog
+                val p = g.plies.getOrNull(m.forPly - 1)
+                when {
+                    t == null || p == null -> BoardView(g.fenAt(index), null, emptyList(), null, null)
+                    dialogTried != null -> BoardView(
+                        fen = Position.fromFen(p.fenBefore).play(dialogTried).fen, lastMove = Move.parse(dialogTried),
+                        arrows = listOfNotNull(dialogReply?.let { ArrowSpec.of(it, ArrowRole.THREAT) }),
+                        badge = dialogTriedLabel?.let { Move.parse(dialogTried)!!.to to it }, movable = null,
+                    )
+                    t.step == DialogStep.TRY -> BoardView(t.fen, null, emptyList(), null,
+                        movable = if (t.expect == Expect.MOVE && !dialogJudging) sideToMove(t.fen) else null,
+                        circles = t.marks.filter { it.kind == MarkKind.TARGET }.map { it.square },
+                        hint = t.marks.firstOrNull { it.kind == MarkKind.PIECE }?.square)
+                    t.step == DialogStep.ASK -> {
+                        val shown = t.shownMove
+                        BoardView(t.fen, shown?.let(Move::parse), emptyList(),
+                            badge = if (shown == p.uci) p.label?.let { p.move.to to it } else null, movable = null)
+                    }
+                    else -> {
+                        // Explain / follow-up / transfer: the found (or revealed) move on the board with its badge.
+                        val shown = t.shownMove ?: p.uci
+                        val after = runCatching { Position.fromFen(p.fenBefore).play(shown).fen }.getOrDefault(p.fenAfter)
+                        val label = if (shown == p.uci) p.label else MoveLabel.BEST
+                        val e = coachMode
+                        BoardView(
+                            fen = after, lastMove = Move.parse(shown),
+                            arrows = listOfNotNull(e?.threatUci?.takeIf { shown == p.uci }?.let { ArrowSpec.of(it, ArrowRole.THREAT) }),
+                            badge = label?.let { Move.parse(shown)!!.to to it }, movable = null,
+                            circles = e?.keySquares.orEmpty(),
+                        )
+                    }
+                }
+            }
             ReviewMode.Browse -> {
                 val p = currentPly
                 val arrows = ArrayList<ArrowSpec>()
+                val e = coachMode
                 if (p != null && p.label?.isError == true) {
                     val best = p.bestUci ?: p.bestLine.firstOrNull()
                     if (best != null && best != p.uci) ArrowSpec.of(best, ArrowRole.BEST)?.let(arrows::add)
-                    threatAfter(p)?.let { ArrowSpec.of(it, ArrowRole.THREAT) }?.let(arrows::add)
+                    (threatAfter(p) ?: e?.threatUci?.takeIf { Position.fromFen(p.fenAfter).isLegal(it) })
+                        ?.let { ArrowSpec.of(it, ArrowRole.THREAT) }?.let(arrows::add)
                 }
                 BoardView(
                     fen = g.fenAt(index), lastMove = p?.move, arrows = arrows,
                     badge = p?.label?.let { p.move.to to it }, movable = null,
+                    circles = if (fullDepth) e?.keySquares.orEmpty() else emptyList(),
                 )
             }
         }
@@ -192,9 +272,21 @@ class ReviewViewModel(
     private val autoAnalyseShahGames: Boolean = true,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     private val initialPly: Int? = null,
+    /** Where coach-mode explanations are computed (board searches; off the main thread). */
+    private val compute: CoroutineContext = Dispatchers.Default,
+    /** Coach mode: key moments open in ask-before-reveal (Settings › Nadeem; "reveal" is always one tap away). */
+    private val askBeforeReveal: Boolean = true,
 ) : ViewModel(scope) {
 
     private val explainer = ReviewExplainer(coach)
+    private val coachExplainer = MoveExplainer(coach)
+    private val coachTemplate = coach
+    private val explained = HashMap<Int, MoveExplanation>()
+    private var coachJob: Job? = null
+    private var lineJob: Job? = null
+    private var moment: MomentDialog? = null
+    /** Plies whose dialog was finished or skipped in this visit (not asked again). */
+    private val asked = HashSet<Int>()
     private val judge = RetryJudge(engine)
     private val _state = MutableStateFlow(ReviewUiState(engineAvailable = engine != null))
     val state: StateFlow<ReviewUiState> = _state.asStateFlow()
@@ -227,6 +319,7 @@ class ReviewViewModel(
                 analysis = analysisOf(detail, game),
             ).withDerived()
         }
+        if (game != null) refreshCoach(startDialog = firstLoad && initialPly != null)
         if (firstLoad && game != null) {
             firstLoad = false
             if (autoAnalyseShahGames && !game.shahAnalysed && game.header.source in AUTO_ANALYSED_SOURCES &&
@@ -268,16 +361,23 @@ class ReviewViewModel(
 
     fun selectTab(tab: ReviewTab) = _state.update { it.copy(tab = tab) }
 
-    fun goTo(index: Int) {
+    fun goTo(index: Int) = goTo(index, startDialog = false)
+
+    private fun goTo(index: Int, startDialog: Boolean) {
         cancelEngineWork()
+        lineJob?.cancel()
+        moment = null
         _state.update { s ->
             val n = s.game?.plyCount ?: 0
-            s.copy(index = index.coerceIn(0, n), mode = ReviewMode.Browse).withDerived()
+            val i = index.coerceIn(0, n)
+            s.copy(index = i, mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null,
+                dialogJudging = false, fullDepth = if (i == s.index) s.fullDepth else false).withDerived()
         }
+        refreshCoach(startDialog)
     }
 
-    fun next() = state.value.let { s -> if (s.mode is ReviewMode.BestLine) bestLineStep(1) else goTo(s.index + 1) }
-    fun prev() = state.value.let { s -> if (s.mode is ReviewMode.BestLine) bestLineStep(-1) else goTo(s.index - 1) }
+    fun next() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(1); is ReviewMode.Line -> lineStep(1); else -> goTo(s.index + 1) } }
+    fun prev() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(-1); is ReviewMode.Line -> lineStep(-1); else -> goTo(s.index - 1) } }
     fun first() = goTo(0)
     fun last() = goTo(state.value.game?.plyCount ?: 0)
 
@@ -287,12 +387,12 @@ class ReviewViewModel(
         val plies = g.moments.map { it.ply }.ifEmpty { g.plies.filter { it.label?.isError == true && it.owner }.map { it.ply } }
         if (plies.isEmpty()) return
         val next = plies.firstOrNull { it > state.value.index } ?: plies.first()
-        goTo(next)
+        goTo(next, startDialog = true)
     }
 
-    /** Summary → Moves at [ply] (eval graph, key-moment row). */
+    /** Summary → Moves at [ply] (eval graph, key-moment row): a key moment opens in ask-before-reveal. */
     fun openAt(ply: Int) {
-        goTo(ply)
+        goTo(ply, startDialog = true)
         selectTab(ReviewTab.MOVES)
     }
 
@@ -315,7 +415,156 @@ class ReviewViewModel(
 
     fun backToGame() {
         cancelEngineWork()
-        _state.update { it.copy(mode = ReviewMode.Browse).withDerived() }
+        lineJob?.cancel()
+        val wasDialog = state.value.mode as? ReviewMode.Dialog
+        if (wasDialog != null) { asked += wasDialog.forPly; moment = null }
+        _state.update { it.copy(mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null, dialogJudging = false).withDerived() }
+    }
+
+    // ------------------------------------------------------------------ coach mode: explanation at three depths
+
+    /** Computes (or takes from cache) the coach-mode explanation of the current move; may open the dialog. */
+    private fun refreshCoach(startDialog: Boolean = false) {
+        val s = state.value
+        val g = s.game ?: return
+        val p = s.currentPly
+        val ctx = p?.let { g.coachContext(it) }
+        if (p == null || ctx == null) {
+            _state.update { it.copy(coachMode = null, coachLoading = false) }
+            return
+        }
+        explained[p.ply]?.let { e ->
+            _state.update { if (it.index == p.ply) it.copy(coachMode = e, coachLoading = false) else it }
+            if (startDialog) startDialog(p.ply, e, force = false)
+            return
+        }
+        coachJob?.cancel()
+        _state.update { it.copy(coachMode = null, coachLoading = true) }
+        coachJob = viewModelScope.launch {
+            val e = withContext(compute) { runCatching { coachExplainer.explain(ctx) }.getOrNull() }
+            if (e != null) explained[p.ply] = e
+            _state.update { if (it.index == p.ply) it.copy(coachMode = e, coachLoading = false) else it }
+            if (e != null && startDialog && state.value.index == p.ply) startDialog(p.ply, e, force = false)
+        }
+    }
+
+    /** Depth 1 ↔ depth 2 ("Explain more"). */
+    fun toggleDepth() = _state.update { it.copy(fullDepth = !it.fullDepth) }
+
+    /** Depth 3: play one of the explanation's lines on the board, captioned, automatically (any tap stops it). */
+    fun playLine(kind: LineKind) {
+        val s = state.value
+        val p = s.game?.plies?.getOrNull(((s.mode as? ReviewMode.Dialog)?.forPly ?: s.index) - 1) ?: return
+        val e = explained[p.ply] ?: return
+        val line = e.lines.firstOrNull { it.kind == kind } ?: return
+        cancelEngineWork()
+        lineJob?.cancel()
+        _state.update { it.copy(index = p.ply, mode = ReviewMode.Line(LinePlayback(p.ply, line, 0, auto = true)), dialog = null, dialogTried = null, dialogReply = null) }
+        moment = null
+        lineJob = viewModelScope.launch {
+            while (true) {
+                delay(LINE_STEP_MS)
+                val cur = state.value.mode as? ReviewMode.Line ?: break
+                if (!cur.play.auto || cur.play.atEnd) break
+                _state.update { it.copy(mode = ReviewMode.Line(cur.play.copy(index = cur.play.index + 1))) }
+            }
+            _state.update { st -> (st.mode as? ReviewMode.Line)?.let { st.copy(mode = ReviewMode.Line(it.play.copy(auto = false))) } ?: st }
+        }
+    }
+
+    fun lineStep(delta: Int) {
+        lineJob?.cancel()
+        _state.update { s ->
+            val m = s.mode as? ReviewMode.Line ?: return@update s
+            s.copy(mode = ReviewMode.Line(m.play.copy(index = (m.play.index + delta).coerceIn(0, m.play.line.steps.size), auto = false)))
+        }
+    }
+
+    // ------------------------------------------------------------------ coach mode: the moment dialog
+
+    /** "Quiz me on this move": starts the dialog even if it was already done. */
+    fun quizMe() {
+        val p = state.value.currentPly ?: return
+        val e = explained[p.ply] ?: return
+        startDialog(p.ply, e, force = true)
+    }
+
+    private fun startDialog(ply: Int, e: MoveExplanation, force: Boolean) {
+        val g = state.value.game ?: return
+        val p = g.plies.getOrNull(ply - 1) ?: return
+        val ctx = g.coachContext(p) ?: return
+        if (!force && (!askBeforeReveal || ply in asked || !MomentDialog.worthAsking(ctx))) return
+        // A late result never takes over another mode the user already chose (best line, retry, a line).
+        if (!force && (state.value.mode != ReviewMode.Browse || state.value.index != ply)) return
+        if (force && ctx.verdict == null) return
+        val d = MomentDialog(ctx, e, coachTemplate)
+        moment = d
+        _state.update { it.copy(mode = ReviewMode.Dialog(ply), dialog = d.start(), dialogTried = null, dialogReply = null, dialogTriedLabel = null, dialogJudging = false) }
+    }
+
+    private fun onTurn(t: CoachTurn) {
+        val ply = (state.value.mode as? ReviewMode.Dialog)?.forPly
+        if (t.step == DialogStep.DONE) {
+            ply?.let(asked::add)
+            moment = null
+            _state.update { it.copy(mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null, fullDepth = true).withDerived() }
+            return
+        }
+        _state.update { it.copy(dialog = t, dialogTried = if (t.step == DialogStep.TRY) it.dialogTried else null,
+            dialogReply = if (t.step == DialogStep.TRY) it.dialogReply else null) }
+    }
+
+    /** A square tapped on the board while the dialog asks a SELECT question. */
+    fun onSquareTap(square: String) {
+        val d = moment ?: return
+        if (state.value.dialog?.expect != Expect.SELECT) return
+        onTurn(d.select(square))
+    }
+
+    fun onDialogChip(id: String) {
+        val d = moment ?: return
+        if (id == MomentDialog.PUZZLE) {
+            val theme = state.value.dialog?.transferTheme
+            onTurn(d.chip(MomentDialog.DONE))
+            _state.update { it.copy(transferTheme = theme) }
+            return
+        }
+        onTurn(if (id == MomentDialog.NEXT) d.next() else d.chip(id))
+    }
+
+    fun dialogHint() { moment?.let { _state.update { s -> s.copy(dialogTried = null, dialogReply = null, dialogTriedLabel = null) }; onTurn(it.hint()) } }
+    fun dialogReveal() { moment?.let { onTurn(it.reveal()) } }
+    /** "Just explain": skip the questions (never trapped in a quiz). */
+    fun dialogSkip() { moment?.let { onTurn(it.skip()) } }
+    fun dialogNext() { moment?.let { onTurn(it.next()) } }
+    /** After a wrong try: back to the position before the move. */
+    fun dialogRetry() = _state.update { it.copy(dialogTried = null, dialogReply = null, dialogTriedLabel = null) }
+    fun transferHandled() = _state.update { it.copy(transferTheme = null) }
+
+    private fun dialogMove(uci: String) {
+        val d = moment ?: return
+        val turn = state.value.dialog ?: return
+        if (turn.step != DialogStep.TRY || turn.expect != Expect.MOVE || state.value.dialogJudging) return
+        val start = Position.fromFen(turn.fen)
+        if (!start.isLegal(uci)) return
+        val g = state.value.game ?: return
+        val ply = (state.value.mode as? ReviewMode.Dialog)?.forPly ?: return
+        val gameUci = g.plies.getOrNull(ply - 1)?.uci
+        _state.update { it.copy(dialogTried = uci, dialogReply = null, dialogTriedLabel = null, dialogJudging = true) }
+        engineJob = viewModelScope.launch {
+            val target = d.target
+            val j = if (uci == target) Judgement(Judgement.Kind.FOUND, target, loss = 0.0) else judge.judge(turn.fen, uci, target)
+            val you = g.header.mySide
+            val reason = j.facts.firstOrNull { it !is EngineFact }?.let { explainer.fact(it, you, start.sideToMove) }
+            val label = when (j.kind) {
+                Judgement.Kind.FOUND -> MoveLabel.BEST
+                Judgement.Kind.ALSO_GOOD -> labelForLoss(j.loss) ?: MoveLabel.EXCELLENT
+                Judgement.Kind.WRONG -> labelForLoss(j.loss) ?: MoveLabel.MISTAKE
+                Judgement.Kind.NOT_BEST_UNCHECKED -> null
+            }
+            _state.update { it.copy(dialogJudging = false, dialogTriedLabel = label, dialogReply = if (j.kind == Judgement.Kind.WRONG) j.replyUci else null) }
+            onTurn(d.tried(j.toTry(uci, gameUci, reason)))
+        }
     }
 
     // ------------------------------------------------------------------ best line
@@ -356,6 +605,7 @@ class ReviewViewModel(
 
     /** A move made on the board (only accepted in retry mode while a try is awaited). */
     fun onBoardMove(uci: String) {
+        if (state.value.mode is ReviewMode.Dialog) return dialogMove(uci)
         val m = state.value.mode as? ReviewMode.Retry ?: return
         if (!m.awaitingMove) return
         val start = Position.fromFen(m.startFen)
@@ -462,6 +712,9 @@ class ReviewViewModel(
     }
 
     companion object {
+        /** Line playback speed (coach mode depth 3). */
+        const val LINE_STEP_MS = 1_100L
+
         /** Games analysed in the foreground as soon as they are opened: played in Shah, the example (C16) and
          *  imported PGN files (the user declared where they come from on import, F18). */
         val AUTO_ANALYSED_SOURCES = setOf(GameSourceKind.SHAH, GameSourceKind.EXAMPLE, GameSourceKind.PGN)
@@ -494,6 +747,10 @@ object CoachContext {
                 val p = g.plies[m.forPly - 1]
                 parts += (if (arabic) "أحاول إيجاد نقلة أفضل من " else "Looking for a better move than ") + numberedMove(p.fenBefore, p.san)
                 m.tried?.let { t -> sanOf(m.startFen, t)?.let { parts += (if (arabic) "جرّبت " else "I tried ") + it } }
+            }
+            is ReviewMode.Line, is ReviewMode.Dialog -> s.currentPly?.let { p ->
+                parts += (if (arabic) "بعد النقلة " else "After ") + numberedMove(p.fenBefore, p.san)
+                s.coachMode?.short?.text?.let { parts += it }
             }
             ReviewMode.Browse -> s.currentPly?.let { p ->
                 parts += (if (arabic) "بعد النقلة " else "After ") + numberedMove(p.fenBefore, p.san)

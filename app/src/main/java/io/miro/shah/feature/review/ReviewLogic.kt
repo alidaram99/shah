@@ -55,7 +55,8 @@ fun MoveLabel.toMoveClass(): MoveClass? = when (this) {
     MoveLabel.MISTAKE -> MoveClass.MISTAKE
     MoveLabel.MISS -> MoveClass.MISS
     MoveLabel.BLUNDER -> MoveClass.BLUNDER
-    MoveLabel.GREAT, MoveLabel.BOOK -> null
+    MoveLabel.GREAT -> MoveClass.GREAT
+    MoveLabel.BOOK -> null
 }
 
 /** What the coach line under the board says about one move. All text comes from [TemplateCoach]. */
@@ -152,6 +153,8 @@ data class Judgement(
     val replyUci: String? = null,
     /** Rules-verified facts explaining a wrong try (`GameAnalyzer.explainError`). */
     val facts: List<Fact> = emptyList(),
+    /** Win-chance loss of the try against the best move (mover's view), when the engine measured it. */
+    val loss: Double? = null,
 ) {
     enum class Kind {
         /** The best move (or a mate). */
@@ -215,12 +218,13 @@ class RetryJudge(
             if (bestWin == null || triedWin == null) {
                 return Judgement(Judgement.Kind.NOT_BEST_UNCHECKED, best)
             }
-            if (bestWin - triedWin <= Thresholds.EXCELLENT) {
-                Judgement(Judgement.Kind.ALSO_GOOD, best)
+            val loss = (bestWin - triedWin).coerceAtLeast(0.0)
+            if (loss <= Thresholds.EXCELLENT) {
+                Judgement(Judgement.Kind.ALSO_GOOD, best, loss = loss)
             } else {
                 val facts = runCatching { GameAnalyzer.explainError(parent, Move.parse(tried)!!, parentEval, childEval) }
                     .getOrDefault(emptyList())
-                Judgement(Judgement.Kind.WRONG, best, childEval?.best?.firstMove, facts)
+                Judgement(Judgement.Kind.WRONG, best, childEval?.best?.firstMove, facts, loss)
             }
         } catch (_: EngineException) {
             Judgement(Judgement.Kind.NOT_BEST_UNCHECKED, storedBest)

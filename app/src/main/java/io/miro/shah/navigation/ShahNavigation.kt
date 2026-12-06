@@ -231,6 +231,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onBack = back,
                     showEvalNumber = prefs.showEvalNumber,
                     repeatCard = viewModel(key = "repeat-$id", factory = RepeatCardViewModel.factory(id, container.data)),
+                    onOpenPuzzles = { theme -> openPuzzles(theme, null, null) },
                     onTrainMoment = { momentId ->
                         scope.launch {
                             val moment = try {

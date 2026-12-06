@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- وضع المدرّب في المراجعة (COACH-MODE.md): أعماق الشرح، حوار اللحظة، تشغيل الخط. واجهة بالفصحى البسيطة؛ كلام نديم من المدرّب. -->
+<resources>
+    <string name="cm_more">اشرح أكثر</string>
+    <string name="cm_less">أقل</string>
+    <string name="cm_row_why">ليش</string>
+    <string name="cm_row_opponent">الخصم</string>
+    <string name="cm_row_better">الأفضل</string>
+    <string name="cm_row_think">التفكير</string>
+    <string name="cm_preparing">يُحضَّر الشرح…</string>
+    <string name="cm_checked">كل جملة هنا محسوبة من المحرّك ومن الرقعة</string>
+    <string name="cm_term">ما معنى «%1$s»؟</string>
+    <string name="cm_quiz_me">اختبرني في هذه النقلة</string>
+    <string name="cm_mode_dialog">وضع المدرّب</string>
+    <string name="cm_tap_board">أو اضغط المربع على الرقعة</string>
+    <string name="cm_hint">تلميح</string>
+    <string name="cm_hint_level">تلميح %1$d من 4</string>
+    <string name="cm_reveal">اكشف الجواب</string>
+    <string name="cm_just_explain">اشرح لي مباشرة</string>
+    <string name="cm_try_again">حاول مرة أخرى</string>
+    <string name="cm_checking">تُفحص نقلتك…</string>
+    <string name="cm_next">التالي</string>
+    <string name="cm_watch_line">شاهد الخط</string>
+    <string name="cm_line_step">النقلة %1$d من %2$d</string>
+    <string name="cm_line_start">بداية الخط</string>
+    <string name="cm_line_title_board">الخط على الرقعة</string>
+    <string name="cm_no_engine_try">المحرّك غير متاح الآن، فلا يمكن فحص المحاولات.</string>
+    <string name="cm_square_a11y">المربع %1$s</string>
+</resources>

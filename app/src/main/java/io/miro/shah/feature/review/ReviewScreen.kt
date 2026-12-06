@@ -58,6 +58,7 @@ import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.board.BoardArrow
 import io.miro.shah.core.designsystem.board.BoardBadge
+import io.miro.shah.core.designsystem.board.BoardCircle
 import io.miro.shah.core.designsystem.board.BoardDecorations
 import io.miro.shah.core.designsystem.board.BoardInteraction
 import io.miro.shah.core.designsystem.board.BoardPosition
@@ -116,9 +117,14 @@ fun ReviewScreen(
     showEvalNumber: Boolean = false,
     /** v0.2 D1 "Did it repeat?" card under the coach summary; null = not shown (tests, previews). */
     repeatCard: RepeatCardViewModel? = null,
+    /** Coach mode TRANSFER: open puzzles with this theme ("same idea, new position"); null = not offered. */
+    onOpenPuzzles: ((theme: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val arabic = LocalConfiguration.current.locales[0]?.language == "ar"
+    LaunchedEffect(state.transferTheme) {
+        state.transferTheme?.let { theme -> onOpenPuzzles?.invoke(theme); viewModel.transferHandled() }
+    }
     Column(modifier.fillMaxSize().background(ShahTheme.colors.bg)) {
         ReviewTopBar(state, viewModel, onBack)
         when (val load = state.load) {
@@ -451,6 +457,8 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
     val evalIndex = when (val m = state.mode) {
         is ReviewMode.BestLine -> m.forPly - 1
         is ReviewMode.Retry -> m.forPly - 1
+        is ReviewMode.Line -> m.play.forPly
+        is ReviewMode.Dialog -> m.forPly
         ReviewMode.Browse -> state.index
     }
     // The explanation sits right under the board (design principle 1), so the board gives way to it: the board
@@ -469,7 +477,10 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         val decorations = BoardDecorations(
             arrows = view.arrows.map { BoardArrow(it.from, it.to, it.role.kind) },
             badge = view.badge?.let { (sq, l) -> BoardBadge(sq, GameLabels.quality(l)) },
+            circles = view.circles.mapNotNull { io.miro.shah.core.chess.Squares.parse(it) }.map { BoardCircle(it, ArrowKind.Threat) },
+            hint = view.hint?.let { io.miro.shah.core.chess.Squares.parse(it) },
         )
+        val selecting = state.mode is ReviewMode.Dialog && state.dialog?.expect == io.miro.shah.core.coach.coachmode.Expect.SELECT
         // The design system draws the arrow legend under the board (and leaves out the played move's arrow).
         BoardWithEvalBar(
             evaluation = game.evals.getOrNull(evalIndex),
@@ -479,13 +490,16 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             decorations = decorations,
             lastMove = view.lastMove,
         ) { m ->
-            ChessBoard(
-                state = boardState, modifier = m, legalMoves = legal,
-                onMove = { vm.onBoardMove(it.uci) },
-                interaction = view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
-                    ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = true),
-                decorations = decorations,
-            )
+            Box(m) {
+                ChessBoard(
+                    state = boardState, modifier = Modifier.fillMaxWidth(), legalMoves = legal,
+                    onMove = { vm.onBoardMove(it.uci) },
+                    interaction = view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
+                        ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
+                    decorations = decorations,
+                )
+                if (selecting) SquareTapLayer(state.flipped, vm::onSquareTap, Modifier.matchParentSize())
+            }
         }
         StripFor(game, bottomSide, me, captured)
       }
@@ -496,12 +510,16 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             )
             is ReviewMode.BestLine -> ModeBar(stringResource(R.string.review_mode_best_line), vm::backToGame)
             is ReviewMode.Retry -> ModeBar(stringResource(R.string.review_mode_retry), vm::backToGame)
+            is ReviewMode.Line -> ModeBar(stringResource(R.string.cm_line_title_board), vm::backToGame)
+            is ReviewMode.Dialog -> ModeBar(stringResource(R.string.cm_mode_dialog), vm::backToGame)
         }
         Box(Modifier.fillMaxWidth().padding(start = ShahLayout.screenPadding, end = ShahLayout.screenPadding, top = ShahLayout.screenPadding, bottom = ShahLayout.screenPadding + ShahSpace.md)) {
             when (val m = state.mode) {
-                ReviewMode.Browse -> CoachLine(state, vm, ask)
+                ReviewMode.Browse -> CoachModeCard(state, vm, ask) { CoachLine(state, vm, ask) }
                 is ReviewMode.BestLine -> BestLineCard(game, m, vm, ask)
                 is ReviewMode.Retry -> RetryCard(game, m, vm, ask)
+                is ReviewMode.Line -> LineCard(m)
+                is ReviewMode.Dialog -> DialogCard(state, vm)
             }
         }
     }
@@ -718,18 +736,19 @@ private fun RetryFeedbackText(fb: RetryFeedback) {
 private fun TransportBar(state: ReviewUiState, vm: ReviewViewModel) {
     val n = state.game?.plyCount ?: 0
     val inLine = state.mode as? ReviewMode.BestLine
+    val play = (state.mode as? ReviewMode.Line)?.play
     val retry = state.mode is ReviewMode.Retry
     Row(
         Modifier.fillMaxWidth().height(ShahLayout.transportBar).background(ShahTheme.colors.surface).padding(horizontal = ShahSpace.sm),
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
     ) {
-        val canPrev = if (inLine != null) inLine.index > 0 else state.index > 0
-        val canNext = if (inLine != null) inLine.index < inLine.line.size else state.index < n
-        ShahIconButton(FeatureIcons.SkipStart, stringResource(R.string.review_nav_start), vm::first, enabled = !retry && inLine == null && state.index > 0)
+        val canPrev = when { inLine != null -> inLine.index > 0; play != null -> play.index > 0; else -> state.index > 0 }
+        val canNext = when { inLine != null -> inLine.index < inLine.line.size; play != null -> !play.atEnd; else -> state.index < n }
+        ShahIconButton(FeatureIcons.SkipStart, stringResource(R.string.review_nav_start), vm::first, enabled = !retry && inLine == null && play == null && state.index > 0)
         ShahIconButton(ShahIcons.ChevronStart, stringResource(R.string.review_nav_prev), vm::prev, enabled = !retry && canPrev)
-        ShahIconButton(ShahIcons.KeyMoment, stringResource(R.string.review_nav_key_moment), vm::nextKeyMoment, enabled = !retry && inLine == null)
+        ShahIconButton(ShahIcons.KeyMoment, stringResource(R.string.review_nav_key_moment), vm::nextKeyMoment, enabled = !retry && inLine == null && play == null)
         ShahIconButton(ShahIcons.ChevronEnd, stringResource(R.string.review_nav_next), vm::next, enabled = !retry && canNext)
-        ShahIconButton(FeatureIcons.SkipEnd, stringResource(R.string.review_nav_end), vm::last, enabled = !retry && inLine == null && state.index < n)
+        ShahIconButton(FeatureIcons.SkipEnd, stringResource(R.string.review_nav_end), vm::last, enabled = !retry && inLine == null && play == null && state.index < n)
     }
 }
 
