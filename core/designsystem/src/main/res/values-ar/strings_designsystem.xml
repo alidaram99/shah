@@ -37,11 +37,6 @@
     <string name="a11y_square_piece">%1$s، %3$s %2$s</string>
     <string name="a11y_square_empty">%1$s، فارغ</string>
     <string name="a11y_legal_move">نقلة ممكنة</string>
-    <string name="a11y_king_in_check">ملكك سيكون في كش</string>
-
-    <string name="result_win_short">ف</string>
-    <string name="result_loss_short">خ</string>
-    <string name="result_draw_short">ت</string>
 
     <string name="action_try_again">حاول مرة أخرى</string>
     <string name="action_cancel">إلغاء</string>
@@ -51,11 +46,9 @@
     <string name="action_paste">لصق</string>
     <string name="state_loading_long">ما زلنا نعمل…</string>
     <string name="state_offline">أنت غير متصل. مبارياتك والمحرّك يعملون.</string>
-    <string name="state_generic_error">حدث خطأ غير متوقع.</string>
     <string name="coach_checked_by_engine">تم التحقّق بالمحرّك</string>
     <string name="coach_open_on_board">افتحها على الرقعة</string>
     <!-- Board: accessibility, controls, move input -->
-    <string name="a11y_board">رقعة الشطرنج</string>
     <string name="a11y_selected">محدّدة</string>
     <string name="a11y_last_move">آخر نقلة</string>
     <string name="a11y_in_check">في كش</string>
@@ -73,7 +66,6 @@
     <string name="side_white">الأبيض</string>
     <string name="side_black">الأسود</string>
     <string name="board_flip">اقلب الرقعة</string>
-    <string name="board_enter_move">أدخل نقلة</string>
     <string name="board_copy_fen">انسخ الموقف (FEN)</string>
     <string name="promote_to">ترقية إلى %1$s</string>
     <string name="move_input_title">أدخل نقلة</string>
@@ -83,7 +75,6 @@
     <string name="move_input_text_hint">Nf3 أو g1f3</string>
     <string name="move_input_play">العب النقلة</string>
     <string name="move_input_invalid">هذه النقلة غير ممكنة هنا.</string>
-    <string name="move_input_choose">اختر</string>
 
     <!-- Eval -->
     <string name="eval_a11y_white_better">التقييم: الأبيض أفضل، حوالي %1$s</string>
@@ -135,15 +126,11 @@
     <string name="nadeem_name">نديم</string>
     <string name="nadeem_state_talking">يتكلّم</string>
     <string name="nadeem_state_thinking">يفكّر</string>
-    <string name="coach_try_position">جرّب هذا الموقف</string>
 
     <!-- Common -->
     <string name="state_loading">جارٍ التحميل</string>
-    <string name="action_see_all">عرض الكل</string>
     <string name="action_more">خيارات أخرى</string>
     <string name="progress_a11y">أنجزت %1$d من %2$d</string>
-    <string name="a11y_disabled">معطّل</string>
-    <string name="a11y_selected_tab">محدّد</string>
     <string name="a11y_new_items">جديد</string>
 
     <!-- v0.2 session & memory plurals (00-OVERVIEW.md §5.1, §5.2 — all 6 CLDR Arabic forms) -->
@@ -237,22 +224,7 @@
     </plurals>
 
     <!-- v0.2 SessionStepper & StepHeader (08-COMPONENTS-AND-TOKENS.md §1, §2) -->
-    <string name="session_step_of">الخطوة %1$d من %2$d</string>
-    <string name="session_step_state_upcoming">لم تبدأ</string>
-    <string name="session_step_state_in_progress">جارية</string>
-    <string name="session_step_state_done">تمّت</string>
-    <string name="session_step_state_skipped">تخطّيتها</string>
-    <string name="session_step_state_rest">لا شيء اليوم</string>
-    <string name="session_step_state_preparing">نجهّزها</string>
     <string name="session_step_info">معلومات الخطوة</string>
-    <string name="session_step_fix">صحّح</string>
-    <string name="session_step_learn">تعلّم</string>
-    <string name="session_step_review">راجع</string>
-    <string name="session_step_play">العب</string>
-
-    <!-- v0.2 StreakChip (08-COMPONENTS-AND-TOKENS.md §3) -->
-    <string name="streak_a11y">السلسلة: %1$s</string>
-    <string name="streak_a11y_not_counted_today">السلسلة: %1$s، لم يُحتسب اليوم بعد</string>
 
     <!-- v0.2 RecallRatingBar (08-COMPONENTS-AND-TOKENS.md §4, 02-SESSION-STEPS.md §S3b) -->
     <string name="recall_grade_again">خمّنتها</string>
