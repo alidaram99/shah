@@ -274,57 +274,61 @@ fun EvalGraph(
                 }
             },
     ) {
-        drawRect(c.evalBlack)
-        if (n == 0) return@Canvas
+        // Neutral empty-state fill when there is no data yet or before the first measured position.
+        drawRect(c.surfaceSunken)
         val padX = 8.dp.toPx() // keeps the first/last diamond inside the graph
         val first = series.firstMeasured
+        val span = EvalGraphGeometry.measuredSpan(first, n, size.width, padX, rtl)
+        if (span == null) {
+            drawLine(c.outlineStrong, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())
+            drawRect(c.outlineStrong, style = Stroke(1.dp.toPx()))
+            return@Canvas
+        }
         fun x(i: Int): Float = EvalGraphGeometry.x(i, n, size.width, padX, rtl)
         fun y(i: Int): Float = size.height * (1f - (series.shares[i] ?: 0.5f))
-        if (first >= 0) {
-            val startEdge = if (first == 0) (if (rtl) size.width else 0f) else x(first)
-            val endEdge = if (rtl) 0f else size.width
-            path.rewind()
-            path.moveTo(startEdge, size.height)
-            path.lineTo(startEdge, y(first))
-            for (i in first until n) path.lineTo(x(i), y(i))
-            path.lineTo(endEdge, y(n - 1))
-            path.lineTo(endEdge, size.height)
-            path.close()
-            drawPath(path, c.evalWhite)
+        val (blackLeft, blackRight) = span
+        if (blackRight > blackLeft) {
+            drawRect(c.evalBlack, topLeft = Offset(blackLeft, 0f), size = Size(blackRight - blackLeft, size.height))
         }
+        val startEdge = if (first == 0) (if (rtl) size.width else 0f) else x(first)
+        val endEdge = if (rtl) 0f else size.width
+        path.rewind()
+        path.moveTo(startEdge, size.height)
+        path.lineTo(startEdge, y(first))
+        for (i in first until n) path.lineTo(x(i), y(i))
+        path.lineTo(endEdge, y(n - 1))
+        path.lineTo(endEdge, size.height)
+        path.close()
+        drawPath(path, c.evalWhite)
         drawLine(c.outlineStrong, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())
-        if (first >= 0) {
-            // The curve itself, so the graph keeps a visible outline where White's share is ~100% and the fill
-            // is the same colour as the page (light theme): without it the graph seems to stop early.
-            val contour = Path().apply {
-                moveTo(x(first), y(first))
-                for (i in first + 1 until n) lineTo(x(i), y(i))
-            }
-            drawPath(contour, c.outlineStrong, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
+        // The curve itself, so the graph keeps a visible outline where White's share is ~100% and the fill
+        // is the same colour as the page (light theme): without it the graph seems to stop early.
+        val contour = Path().apply {
+            moveTo(x(first), y(first))
+            for (i in first + 1 until n) lineTo(x(i), y(i))
         }
+        drawPath(contour, c.outlineStrong, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
         drawRect(c.outlineStrong, style = Stroke(1.dp.toPx())) // frame: the graph's extent is always visible
         // Unmeasured stretches (after the engine stopped): dashed, with a surface halo so they read on both fills.
-        if (first >= 0) {
-            val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
-            var i = first + 1
-            while (i < n) {
-                if (series.isDashedAt(i)) {
-                    var e = i
-                    while (e + 1 < n && series.isDashedAt(e + 1)) e++
-                    val from = i - 1
-                    val to = if (e == n - 1) n - 1 else e + 1 // up to the next measured position, or the end
-                    val last = to == n - 1 && !series.measured[n - 1]
-                    val dashed = Path().apply {
-                        moveTo(x(from), y(from))
-                        for (k in i..to) lineTo(x(k), y(k))
-                        if (last) lineTo(if (rtl) 0f else size.width, y(n - 1))
-                    }
-                    drawPath(dashed, c.surface, style = Stroke(4.dp.toPx(), pathEffect = dash))
-                    drawPath(dashed, c.textPrimary, style = Stroke(2.dp.toPx(), pathEffect = dash))
-                    i = e + 1
-                } else {
-                    i++
+        val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+        var i = first + 1
+        while (i < n) {
+            if (series.isDashedAt(i)) {
+                var e = i
+                while (e + 1 < n && series.isDashedAt(e + 1)) e++
+                val from = i - 1
+                val to = if (e == n - 1) n - 1 else e + 1 // up to the next measured position, or the end
+                val last = to == n - 1 && !series.measured[n - 1]
+                val dashed = Path().apply {
+                    moveTo(x(from), y(from))
+                    for (k in i..to) lineTo(x(k), y(k))
+                    if (last) lineTo(if (rtl) 0f else size.width, y(n - 1))
                 }
+                drawPath(dashed, c.surface, style = Stroke(4.dp.toPx(), pathEffect = dash))
+                drawPath(dashed, c.textPrimary, style = Stroke(2.dp.toPx(), pathEffect = dash))
+                i = e + 1
+            } else {
+                i++
             }
         }
         currentPly?.takeIf { it in 1..n }?.let { p ->
