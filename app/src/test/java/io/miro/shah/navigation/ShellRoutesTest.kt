@@ -27,6 +27,16 @@ class ShellRoutesTest {
         assertEquals("moment/$gameId/18", moment.path)
     }
 
+    @Test fun sessionDeepLinksOpenTheNextStepOrTheNamedStep() {
+        assertEquals("session/next", ShellRoutes.externalRoute("shah://session"))
+        assertEquals("session/next", ShellRoutes.externalRoute("shah://session/"))
+        assertEquals("session/fix", ShellRoutes.externalRoute("shah://session/step/fix"))
+        assertEquals("session/review", ShellRoutes.externalRoute("shah://session/step/review"))
+        assertEquals("session/play", ShellRoutes.externalRoute("shah://session/step/play"))
+        // Unknown step names fall back to "the next undone step".
+        assertEquals("session/next", ShellRoutes.externalRoute("shah://session/step/../../settings"))
+    }
+
     @Test fun coachRoundTripsPositionAndContextOrPromptAlone() {
         val attachment = CoachAttachment(fen, gameId, 7, "move + idea? & 50%")
         val prompt = "What now? #1 + #2"

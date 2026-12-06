@@ -35,6 +35,7 @@
                 <data android:scheme="shah" android:host="game" />
                 <data android:scheme="shah" android:host="position" />
                 <data android:scheme="shah" android:host="coach" />
+                <data android:scheme="shah" android:host="session" />
             </intent-filter>
             <!-- A5: "Open with Shah" for PGN files (by type, and by the .pgn name where the type is generic). -->
             <intent-filter>

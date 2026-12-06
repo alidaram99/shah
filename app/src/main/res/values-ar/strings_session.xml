@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- جلسة اليوم v0.2 (H1، S1–S4، R). النصوص من docs/design/v0.2/01–03. المفاتيح مطابقة لـ values/strings_session.xml. -->
+<resources>
+    <!-- H1 -->
+    <plurals name="session_minutes">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
+    <string name="session_hero_heading">جلسة اليوم</string>
+    <string name="session_eyebrow">جلسة اليوم · حوالي %1$s</string>
+    <string name="session_eyebrow_left">جلسة اليوم · بقي حوالي %1$s</string>
+    <string name="session_reason_games">ظهر هذا في %1$s من مبارياتك.</string>
+    <string name="session_reason_default">عادة تنقذ المباريات في كل مستوى.</string>
+    <string name="session_reason_no_games">الجلسة تصبح أذكى عندما نرى مبارياتك.</string>
+    <string name="session_first_day_line">اليوم نبدأ ذاكرتك. ما تصحّحه اليوم يعود إليك غداً.</string>
+    <string name="session_cap_fix_one">نقلة واحدة</string>
+    <string name="session_cap_fix_earlier">من مباراة سابقة</string>
+    <string name="session_cap_needs_games">يحتاج مبارياتك</string>
+    <string name="session_cap_no_mistakes">لا أخطاء جديدة</string>
+    <string name="session_cap_preparing">نجهّزها</string>
+    <string name="session_cap_review_due">%1$s حان وقتها</string>
+    <string name="session_cap_starts_tomorrow">تبدأ غداً</string>
+    <string name="session_cap_nothing_today">لا شيء اليوم</string>
+    <string name="session_cap_rapid">سريع</string>
+    <string name="session_cap_needs_internet">يحتاج إنترنت</string>
+    <string name="session_cap_done">تمّت</string>
+    <string name="session_cap_skipped">تخطّيتها</string>
+    <string name="session_start">ابدأ</string>
+    <string name="session_start_learn">ابدأ بالتعلّم</string>
+    <string name="session_continue">تابع: %1$s</string>
+    <string name="session_continue_count">تابع: %1$s (%2$s من %3$s)</string>
+    <string name="session_play_rapid">العب مباراة سريعة</string>
+    <string name="session_one_more_puzzle">لغز إضافي</string>
+    <string name="session_add_games">أضف مبارياتي</string>
+    <string name="session_preparing_title">نجهّز جلستك…</string>
+    <string name="session_preparing_body">نحلّل آخر مبارياتك (%1$s من %2$s).</string>
+    <string name="session_error_title">تعذّر تجهيز جلسة اليوم</string>
+    <string name="session_error_body">مبارياتك وتقدّمك محفوظة.</string>
+    <string name="session_training_done">انتهى تدريب اليوم</string>
+    <string name="session_done_fixed">صحّحت %1$s</string>
+    <string name="session_done_puzzles">%1$s من %2$s ألغاز</string>
+    <string name="session_done_reviewed">راجعت %1$s</string>
+    <string name="session_done_play_line">الخطوة الأخيرة: مباراة سريعة واحدة. مراجعتها تبدأ جلسة الغد.</string>
+    <string name="session_all_done">انتهت جلسة اليوم. أراك غداً.</string>
+    <string name="session_all_done_game">مباراتك %1$s ستُراجَع وتظهر هنا.</string>
+    <string name="session_see_recap">شاهد ملخّص اليوم</string>
+    <string name="session_then_puzzles">ألغاز</string>
+    <string name="session_then_moments">مواقف أخرى من مبارياتك</string>
+
+    <!-- H1 §1.5 -->
+    <string name="session_sheet_title">الخطوة %1$s · %2$s · %3$s</string>
+    <string name="session_sheet_title_short">الخطوة %1$s · %2$s</string>
+    <string name="session_why_prefix">لماذا هذه: %1$s</string>
+    <string name="session_why_fix">موقف من مبارياتك قبل خطأ مباشرة. جرّب أولاً، ثم نشرح.</string>
+    <string name="session_why_review">حان وقت هذه المواقف. مراجعتها الآن تثبّتها في ذاكرتك.</string>
+    <string name="session_why_play">مباراة واحدة تُغلق الحلقة. يراجعها شاه، وتأتي خطوة «صحّح» في الغد منها.</string>
+    <string name="session_meta_fix">نقلة واحدة · حوالي دقيقتين</string>
+    <string name="session_meta_learn">فكرة واحدة · 3 ألغاز · حوالي 3 دقائق</string>
+    <string name="session_meta_review">%1$s · حوالي %2$s</string>
+    <string name="session_meta_play">مباراة واحدة بنظام ⁦10+5⁩، على Chess.com أو هنا</string>
+    <string name="session_start_step">ابدأ هذه الخطوة</string>
+    <string name="session_do_again">أعدها</string>
+    <string name="session_not_now">ليس الآن</string>
+    <string name="session_rest_needs_games">نحتاج مبارياتك لنجد أخطاءك. أضفها من «أضف مبارياتي».</string>
+    <string name="session_rest_preparing">نحلّل مبارياتك الآن. سيظهر موقف هنا عندما ننتهي.</string>
+    <string name="session_rest_no_mistakes">لا أخطاء جديدة في مبارياتك الأخيرة.</string>
+    <string name="session_rest_nothing_due">ذاكرتك بخير. أقرب موعد: %1$s.</string>
+    <string name="session_rest_nothing_due_plain">ذاكرتك بخير. لا شيء للمراجعة اليوم.</string>
+
+    <!-- H1 §1.6 -->
+    <string name="session_streak_longest">أطول سلسلة: %1$s</string>
+    <string name="session_legend_full">جلسة كاملة</string>
+    <string name="session_legend_partial">بعض التدريب</string>
+    <string name="session_legend_rest">يوم راحة (يُحتسب تلقائياً)</string>
+    <string name="session_legend_none">بلا تدريب</string>
+    <string name="session_streak_rule">يُحتسب اليوم عندما تُنهي خطوة واحدة على الأقل. ويُحتسب لك يوم راحة واحد في الأسبوع.</string>
+    <string name="session_day_mark_a11y">%1$s: %2$s</string>
+    <string name="session_close">إغلاق</string>
+
+    <!-- إطار الخطوة -->
+    <string name="session_step_title">%1$s · الخطوة %2$s من %3$s</string>
+    <string name="session_step_title_a11y">%1$s، الخطوة %2$s من %3$s</string>
+    <string name="session_menu_flip">اقلب الرقعة</string>
+    <string name="session_menu_enter">أدخل نقلة</string>
+    <string name="session_menu_skip">تخطَّ هذه الخطوة</string>
+    <string name="session_more_options">خيارات أخرى</string>
+    <string name="session_next_step">التالي: %1$s</string>
+    <string name="session_finish">أنهِ الجلسة</string>
+    <string name="session_take_break">استراحة</string>
+    <string name="session_skip_to_next">تخطَّ إلى الخطوة التالية</string>
+
+    <!-- S1 -->
+    <string name="session_ctx_game">%1$s · %2$s · %3$s · النقلة %4$s</string>
+    <string name="session_fix_prompt_hanging">في هذه المباراة خسرت قطعة بعد نقلات قليلة. ماذا تلعب هنا؟</string>
+    <string name="session_fix_prompt_threat">خصمك هدّد شيئاً هنا. ماذا تلعب؟</string>
+    <string name="session_fix_prompt_chance">كانت لديك فرصة هنا. ماذا تلعب؟</string>
+    <string name="session_fix_prompt_generic">هذه النقلة كلّفتك في المباراة. ماذا تلعب هنا؟</string>
+    <string name="session_hint">تلميح</string>
+    <string name="session_hint_more">تلميح آخر</string>
+    <string name="session_show_answer">أرني الحل</string>
+    <string name="session_show_why">أرني لماذا</string>
+    <string name="session_why_better">لماذا هذه أفضل؟</string>
+    <string name="session_memory_sheet_title">ما يتذكّره المدرّب</string>
+    <string name="session_memory_sheet_body">سيعود هذا الموقف إليك غداً، ثم على فترات أطول كلما عرفته. يمكنك رؤيته في «ما يتذكّره المدرّب».</string>
+    <string name="session_memory_sheet_body_later">سيعود هذا الموقف إليك %1$s، ثم على فترات أطول كلما عرفته.</string>
+    <string name="session_open_memory">افتح ذاكرة المدرّب</string>
+    <string name="session_fix_empty_title">لا أخطاء جديدة الآن</string>
+    <string name="session_fix_empty_body">عندما يجد شاه خطأً جديداً في مبارياتك، يأتي إلى هنا.</string>
+    <string name="session_fix_error">تعذّر فتح هذا الموقف</string>
+    <string name="session_fix_error_body">ربما حُذفت المباراة. بقية جلسة اليوم تعمل.</string>
+
+    <!-- S2 -->
+    <string name="session_idea_eyebrow">فكرة</string>
+    <string name="session_show_puzzles">أرني الألغاز</string>
+    <string name="session_idea_tap">اضغط على الرقعة لترى المثال خطوة خطوة.</string>
+    <string name="session_idea_example_a11y">مثال: %1$s</string>
+    <string name="session_puzzle_ctx">لغز %1$s من %2$s · %3$s</string>
+    <string name="session_keep_going">أكمل!</string>
+    <string name="session_puzzle_solved">حللته!</string>
+    <string name="session_puzzle_solved_hint">حللته بتلميح.</string>
+    <string name="session_puzzle_missed">هذا هو الحل. سنعيده إليك لاحقاً.</string>
+    <string name="session_puzzle_wrong">ليست هذه. حاول مرة أخرى.</string>
+    <string name="session_next_puzzle">اللغز التالي</string>
+    <string name="session_learn_done_all">%1$s من %2$s. فكرة «%3$s» الآن في ذاكرتك.</string>
+    <string name="session_learn_done_missed">%1$s من %2$s. اللغز الذي فاتك سيعود غداً.</string>
+    <string name="session_learn_done_missed_many">%1$s من %2$s. الألغاز التي فاتتك ستعود غداً.</string>
+    <string name="session_puzzles_offline">الألغاز تحتاج إنترنت الآن.</string>
+    <string name="session_puzzles_loading">نجهّز لغزاً…</string>
+
+    <!-- S3 -->
+    <string name="session_review_ctx_game">%1$s من %2$s · من مباراتك %3$s · %4$s</string>
+    <string name="session_review_ctx_games">%1$s من %2$s · من مبارياتك · %3$s</string>
+    <string name="session_review_ctx_puzzle">%1$s من %2$s · لغز: %3$s · %4$s</string>
+    <string name="session_ago_today">اليوم</string>
+    <string name="session_ago">قبل %1$s</string>
+    <string name="session_review_prompt">رأيت هذا الموقف من قبل. ماذا تلعب؟</string>
+    <string name="session_last_found">آخر مرة: وجدتها.</string>
+    <string name="session_last_hint">آخر مرة: وجدتها بتلميح.</string>
+    <string name="session_last_missed">آخر مرة: لم تجدها.</string>
+    <string name="session_review_correct">صحيح! %1$s.</string>
+    <string name="session_rating_title">كم كنت تعرفها؟</string>
+    <string name="session_review_missed">ليست هذه. الحل: %1$s.</string>
+    <string name="session_review_revealed">الحل: %1$s.</string>
+    <string name="session_back_tomorrow">سنعيدها إليك غداً.</string>
+    <string name="session_next_position">الموقف التالي</string>
+    <string name="session_mistap">كانت ضغطة خاطئة</string>
+    <string name="session_saved">سُجّلت: %1$s · %2$s</string>
+    <string name="session_undo">تراجع</string>
+    <string name="session_undo_a11y">تراجع عن التقييم السابق</string>
+    <string name="session_checking">أتحقّق…</string>
+    <string name="session_check_error">تعذّر التحقق من نقلتك.</string>
+    <string name="session_nothing_review_title">لا شيء للمراجعة اليوم</string>
+    <string name="session_reviews_start_title">المراجعة تبدأ غداً</string>
+    <string name="session_reviews_start_body">ما صحّحته اليوم يعود إليك غداً.</string>
+    <string name="session_more_due">بقي %1$s حان وقتها.</string>
+    <string name="session_review_more">راجع المزيد</string>
+    <string name="session_save_error">تعذّر حفظ تقدّمك</string>
+    <string name="session_save_error_body">إجابتك محفوظة عندنا. حاول مرة أخرى.</string>
+    <string name="session_review_complete">راجعت %1$s. أقرب موعد: %2$s (%3$s).</string>
+    <string name="session_review_complete_plain">راجعت %1$s.</string>
+
+    <!-- S4 -->
+    <string name="session_play_title">مباراة سريعة واحدة</string>
+    <string name="session_play_body">العب مباراة واحدة بنظام ⁦10+5⁩. خذ وقتك.</string>
+    <string name="session_plan_eyebrow">خطتك لهذه المباراة</string>
+    <string name="session_plan_line1">قبل كل نقلة: الكش، الأكل، التهديد.</string>
+    <string name="session_play_banner">عندما تنتهي، يراجعها شاه، وتأتي خطوة «صحّح» في الغد منها.</string>
+    <string name="session_fair_play">شاه لا يساعد أثناء المباراة.</string>
+    <string name="session_play_chesscom">العب على Chess.com</string>
+    <string name="session_play_engine">العب ضد المحرّك هنا</string>
+    <string name="session_not_today">ليس اليوم</string>
+    <string name="session_play_pick_time">يفتح Chess.com صفحة اللعب؛ اختر ⁦10+5⁩ هناك.</string>
+    <string name="session_looking">نبحث عن مباراتك الجديدة…</string>
+    <string name="session_found_analysing">وجدناها: %1$s · %2$s. نحلّلها الآن (%3$s).</string>
+    <string name="session_found">وجدناها: %1$s · %2$s.</string>
+    <string name="session_found_ready">مراجعتها جاهزة. هل تكرّر خطأ اليوم؟</string>
+    <string name="session_open">افتح</string>
+    <string name="session_not_found">لم تنتهِ بعد، أو لم تصل بعد. سنلتقطها عند انتهائها.</string>
+    <string name="session_check_now">حاول الآن</string>
+    <string name="session_other_class">وجدنا مباراة %1$s. تُحتسب أيضاً.</string>
+    <string name="session_play_offline">أنت غير متصل. لن نجد مباراتك حتى يعود الاتصال.</string>
+    <string name="session_link_first">اربط Chess.com أولاً</string>
+    <string name="session_sync_paused">المزامنة متوقفة في الإعدادات.</string>
+    <string name="session_open_settings">افتح الإعدادات</string>
+    <string name="session_outcome_win">فوز</string>
+    <string name="session_outcome_loss">خسارة</string>
+    <string name="session_outcome_draw">تعادل</string>
+    <string name="session_play_done">تمّت هذه الخطوة. ستُراجَع مباراتك.</string>
+
+    <!-- R -->
+    <string name="session_recap_done">انتهت الجلسة!</string>
+    <string name="session_recap_partial">أحسنت اليوم</string>
+    <string name="session_streak_started">بدأت سلسلة جديدة: %1$s</string>
+    <string name="session_streak_kept">حافظت على سلسلتك: %1$s</string>
+    <string name="session_streak_record">أطول سلسلة لك: %1$s!</string>
+    <string name="session_streak_milestone">%1$s متتالية!</string>
+    <string name="session_row_fixed">صحّحت</string>
+    <string name="session_row_fixed_detail">%1$s في مباراتك %2$s</string>
+    <string name="session_row_fixed_revealed">رأيت الحل · يعود غداً</string>
+    <string name="session_row_learned">تعلّمت</string>
+    <string name="session_row_learned_detail">%1$s · %2$s من %3$s</string>
+    <string name="session_row_reviewed">راجعت</string>
+    <string name="session_row_reviewed_detail">%1$s · الموعد التالي: %2$s (%3$s)</string>
+    <string name="session_row_nothing_due">لم يكن هناك ما يُراجَع اليوم</string>
+    <string name="session_row_reviews_tomorrow">المراجعة تبدأ غداً</string>
+    <string name="session_row_no_fix">لم يكن هناك خطأ جديد اليوم</string>
+    <string name="session_row_skipped">تخطّيتها اليوم</string>
+    <string name="session_memory_title">حدّث المدرّب ذاكرتك</string>
+    <string name="session_memory_improving">%1$s: تتحسّن.</string>
+    <string name="session_memory_attention">%1$s: يحتاج انتباهاً.</string>
+    <string name="session_memory_steady">%1$s: ثابت.</string>
+    <string name="session_memory_added">أُضيف %1$s.</string>
+    <string name="session_memory_mastered">أتقنت: %1$s!</string>
+    <string name="session_memory_none">المدرّب يتذكّر ما تدرّبت عليه اليوم.</string>
+    <string name="session_memory_failed">لم نتمكن من تحديث الذاكرة الآن. سنحاول لاحقاً.</string>
+    <string name="session_back_today">رجوع إلى اليوم</string>
+    <string name="session_recap_a11y">%1$s %2$s</string>
+</resources>
