@@ -210,6 +210,13 @@ class AccountRepository internal constructor(private val db: ShahDatabase, priva
     suspend fun autoSync(): Boolean = db.sync().get(Keys.KV_AUTO_SYNC)?.toBooleanStrictOrNull() ?: true
     suspend fun setAutoSync(enabled: Boolean) = db.sync().put(KvEntity(Keys.KV_AUTO_SYNC, enabled.toString()))
 
+    /**
+     * S1 "pause Chess.com": the app mirrors its setting here so that the worker and every other entry point see it.
+     * [ChessComSync] checks it before anything else, so no sync path can bypass the pause.
+     */
+    suspend fun setSyncPaused(paused: Boolean) = db.sync().put(KvEntity(Keys.KV_SYNC_PAUSED, paused.toString()))
+    suspend fun syncPaused(): Boolean = db.sync().get(Keys.KV_SYNC_PAUSED)?.toBooleanStrictOrNull() ?: false
+
     /** D4: the Chess.com time classes that feed the profile and the background analysis queue. */
     fun observeTimeClasses(): Flow<Set<String>> = db.sync().observe(Keys.KV_TIME_CLASSES).map(TimeClasses::parse)
     suspend fun timeClasses(): Set<String> = TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES))

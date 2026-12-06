@@ -10,6 +10,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,6 +20,7 @@ import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.JobStatus
 import io.miro.shah.core.data.sync.SyncReport
 import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.designsystem.components.ShahTextField
 import io.miro.shah.core.designsystem.components.SkeletonBlock
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.review.GameOutcome
@@ -52,7 +54,8 @@ fun GamesScreen(
         },
     ) { inset ->
         Column(Modifier.fillMaxSize().padding(inset)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.games_title), style = ShahTheme.type.title)
                 TextButton(onClick = {
                     search = !search
@@ -61,11 +64,10 @@ fun GamesScreen(
                 TextButton(onClick = viewModel::refresh, enabled = !state.refreshing) { Text(stringResource(R.string.games_sync)) }
             }
             if (search) {
-                OutlinedTextField(
+                ShahTextField(
                     value = filters.query,
                     onValueChange = { viewModel.filter(filters.copy(query = it)) },
-                    label = { Text(stringResource(R.string.games_search_hint)) },
-                    singleLine = true,
+                    label = stringResource(R.string.games_search_hint),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 )
             }
@@ -114,14 +116,15 @@ fun GamesScreen(
                     SyncReport.Status.OK -> when {
                         report.failedMonths.isNotEmpty() -> stringResource(R.string.games_sync_error)
                         report.newGames == 0 -> stringResource(R.string.games_sync_none)
-                        else -> stringResource(R.string.games_sync_count, report.newGames)
+                        else -> pluralStringResource(R.plurals.games_sync_count, report.newGames, report.newGames)
                     }
                     SyncReport.Status.NO_USERNAME -> stringResource(R.string.games_link_first)
+                    SyncReport.Status.PAUSED -> stringResource(R.string.hold_chesscom_paused)
                     else -> stringResource(R.string.games_sync_error)
                 }
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(message, Modifier.weight(1f).padding(vertical = 12.dp))
-                    if (report.status != SyncReport.Status.OK && report.status != SyncReport.Status.NO_USERNAME || report.failedMonths.isNotEmpty()) {
+                    if (report.status != SyncReport.Status.OK && report.status != SyncReport.Status.NO_USERNAME && report.status != SyncReport.Status.PAUSED || report.failedMonths.isNotEmpty()) {
                         TextButton(onClick = viewModel::refresh) { Text(stringResource(R.string.games_retry)) }
                     }
                     if (report.status == SyncReport.Status.NO_USERNAME && onAddGames != null) {
@@ -207,7 +210,7 @@ private fun GameCard(row: GamesRow, onClick: () -> Unit) {
                     dayLabel(h.endTimeMs)?.let { Text(it, style = ShahTheme.type.caption) }
                 }
                 Text(listOfNotNull(outcomeWord(h.outcome), timeClassLabel(h.timeClass), GameLabels.timeControl(h.timeControl)?.let(::ltrIsolate), h.opening, sourceLabel(h.source), stringResource(R.string.games_vs_computer).takeIf { h.source != io.miro.shah.feature.review.GameSourceKind.SHAH && !io.miro.shah.core.data.library.StudyFilter.isHuman(item.game) }).joinToString(" · "), style = ShahTheme.type.bodySmall)
-                Text(listOfNotNull(h.myRating?.let { stringResource(R.string.games_your_rating, it) }, accuracy?.let { stringResource(R.string.games_accuracy_value, it.roundToInt()) }, analysis?.let { stringResource(R.string.games_moment_count, row.keyMoments) }, status).joinToString(" · "), style = ShahTheme.type.caption)
+                Text(listOfNotNull(h.myRating?.let { stringResource(R.string.games_your_rating, it) }, accuracy?.let { stringResource(R.string.games_accuracy_value, it.roundToInt()) }, analysis?.let { io.miro.shah.core.designsystem.formatMomentCount(row.keyMoments) }, status).joinToString(" · "), style = ShahTheme.type.caption)
             }
         }
     }

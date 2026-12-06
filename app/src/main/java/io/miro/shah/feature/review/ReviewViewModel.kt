@@ -296,6 +296,14 @@ class ReviewViewModel(
         selectTab(ReviewTab.MOVES)
     }
 
+    /** A SAN chip in coach text was tapped: show that move of the game (nearest to where the user is); else nothing. */
+    fun showSan(san: String) {
+        val s = state.value
+        val g = s.game ?: return
+        val near = if (s.tab == ReviewTab.MOVES) s.index else s.summaryMomentPly ?: s.index
+        plyForSan(g.plies, san, near)?.let(::openAt)
+    }
+
     /** "Start review": Moves at the first key moment (own mistakes first), else move 1. */
     fun startReview() {
         val g = state.value.game ?: return

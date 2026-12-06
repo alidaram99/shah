@@ -25,6 +25,7 @@ import io.miro.shah.core.designsystem.*
 import io.miro.shah.core.designsystem.board.*
 import io.miro.shah.core.designsystem.components.*
 import io.miro.shah.feature.me.phaseName
+import io.miro.shah.feature.today.NoSanAction
 import io.miro.shah.feature.today.san
 import io.miro.shah.feature.today.tr
 
@@ -67,11 +68,11 @@ fun CoachChatScreen(
         LazyColumn(Modifier.weight(1f), state = scroll, verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
             if (state.turns.isEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-                    CoachMessage(tr(R.string.coach_intro))
+                    CoachMessage(tr(R.string.coach_intro), onSanClick = NoSanAction)
                     reports.firstOrNull()?.let { report ->
                         Text(tr(R.string.trust_report_title), style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary,
                             modifier = Modifier.semantics { heading() })
-                        CoachMessage(report.text)
+                        CoachMessage(report.text, onSanClick = NoSanAction)
                         ShahButton(tr(R.string.coach_open_game), { onOpenGame(report.gameKey, null) }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
                     }
                     val profile = state.profile
@@ -93,7 +94,7 @@ fun CoachChatScreen(
                     if (turn.toolLine != null && turn.text.isNotBlank()) {
                         Text(turn.toolLine, style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
                     }
-                    if (turn.phase == ChatPhase.ERROR && turn.text.isNotBlank()) CoachMessage(turn.text)
+                    if (turn.phase == ChatPhase.ERROR && turn.text.isNotBlank()) CoachMessage(turn.text, onSanClick = NoSanAction)
                     val phase = when (turn.phase) {
                         ChatPhase.THINKING -> if (turn.toolLine != null) CoachMessageState.ToolWorking else CoachMessageState.Thinking
                         ChatPhase.STREAMING -> CoachMessageState.Streaming
@@ -103,7 +104,7 @@ fun CoachChatScreen(
                     }
                     val text = if (turn.phase == ChatPhase.ERROR) turn.error ?: tr(R.string.coach_error) else turn.text
                     val lines = turn.reply?.lines.orEmpty().distinctBy { it.line.startFen to it.line.uci }
-                    CoachMessage(text, state = phase, toolLine = turn.toolLine, checkedByEngine = lines.any { it.engineBacked },
+                    CoachMessage(text, state = phase, toolLine = turn.toolLine, onSanClick = NoSanAction, checkedByEngine = lines.any { it.engineBacked },
                         onRetry = if (latest && CoachAction.Retry in turn.actions) ({ viewModel.retry() }) else null,
                         embeds = {
                             lines.forEach { checked ->
@@ -148,7 +149,7 @@ fun CoachChatScreen(
                 ShahButton(tr(R.string.coach_detach), viewModel::detach, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Bottom) {
             ShahTextField(draft, { draft = it }, tr(R.string.coach_input), Modifier.weight(1f).heightIn(max = 160.dp), singleLine = false)
             if (state.busy) ShahButton(tr(R.string.coach_stop), viewModel::stop, variant = ButtonVariant.Secondary)
             else ShahButton(tr(R.string.coach_send), submit, enabled = draft.isNotBlank())

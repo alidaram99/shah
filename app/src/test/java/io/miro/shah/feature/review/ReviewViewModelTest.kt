@@ -77,6 +77,45 @@ class ReviewViewModelTest {
     }
 
     @Test
+    fun sanChipJumpsToThatMoveOfTheGameAndIgnoresMovesOutsideIt() = withReview { vm, _ ->
+        val plies = vm.state.value.game!!.plies
+        assertEquals(2, plyForSan(plies, "e5", near = 1))
+        assertEquals(1, plyForSan(plies, "e4+", near = 2)) // check/annotation marks are ignored
+        assertNull(plyForSan(plies, "Nf3", near = 1))
+        vm.showSan("e5")
+        assertEquals(ReviewTab.MOVES, vm.state.value.tab)
+        assertEquals(2, vm.state.value.index)
+        vm.showSan("Nf3") // not in the game: nothing happens
+        assertEquals(2, vm.state.value.index)
+    }
+
+    @Test
+    fun reviewSoundsPlayOnSingleForwardStepsOnly() = withReview { vm, _ ->
+        val tracker = io.miro.shah.sound.ReviewSoundTracker()
+        assertNull(tracker.onState(vm.state.value))                                  // game opens: silent
+        vm.next(); assertEquals(io.miro.shah.sound.BoardSound.MOVE, tracker.onState(vm.state.value))   // 1. e4
+        vm.next(); assertEquals(io.miro.shah.sound.BoardSound.MOVE, tracker.onState(vm.state.value))   // 1... e5
+        assertNull(tracker.onState(vm.state.value))                                  // same state again
+        vm.prev(); assertNull(tracker.onState(vm.state.value))                       // stepping back is silent
+        vm.first(); assertNull(tracker.onState(vm.state.value))
+        vm.last(); assertNull(tracker.onState(vm.state.value))                       // a jump is silent
+        vm.openAt(1); assertNull(tracker.onState(vm.state.value))
+        vm.showBestLine(); assertNull(tracker.onState(vm.state.value))              // entering a best line: silent
+        vm.next(); assertEquals(io.miro.shah.sound.BoardSound.MOVE, tracker.onState(vm.state.value))   // 1. d4
+        vm.backToGame(); assertNull(tracker.onState(vm.state.value))
+    }
+
+    @Test
+    fun reviewSoundsPlayWhenTheTriedMoveIsJudged() = withReview { vm, _ ->
+        val tracker = io.miro.shah.sound.ReviewSoundTracker()
+        vm.openAt(1); tracker.onState(vm.state.value)
+        vm.tryBestMove(); assertNull(tracker.onState(vm.state.value))
+        vm.onBoardMove("e2e4")                                                       // NotBest(e4)
+        assertEquals(io.miro.shah.sound.BoardSound.MOVE, tracker.onState(vm.state.value))
+        assertNull(tracker.onState(vm.state.value))
+    }
+
+    @Test
     fun importedLabelsSurviveAbsentEvaluations() = withReview { vm, _ ->
         val game = requireNotNull(vm.state.value.game)
         assertFalse(game.hasEvals())

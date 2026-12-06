@@ -77,13 +77,13 @@ fun LibraryScreen(
             }
 
             SectionHeader(stringResource(R.string.lib_section_import))
-            ShahListRow(stringResource(R.string.lib_import_file_row), summary = stringResource(R.string.lib_import_file_summary), onClick = onImportFile)
-            ShahListRow(stringResource(R.string.lib_import_paste_row), summary = stringResource(R.string.lib_import_paste_summary), onClick = onPaste)
-            ShahListRow(stringResource(R.string.lib_import_history_row), summary = stringResource(R.string.lib_import_history_summary), onClick = onImportHistory)
+            ShahListRow(stringResource(R.string.lib_import_file_row), summary = stringResource(R.string.lib_import_file_summary), leadingIcon = ShahIcons.BookOpen, onClick = onImportFile)
+            ShahListRow(stringResource(R.string.lib_import_paste_row), summary = stringResource(R.string.lib_import_paste_summary), leadingIcon = ShahIcons.Paste, onClick = onPaste)
+            ShahListRow(stringResource(R.string.lib_import_history_row), summary = stringResource(R.string.lib_import_history_summary), leadingIcon = ShahIcons.Refresh, onClick = onImportHistory)
 
             SectionHeader(stringResource(R.string.lib_section_study))
-            ShahListRow(stringResource(R.string.lib_board_row), summary = stringResource(R.string.lib_board_summary), onClick = { fenOpen = true })
-            ShahListRow(stringResource(R.string.lib_example_row), summary = stringResource(R.string.lib_example_summary), onClick = { viewModel.openExample(onOpenGame) })
+            ShahListRow(stringResource(R.string.lib_board_row), summary = stringResource(R.string.lib_board_summary), leadingIcon = ShahIcons.BoardFlip, onClick = { fenOpen = true })
+            ShahListRow(stringResource(R.string.lib_example_row), summary = stringResource(R.string.lib_example_summary), leadingIcon = ShahIcons.KeyMoment, onClick = { viewModel.openExample(onOpenGame) })
 
             Text(stringResource(R.string.lib_fair_play_note), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
         }
@@ -145,6 +145,7 @@ private fun SyncResult(r: SyncReport) {
         SyncReport.Status.NOT_FOUND -> stringResource(R.string.lib_sync_not_found)
         SyncReport.Status.NO_USERNAME -> stringResource(R.string.lib_sync_no_user)
         SyncReport.Status.FAILED -> stringResource(R.string.lib_sync_failed)
+        SyncReport.Status.PAUSED -> stringResource(R.string.hold_chesscom_paused)
     }
     InlineBanner(text, kind = if (r.status == SyncReport.Status.OK) BannerKind.Success else BannerKind.Warning)
 }

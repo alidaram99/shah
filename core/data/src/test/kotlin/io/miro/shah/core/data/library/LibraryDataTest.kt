@@ -146,4 +146,65 @@ class LibraryDataTest {
             }
         }
     }
+
+    /**
+     * The real path: a v1 database file (made from the committed `1.json`, with Room's identity table and
+     * `user_version = 1`) is opened by Room with [ShahMigrations.ALL]. Room runs the migration and then validates
+     * every table against the v2 schema, so a missing or mistyped column fails here. The v1 rows must survive and
+     * the new columns must be usable.
+     */
+    @Test fun roomOpensAV1DatabaseFileAndMigratesIt() = runBlocking {
+        val dir = java.nio.file.Files.createTempDirectory("shah-v1").toFile()
+        val file = File(dir, "shah-v1.db")
+        try {
+            val v1 = Json.parseToJsonElement(File("schemas/io.miro.shah.core.data.db.ShahDatabase/1.json").readText())
+                .jsonObject["database"]!!.jsonObject
+            assertEquals(1, v1["version"]!!.jsonPrimitive.content.toInt())
+            DriverManager.getConnection("jdbc:sqlite:${file.path}").use { c ->
+                c.createStatement().use { st ->
+                    for (e in v1["entities"]!!.jsonArray) {
+                        val o = e.jsonObject
+                        val table = o["tableName"]!!.jsonPrimitive.content
+                        st.execute(o["createSql"]!!.jsonPrimitive.content.replace("\${TABLE_NAME}", table))
+                        o["indices"]?.jsonArray?.forEach { i -> st.execute(i.jsonObject["createSql"]!!.jsonPrimitive.content.replace("\${TABLE_NAME}", table)) }
+                    }
+                    v1["setupQueries"]!!.jsonArray.forEach { st.execute(it.jsonPrimitive.content) }
+                    st.execute("PRAGMA user_version = 1")
+                    st.execute("INSERT INTO games (`key`, origin, white, black, myColor, result, createdAt, updatedAt) VALUES ('chesscom:old', 'chesscom-sync', 'fixtureowner', 'Rival', 'white', '1-0', 1, 1)")
+                    st.execute("INSERT INTO kv (`key`, value) VALUES ('chesscom.username', 'fixtureowner')")
+                }
+            }
+            val context = object : android.content.ContextWrapper(null) {
+                override fun getDatabasePath(name: String): File = File(name)
+            }
+            val db = androidx.room.Room.databaseBuilder(context, ShahDatabase::class.java, file.path)
+                .setDriver(io.miro.shah.core.data.testing.JdbcSQLiteDriver())
+                .setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+                .addMigrations(*ShahMigrations.ALL)
+                .setQueryCoroutineContext(kotlinx.coroutines.Dispatchers.IO)
+                .allowMainThreadQueries()
+                .build()
+            try {
+                val old = db.games().get("chesscom:old")!!
+                assertEquals("fixtureowner", old.white); assertEquals("1-0", old.result)
+                assertNull(old.human); assertNull(old.declaredSource); assertNull(old.importBatchId)
+                assertEquals("fixtureowner", db.sync().get("chesscom.username"))
+                db.games().insert(game("pgn:new", origin = GameOrigin.PGN_FILE, human = false).copy(sourceName = "x.pgn", originalSha = "abc"))
+                val fresh = db.games().get("pgn:new")!!
+                assertEquals(false, fresh.human); assertEquals("x.pgn", fresh.sourceName)
+            } finally {
+                db.close()
+            }
+            DriverManager.getConnection("jdbc:sqlite:${file.path}").use { c ->
+                c.createStatement().use { st ->
+                    st.executeQuery("PRAGMA user_version").use { rs -> rs.next(); assertEquals(2, rs.getInt(1)) }
+                    st.executeQuery("SELECT identity_hash FROM room_master_table").use { rs ->
+                        rs.next(); assertEquals("fee8a47cf7d8018426054f7142fce72c", rs.getString(1))
+                    }
+                }
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }

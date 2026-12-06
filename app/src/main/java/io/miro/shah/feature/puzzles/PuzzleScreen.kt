@@ -62,7 +62,7 @@ fun PuzzleScreen(viewModel: PuzzleViewModel, onBack: () -> Unit, modifier: Modif
                             state.wrong -> R.string.puzzle_found_after_retry
                             state.usedHint -> R.string.puzzle_solved_hint
                             else -> R.string.puzzle_solved
-                        }))
+                        }), onSanClick = NoSanAction)
                         if (state.solutionSan.isNotEmpty()) Text(san(state.solutionSan.joinToString(" ")))
                         Text(tr(R.string.puzzle_estimate_change, state.previousRating, state.rating))
                         if (state.index + 1 < state.total) {
@@ -78,7 +78,7 @@ fun PuzzleScreen(viewModel: PuzzleViewModel, onBack: () -> Unit, modifier: Modif
                             state.continued || state.phase == PuzzlePhase.REPLY -> R.string.puzzle_keep_going
                             state.side == Side.WHITE -> R.string.puzzle_your_move_white
                             else -> R.string.puzzle_your_move_black
-                        }))
+                        }), onSanClick = NoSanAction)
                         if (state.hintLevel < 2) ShahButton(tr(if (state.hintLevel == 0) R.string.puzzle_hint else R.string.puzzle_hint_more),
                             viewModel::hint, enabled = state.board.interactive, variant = ButtonVariant.Secondary)
                         ShahButton(tr(R.string.puzzle_show_solution), viewModel::reveal,

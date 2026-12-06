@@ -65,6 +65,12 @@ internal fun SectionTitle(text: String) {
     Text(text, Modifier.semantics { heading() }, style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
 }
 
+/** A card whose lines are separated by a small gap (paragraphs of notes must not touch). */
+@Composable
+internal fun SpacedCard(content: @Composable ColumnScope.() -> Unit) {
+    ShahCard { Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm), content = content) }
+}
+
 @Composable
 internal fun Note(text: String) {
     Text(text, style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)

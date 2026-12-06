@@ -69,10 +69,12 @@ internal fun PrivacyPage(open: (SettingsPage) -> Unit) {
     ShahCard { Text(stringResource(R.string.privacy_stays_body), style = ShahTheme.type.body) }
     SectionTitle(stringResource(R.string.privacy_sent_title))
     ShahCard {
-        Text(stringResource(R.string.privacy_sent_chesscom), style = ShahTheme.type.body)
-        Text(stringResource(R.string.privacy_sent_lichess), style = ShahTheme.type.body)
-        Text(stringResource(R.string.privacy_sent_updates), style = ShahTheme.type.body)
-        Text(stringResource(R.string.privacy_sent_ai), style = ShahTheme.type.body)
+        Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+            Text(stringResource(R.string.privacy_sent_chesscom), style = ShahTheme.type.body)
+            Text(stringResource(R.string.privacy_sent_lichess), style = ShahTheme.type.body)
+            Text(stringResource(R.string.privacy_sent_updates), style = ShahTheme.type.body)
+            Text(stringResource(R.string.privacy_sent_ai), style = ShahTheme.type.body)
+        }
     }
     SectionTitle(stringResource(R.string.privacy_never_title))
     ShahCard { Text(stringResource(R.string.privacy_never_body), style = ShahTheme.type.body) }
@@ -108,7 +110,9 @@ internal fun AboutPage(c: AppContainer, open: (SettingsPage) -> Unit) {
 @Composable
 private fun InfoLine(label: Int, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
-        Text(stringResource(label), Modifier.weight(1f), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
+        // The label keeps its natural width (it must not wrap beside a long value such as the engine id).
+        Text(stringResource(label), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
+        Spacer(Modifier.weight(1f))
         LtrBlock(value)
     }
 }
@@ -135,7 +139,7 @@ internal fun LicencesPage() {
     val context = LocalContext.current
     Note(stringResource(R.string.licences_intro))
     LICENCES.forEach { l ->
-        ShahCard {
+        SpacedCard {
             Text(stringResource(l.name), style = ShahTheme.type.titleSmall)
             LtrBlock(l.licence)
             Note(stringResource(l.use))
@@ -212,7 +216,7 @@ internal fun BackgroundPage(c: AppContainer) {
 
     Note(stringResource(R.string.bg_intro))
     SectionTitle(stringResource(R.string.bg_analysis_title))
-    ShahCard {
+    SpacedCard {
         Text(stringResource(R.string.bg_analysis_what), style = ShahTheme.type.body)
         Note(stringResource(R.string.bg_analysis_when))
         Note(stringResource(R.string.bg_analysis_constraints))

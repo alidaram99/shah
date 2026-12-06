@@ -17,6 +17,13 @@ class SyncPolicyTest {
         assertFalse(SyncPolicy.allowed(" ", autoSync = true))
     }
 
+    @Test fun pauseStopsEveryAutomaticEntryPoint() {
+        assertFalse(SyncPolicy.allowed("fixtureowner", autoSync = true, paused = true))
+        assertTrue(SyncPolicy.allowed("fixtureowner", autoSync = true, paused = false))
+        assertFalse(SyncPolicy.shouldSyncOnOpen("u", true, null, now, paused = true))
+        assertTrue(SyncPolicy.shouldSyncOnOpen("u", true, null, now, paused = false))
+    }
+
     @Test fun syncOnOpenIsSpacedTenMinutes() {
         assertTrue(SyncPolicy.shouldSyncOnOpen("u", true, null, now))
         assertFalse(SyncPolicy.shouldSyncOnOpen("u", true, now - 9 * 60_000, now))

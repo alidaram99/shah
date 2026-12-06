@@ -231,8 +231,8 @@ fun AnalysisBoardScreen(viewModel: AnalysisBoardViewModel, onBack: () -> Unit) {
             Column(Modifier.padding(ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
                 Text(statusText(state), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
                 if (state.bestLine.isNotEmpty()) {
-                    Text(
-                        ltrIsolate(io.miro.shah.feature.review.numberedLine(state.position.fen, state.bestLine.take(8))),
+                    io.miro.shah.core.designsystem.components.VariationLine(
+                        io.miro.shah.feature.review.numberedLine(state.position.fen, state.bestLine.take(8)),
                         style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary,
                     )
                     Text(stringResource(R.string.review_checked_by_engine), style = ShahTheme.type.caption, color = ShahTheme.colors.success)

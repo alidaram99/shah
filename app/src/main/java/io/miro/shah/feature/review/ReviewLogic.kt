@@ -34,6 +34,16 @@ fun numberedLine(fen: String, uci: List<String>): String {
     return Notation.numbered(start, san)
 }
 
+/**
+ * Which ply a SAN chip in coach text points at: the game move with the same SAN (check/annotation marks ignored)
+ * nearest to [near]; null when the move is not part of the game (an alternative, a best line…) so the chip does nothing.
+ */
+fun plyForSan(plies: List<ReviewPly>, san: String, near: Int): Int? {
+    fun bare(s: String) = s.trim().trimEnd('+', '#', '!', '?')
+    val wanted = bare(san)
+    return plies.filter { bare(it.san) == wanted }.minByOrNull { kotlin.math.abs(it.ply - near) }?.ply
+}
+
 fun sanOf(fen: String, uci: String): String? = runCatching { Position.fromFen(fen).uciToSan(uci) }.getOrNull()
 
 fun MoveLabel.toMoveClass(): MoveClass? = when (this) {

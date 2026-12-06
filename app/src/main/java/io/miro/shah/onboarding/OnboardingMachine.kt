@@ -63,7 +63,7 @@ data class SyncOutcome(
     val joinedImports: Int = 0,
     val failedMonths: Int = 0,
 ) {
-    enum class Status { OK, NO_USERNAME, NOT_FOUND, RATE_LIMITED, FAILED }
+    enum class Status { OK, NO_USERNAME, NOT_FOUND, RATE_LIMITED, FAILED, PAUSED }
 }
 
 /** O3 phases: choose sources → read the file → sync Chess.com → result. */

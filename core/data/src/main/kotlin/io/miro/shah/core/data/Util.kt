@@ -18,6 +18,8 @@ object Keys {
     const val KV_PLAYER_ID = "chesscom.playerId"
     /** "true"/"false": hourly background sync while linked (D3; default true). */
     const val KV_AUTO_SYNC = "chesscom.autoSync"
+    /** Mirror of the app setting "Chess.com paused" (S1) for workers; present and `true` = no Chess.com request is made. */
+    const val KV_SYNC_PAUSED = "chesscom.paused"
     /** Comma-separated Chess.com time classes the user studies (D4; default all four). */
     const val KV_TIME_CLASSES = "chesscom.timeClasses"
     /** Mirror of the app's background-analysis consent, so workers can read it (E7). Absent = not allowed. */

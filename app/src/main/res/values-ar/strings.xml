@@ -103,6 +103,7 @@
     <string name="settings_saved">محفوظ على هذا الجهاز</string>
     <string name="settings_save">حفظ</string>
     <string name="settings_clear">حذف</string>
+    <string name="settings_replace">استبدال</string>
     <string name="settings_secret_error">تعذّر تعديل التخزين الآمن.</string>
     <string name="settings_consent">لا يُرسَل شيء إلى مزوّد الذكاء الاصطناعي قبل أن تسمح به في «الخصوصية والمشاركة». بعدها يُرسَل فقط سؤالك والمواقف التي تسأل عنها والبيانات الإضافية التي تفعّلها.</string>
     <string name="settings_test">اختبار الاتصال</string>
@@ -152,19 +153,110 @@
     <string name="update_open_settings">فتح إعدادات Android</string>
     <string name="update_failed">تعذّر إكمال التحديث.</string>
     <string name="update_retry">حاول مجددًا</string>
-    <plurals name="onb_games_read"><item quantity="other">عدد المباريات المقروءة · %d</item></plurals>
-    <plurals name="onb_new_games"><item quantity="other">عدد المباريات الجديدة · %d</item></plurals>
-    <plurals name="onb_result_imported"><item quantity="other">عدد المباريات المستوردة · %d</item></plurals>
-    <plurals name="onb_result_updated"><item quantity="other">عدد المباريات المحدّثة · %d</item></plurals>
-    <plurals name="onb_result_skipped"><item quantity="other">عدد المباريات الموجودة مسبقًا · %d</item></plurals>
-    <plurals name="onb_result_with_analysis"><item quantity="other">عدد المباريات المحلّلة · %d</item></plurals>
-    <plurals name="onb_result_pending_pgn"><item quantity="other">عدد المباريات التي تنتظر النقلات · %d</item></plurals>
-    <plurals name="onb_result_rejected"><item quantity="other">عدد التحليلات التي تعذّر استيرادها · %d</item></plurals>
-    <plurals name="onb_result_failed"><item quantity="other">عدد المباريات التي تعذّر استيرادها · %d</item></plurals>
-    <plurals name="onb_result_new_games"><item quantity="other">عدد المباريات الجديدة · %d</item></plurals>
-    <plurals name="onb_result_joined"><item quantity="other">عدد المباريات المطابقة للاستيراد · %d</item></plurals>
-    <plurals name="onb_result_failed_months"><item quantity="other">عدد الأشهر التي تحتاج إلى إعادة المحاولة · %d</item></plurals>
-    <plurals name="onb_result_will_analyse"><item quantity="other">عدد المباريات بانتظار التحليل · %d</item></plurals>
+    <plurals name="onb_games_read">
+        <item quantity="zero">لا مباريات مقروءة</item>
+        <item quantity="one">مباراة واحدة مقروءة</item>
+        <item quantity="two">مباراتان مقروءتان</item>
+        <item quantity="few">%d مباريات مقروءة</item>
+        <item quantity="many">%d مباراةً مقروءة</item>
+        <item quantity="other">%d مباراة مقروءة</item>
+    </plurals>
+    <plurals name="onb_new_games">
+        <item quantity="zero">لا مباريات جديدة</item>
+        <item quantity="one">مباراة واحدة جديدة</item>
+        <item quantity="two">مباراتان جديدتان</item>
+        <item quantity="few">%d مباريات جديدة</item>
+        <item quantity="many">%d مباراةً جديدة</item>
+        <item quantity="other">%d مباراة جديدة</item>
+    </plurals>
+    <plurals name="onb_result_imported">
+        <item quantity="zero">لا مباريات مستوردة</item>
+        <item quantity="one">مباراة واحدة مستوردة</item>
+        <item quantity="two">مباراتان مستوردتان</item>
+        <item quantity="few">%d مباريات مستوردة</item>
+        <item quantity="many">%d مباراةً مستوردة</item>
+        <item quantity="other">%d مباراة مستوردة</item>
+    </plurals>
+    <plurals name="onb_result_updated">
+        <item quantity="zero">لا مباريات محدّثة</item>
+        <item quantity="one">مباراة واحدة محدّثة</item>
+        <item quantity="two">مباراتان محدّثتان</item>
+        <item quantity="few">%d مباريات محدّثة</item>
+        <item quantity="many">%d مباراةً محدّثة</item>
+        <item quantity="other">%d مباراة محدّثة</item>
+    </plurals>
+    <plurals name="onb_result_skipped">
+        <item quantity="zero">لا مباريات موجودة مسبقًا</item>
+        <item quantity="one">مباراة واحدة موجودة مسبقًا</item>
+        <item quantity="two">مباراتان موجودتان مسبقًا</item>
+        <item quantity="few">%d مباريات موجودة مسبقًا</item>
+        <item quantity="many">%d مباراةً موجودة مسبقًا</item>
+        <item quantity="other">%d مباراة موجودة مسبقًا</item>
+    </plurals>
+    <plurals name="onb_result_with_analysis">
+        <item quantity="zero">لا مباريات محلّلة</item>
+        <item quantity="one">مباراة واحدة محلّلة</item>
+        <item quantity="two">مباراتان محلّلتان</item>
+        <item quantity="few">%d مباريات محلّلة</item>
+        <item quantity="many">%d مباراةً محلّلة</item>
+        <item quantity="other">%d مباراة محلّلة</item>
+    </plurals>
+    <plurals name="onb_result_pending_pgn">
+        <item quantity="zero">لا مباريات تنتظر النقلات</item>
+        <item quantity="one">مباراة واحدة تنتظر النقلات</item>
+        <item quantity="two">مباراتان تنتظران النقلات</item>
+        <item quantity="few">%d مباريات تنتظر النقلات</item>
+        <item quantity="many">%d مباراةً تنتظر النقلات</item>
+        <item quantity="other">%d مباراة تنتظر النقلات</item>
+    </plurals>
+    <plurals name="onb_result_rejected">
+        <item quantity="zero">لا تحليلات تعذّر استيرادها</item>
+        <item quantity="one">تحليل واحد تعذّر استيراده</item>
+        <item quantity="two">تحليلان تعذّر استيرادهما</item>
+        <item quantity="few">%d تحليلات تعذّر استيرادها</item>
+        <item quantity="many">%d تحليلًا تعذّر استيرادها</item>
+        <item quantity="other">%d تحليل تعذّر استيرادها</item>
+    </plurals>
+    <plurals name="onb_result_failed">
+        <item quantity="zero">لا مباريات تعذّر استيرادها</item>
+        <item quantity="one">مباراة واحدة تعذّر استيرادها</item>
+        <item quantity="two">مباراتان تعذّر استيرادهما</item>
+        <item quantity="few">%d مباريات تعذّر استيرادها</item>
+        <item quantity="many">%d مباراةً تعذّر استيرادها</item>
+        <item quantity="other">%d مباراة تعذّر استيرادها</item>
+    </plurals>
+    <plurals name="onb_result_new_games">
+        <item quantity="zero">لا مباريات جديدة</item>
+        <item quantity="one">مباراة واحدة جديدة</item>
+        <item quantity="two">مباراتان جديدتان</item>
+        <item quantity="few">%d مباريات جديدة</item>
+        <item quantity="many">%d مباراةً جديدة</item>
+        <item quantity="other">%d مباراة جديدة</item>
+    </plurals>
+    <plurals name="onb_result_joined">
+        <item quantity="zero">لا مباريات مطابقة للاستيراد</item>
+        <item quantity="one">مباراة واحدة مطابقة للاستيراد</item>
+        <item quantity="two">مباراتان مطابقتان للاستيراد</item>
+        <item quantity="few">%d مباريات مطابقة للاستيراد</item>
+        <item quantity="many">%d مباراةً مطابقة للاستيراد</item>
+        <item quantity="other">%d مباراة مطابقة للاستيراد</item>
+    </plurals>
+    <plurals name="onb_result_failed_months">
+        <item quantity="zero">لا أشهر تحتاج إلى إعادة المحاولة</item>
+        <item quantity="one">شهر واحد يحتاج إلى إعادة المحاولة</item>
+        <item quantity="two">شهران يحتاجان إلى إعادة المحاولة</item>
+        <item quantity="few">%d أشهر تحتاج إلى إعادة المحاولة</item>
+        <item quantity="many">%d شهرًا تحتاج إلى إعادة المحاولة</item>
+        <item quantity="other">%d شهر تحتاج إلى إعادة المحاولة</item>
+    </plurals>
+    <plurals name="onb_result_will_analyse">
+        <item quantity="zero">لا مباريات بانتظار التحليل</item>
+        <item quantity="one">مباراة واحدة بانتظار التحليل</item>
+        <item quantity="two">مباراتان بانتظار التحليل</item>
+        <item quantity="few">%d مباريات بانتظار التحليل</item>
+        <item quantity="many">%d مباراةً بانتظار التحليل</item>
+        <item quantity="other">%d مباراة بانتظار التحليل</item>
+    </plurals>
     <string name="nav_invalid_position">تعذّرت قراءة هذا الموقف.</string>
     <string name="update_error_network">تحقّق من اتصالك بالإنترنت وحاول مجددًا.</string>
     <string name="update_error_safety">لم يجتز ملف التحديث عملية التحقّق.</string>
@@ -274,7 +366,14 @@
     <string name="review_start">ابدأ المراجعة</string>
     <string name="review_start_position">الوضع الابتدائي</string>
     <string name="review_summary_accuracy">دقّتك %1$d%%.</string>
-    <string name="review_summary_chesskey">نقلات مستوردة تستحق المراجعة: %1$d.</string>
+    <plurals name="review_summary_chesskey">
+        <item quantity="zero">لا نقلات مستوردة تستحق المراجعة.</item>
+        <item quantity="one">نقلة مستوردة واحدة تستحق المراجعة.</item>
+        <item quantity="two">نقلتان مستوردتان تستحقان المراجعة.</item>
+        <item quantity="few">%1$d نقلات مستوردة تستحق المراجعة.</item>
+        <item quantity="many">%1$d نقلةً مستوردة تستحق المراجعة.</item>
+        <item quantity="other">%1$d نقلة مستوردة تستحق المراجعة.</item>
+    </plurals>
     <string name="review_summary_clean">لم يجد التحليل أخطاء تستدعي المراجعة.</string>
     <string name="review_summary_key_moment">ابدأ من %1$s.</string>
     <string name="review_summary_none">حلّل المباراة لتحديد اللحظات التي تستحق المراجعة.</string>
@@ -297,7 +396,14 @@
     <string name="games_black">الأسود</string>
     <string name="games_sync_error">تعذّر التحديث من Chess.com. مبارياتك المحفوظة هنا.</string>
     <string name="games_sync_none">لا مباريات جديدة</string>
-    <string name="games_sync_count">عدد المباريات الجديدة: %1$d</string>
+    <plurals name="games_sync_count">
+        <item quantity="zero">لم تُضَف مباريات جديدة</item>
+        <item quantity="one">أُضيفت مباراة جديدة واحدة</item>
+        <item quantity="two">أُضيفت مباراتان جديدتان</item>
+        <item quantity="few">أُضيفت %1$d مباريات جديدة</item>
+        <item quantity="many">أُضيفت %1$d مباراةً جديدة</item>
+        <item quantity="other">أُضيفت %1$d مباراة جديدة</item>
+    </plurals>
     <string name="games_link_first">اربط حساب Chess.com لتحديث المباريات.</string>
     <string name="games_retry">حاول مرة أخرى</string>
     <string name="games_add">أضف مبارياتي</string>
@@ -314,7 +420,6 @@
     <string name="games_analysis_done">اكتمل التحليل</string>
     <string name="games_your_rating">تصنيفك %1$d</string>
     <string name="games_accuracy_value">الدقّة %1$d%%</string>
-    <string name="games_moment_count">اللحظات المهمّة: %1$d</string>
     <string name="games_time_classical">كلاسيكي</string>
     <string name="play_title">مباراة جديدة ضد المحرّك</string>
     <string name="play_level">المستوى %1$d</string>
@@ -350,6 +455,5 @@
     <string name="play_saving">نحفظ مباراتك…</string>
     <string name="play_save_error">تعذّر حفظ مباراتك.</string>
     <string name="play_no_moves">لا توجد نقلات لمراجعتها.</string>
-    <string name="play_moves">عدد النقلات: %1$d</string>
     <string name="nav_moment_unavailable">لم يعد هذا الموقف التدريبي متاحًا.</string>
 </resources>

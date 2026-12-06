@@ -31,12 +31,14 @@ import io.miro.shah.core.update.UpdateController
 import io.miro.shah.security.AndroidKeystoreTokens
 import io.miro.shah.security.TokenStore
 import io.miro.shah.settings.CoachSettingsStore
+import io.miro.shah.settings.PauseMirror
 import io.miro.shah.settings.SettingsStore
 import io.miro.shah.settings.SharedPrefsBackend
 import io.miro.shah.update.AppUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -142,10 +144,18 @@ class AppContainer(context: Context) {
         } else {
             appScope.launch { runCatching { data.account.setBackgroundAnalysisAllowed(false) } }
         }
+        // S1: the Chess.com pause is mirrored to the database, where ChessComSync (the single guard) and the worker read it.
+        appScope.launch {
+            runCatching {
+                PauseMirror(write = { data.account.setSyncPaused(it) }, applied = { SyncScheduler.apply(app, data.db, data.account.autoSync()) })
+                    .collect(settings.prefs.map { it.chessComPaused })
+            }
+        }
         if (settings.current.onboardingDone) {
             // D3: keep the hourly sync scheduled and sync on open (at most every 10 minutes).
             appScope.launch {
                 runCatching {
+                    data.account.setSyncPaused(settings.current.chessComPaused) // before anything can read it
                     val auto = data.account.autoSync()
                     SyncScheduler.apply(app, data.db, auto)
                     SyncScheduler.onAppOpen(app, data.db, auto)

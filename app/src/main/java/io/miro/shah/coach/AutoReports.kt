@@ -107,7 +107,10 @@ class AutoReports(
                 if (!s.autoReport) { if (store.since != 0L) store.since = 0L; return@collect }
                 if (store.since == 0L) store.since = clock()
                 if (!eligible(s)) return@collect
+                // Only studied games (the coach cannot see practice, bot or example games, so a report would only waste a question).
+                val study = io.miro.shah.core.data.library.StudyFilter(data().account.timeClasses())
                 val candidates = games.mapNotNull { g ->
+                    if (!study.studied(g.game)) return@mapNotNull null
                     val a = g.shownAnalysis ?: return@mapNotNull null
                     if (a.source != AnalysisSource.SHAH_ENGINE || a.status != AnalysisStatus.READY) null
                     else ReportCandidate(g.game.key, a.createdAt)

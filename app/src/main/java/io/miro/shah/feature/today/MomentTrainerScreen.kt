@@ -71,7 +71,8 @@ fun MomentTrainerScreen(
                 val feedback = state.feedback
                 val message = momentFeedback(feedback, moment.mySide)
                 if (feedback != MomentFeedback.EngineError) {
-                    CoachMessage(message, state = if (feedback == MomentFeedback.Checking) CoachMessageState.Thinking else CoachMessageState.Done)
+                    CoachMessage(message, state = if (feedback == MomentFeedback.Checking) CoachMessageState.Thinking else CoachMessageState.Done,
+                        onSanClick = NoSanAction)
                 }
                 if (feedback == MomentFeedback.EngineError) {
                     ErrorState(message, tr(R.string.today_back_to_position), viewModel::retryCheck)
@@ -89,7 +90,7 @@ fun MomentTrainerScreen(
                 if (finished || state.phase == TrainerPhase.REPLAY) {
                     state.explanation?.let { explanation ->
                         SectionHeader(tr(R.string.today_why_title))
-                        CoachMessage(explanation)
+                        CoachMessage(explanation, onSanClick = NoSanAction)
                     }
                     state.ai?.let { ai ->
                         CoachMessage(ai.error ?: ai.text, checkedByEngine = ai.checkedByEngine, toolLine = ai.toolLine,
@@ -99,7 +100,7 @@ fun MomentTrainerScreen(
                                 ai.streaming && ai.text.isBlank() -> CoachMessageState.Thinking
                                 ai.streaming -> CoachMessageState.Streaming
                                 else -> CoachMessageState.Done
-                            }, onRetry = viewModel::explainMore)
+                            }, onRetry = viewModel::explainMore, onSanClick = NoSanAction)
                     }
                     if (state.aiAvailable && state.ai?.streaming != true) {
                         ShahButton(tr(R.string.today_explain_more), viewModel::explainMore, variant = ButtonVariant.Ghost)
