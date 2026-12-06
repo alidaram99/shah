@@ -8,6 +8,7 @@ import io.miro.shah.feature.puzzles.PuzzleFilter
 import io.miro.shah.feature.today.MomentKey
 import java.net.URI
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,14 +28,19 @@ class ShellRoutesTest {
         assertEquals("moment/$gameId/18", moment.path)
     }
 
-    @Test fun sessionDeepLinksOpenTheNextStepOrTheNamedStep() {
-        assertEquals("session/next", ShellRoutes.externalRoute("shah://session"))
-        assertEquals("session/next", ShellRoutes.externalRoute("shah://session/"))
-        assertEquals("session/fix", ShellRoutes.externalRoute("shah://session/step/fix"))
-        assertEquals("session/review", ShellRoutes.externalRoute("shah://session/step/review"))
-        assertEquals("session/play", ShellRoutes.externalRoute("shah://session/step/play"))
-        // Unknown step names fall back to "the next undone step".
-        assertEquals("session/next", ShellRoutes.externalRoute("shah://session/step/../../settings"))
+    @Test fun oldSessionLinksAndNewLinksLandOnTheMajlis() {
+        // The v0.2 daily session is gone: its old notification links open the home.
+        assertEquals(ShellRoutes.HOME, ShellRoutes.externalRoute("shah://session"))
+        assertEquals(ShellRoutes.HOME, ShellRoutes.externalRoute("shah://session/step/review"))
+        assertEquals(ShellRoutes.HOME, ShellRoutes.externalRoute("shah://majlis"))
+        assertEquals(ShellRoutes.PRACTICE, ShellRoutes.externalRoute("shah://practice"))
+    }
+
+    @Test fun playFromEncodesTheFen() {
+        val fen = "r1bq1rk1/pp3ppp/2n2n2/2b5/2B5/2N2N2/PPP2PPP/R1BQR1K1 w - - 0 10"
+        val route = ShellRoutes.playFrom(fen)
+        assertTrue(route.startsWith("play-from/"))
+        assertFalse(" " in route || "/" in route.removePrefix("play-from/"))
     }
 
     @Test fun coachRoundTripsPositionAndContextOrPromptAlone() {

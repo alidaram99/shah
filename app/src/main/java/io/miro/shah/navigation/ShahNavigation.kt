@@ -43,6 +43,15 @@ import io.miro.shah.feature.review.ReviewViewModel
 import io.miro.shah.feature.today.MomentKey
 import io.miro.shah.feature.today.MomentTrainerScreen
 import io.miro.shah.feature.today.MomentTrainerViewModel
+import io.miro.shah.core.designsystem.components.BottomNavItem
+import io.miro.shah.core.designsystem.components.ShahBottomNav
+import io.miro.shah.feature.majlis.LearnHub
+import io.miro.shah.feature.majlis.OpeningsHub
+import io.miro.shah.feature.majlis.PlayHub
+import io.miro.shah.feature.play.PlaySettings
+import io.miro.shah.feature.practice.CardReviewScreen
+import io.miro.shah.feature.practice.CardReviewViewModel
+import kotlinx.coroutines.flow.first
 import io.miro.shah.settings.AppPrefs
 import io.miro.shah.settings.PositionPreview
 import io.miro.shah.settings.ShellPage
@@ -73,21 +82,31 @@ import io.miro.shah.update.InstalledUpdateNotes
 
 private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
+/** Screens that show the bottom navigation (tab roots and their light companions); full-screen flows hide it. */
+private val NAV_VISIBLE = setOf(
+    ShellRoutes.HOME, ShellRoutes.PLAY_HUB, ShellRoutes.LEARN, ShellRoutes.OPENINGS,
+    ShellRoutes.ME, ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES, ShellRoutes.MEMORY, ShellRoutes.COACH,
+)
+
 @Composable
 fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: () -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
-    val tabs = remember {
-        listOf(
-            Tab(ShellRoutes.TODAY, R.string.tab_today, ShahIcons.Today),
-            Tab(ShellRoutes.GAMES, R.string.tab_games, ShahIcons.Games),
-            Tab(ShellRoutes.COACH, R.string.tab_coach, ShahIcons.Coach),
-            Tab(ShellRoutes.ME, R.string.tab_me, ShahIcons.Me),
-        )
+    // Navigation v2: المجلس · العب · (نديم) · تعلّم · افتتاحيات. Start = the first two, end = the last two (RTL-aware).
+    val startTabs = remember {
+        listOf(Tab(ShellRoutes.HOME, R.string.tab_majlis, ShahIcons.Home), Tab(ShellRoutes.PLAY_HUB, R.string.tab_play, ShahIcons.Knight))
+    }
+    val endTabs = remember {
+        listOf(Tab(ShellRoutes.LEARN, R.string.tab_learn, ShahIcons.Ladder), Tab(ShellRoutes.OPENINGS, R.string.tab_openings, ShahIcons.Branch))
     }
     val destination = entry?.destination?.route
-    val selectedTab = if (destination == ShellRoutes.FILTERED_GAMES) ShellRoutes.GAMES else destination
-    val atRoot = tabs.any { it.route == selectedTab }
+    // The tab a screen belongs to (for the selected pill); Me, games and memory live under the home.
+    val selectedTab = when (destination) {
+        ShellRoutes.ME, ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES -> ShellRoutes.HOME
+        ShellRoutes.MEMORY -> ShellRoutes.LEARN
+        else -> destination
+    }
+    val atRoot = destination in NAV_VISIBLE
     val back: () -> Unit = { nav.popBackStack() }
     val openPlay: () -> Unit = { nav.navigate(ShellRoutes.PLAY) }
     val openImport: () -> Unit = { nav.navigate(SettingsPage.IMPORT.route) }
@@ -95,13 +114,13 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     val openMoment: (MomentKey) -> Unit = { nav.navigate(ShellRoutes.moment(it)) }
     val memoryActions = MemoryActions(
         onBack = back, onOpenPattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, onOpenGame = openReview,
-        onPractise = { theme -> nav.navigate(ShellRoutes.puzzles(theme)) }, onReviewNow = { nav.openTab(ShellRoutes.TODAY) },
+        onPractise = { theme -> nav.navigate(ShellRoutes.puzzles(theme)) }, onReviewNow = { nav.navigate(ShellRoutes.PRACTICE) },
         onAddGames = { nav.navigate(ShellRoutes.LIBRARY) }, onBackup = { nav.navigate(SettingsPage.BACKUP.route) },
     )
     val openPuzzles: (String?, Int?, Int?) -> Unit = { theme, min, max ->
         nav.navigate(ShellRoutes.puzzles(theme, min, max))
     }
-    val start = rememberSaveable { if (container.settings.current.onboardingDone) ShellRoutes.TODAY else "onboarding" }
+    val start = rememberSaveable { if (container.settings.current.onboardingDone) ShellRoutes.HOME else "onboarding" }
     val prefs by container.settings.prefs.collectAsStateWithLifecycle()
     LaunchedEffect(entry, prefs.onboardingDone, launchLink) {
         if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != null) {
@@ -110,33 +129,77 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             onLinkHandled()
         }
     }
+    // The centre Nadeem button opens the coach with the context of where he is (the home's deciding moment, if any).
+    var homeContext by remember { mutableStateOf<CoachAttachment?>(null) }
+    val openNadeem: () -> Unit = {
+        val ctx = homeContext.takeIf { destination == ShellRoutes.HOME }
+        nav.navigate(ShellRoutes.coach(ctx)) { launchSingleTop = true }
+    }
+    @Composable fun items(list: List<Tab>) = list.map { tab ->
+        BottomNavItem(
+            label = stringResource(tab.label), icon = tab.icon, selected = selectedTab == tab.route,
+            // Re-tapping the current tab pops it to its root.
+            onClick = { if (selectedTab == tab.route) { if (destination != tab.route) nav.popBackStack(tab.route, inclusive = false) } else nav.openTab(tab.route) },
+        )
+    }
     Scaffold(bottomBar = {
-        if (atRoot) NavigationBar {
-            tabs.forEach { tab ->
-                NavigationBarItem(
-                    selected = selectedTab == tab.route,
-                    onClick = { if (destination != tab.route) nav.openTab(tab.route) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
-                )
-            }
-        }
+        if (atRoot) ShahBottomNav(
+            start = items(startTabs), end = items(endTabs), centreLabel = stringResource(R.string.tab_nadeem),
+            onCentre = openNadeem, centreSelected = destination == ShellRoutes.COACH,
+        )
     }) { padding ->
         NavHost(nav, start, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             composable("onboarding") {
                 val vm = viewModel { OnboardingViewModel(container, OnboardingMode.FIRST_RUN) }
                 OnboardingHost(vm) {
-                    nav.navigate(ShellRoutes.TODAY) { popUpTo("onboarding") { inclusive = true } }
+                    nav.navigate(ShellRoutes.HOME) { popUpTo("onboarding") { inclusive = true } }
                 }
             }
-            composable(ShellRoutes.TODAY) {
+            composable(ShellRoutes.HOME) {
                 val pendingNotes by container.updater.whatsNew.collectAsStateWithLifecycle()
                 val updateNotes: (@Composable () -> Unit)? =
                     if (pendingNotes != null) ({ InstalledUpdateNotes(container.updater) }) else null
-                // v0.2: the session hub (H1) replaces the v0.1 Today content; see SessionNavigation.kt.
-                TodaySessionRoute(container, nav, updateNotes)
+                MajlisRoute(container, nav, openReview, openPuzzles, updateNotes) { homeContext = it }
             }
-            sessionGraph(container, nav, openReview)
+            composable(ShellRoutes.PLAY_HUB) {
+                val scope = rememberCoroutineScope()
+                PlayHub(onEngine = openPlay, onPuzzles = { nav.navigate(ShellRoutes.puzzles()) }, onThemes = {
+                    scope.launch {
+                        val theme = runCatching { container.data.profile.observePuzzleRecommendation().first().theme }.getOrNull()
+                        nav.navigate(ShellRoutes.puzzles(theme))
+                    }
+                })
+            }
+            composable(ShellRoutes.LEARN) {
+                LearnHub(
+                    onMoments = { nav.navigate(ShellRoutes.MOMENTS_NEXT) }, onReview = { nav.navigate(ShellRoutes.PRACTICE) },
+                    onMemory = { nav.navigate(ShellRoutes.MEMORY) }, onPuzzles = { nav.navigate(ShellRoutes.puzzles()) },
+                )
+            }
+            composable(ShellRoutes.OPENINGS) {
+                OpeningsHub(
+                    onBoard = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
+                    onRecord = { nav.navigate(ShellRoutes.ME) }, onImport = { nav.navigate(ShellRoutes.LIBRARY) },
+                )
+            }
+            composable(ShellRoutes.PRACTICE) {
+                CardReviewScreen(
+                    viewModel(factory = CardReviewViewModel.factory(container.data, container.engine)), onBack = back,
+                    onTrainMoments = { nav.navigate(ShellRoutes.MOMENTS_NEXT) { popUpTo(ShellRoutes.PRACTICE) { inclusive = true } } },
+                    onPuzzles = { nav.navigate(ShellRoutes.puzzles()) },
+                )
+            }
+            composable(ShellRoutes.MOMENTS_NEXT) { NextMomentResolver(container, nav) }
+            composable(ShellRoutes.PLAY_FROM, arguments = fenArgument()) {
+                val fen = requireNotNull(it.arguments.text("fen"))
+                val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
+                LaunchedEffect(play, fen) {
+                    val side = runCatching { io.miro.shah.core.chess.Position.fromFen(fen).sideToMove }.getOrNull()
+                    if (side != null) play.configure(PlaySettings(color = side, startFen = fen))
+                }
+                PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
+                PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)
+            }
             composable(ShellRoutes.MOMENT, arguments = listOf(
                 navArgument("gameId") { type = NavType.StringType },
                 navArgument("ply") { type = NavType.IntType },
@@ -144,7 +207,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val args = requireNotNull(it.arguments)
                 val startMoment = MomentKey(requireNotNull(args.getString("gameId")), args.getInt("ply"))
                 MomentTrainerScreen(
-                    viewModel(factory = MomentTrainerViewModel.factory(container.data, container.app,
+                    viewModel(factory = MomentTrainerViewModel.factory(container.data,
                         container.engine, container::effectiveCoachSettings, startMoment, container.coach)),
                     onBack = back,
                     onOpenGame = openReview,
@@ -309,7 +372,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
 
 private fun NavHostController.openTab(route: String, restore: Boolean = true) {
     navigate(route) {
-        popUpTo(ShellRoutes.TODAY) { saveState = currentDestination?.route != ShellRoutes.FILTERED_GAMES }
+        popUpTo(ShellRoutes.HOME) { saveState = currentDestination?.route != ShellRoutes.FILTERED_GAMES }
         launchSingleTop = true
         restoreState = restore
     }

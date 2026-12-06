@@ -1,9 +1,5 @@
 <resources>
     <string name="app_name">Shah</string>
-    <string name="tab_today">Today</string>
-    <string name="tab_games">My games</string>
-    <string name="tab_me">Me</string>
-    <string name="tab_coach">Coach</string>
     <string name="onb_welcome_headline">A better move starts here</string>
     <string name="onb_welcome_headline_other">خطوتك الأولى نحو نقلة أفضل</string>
     <string name="onb_choose_language">Choose your language</string>
@@ -45,14 +41,14 @@
     <string name="onb_syncing">Syncing Chess.com…</string>
     <string name="onb_sync_progress">Months checked · %1$d of %2$d</string>
     <string name="onb_keeps_going">You can leave this screen while Shah finishes.</string>
-    <string name="onb_continue_today">Continue to Today</string>
+    <string name="onb_continue_today">Continue to the Majlis</string>
     <string name="onb_continue_back">Back to Settings</string>
     <string name="onb_result_title_empty">No games added</string>
     <string name="onb_result_title">Your games are ready</string>
     <string name="onb_result_from_chesskey">From chesskey</string>
     <string name="onb_result_from_chesscom">From Chess.com</string>
     <string name="onb_result_analysis_off">Background analysis is off.</string>
-    <string name="onb_go_today">Go to Today</string>
+    <string name="onb_go_today">Go to the Majlis</string>
     <string name="onb_done">Done</string>
     <string name="onb_issues_title">Import details</string>
     <string name="onb_issues_sub">Games Shah could not import</string>
@@ -126,14 +122,6 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="licences_title">Licences</string>
-    <string name="licences_stockfish">Stockfish · GPLv3</string>
-    <string name="licences_fonts">IBM Plex Sans Arabic and Inter · SIL Open Font License</string>
-    <string name="licences_pieces">Cburnett and Merida pieces · GPL-2.0-or-later</string>
-    <string name="licences_lichess">Lichess puzzle data · CC0</string>
-    <string name="nav_back">Back</string>
-    <string name="nav_review">Game review</string>
-    <string name="nav_play">Play vs engine</string>
-    <string name="nav_puzzle">Puzzle</string>
     <string name="nav_position">Position</string>
     <string name="update_title">App updates</string>
     <string name="update_check">Check for updates</string>
@@ -241,7 +229,6 @@
     <string name="review_not_analysed">This game hasn’t been analysed yet</string>
     <string name="review_not_found_body">This game is no longer available in My games.</string>
     <string name="review_not_found_title">Game not found</string>
-    <string name="review_open_chesscom">Open on Chess.com</string>
     <string name="review_opponent">Opponent</string>
     <string name="review_reason_allowed_mate">Allowed mate</string>
     <string name="review_reason_allowed_tactic">Allowed a tactic</string>
