@@ -1,0 +1,53 @@
+<!-- Chess piece 'wR' from the 'cburnett' set. -->
+<!-- Author: Colin M.L. Burnett. Licence: GPL-2.0-or-later. -->
+<!-- Source: https://raw.githubusercontent.com/lichess-org/lila/2d17a3c311480ba8a37afbe0bbf488bc31563453/public/piece/cburnett/wR.svg -->
+<!-- Converted to VectorDrawable with third_party/pieces/tools/svg2vd.py (metadata stripped, path geometry copied unchanged). See third_party/pieces/cburnett/LICENSE.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="45"
+    android:viewportHeight="45">
+    <path
+        android:pathData="M9,39 h27 v-3 H9 z m3,-3 v-4 h21 v4 z m-1,-22 V9 h4 v2 h5 V9 h5 v2 h5 V9 h4 v5"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="round"
+        android:strokeMiterLimit="4" />
+    <path
+        android:pathData="m34,14 l-3,3 H14 l-3,-3"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeMiterLimit="4" />
+    <path
+        android:pathData="M31,17 v12.5 H14 V17"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="4" />
+    <path
+        android:pathData="m31,29.5 l1.5,2.5 h-20 l1.5,-2.5"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeMiterLimit="4" />
+    <path
+        android:pathData="M11,14 h23"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="4" />
+</vector>

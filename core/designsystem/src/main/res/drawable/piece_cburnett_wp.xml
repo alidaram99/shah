@@ -1,0 +1,18 @@
+<!-- Chess piece 'wP' from the 'cburnett' set. -->
+<!-- Author: Colin M.L. Burnett. Licence: GPL-2.0-or-later. -->
+<!-- Source: https://raw.githubusercontent.com/lichess-org/lila/2d17a3c311480ba8a37afbe0bbf488bc31563453/public/piece/cburnett/wP.svg -->
+<!-- Converted to VectorDrawable with third_party/pieces/tools/svg2vd.py (metadata stripped, path geometry copied unchanged). See third_party/pieces/cburnett/LICENSE.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="45"
+    android:viewportHeight="45">
+    <path
+        android:pathData="M22.5,9 c-2.21,0 -4,1.79 -4,4 c0,0.89 0.29,1.71 0.78,2.38 C17.33,16.5 16,18.59 16,21 c0,2.03 0.94,3.84 2.41,5.03 c-3,1.06 -7.41,5.55 -7.41,13.47 h23 c0,-7.92 -4.41,-12.41 -7.41,-13.47 c1.47,-1.19 2.41,-3 2.41,-5.03 c0,-2.41 -1.33,-4.5 -3.28,-5.62 c0.49,-0.67 0.78,-1.49 0.78,-2.38 c0,-2.21 -1.79,-4 -4,-4 z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="4" />
+</vector>

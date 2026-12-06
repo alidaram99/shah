@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shah design-system strings (AR). -->
+<resources>
+    <!-- Tab labels live in :app only (DECISIONS Q1: tab strings in ONE module). -->
+
+    <string name="move_quality_brilliant">عبقرية</string>
+    <string name="move_quality_great">نقلة قوية</string>
+    <string name="move_quality_best">الأفضل</string>
+    <string name="move_quality_excellent">ممتازة</string>
+    <string name="move_quality_good">جيدة</string>
+    <string name="move_quality_book">افتتاح معروف</string>
+    <string name="move_quality_inaccuracy">غير دقيقة</string>
+    <string name="move_quality_mistake">خطأ</string>
+    <string name="move_quality_miss">فرصة ضائعة</string>
+    <string name="move_quality_blunder">خطأ فادح</string>
+
+    <string name="board_theme_lapis">لازوردي</string>
+    <string name="board_theme_walnut">خشب الجوز</string>
+    <string name="board_theme_slate">حجر</string>
+    <string name="board_theme_contrast">تباين عالٍ</string>
+
+    <string name="arrow_best">الأفضل</string>
+    <string name="arrow_played">نقلتك</string>
+    <string name="arrow_threat">التهديد</string>
+    <string name="arrow_idea">فكرة</string>
+
+    <string name="piece_king">ملك</string>
+    <string name="piece_queen">وزير</string>
+    <string name="piece_rook">قلعة</string>
+    <string name="piece_bishop">فيل</string>
+    <string name="piece_knight">حصان</string>
+    <string name="piece_pawn">بيدق</string>
+    <string name="color_white">أبيض</string>
+    <string name="color_black">أسود</string>
+    <!-- Arabic order: square, piece, colour — e.g. "e4، حصان أبيض" -->
+    <string name="a11y_square_piece">%1$s، %3$s %2$s</string>
+    <string name="a11y_square_empty">%1$s، فارغ</string>
+    <string name="a11y_legal_move">نقلة ممكنة</string>
+    <string name="a11y_king_in_check">ملكك سيكون في كش</string>
+
+    <string name="result_win_short">ف</string>
+    <string name="result_loss_short">خ</string>
+    <string name="result_draw_short">ت</string>
+
+    <string name="action_try_again">حاول مرة أخرى</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_details">التفاصيل</string>
+    <string name="state_loading_long">ما زلنا نعمل…</string>
+    <string name="state_offline">أنت غير متصل. مبارياتك والمحرّك يعملون.</string>
+    <string name="state_generic_error">حدث خطأ غير متوقع.</string>
+    <string name="coach_checked_by_engine">تم التحقّق بالمحرّك</string>
+    <string name="coach_open_on_board">افتحها على الرقعة</string>
+    <!-- Board: accessibility, controls, move input -->
+    <string name="a11y_board">رقعة الشطرنج</string>
+    <string name="a11y_selected">محدّدة</string>
+    <string name="a11y_last_move">آخر نقلة</string>
+    <string name="a11y_in_check">في كش</string>
+    <string name="a11y_describe_position">صف الموقف</string>
+    <string name="a11y_show_legal_moves">اعرض النقلات الممكنة لهذه القطعة</string>
+    <string name="a11y_enter_move_by_list">أدخل نقلة من قائمة</string>
+    <!-- «الأسود: الحصان إلى e5» -->
+    <string name="a11y_move_announce">%1$s: %2$s إلى %3$s</string>
+    <string name="a11y_move_announce_capture">%1$s: %2$s يأخذ %3$s</string>
+    <string name="a11y_check_suffix">كش</string>
+    <string name="a11y_position_side">%1$s: %2$s</string>
+    <string name="a11y_none">لا شيء</string>
+    <string name="a11y_legal_moves_for">%1$s يمكنه الذهاب إلى %2$s</string>
+    <string name="a11y_no_legal_moves">لا توجد نقلات ممكنة</string>
+    <string name="side_white">الأبيض</string>
+    <string name="side_black">الأسود</string>
+    <string name="board_flip">اقلب الرقعة</string>
+    <string name="board_enter_move">أدخل نقلة</string>
+    <string name="board_copy_fen">انسخ الموقف (FEN)</string>
+    <string name="promote_to">ترقية إلى %1$s</string>
+    <string name="move_input_title">أدخل نقلة</string>
+    <string name="move_input_piece">القطعة</string>
+    <string name="move_input_destination">الوجهة</string>
+    <string name="move_input_text_label">أو اكتب النقلة</string>
+    <string name="move_input_text_hint">Nf3 أو g1f3</string>
+    <string name="move_input_play">العب النقلة</string>
+    <string name="move_input_invalid">هذه النقلة غير ممكنة هنا.</string>
+    <string name="move_input_choose">اختر</string>
+
+    <!-- Eval -->
+    <string name="eval_a11y_white_better">التقييم: الأبيض أفضل، حوالي %1$s</string>
+    <string name="eval_a11y_black_better">التقييم: الأسود أفضل، حوالي %1$s</string>
+    <string name="eval_a11y_equal">التقييم: متعادل تقريبًا</string>
+    <string name="eval_a11y_mate">كش مات بعد %1$d نقلات لصالح %2$s</string>
+    <string name="eval_graph_a11y">الأفضلية خلال المباراة، %1$d نقلة. أكبر تحوّل عند النقلة %2$d.</string>
+    <string name="eval_graph_open_moves">افتح النقلات</string>
+
+    <!-- Move list -->
+    <string name="moves_empty">لا توجد نقلات بعد</string>
+    <string name="moves_variation">تفرّع</string>
+    <string name="moves_back_to_game">رجوع للمباراة</string>
+
+    <!-- Coach -->
+    <string name="coach_thinking">يفكّر…</string>
+    <string name="coach_stopped">توقّف</string>
+    <string name="coach_avatar">المدرّب</string>
+    <string name="coach_try_position">جرّب هذا الموقف</string>
+
+    <!-- Common -->
+    <string name="state_loading">جارٍ التحميل</string>
+    <string name="action_see_all">عرض الكل</string>
+    <string name="action_more">خيارات أخرى</string>
+    <string name="progress_a11y">أنجزت %1$d من %2$d</string>
+    <string name="a11y_disabled">معطّل</string>
+    <string name="a11y_selected_tab">محدّد</string>
+    <string name="a11y_new_items">جديد</string>
+</resources>

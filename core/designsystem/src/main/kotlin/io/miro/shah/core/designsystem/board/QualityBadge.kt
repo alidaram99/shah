@@ -1,0 +1,174 @@
+package io.miro.shah.core.designsystem.board
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import io.miro.shah.core.designsystem.BadgeGlyph
+import io.miro.shah.core.designsystem.BadgeShape
+import io.miro.shah.core.designsystem.BadgeTokens
+import io.miro.shah.core.designsystem.InterFamily
+import io.miro.shah.core.designsystem.MoveQuality
+import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.designsystem.icons.ShahIcons
+import io.miro.shah.core.designsystem.label
+import kotlin.math.sqrt
+
+/** Pre-measured glyphs for badges of one diameter (no allocation while drawing). */
+@Immutable
+class BadgeGlyphs internal constructor(
+    val diameterPx: Float,
+    private val text: Map<BadgeGlyph, TextLayoutResult>,
+    private val icons: Map<BadgeGlyph, Painter>,
+) {
+    internal fun text(g: BadgeGlyph) = text[g]
+    internal fun icon(g: BadgeGlyph) = icons[g]
+}
+
+@Composable
+fun rememberBadgeGlyphs(diameterPx: Float): BadgeGlyphs {
+    val measurer = rememberTextMeasurer(cacheSize = 8)
+    val density = LocalDensity.current
+    val check = rememberVectorPainter(ShahIcons.Check)
+    val thumb = rememberVectorPainter(ShahIcons.ThumbUp)
+    val dot = rememberVectorPainter(ShahIcons.SmallDot)
+    val book = rememberVectorPainter(ShahIcons.BookOpen)
+    val eye = rememberVectorPainter(ShahIcons.EyeOffTarget)
+    return remember(diameterPx, density, measurer, check, thumb, dot, book, eye) {
+        val text = BadgeGlyph.entries.filter { it.text != null }.associateWith { g ->
+            val frac = if (g.text!!.length == 1) 0.62f else 0.50f
+            val fontSize = with(density) { (diameterPx * frac).toSp() }
+            measurer.measure(
+                g.text,
+                TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Bold, fontSize = fontSize, textAlign = TextAlign.Center, letterSpacing = with(density) { (-diameterPx * 0.03f).toSp() }),
+                // Glyphs are notation: "?!" must never reorder to "!?" in RTL.
+                layoutDirection = LayoutDirection.Ltr,
+            )
+        }
+        val icons = mapOf(
+            BadgeGlyph.Check to check, BadgeGlyph.ThumbUp to thumb, BadgeGlyph.Dot to dot,
+            BadgeGlyph.Book to book, BadgeGlyph.EyeOff to eye,
+        )
+        BadgeGlyphs(diameterPx, text, icons)
+    }
+}
+
+/**
+ * Draws a move-quality badge centred at [center]: the tier SHAPE (8-point star, circle, rounded
+ * square, diamond — colour is never the only cue), a [ringPx] ring in [ringColor], and the glyph.
+ */
+fun DrawScope.drawQualityBadge(
+    quality: MoveQuality,
+    center: Offset,
+    diameterPx: Float,
+    ringColor: Color,
+    ringPx: Float,
+    glyphs: BadgeGlyphs,
+    scale: Float = 1f,
+) {
+    if (scale <= 0f) return
+    scale(scale, center) {
+        drawBadgeShape(quality.shape, center, diameterPx + ringPx * 2f, ringColor)
+        drawBadgeShape(quality.shape, center, diameterPx, quality.color)
+        val g = quality.glyph
+        val layout = glyphs.text(g)
+        val k = diameterPx / glyphs.diameterPx
+        if (layout != null) {
+            scale(k, center) {
+                drawText(
+                    layout,
+                    color = quality.onColor,
+                    topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f),
+                )
+            }
+        } else {
+            val painter = glyphs.icon(g) ?: return@scale
+            val s = diameterPx * if (g == BadgeGlyph.Dot) 0.5f else 0.62f
+            translate(center.x - s / 2f, center.y - s / 2f) {
+                with(painter) { draw(Size(s, s), colorFilter = ColorFilter.tint(quality.onColor)) }
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawBadgeShape(shape: BadgeShape, c: Offset, d: Float, color: Color) {
+    when (shape) {
+        BadgeShape.Circle -> drawCircle(color, d / 2f, c)
+        BadgeShape.Rounded -> {
+            val s = d * 0.88f
+            drawRoundRect(color, Offset(c.x - s / 2f, c.y - s / 2f), Size(s, s), CornerRadius(s * 0.30f))
+        }
+        BadgeShape.Diamond -> {
+            val s = d / sqrt(2f) * 1.02f
+            rotate(45f, c) {
+                drawRoundRect(color, Offset(c.x - s / 2f, c.y - s / 2f), Size(s, s), CornerRadius(s * 0.12f))
+            }
+        }
+        BadgeShape.Star8 -> {
+            // Two overlapping squares at 0° and 45° (a nod to Arab geometric art).
+            val s = d / sqrt(2f) * 1.04f
+            val tl = Offset(c.x - s / 2f, c.y - s / 2f)
+            drawRect(color, tl, Size(s, s))
+            rotate(45f, c) { drawRect(color, tl, Size(s, s)) }
+        }
+    }
+}
+
+/** Badge position on a destination square: top inline-end corner, overhanging by 25% of the badge, kept on the board. */
+fun badgeCenter(geometry: BoardGeometry, square: Int, diameterPx: Float, inlineEndIsRight: Boolean): Offset {
+    val tl = geometry.topLeft(square)
+    val sq = geometry.squarePx
+    val over = BadgeTokens.overhang * diameterPx
+    var x = if (inlineEndIsRight) tl.x + sq + over - diameterPx / 2f else tl.x - over + diameterPx / 2f
+    var y = tl.y - over + diameterPx / 2f
+    val min = geometry.inset + diameterPx / 2f
+    val max = geometry.inset + geometry.boardPx - diameterPx / 2f
+    x = x.coerceIn(min, max)
+    y = y.coerceIn(min, max)
+    return Offset(x, y)
+}
+
+/** Stand-alone badge for text and lists: 14dp mini (move strip) or 20dp full (coach line). */
+@Composable
+fun MoveQualityBadge(
+    quality: MoveQuality,
+    modifier: Modifier = Modifier,
+    size: Dp = BadgeTokens.fullSize,
+    withRing: Boolean = false,
+) {
+    val density = LocalDensity.current
+    val px = with(density) { size.toPx() }
+    val glyphs = rememberBadgeGlyphs(px)
+    val ringColor = if (ShahTheme.colors.isDark) BadgeTokens.ringDark else BadgeTokens.ringLight
+    val ringPx = if (withRing) with(density) { BadgeTokens.ringWidth.toPx() } else 0f
+    val name = quality.label()
+    Canvas(modifier.size(size + if (withRing) 3.dp else 0.dp).semantics { contentDescription = name }) {
+        drawQualityBadge(quality, this.center, px, ringColor, ringPx, glyphs)
+    }
+}
+

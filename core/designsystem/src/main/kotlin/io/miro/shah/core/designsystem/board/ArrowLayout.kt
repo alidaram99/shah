@@ -1,0 +1,138 @@
+package io.miro.shah.core.designsystem.board
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.Offset
+import io.miro.shah.core.chess.Squares
+import io.miro.shah.core.designsystem.ArrowGeometry
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+/**
+ * The laid-out geometry of one arrow, in pixels. Pure, so it is unit-tested.
+ *
+ * [shaft] is the centre-line polyline the shaft is stroked along (2 points for straight arrows, 3 for
+ * a knight's L). The head is the triangle [headTip], [headLeft], [headRight]. The shaft ends at the
+ * head base so translucent colours never overlap (they are drawn in one layer anyway).
+ */
+@Immutable
+data class ArrowLayout(
+    val shaft: List<Offset>,
+    val headTip: Offset,
+    val headLeft: Offset,
+    val headRight: Offset,
+    val shaftWidth: Float,
+) {
+    val headBase: Offset get() = (headLeft + headRight) / 2f
+}
+
+object ArrowLayouts {
+
+    /** True when from→to is a knight jump (drawn as an L, long leg first — BOARD.md §4). */
+    fun isKnightJump(from: Int, to: Int): Boolean {
+        val df = abs(Squares.file(to) - Squares.file(from))
+        val dr = abs(Squares.rank(to) - Squares.rank(from))
+        return (df == 1 && dr == 2) || (df == 2 && dr == 1)
+    }
+
+    /**
+     * Lays out an arrow from [from] to [to].
+     *
+     * @param progress 0..1 growth (180 ms grow animation); 1 = full arrow.
+     * @param targetOffsetIndex 0 for the first arrow into a target; 1, 2… shift the head sideways by
+     *   [ArrowGeometry.sharedTargetOffset] squares (alternating sides) when arrows share a target.
+     */
+    fun layout(
+        geometry: BoardGeometry,
+        from: Int,
+        to: Int,
+        progress: Float = 1f,
+        targetOffsetIndex: Int = 0,
+    ): ArrowLayout? {
+        if (from == to || geometry.squarePx <= 0f) return null
+        val sq = geometry.squarePx
+        val start0 = geometry.center(from)
+        var end0 = geometry.center(to)
+
+        val corner: Offset? = if (isKnightJump(from, to)) {
+            val df = Squares.file(to) - Squares.file(from)
+            // Long leg first: move along the axis with |delta| == 2, then turn.
+            val cornerSquare = if (abs(df) == 2) Squares.of(Squares.file(to), Squares.rank(from))
+            else Squares.of(Squares.file(from), Squares.rank(to))
+            geometry.center(cornerSquare)
+        } else null
+
+        // Direction of the final leg (towards the target), used for head and shared-target offset.
+        val lastFrom = corner ?: start0
+        val dir = (end0 - lastFrom).unit()
+        if (targetOffsetIndex > 0) {
+            val perp = Offset(-dir.y, dir.x)
+            val k = (targetOffsetIndex + 1) / 2
+            val sign = if (targetOffsetIndex % 2 == 1) 1f else -1f
+            end0 += perp * (sign * k * ArrowGeometry.sharedTargetOffset * sq)
+        }
+
+        val firstDir = ((corner ?: end0) - start0).unit()
+        val start = start0 + firstDir * (ArrowGeometry.startInset * sq)
+        val tip = end0 - dir * (ArrowGeometry.endInset * sq)
+
+        val full = if (corner != null) listOf(start, corner, tip) else listOf(start, tip)
+        val total = full.zipWithNext { a, b -> (b - a).getDistance() }.sum()
+        val headLen = ArrowGeometry.headLength * sq
+        val p = progress.coerceIn(0f, 1f)
+        val visible = total * p
+        // Head shrinks with the arrow when the arrow is shorter than its head (early in the grow).
+        val effHead = minOf(headLen, visible)
+        val truncated = truncate(full, visible)
+        val tipNow = truncated.last()
+        val lastDir = (truncated.last() - truncated[truncated.size - 2]).unitOr(dir)
+        val base = tipNow - lastDir * effHead
+        val halfW = ArrowGeometry.headWidth * sq / 2f * (effHead / headLen)
+        val perp = Offset(-lastDir.y, lastDir.x)
+        val shaft = truncate(full, (visible - effHead).coerceAtLeast(0f))
+        return ArrowLayout(
+            shaft = shaft,
+            headTip = tipNow,
+            headLeft = base + perp * halfW,
+            headRight = base - perp * halfW,
+            shaftWidth = ArrowGeometry.shaft * sq,
+        )
+    }
+
+    /** Index of each arrow among arrows sharing its target (0 = first). */
+    fun sharedTargetIndices(targets: List<Int>): List<Int> {
+        val seen = HashMap<Int, Int>()
+        return targets.map { t ->
+            val n = seen[t] ?: 0
+            seen[t] = n + 1
+            n
+        }
+    }
+
+    internal fun truncate(points: List<Offset>, length: Float): List<Offset> {
+        val out = ArrayList<Offset>(points.size)
+        out += points.first()
+        var left = length
+        for (i in 1 until points.size) {
+            val a = points[i - 1]
+            val b = points[i]
+            val seg = (b - a).getDistance()
+            if (left >= seg) {
+                out += b; left -= seg
+            } else {
+                out += a + (b - a).unitOr(Offset.Zero) * left
+                return out
+            }
+        }
+        return out
+    }
+
+    private fun Offset.unit(): Offset {
+        val d = sqrt(x * x + y * y)
+        return if (d == 0f) Offset.Zero else Offset(x / d, y / d)
+    }
+
+    private fun Offset.unitOr(fallback: Offset): Offset {
+        val d = sqrt(x * x + y * y)
+        return if (d == 0f) fallback else Offset(x / d, y / d)
+    }
+}

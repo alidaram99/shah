@@ -1,0 +1,249 @@
+package io.miro.shah.core.designsystem.components
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.miro.shah.core.designsystem.MoveQuality
+import io.miro.shah.core.designsystem.R
+import io.miro.shah.core.designsystem.ShahEasing
+import io.miro.shah.core.designsystem.ShahLayout
+import io.miro.shah.core.designsystem.ShahMotion
+import io.miro.shah.core.designsystem.ShahTheme
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+/** An engine evaluation from White's point of view (the board/eval UI never invents numbers; hard rule 1). */
+@Immutable
+sealed interface Evaluation {
+    /** Centipawns, + = White better. */
+    data class Cp(val centipawns: Int) : Evaluation
+
+    /** Mate in [moves]; positive = White mates, negative = Black mates. */
+    data class Mate(val moves: Int) : Evaluation
+
+    companion object {
+        const val MIN_SHARE = 0.03f
+        const val MAX_SHARE = 0.97f
+    }
+}
+
+/** White's share of the bar: `1 / (1 + 10^(-cp/400))`, clamped 3%..97%; mate = 100% / 0% (DESIGN-SYSTEM §8.7). */
+fun Evaluation.whiteShare(): Float = when (this) {
+    is Evaluation.Cp -> (1.0 / (1.0 + 10.0.pow(-centipawns / 400.0))).toFloat().coerceIn(Evaluation.MIN_SHARE, Evaluation.MAX_SHARE)
+    is Evaluation.Mate -> if (moves > 0) 1f else if (moves < 0) 0f else 0.5f
+}
+
+/** Short label: "+1.4", "−0.8" (true minus), "0.0", "M3". Always Latin digits. */
+fun Evaluation.shortLabel(): String = when (this) {
+    is Evaluation.Cp -> {
+        val v = abs(centipawns) / 100.0
+        val s = ((v * 10).roundToInt() / 10.0).toString()
+        when {
+            centipawns >= 5 -> "+$s"
+            centipawns <= -5 -> "−$s"
+            else -> "0.0"
+        }
+    }
+    is Evaluation.Mate -> "M${abs(moves)}"
+}
+
+/** True when White is ahead (or equal). The number sits at the leading side's end of the bar. */
+val Evaluation.whiteLeads: Boolean get() = whiteShare() >= 0.5f
+
+/**
+ * Vertical eval bar (DESIGN-SYSTEM §8.7): 10dp, full board height, 1dp `outlineStrong` border, placed
+ * at the board's inline-start (put it first in a Row: in RTL that is the right). The white portion is
+ * at the bottom when White is at the bottom. Animates at `xlong`. [evaluation] null = loading shimmer.
+ * With [showNumber] the bar widens to fit the `caption` number (a 10dp bar cannot hold "+1.4").
+ */
+@Composable
+fun EvalBar(
+    evaluation: Evaluation?,
+    whiteAtBottom: Boolean,
+    modifier: Modifier = Modifier,
+    showNumber: Boolean = false,
+) {
+    val c = ShahTheme.colors
+    val reduce = ShahTheme.reduceMotion
+    val context = LocalContext.current
+    val target = evaluation?.whiteShare() ?: 0.5f
+    val share by animateFloatAsState(target, if (reduce) tween(0) else tween(ShahMotion.evalBarMs, easing = ShahEasing.Standard), label = "eval")
+    val measurer = rememberTextMeasurer()
+    val numberStyle = ShahTheme.type.caption.copy(fontFamily = ShahTheme.type.notation.fontFamily, fontFeatureSettings = "tnum", letterSpacing = ShahTheme.type.notation.letterSpacing)
+    val width: Dp = if (showNumber) 30.dp else ShahLayout.evalBarWidth
+    val description = evaluation?.let { evalDescription(context, it) } ?: context.getString(R.string.state_loading)
+    Box(
+        modifier
+            .width(width)
+            .fillMaxHeight()
+            .border(1.dp, c.outlineStrong)
+            .semantics { contentDescription = description }
+            .then(if (evaluation == null) Modifier.shimmer(androidx.compose.ui.graphics.RectangleShape) else Modifier),
+    ) {
+        if (evaluation != null) {
+            Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
+                val whiteH = size.height * share
+                drawRect(c.evalBlack)
+                val top = if (whiteAtBottom) size.height - whiteH else 0f
+                drawRect(c.evalWhite, Offset(0f, top), Size(size.width, whiteH))
+                if (showNumber) {
+                    val layout = measurer.measure(evaluation.shortLabel(), numberStyle, layoutDirection = androidx.compose.ui.unit.LayoutDirection.Ltr)
+                    val leadsAtBottom = evaluation.whiteLeads == whiteAtBottom
+                    val color = if (evaluation.whiteLeads) c.evalBlack else c.evalWhite
+                    val pad = 4.dp.toPx()
+                    val y = if (leadsAtBottom) size.height - layout.size.height - pad else pad
+                    drawText(layout, color, Offset((size.width - layout.size.width) / 2f, y))
+                }
+            }
+        }
+    }
+}
+
+internal fun evalDescription(context: android.content.Context, e: Evaluation): String = when (e) {
+    is Evaluation.Mate -> context.getString(
+        R.string.eval_a11y_mate, abs(e.moves),
+        context.getString(if (e.moves > 0) R.string.side_white else R.string.side_black),
+    )
+    is Evaluation.Cp -> when {
+        abs(e.centipawns) < 30 -> context.getString(R.string.eval_a11y_equal)
+        e.centipawns > 0 -> context.getString(R.string.eval_a11y_white_better, e.shortLabel())
+        else -> context.getString(R.string.eval_a11y_black_better, e.shortLabel().replace('−', '-'))
+    }
+}
+
+/** Board + eval bar at the board's inline-start. */
+@Composable
+fun BoardWithEvalBar(
+    evaluation: Evaluation?,
+    whiteAtBottom: Boolean,
+    modifier: Modifier = Modifier,
+    showEvalBar: Boolean = true,
+    showNumber: Boolean = false,
+    board: @Composable (Modifier) -> Unit,
+) {
+    Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+        if (showEvalBar) EvalBar(evaluation, whiteAtBottom, showNumber = showNumber)
+        board(Modifier.weight(1f))
+    }
+}
+
+/**
+ * Eval graph (Review summary): x = plies, following READING direction (move 1 at the right in RTL);
+ * y = advantage, top = White. Area under the curve `evalWhite`, above `evalBlack`, 1dp `outlineStrong`
+ * midline, key moments as diamonds in their badge colour, current ply marker in `primary`.
+ * Tap/drag scrubs ([onScrub] gets the ply, 1-based). TalkBack: summary sentence + "Open moves".
+ */
+@Composable
+fun EvalGraph(
+    evaluations: List<Evaluation?>,
+    modifier: Modifier = Modifier,
+    keyMoments: Map<Int, MoveQuality> = emptyMap(),
+    currentPly: Int? = null,
+    onScrub: ((Int) -> Unit)? = null,
+    onOpenMoves: (() -> Unit)? = null,
+) {
+    val c = ShahTheme.colors
+    val rtl = isRtl
+    val context = LocalContext.current
+    val n = evaluations.size
+    val shares = remember(evaluations) { evaluations.map { it?.whiteShare() } }
+    val swingPly = remember(shares) {
+        (1 until n).maxByOrNull { i -> abs((shares[i] ?: 0.5f) - (shares[i - 1] ?: 0.5f)) }?.plus(1) ?: 1
+    }
+    val summary = context.getString(R.string.eval_graph_a11y, (n + 1) / 2, (swingPly + 1) / 2)
+    val openLabel = context.getString(R.string.eval_graph_open_moves)
+    val scrub by rememberUpdatedState(onScrub)
+    val path = remember { Path() }
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .clipToBounds()
+            .semantics {
+                contentDescription = summary
+                if (onOpenMoves != null) onClick(openLabel) { onOpenMoves(); true }
+            }
+            .pointerInput(n, rtl) {
+                fun plyAt(x: Float): Int {
+                    if (n <= 1) return 1
+                    val pad = 8.dp.toPx()
+                    val fx = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
+                    val f = if (rtl) 1f - fx else fx
+                    return (f * (n - 1)).roundToInt() + 1
+                }
+                detectTapGestures { scrub?.invoke(plyAt(it.x)) }
+            }
+            .pointerInput(n, rtl) {
+                fun plyAt(x: Float): Int {
+                    if (n <= 1) return 1
+                    val pad = 8.dp.toPx()
+                    val fx = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
+                    val f = if (rtl) 1f - fx else fx
+                    return (f * (n - 1)).roundToInt() + 1
+                }
+                detectHorizontalDragGestures { change, _ -> scrub?.invoke(plyAt(change.position.x)) }
+            },
+    ) {
+        drawRect(c.evalBlack)
+        if (n == 0) return@Canvas
+        val padX = 8.dp.toPx() // keeps the first/last diamond inside the graph
+        val w = size.width - 2 * padX
+        fun x(i: Int): Float {
+            val f = if (n <= 1) 0f else i.toFloat() / (n - 1)
+            return padX + if (rtl) w * (1f - f) else w * f
+        }
+        fun y(i: Int): Float = size.height * (1f - (shares[i] ?: 0.5f))
+        path.rewind()
+        path.moveTo(if (rtl) size.width else 0f, size.height)
+        path.lineTo(if (rtl) size.width else 0f, y(0))
+        for (i in 0 until n) path.lineTo(x(i), y(i))
+        path.lineTo(if (rtl) 0f else size.width, y(n - 1))
+        path.lineTo(if (rtl) 0f else size.width, size.height)
+        path.close()
+        drawPath(path, c.evalWhite)
+        drawLine(c.outlineStrong, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())
+        currentPly?.takeIf { it in 1..n }?.let { p ->
+            drawLine(c.primary, Offset(x(p - 1), 0f), Offset(x(p - 1), size.height), 2.dp.toPx())
+        }
+        val d = 10.dp.toPx()
+        for ((ply, q) in keyMoments) {
+            if (ply !in 1..n) continue
+            val center = Offset(x(ply - 1), y(ply - 1).coerceIn(d, size.height - d))
+            rotate(45f, center) {
+                drawRect(c.surface, Offset(center.x - d / 2f - 1.5f, center.y - d / 2f - 1.5f), Size(d + 3f, d + 3f))
+                drawRect(q.color, Offset(center.x - d / 2f, center.y - d / 2f), Size(d, d))
+            }
+        }
+    }
+}
+

@@ -13,12 +13,12 @@ The board is the product's most important surface. chesskey's board was its stro
 
 | id | AR / EN | Light square | Dark square | Coord on light | Coord on dark | Notes |
 |---|---|---|---|---|---|---|
-| `lapis` (**default**) | لازوردي / Lapis | `#E8E3D6` | `#7083AD` | `#3F5283` (5.97:1) | `#F7F4EC` (3.45:1) | Our signature: bone and muted lapis. Calm for long study sessions. |
-| `walnut` | خشب الجوز / Walnut | `#ECDCBF` | `#9C7552` | `#6A4626` | `#FBF3E4` | Classic wood feel. |
-| `slate` | حجر / Slate | `#DDE0E5` | `#6E7887` | `#3E4654` | `#F7F8FA` | Neutral, low saturation. |
+| `lapis` (**default**) | لازوردي / Lapis | `#E8E3D6` | `#7083AD` | `#3F5283` (5.97:1) | `#141929` (4.61:1) | Our signature: bone and muted lapis. Calm for long study sessions. |
+| `walnut` | خشب الجوز / Walnut | `#ECDCBF` | `#9C7552` | `#6A4626` (6.18:1) | `#160E08` (4.62:1) | Classic wood feel. |
+| `slate` | حجر / Slate | `#DDE0E5` | `#6E7887` | `#3E4654` (7.18:1) | `#000000` (4.70:1) | Neutral, low saturation. |
 | `contrast` | تباين عالٍ / High contrast | `#F7F7F7` | `#4A5160` | `#2B303B` (≥ 4.5) | `#FFFFFF` (≥ 4.5) | For low vision and bright sunlight. |
 
-All coordinate pairs are ≥ 3:1 (see `contrast-report.txt`). The square-to-square contrast is 2.96 (lapis), 3.06 (walnut), 3.38 (slate) and 7.43 (contrast).
+All coordinate pairs are **≥ 4.5:1** (DECISIONS fix: coordinates are 9–10sp text, so the 3:1 large-text/UI threshold did not apply). Lapis, Walnut and Slate now use a deep "ink" tone of the theme's hue on both square colours — a light label on these mid-tone dark squares cannot reach 4.5:1 (white on Lapis-dark is only 3.79:1). High contrast keeps white on dark. See `contrast-report.txt`. The square-to-square contrast is 2.96 (lapis), 3.06 (walnut), 3.38 (slate) and 7.43 (contrast).
 
 We deliberately do **not** offer a green-and-cream board or a brown `#F0D9B5/#B58863` copy, so that Shah doesn't look like another brand.
 
@@ -140,7 +140,7 @@ All glyph pairs pass 4.5:1 (see `contrast-report.txt`).
 ## 6. Coordinates
 
 - **Default:** inside the squares. File letters (a–h) sit on the bottom rank at the bottom inline-**right** corner of each square. Rank digits (1–8) sit on the left file at the top-left corner. These positions are absolute: **coordinates never move in RTL**, because the board never mirrors.
-- Font: Inter SemiBold, size = 20% of the square (about 10sp on a 50dp square, minimum 9sp). Color uses the theme's `coordOnLight` / `coordOnDark` (≥ 3:1).
+- Font: Inter Bold, size = 20% of the square (about 10sp on a 50dp square, minimum 9sp). Color uses the theme's `coordOnLight` / `coordOnDark` (≥ 4.5:1). Weight: Inter Bold (raised from SemiBold for the small size).
 - Always Latin letters and Western digits, in both languages, because standard notation is Latin.
 - When flipped (Black at the bottom), the labels follow: h…a along the bottom and 8…1 down the left.
 - Settings › Board › Coordinates: Inside (default) / Off. "Outside" is not offered on phones (it wastes 16dp per side).
