@@ -434,7 +434,7 @@ RepeatTimelineRow(
   - Regenerated `docs/design/tokens/contrast-report.txt`.
 - **Token parity check** (`python docs/design/tokens/tools/check_kt_vs_json.py docs/design/tokens/tokens.json core/designsystem/src/main/kotlin/io/miro/shah/core/designsystem/ShahTokens.kt`):
   - Exit code `0`, `checked 100 mismatches 0`.
-- **Gradle build & unit tests** (`$env:JAVA_HOME='C:\Users\PREDATOR\AppData\Local\Chesskey\toolchain\jdk-17.0.21.1+2'`, `.\gradlew.bat --no-daemon --offline '-Pshah.skipSigning=true' :core:designsystem:testDebugUnitTest :app:compileDebugKotlin :core:designsystem:compileDebugAndroidTestKotlin`):
+- **Gradle build & unit tests** (`$env:JAVA_HOME='<JDK 17 toolchain>'`, `.\gradlew.bat --no-daemon --offline '-Pshah.skipSigning=true' :core:designsystem:testDebugUnitTest :app:compileDebugKotlin :core:designsystem:compileDebugAndroidTestKotlin`):
   - `BUILD SUCCESSFUL` (zero warnings in `:core:designsystem`).
   - `:core:designsystem:testDebugUnitTest`: **83/83 tests passed** (`0` failures, `0` errors, `0` skipped), including `DesignSystemV02Test` (16/16 passed) and all existing P0/P1/board/component test suites.
   - `:core:designsystem:compileDebugAndroidTestKotlin`: passed.
