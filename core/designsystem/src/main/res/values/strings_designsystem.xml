@@ -23,6 +23,7 @@
     <string name="arrow_played">Your move</string>
     <string name="arrow_threat">Threat</string>
     <string name="arrow_idea">Idea</string>
+    <string name="arrow_danger">Danger</string>
 
     <string name="piece_king">king</string>
     <string name="piece_queen">queen</string>
@@ -115,6 +116,9 @@
     <string name="coach_thinking">Thinking…</string>
     <string name="coach_stopped">Stopped</string>
     <string name="coach_avatar">Coach</string>
+    <string name="nadeem_name">Nadeem</string>
+    <string name="nadeem_state_talking">talking</string>
+    <string name="nadeem_state_thinking">thinking</string>
     <string name="coach_try_position">Try this position</string>
 
     <!-- Common -->

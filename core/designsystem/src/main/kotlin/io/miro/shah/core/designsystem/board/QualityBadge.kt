@@ -165,17 +165,22 @@ private fun DrawScope.drawBadgeShape(shape: BadgeShape, c: Offset, d: Float, col
     }
 }
 
-/** Badge position on a destination square: absolute top-right corner (never mirrors in RTL), overhanging by 25% of the badge, kept on the board. */
+/**
+ * Badge position on a destination square (v1.1, DESIGN-SYSTEM-DELTAS §1.2): top-right of the square
+ * at (+0.84, +0.16) squares from its top-left — absolute, never mirrors in RTL — clamped so h-file and
+ * 8th-rank badges stay inside the board (cx <= 7.79 squares, cy >= 0.21 squares, and never closer to an
+ * edge than half the badge).
+ */
 fun badgeCenter(geometry: BoardGeometry, square: Int, diameterPx: Float): Offset {
     val tl = geometry.topLeft(square)
     val sq = geometry.squarePx
-    val over = BadgeTokens.overhang * diameterPx
-    var x = tl.x + sq + over - diameterPx / 2f
-    var y = tl.y - over + diameterPx / 2f
-    val min = geometry.inset + diameterPx / 2f
-    val max = geometry.inset + geometry.boardPx - diameterPx / 2f
-    x = x.coerceIn(min, max)
-    y = y.coerceIn(min, max)
+    val half = diameterPx / 2f
+    val lo = geometry.inset + half
+    val hi = geometry.inset + geometry.boardPx - half
+    val maxX = minOf(geometry.inset + BadgeTokens.maxCenterXOfSquares * sq, hi)
+    val minY = maxOf(geometry.inset + BadgeTokens.minCenterYOfSquares * sq, lo)
+    val x = (tl.x + BadgeTokens.centerXOfSquare * sq).coerceAtMost(maxX).coerceAtLeast(lo)
+    val y = (tl.y + BadgeTokens.centerYOfSquare * sq).coerceAtLeast(minY).coerceAtMost(hi)
     return Offset(x, y)
 }
 

@@ -114,6 +114,8 @@ data class BoardDecorations(
     val premove: Move? = null,
     /** Coach hint step 1: pulsing saffron ring on this square. */
     val hint: Int? = null,
+    /** v1.1 "this square is the problem" mark: red ring (r 0.41 sq, 0.07 sq stroke) with a 1.2 s opacity pulse; static under reduce motion. */
+    val pulse: Int? = null,
 ) {
     companion object {
         val None = BoardDecorations()

@@ -1,3 +1,5 @@
+> **Superseded by «المجلس» (v1.1)** — rejected on 6 Dec; kept for history. See DESIGN-SYSTEM.md "v1.1 «المجلس» deltas".
+
 # H1 Today: the session hub
 
 _v0.2 replaces the v0.1 "Your moment" hero (SCREENS §2) with a session card. The rest of Today keeps its v0.1 role: one answer to "what should I do now?"._

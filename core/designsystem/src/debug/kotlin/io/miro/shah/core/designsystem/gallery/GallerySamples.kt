@@ -108,6 +108,19 @@ object Samples {
         }
     }
 
+    /** v1.1 board deltas: danger arrow, a short (1-square) arrow, an h8 badge clamped inside the board, and the f2 pulse. */
+    val majlisDecorations = BoardDecorations(
+        arrows = listOf(
+            BoardArrow(sq("d4"), sq("f3"), ArrowKind.Danger),
+            BoardArrow(sq("d7"), sq("d6"), ArrowKind.Best),
+        ),
+        badge = BoardBadge(sq("h8"), MoveQuality.Blunder),
+        pulse = sq("f2"),
+    )
+
+    fun majlisBoardState(): ChessBoardState =
+        ChessBoardState(BoardPosition.fromPosition(positionAfter(7)))
+
     /** Black at the bottom (flipped), with a brilliant badge. */
     fun flippedState(): ChessBoardState {
         val p = positionAfter(6)

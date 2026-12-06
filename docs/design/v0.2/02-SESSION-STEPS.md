@@ -1,3 +1,5 @@
+> **Superseded by «المجلس» (v1.1)** — rejected on 6 Dec; kept for history. See DESIGN-SYSTEM.md "v1.1 «المجلس» deltas".
+
 # S1–S4 The four session steps
 
 _Components: **StepHeader** + **SessionProgressBar** (new, [08 §2](08-COMPONENTS-AND-TOKENS.md)), `ShahBoard` (BOARD.md, context "Moment / puzzle" §7.3), coach card (T1 style), **AddedToMemoryChip** (new, 08 §5), **RecallRatingBar** (new, 08 §4), **IdeaCard** (new, 08 §6), buttons, banners, snackbars._

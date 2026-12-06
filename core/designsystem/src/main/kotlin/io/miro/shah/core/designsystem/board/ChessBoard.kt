@@ -1,6 +1,7 @@
 package io.miro.shah.core.designsystem.board
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animate
@@ -90,6 +91,7 @@ import io.miro.shah.core.chess.Squares
 import io.miro.shah.core.designsystem.ArrowGeometry
 import io.miro.shah.core.designsystem.ArrowKind
 import io.miro.shah.core.designsystem.BadgeTokens
+import io.miro.shah.core.designsystem.BoardMark
 import io.miro.shah.core.designsystem.BoardOverlay
 import io.miro.shah.core.designsystem.BoardTheme
 import io.miro.shah.core.designsystem.InterFamily
@@ -256,6 +258,14 @@ fun ChessBoard(
                     label = "hintPulse",
                 )
             } else null
+            val markPulse: State<Float>? = if (decorations.pulse != null && !reduceMotion) {
+                rememberInfiniteTransition(label = "mark").animateFloat(
+                    initialValue = 1f,
+                    targetValue = BoardMark.pulseMinAlpha,
+                    animationSpec = InfiniteRepeatableSpec(tween(BoardMark.pulsePeriodMs / 2, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                    label = "markPulse",
+                )
+            } else null
 
             // Legal targets of the selected/dragged piece (recomposes once per selection, not per frame).
             val selected = state.selected
@@ -271,7 +281,7 @@ fun ChessBoard(
                 coordLabels = coordLabels, targets = targets, decorations = decorations, arrows = arrows,
                 arrowGrow = arrowGrow, grownFor = grownFor, badgeScale = badgeScale, shownBadge = shownBadge,
                 badgeDiameter = badgeDiameter, badgeGlyphs = badgeGlyphs, badgeRing = if (colors.isDark) BadgeTokens.ringDark else BadgeTokens.ringLight,
-                hintPulse = hintPulse, blinkAlpha = blinkAlpha, focusRing = colors.focusRing,
+                hintPulse = hintPulse, markPulse = markPulse, blinkAlpha = blinkAlpha, focusRing = colors.focusRing,
                 showFocus = focused, coordinates = interaction.coordinates,
                 px1 = with(density) { 1.dp.toPx() },
             )
@@ -640,6 +650,7 @@ private class BoardRender(
     val badgeGlyphs: BadgeGlyphs,
     val badgeRing: Color,
     val hintPulse: State<Float>?,
+    val markPulse: State<Float>?,
     val blinkAlpha: androidx.compose.runtime.MutableFloatState,
     val focusRing: Color,
     val showFocus: Boolean,
@@ -708,8 +719,16 @@ private class BoardRender(
             drawCoordinates(g, flip)
         }
 
-        // 5. Arrows.
+        // 5. Square marks (v1.1 pulse ring: over pieces, under arrows), then arrows.
         rotatedIf(rot, pivot) {
+            decorations.pulse?.let { p ->
+                drawCircle(
+                    BoardMark.pulse.copy(alpha = markPulse?.value ?: 1f),
+                    BoardMark.pulseRadius * sq,
+                    g.center(p),
+                    style = Stroke(BoardMark.pulseStroke * sq),
+                )
+            }
             val growing = grownFor.value == arrows
             val idx = ArrowLayouts.sharedTargetIndices(arrows.map { it.to } + state.userArrows.map { it.to })
             arrows.forEachIndexed { i, a -> drawArrow(a, if (growing) arrowGrow.value else 0f, idx[i], c) }
@@ -844,7 +863,7 @@ private class BoardRender(
         if (progress <= 0f) return
         val layout = ArrowLayouts.layout(geometry, a.from, a.to, progress, sharedIndex, a.kind.shaftOfSquare) ?: return
         val sq = geometry.squarePx
-        val halo = ArrowGeometry.haloWidth.toPx()
+        val halo = layout.haloWidth
         c.shaft.rewind()
         layout.shaft.forEachIndexed { i, p -> if (i == 0) c.shaft.moveTo(p.x, p.y) else c.shaft.lineTo(p.x, p.y) }
         c.head.rewind()
@@ -859,7 +878,7 @@ private class BoardRender(
         val effect = if (a.kind.dashed) c.dash else null
         val hasShaft = layout.shaft.size >= 2 && layout.shaft.zipWithNext().any { (p, q) -> p != q }
         val bounds = Rect(0f, 0f, size.width, size.height)
-        // Halo (one layer, so overlaps don't double the alpha).
+        // Halo on every arrow (v1.1; one layer, so overlaps don't double the alpha).
         c.layerPaint.alpha = ArrowGeometry.halo.alpha
         drawContext.canvas.saveLayer(bounds, c.layerPaint)
         val haloColor = ArrowGeometry.halo.copy(alpha = 1f)

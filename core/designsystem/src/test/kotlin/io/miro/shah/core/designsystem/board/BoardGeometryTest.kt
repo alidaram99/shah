@@ -107,27 +107,27 @@ class BoardGeometryTest {
         assertEquals(1, methods.size)
         assertTrue(methods.single().parameterTypes.none { it == Boolean::class.javaPrimitiveType || it.name.contains("LayoutDirection") })
 
-        val diameter = 40f // overhang = 0.25 * 40 = 10f
-        // Interior square e5 on 800px white board: topLeft = (400, 300), square = 100.
-        // Top-right corner with 25% overhang: x = 400 + 100 + 10 - 20 = 490, y = 300 - 10 + 20 = 310.
+        val diameter = 40f
+        // v1.1: centre at (+0.84, +0.16) squares from the square's top-left (prototype lib2.js).
+        // Interior square e5 on 800px white board: topLeft = (400, 300), square = 100 -> (484, 316).
         val e5White = badgeCenter(white, sq("e5"), diameter)
-        assertEquals(490f, e5White.x, 1e-4f)
-        assertEquals(310f, e5White.y, 1e-4f)
+        assertEquals(484f, e5White.x, 1e-4f)
+        assertEquals(316f, e5White.y, 1e-4f)
 
-        // Flipped board: e5 topLeft = (300, 400). Badge is STILL at top-right: x = 390, y = 410.
+        // Flipped board: e5 topLeft = (300, 400). Badge is STILL at top-right: (384, 416).
         val e5Black = badgeCenter(black, sq("e5"), diameter)
-        assertEquals(390f, e5Black.x, 1e-4f)
-        assertEquals(410f, e5Black.y, 1e-4f)
+        assertEquals(384f, e5Black.x, 1e-4f)
+        assertEquals(416f, e5Black.y, 1e-4f)
 
-        // Board-edge nudge on h8 (top-right corner of white board, topLeft = (700, 0)): clamped inside [20, 780].
+        // h8 (top-right corner of white board): clamped inside the board, cx <= 7.79 sq, cy >= 0.21 sq.
         val h8Edge = badgeCenter(white, sq("h8"), diameter)
-        assertEquals(780f, h8Edge.x, 1e-4f)
-        assertEquals(20f, h8Edge.y, 1e-4f)
+        assertEquals(779f, h8Edge.x, 1e-4f)
+        assertEquals(21f, h8Edge.y, 1e-4f)
 
-        // a8 (top-left of white board, topLeft = (0, 0)): top-right of a8 does NOT collide with top-left rank '8'; y nudged to 20.
+        // a8 (top-left of white board): only the 8th-rank clamp applies.
         val a8Edge = badgeCenter(white, sq("a8"), diameter)
-        assertEquals(90f, a8Edge.x, 1e-4f)
-        assertEquals(20f, a8Edge.y, 1e-4f)
+        assertEquals(84f, a8Edge.x, 1e-4f)
+        assertEquals(21f, a8Edge.y, 1e-4f)
     }
 
     @Test fun coordinatesHiddenBelowMinSquareThreshold() {

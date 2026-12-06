@@ -184,7 +184,7 @@ fun StepHeader(
 /**
  * Segmented session progress bar (08-COMPONENTS-AND-TOKENS.md §2).
  *
- * 4 segments (or `segments.size`), height `sessionProgressHeight` (4dp), gap `sessionProgressGap` (4dp),
+ * 4 segments (or `segments.size`), height `stepProgressHeight` (4dp), gap `stepProgressGap` (4dp),
  * full radius. Track uses `progressTrack` (`surfaceSunken` light / `outline` dark), fill uses `primary`.
  * In RTL, segments are ordered from inline-start (right) and each segment fills from its inline-start edge.
  * On completion of a segment, a 6dp end-dot pops (`badgePop`) and fades over 450ms (skipped in reduce-motion).
@@ -201,7 +201,7 @@ fun SessionProgressBar(
         modifier = modifier
             .fillMaxWidth()
             .clearAndSetSemantics { hideFromAccessibility() },
-        horizontalArrangement = Arrangement.spacedBy(ShahLayout.sessionProgressGap),
+        horizontalArrangement = Arrangement.spacedBy(ShahLayout.stepProgressGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         segments.forEach { segment ->
@@ -248,7 +248,7 @@ private fun SessionProgressSegmentBar(
     }
 
     Canvas(modifier.height(6.dp)) {
-        val barH = ShahLayout.sessionProgressHeight.toPx()
+        val barH = ShahLayout.stepProgressHeight.toPx()
         val barTop = (size.height - barH) / 2f
         val corner = CornerRadius(barH / 2f, barH / 2f)
         drawRoundRect(

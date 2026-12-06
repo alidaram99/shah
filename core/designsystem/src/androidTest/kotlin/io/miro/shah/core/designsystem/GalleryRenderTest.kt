@@ -35,6 +35,7 @@ import io.miro.shah.core.designsystem.gallery.CoachSection
 import io.miro.shah.core.designsystem.gallery.EvalSection
 import io.miro.shah.core.designsystem.gallery.GalleryTheme
 import io.miro.shah.core.designsystem.gallery.InputsSection
+import io.miro.shah.core.designsystem.gallery.MajlisSection
 import io.miro.shah.core.designsystem.gallery.MoveListSection
 import io.miro.shah.core.designsystem.gallery.ProgressSection
 import io.miro.shah.core.designsystem.gallery.RowsSection
@@ -150,4 +151,6 @@ class GalleryRenderTest {
     @Test fun states() = listOf(false to false, true to true).forEach { (ar, dark) -> render("components_states", ar, dark) { StatesSection() } }
 
     @Test fun sheet() = listOf(false to false, true to true).forEach { (ar, dark) -> render("components_sheet", ar, dark) { SheetSection() } }
+
+    @Test fun majlis() = configs.forEach { (ar, dark) -> render("components_majlis", ar, dark) { MajlisSection() } }
 }

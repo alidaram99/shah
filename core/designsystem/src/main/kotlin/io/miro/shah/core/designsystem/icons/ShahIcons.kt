@@ -145,6 +145,62 @@ object ShahIcons {
         }
     }
 
+    // --- v1.1 «المجلس» bottom nav and top bar (original simple shapes, 24dp grid) ----------------
+    /** المجلس (home): a house with an arched door. Never mirrored. */
+    val Home: ImageVector by lazy {
+        stroke("home") {
+            moveTo(3.5f, 11f); lineTo(12f, 3.8f); lineTo(20.5f, 11f)
+            moveTo(6f, 9.2f); lineTo(6f, 20f); lineTo(18f, 20f); lineTo(18f, 9.2f)
+            moveTo(10f, 20f); lineTo(10f, 16f); arcTo(2f, 2f, 0f, false, true, 14f, 16f); lineTo(14f, 20f)
+        }
+    }
+
+    /** العب (play): a knight head in profile on a base. Filled; never mirrored (pieces keep their board shape). */
+    val Knight: ImageVector by lazy {
+        fill("knight") {
+            moveTo(6.5f, 18.5f); lineTo(17.5f, 18.5f); lineTo(17.5f, 21f); lineTo(6.5f, 21f); close()
+            moveTo(8.2f, 17f); curveTo(8.4f, 14.6f, 9.6f, 13f, 11.6f, 11.6f)
+            lineTo(8.6f, 12.2f); lineTo(6.6f, 11f); lineTo(6.6f, 9.4f)
+            lineTo(9.8f, 6.2f); lineTo(10.6f, 3.6f); lineTo(12.4f, 5.3f)
+            curveTo(15.6f, 5.6f, 17.4f, 8.6f, 17.4f, 12.4f); lineTo(17.4f, 17f); close()
+        }
+    }
+
+    /** تعلّم (learn): a ladder (the stage ladder). Never mirrored. */
+    val Ladder: ImageVector by lazy {
+        stroke("ladder") {
+            moveTo(8f, 3f); lineTo(8f, 21f); moveTo(16f, 3f); lineTo(16f, 21f)
+            moveTo(8f, 7f); lineTo(16f, 7f); moveTo(8f, 11.5f); lineTo(16f, 11.5f); moveTo(8f, 16f); lineTo(16f, 16f)
+        }
+    }
+
+    /** افتتاحيات (openings): a branching move tree — one trunk, one side line. Never mirrored. */
+    val Branch: ImageVector by lazy {
+        stroke("branch") {
+            circle(6.5f, 5f, 2f); circle(6.5f, 19f, 2f); circle(17.5f, 6.5f, 2f)
+            moveTo(6.5f, 7f); lineTo(6.5f, 17f)
+            moveTo(17.5f, 8.5f); curveTo(17.5f, 12.5f, 13f, 13f, 9.5f, 14.5f); lineTo(6.5f, 16.5f)
+        }
+    }
+
+    /** Analysis board: a framed 2×2 board. Never mirrored. */
+    val AnalysisBoard: ImageVector by lazy {
+        ImageVector.Builder("analysis_board", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(4f, 4f); lineTo(12f, 4f); lineTo(12f, 12f); lineTo(4f, 12f); close()
+                moveTo(12f, 12f); lineTo(20f, 12f); lineTo(20f, 20f); lineTo(12f, 20f); close()
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(4f, 4f); lineTo(20f, 4f); lineTo(20f, 20f); lineTo(4f, 20f); close()
+            }
+        }.build()
+    }
+
+    /** Energy / rating counter (status chip «⚡ 712»). Never mirrored. */
+    val Bolt: ImageVector by lazy {
+        fill("bolt") { moveTo(13.5f, 2f); lineTo(5f, 13.5f); lineTo(11f, 13.5f); lineTo(10f, 22f); lineTo(19f, 10f); lineTo(13f, 10f); close() }
+    }
+
     // --- move-quality glyph icons (drawn white/ink on the badge) ----------------------------------
     val ThumbUp: ImageVector by lazy {
         stroke("thumb_up") {
