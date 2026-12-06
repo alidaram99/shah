@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_title">Coach</string>
+    <string name="coach_back">Back</string>
+    <string name="coach_new">New chat</string>
+    <string name="coach_intro">Hi! I’m your coach. Ask me about your games or what to practise next.</string>
+    <string name="coach_prompt_study">What should I study?</string>
+    <string name="coach_prompt_review">Explain my last game</string>
+    <string name="coach_prompt_position">Explain this position</string>
+    <string name="coach_prompt_phase">Why do I struggle in this phase: %1$s?</string>
+    <string name="coach_prompt_opening">Prepare me for %1$s</string>
+    <string name="coach_error">The coach couldn’t finish that reply.</string>
+    <string name="coach_settings">AI settings</string>
+    <string name="coach_open_game">Open game</string>
+    <string name="coach_open_puzzles">Practise with puzzles</string>
+    <string name="coach_use_basic">Use basic coach</string>
+    <string name="coach_retry">Try again</string>
+    <string name="coach_basic_offer">The basic coach can help now. Add an AI key for a deeper chat.</string>
+    <string name="coach_attachment">Position attached</string>
+    <string name="coach_detach">Remove</string>
+    <string name="coach_input">Ask about chess…</string>
+    <string name="coach_stop">Stop</string>
+    <string name="coach_send">Send</string>
+</resources>

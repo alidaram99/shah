@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_title">المدرّب</string>
+    <string name="coach_back">رجوع</string>
+    <string name="coach_new">محادثة جديدة</string>
+    <string name="coach_intro">أهلاً! أنا مدرّبك. اسألني عن مبارياتك أو عمّا تتدرّب عليه تالياً.</string>
+    <string name="coach_prompt_study">ماذا أدرس؟</string>
+    <string name="coach_prompt_review">اشرح مباراتي الأخيرة</string>
+    <string name="coach_prompt_position">اشرح هذا الموقف</string>
+    <string name="coach_prompt_phase">لماذا أواجه صعوبة في مرحلة %1$s؟</string>
+    <string name="coach_prompt_opening">حضّرني لافتتاح %1$s</string>
+    <string name="coach_error">تعذّر على المدرّب إكمال الرد.</string>
+    <string name="coach_settings">إعدادات الذكاء الاصطناعي</string>
+    <string name="coach_open_game">افتح المباراة</string>
+    <string name="coach_open_puzzles">تدرّب بالألغاز</string>
+    <string name="coach_use_basic">استخدم المدرّب الأساسي</string>
+    <string name="coach_retry">حاول مرة أخرى</string>
+    <string name="coach_basic_offer">يمكن للمدرّب الأساسي مساعدتك الآن. أضف مفتاح ذكاء اصطناعي لمحادثة أعمق.</string>
+    <string name="coach_attachment">موقف مرفق</string>
+    <string name="coach_detach">أزل المرفق</string>
+    <string name="coach_input">اسأل عن الشطرنج…</string>
+    <string name="coach_stop">إيقاف</string>
+    <string name="coach_send">أرسل</string>
+</resources>
