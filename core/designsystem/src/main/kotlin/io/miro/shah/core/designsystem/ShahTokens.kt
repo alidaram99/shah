@@ -38,6 +38,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -101,8 +102,17 @@ data class ShahColors(
     val evalBlack: Color,
     val skeleton: Color,
     val skeletonHighlight: Color,
+    /** v1.1 «المجلس»: top stop of the coach surface gradient (Nadeem bubbles, coach cards). Text contrast is checked against this stop. */
+    val coachSurface: Color,
+    /** v1.1: bottom stop of the coach surface gradient. Use [coachSurfaceBrush] to paint the surface. */
+    val coachSurfaceEnd: Color,
+    /** v1.1: 1dp border of coach surfaces (decorative, no contrast requirement). */
+    val coachEdge: Color,
     val isDark: Boolean,
 ) {
+    /** v1.1 coach surface: vertical gradient [coachSurface] → [coachSurfaceEnd] (DESIGN-SYSTEM-DELTAS §1.1). */
+    val coachSurfaceBrush: Brush get() = Brush.verticalGradient(listOf(coachSurface, coachSurfaceEnd))
+
     // v0.2 semantic colour role aliases (08-COMPONENTS-AND-TOKENS.md §12) — no new hex values.
     val trendImproving: Color get() = success
     val trendImprovingContainer: Color get() = successContainer
@@ -167,6 +177,9 @@ val LightShahColors = ShahColors(
     evalBlack = Color(0xFF2B2E36),
     skeleton = Color(0xFFE7E3DA),
     skeletonHighlight = Color(0xFFF3F0E9),
+    coachSurface = Color(0xFFEEF2FD),
+    coachSurfaceEnd = Color(0xFFF7F8FD),
+    coachEdge = Color(0xFFC9D4F5),
     isDark = false,
 )
 
@@ -214,6 +227,9 @@ val DarkShahColors = ShahColors(
     evalBlack = Color(0xFF2B2E36),
     skeleton = Color(0xFF1F2430),
     skeletonHighlight = Color(0xFF2A303D),
+    coachSurface = Color(0xFF1C2336),
+    coachSurfaceEnd = Color(0xFF1A1F2C),
+    coachEdge = Color(0xFF33427A),
     isDark = true,
 )
 
@@ -300,6 +316,41 @@ enum class MoveQuality(
     Blunder(Color(0xFFC62F3A), Color(0xFFFFFFFF), BadgeShape.Diamond, BadgeGlyph.DoubleQuestion, true),
 }
 
+/**
+ * v1.1 move-quality TEXT colours (verdicts «خطأ فادح», moment kickers). The badge fills
+ * ([MoveQuality.color]) stay for fills only: they fail as text in dark (blunder #C62F3A = 2.88:1 on
+ * coachSurface). Every value is >= 6.85:1 (dark) / 5.29:1 (light) on coachSurface and surface.
+ */
+val LightMqText: Map<MoveQuality, Color> = mapOf(
+    MoveQuality.Brilliant to Color(0xFF855600),
+    MoveQuality.Great to Color(0xFF2A4DB8),
+    MoveQuality.Best to Color(0xFF0B6B5E),
+    MoveQuality.Excellent to Color(0xFF0B6B5E),
+    MoveQuality.Good to Color(0xFF565B67),
+    MoveQuality.Book to Color(0xFF7A5A36),
+    MoveQuality.Inaccuracy to Color(0xFF8A5A00),
+    MoveQuality.Mistake to Color(0xFFA4480C),
+    MoveQuality.Miss to Color(0xFF6B35B0),
+    MoveQuality.Blunder to Color(0xFFB3261E),
+)
+
+/** Dark-theme counterpart of [LightMqText]. */
+val DarkMqText: Map<MoveQuality, Color> = mapOf(
+    MoveQuality.Brilliant to Color(0xFFF0B640),
+    MoveQuality.Great to Color(0xFF9DB2F7),
+    MoveQuality.Best to Color(0xFF5FD0B4),
+    MoveQuality.Excellent to Color(0xFF5FD0B4),
+    MoveQuality.Good to Color(0xFFB4BAC6),
+    MoveQuality.Book to Color(0xFFD2AE86),
+    MoveQuality.Inaccuracy to Color(0xFFF2C46B),
+    MoveQuality.Mistake to Color(0xFFF5A36C),
+    MoveQuality.Miss to Color(0xFFC3A6F5),
+    MoveQuality.Blunder to Color(0xFFFF8A80),
+)
+
+/** Text colour for [q] in this scheme (DESIGN-SYSTEM-DELTAS §1.1 `mqText`). */
+fun ShahColors.mqText(q: MoveQuality): Color = (if (isDark) DarkMqText else LightMqText).getValue(q)
+
 object BadgeTokens {
     /** Badge diameter as a fraction of the square; never below [minSize]. */
     const val sizeOfSquare = 0.40f
@@ -312,8 +363,14 @@ object BadgeTokens {
     val ringWidth: Dp = 1.5.dp
     val ringLight = Color(0xFFFFFFFF)
     val ringDark = Color(0xFF0F1218)
-    /** Fraction of the badge that overhangs the square's top-right corner (absolute; never mirrors in RTL). */
+    /** v1.0 overhang fraction (superseded by [centerXOfSquare]/[centerYOfSquare] in v1.1; kept for reference). */
     const val overhang = 0.25f
+    /** v1.1 badge centre inside the destination square, from its top-left (absolute; never mirrors in RTL). */
+    const val centerXOfSquare = 0.84f
+    const val centerYOfSquare = 0.16f
+    /** v1.1 clamp so h-file and 8th-rank badges stay on the board: cx <= 7.79 squares, cy >= 0.21 squares. */
+    const val maxCenterXOfSquares = 7.79f
+    const val minCenterYOfSquares = 0.21f
     /** Minimum text glyph size (at 1x font scale) and size fraction of the badge diameter. */
     val glyphMinSize: TextUnit = 9.sp
     const val glyphSizeOfBadge = 0.55f
@@ -408,6 +465,8 @@ enum class ArrowKind(
     Threat(Color(0xFFE8792F).copy(alpha = 0.90f), true),
     Idea(Color(0xFF7B45C2).copy(alpha = 0.85f), false),
     User(Color(0xFFE0A526).copy(alpha = 0.90f), false),
+    /** v1.1: trap or recurring-danger replies (solid red). Different from [Threat] (orange dashed = what the opponent threatens now). */
+    Danger(Color(0xFFC62F3A).copy(alpha = 0.85f), false),
 }
 
 /** All values are fractions of one square unless noted. */
@@ -424,8 +483,33 @@ object ArrowGeometry {
     const val sharedTargetOffset = 0.10f
     const val maxVisible = 3
     val halo = Color(0xFFFFFFFF).copy(alpha = 0.55f)
+    /** Halo width around key-square rings. */
     val haloWidth: Dp = 1.5.dp
+    /** v1.1: halo drawn on EVERY arrow, this far each side of the shaft and head (3 units of 100 per square). */
+    const val haloOfSquare = 0.03f
     const val growMs = 180
+
+    // v1.1 short-arrow rule (DESIGN-SYSTEM-DELTAS §1.2): 1-square pushes otherwise render as a bare head.
+    /** Arrows whose centre-to-centre length is below this many squares use the short geometry. */
+    const val shortBelowSquares = 1.6f
+    const val shortStartInset = 0.10f
+    const val shortEndInset = 0.04f
+    /** Head length is at most this fraction of the centre-to-centre length. */
+    const val shortHeadOfLength = 0.42f
+    /** Head width is at least this multiple of the shaft width … */
+    const val shortHeadMinOfShaft = 1.9f
+    /** … and at most this multiple (or [headWidth], whichever is smaller) before the minimum applies. */
+    const val shortHeadMaxOfShaft = 2.4f
+}
+
+/** v1.1 square marks drawn on the board (DESIGN-SYSTEM-DELTAS §1.2). Fractions of one square. */
+object BoardMark {
+    /** "This square is the problem": ring radius, stroke and colour; opacity pulses (static under reduce motion). */
+    const val pulseRadius = 0.41f
+    const val pulseStroke = 0.07f
+    val pulse = Color(0xFFC62F3A)
+    const val pulsePeriodMs = 1200
+    const val pulseMinAlpha = 0.45f
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -565,7 +649,8 @@ object ShahLayout {
     val sectionGap: Dp = 24.dp
     val itemGap: Dp = 12.dp
     val topBarHeight: Dp = 64.dp
-    val bottomNavHeight: Dp = 72.dp
+    /** v1.1 BottomNav v2 (was 72 in v1.0): fits the raised centre Nadeem button. */
+    val bottomNavHeight: Dp = 78.dp
     val minTouch: Dp = 48.dp
     val buttonHeightLarge: Dp = 56.dp
     val buttonHeight: Dp = 48.dp
@@ -588,16 +673,14 @@ object ShahLayout {
     val reviewMinBelowBoard: Dp = 120.dp
     val shortWindowHeight: Dp = 680.dp
 
-    // v0.2 session & memory components (08-COMPONENTS-AND-TOKENS.md §12)
-    val stepperNode: Dp = 32.dp
-    val stepperNodeProgress: Dp = 38.dp
-    val stepperConnector: Dp = 2.dp
-    val stepperMinHeight: Dp = 72.dp
-    val stepperVerticalRow: Dp = 56.dp
-    val sessionProgressHeight: Dp = 4.dp
-    val sessionProgressGap: Dp = 4.dp
+    // v0.2 memory components still in use (08-COMPONENTS-AND-TOKENS.md §12). The session stepper and
+    // streak chip tokens were retired in v1.1 (DESIGN-SYSTEM-DELTAS §4).
+    /** StepHeader segmented progress bar (was `sessionProgressHeight`/`sessionProgressGap`). */
+    val stepProgressHeight: Dp = 4.dp
+    val stepProgressGap: Dp = 4.dp
+    /** AddedToMemoryChip height (was `streakChipHeight`). */
+    val memoryChipHeight: Dp = 32.dp
     val ratingButtonHeight: Dp = 64.dp
-    val streakChipHeight: Dp = 32.dp
     val trendChipHeight: Dp = 28.dp
     val trendChipHeightLarge: Dp = 36.dp
     val repeatMarker: Dp = 16.dp
@@ -607,6 +690,26 @@ object ShahLayout {
     val sparklineHeightDetail: Dp = 64.dp
     val patternExampleBoard: Dp = 160.dp
     val celebrationSize: Dp = 120.dp
+
+    // v1.1 «المجلس» (DESIGN-SYSTEM-DELTAS §1.3)
+    val navFabRing: Dp = 62.dp
+    val navFabAvatar: Dp = 54.dp
+    val navFabRaise: Dp = 22.dp
+    val navItemPillWidth: Dp = 60.dp
+    val navItemPillHeight: Dp = 32.dp
+    val coachCardRadius: Dp = 20.dp
+    val coachCardPadding: Dp = 14.dp
+    val coachCardMargin: Dp = 12.dp
+    val railTileWidth: Dp = 250.dp
+    val railTileHeight: Dp = 108.dp
+    val railTileBoard: Dp = 84.dp
+    val railTileBoardRadius: Dp = 8.dp
+    val gameRowStripe: Dp = 4.dp
+    val statusChipHeight: Dp = 32.dp
+    val nadeemAvatarSmall: Dp = 28.dp
+    val nadeemAvatar: Dp = 36.dp
+    val nadeemAvatarLarge: Dp = 54.dp
+    val nadeemAvatarHero: Dp = 72.dp
 }
 
 object ShahRadius {
@@ -631,6 +734,10 @@ object ShahShape {
     /** Coach bubble: tail corner at the start-top. RoundedCornerShape start/end follow layout direction. */
     val coachBubble = RoundedCornerShape(topStart = ShahRadius.xs, topEnd = ShahRadius.lg, bottomEnd = ShahRadius.lg, bottomStart = ShahRadius.lg)
     val userBubble = RoundedCornerShape(topStart = ShahRadius.lg, topEnd = ShahRadius.xs, bottomEnd = ShahRadius.lg, bottomStart = ShahRadius.lg)
+    /** v1.1 CoachLine bubble on coachSurface: start-top corner 4dp, others 20dp (follows layout direction). */
+    val coachLine = RoundedCornerShape(topStart = ShahRadius.xs, topEnd = ShahLayout.coachCardRadius, bottomEnd = ShahLayout.coachCardRadius, bottomStart = ShahLayout.coachCardRadius)
+    /** v1.1 coach card on coachSurface: radius 20. */
+    val coachCard = RoundedCornerShape(ShahLayout.coachCardRadius)
 }
 
 val ShahShapes = Shapes(
@@ -716,28 +823,25 @@ object ShahMotion {
     fun <T> exit(): TweenSpec<T> = tween(ShahDuration.short, easing = ShahEasing.Exit)
     fun <T> standard(durationMs: Int = ShahDuration.short): TweenSpec<T> = tween(durationMs, easing = ShahEasing.Standard)
 
-    // v0.2 session & memory motion tokens (08-COMPONENTS-AND-TOKENS.md §12)
-    const val stepperDrawMs = 300
-    const val stepperDrawStaggerMs = 60
+    // v0.2 memory motion tokens (08-COMPONENTS-AND-TOKENS.md §12; stepper/streak ones retired in v1.1)
     const val celebrationTotalMs = 1600
     const val celebrationDotsDampingRatio = 0.55f
     const val celebrationDotsStiffness = 500f
     const val celebrationDotsStaggerMs = 80
-    const val celebrationStreakTickMs = 220
     const val celebrationRowsStaggerMs = 40
     const val timelineStaggerMs = 30
-    const val streakPulseMs = 450
-    const val streakPulseScale = 1.15f
     const val progressEndDotFadeMs = 450
     const val memoryChipEnterDelayMs = 150
 
     fun <T> celebrationDotPop(reduceMotion: Boolean): AnimationSpec<T> =
         if (reduceMotion) snap() else spring(dampingRatio = celebrationDotsDampingRatio, stiffness = celebrationDotsStiffness)
-}
 
-/** Sound resource names referenced by v0.2 flows (08-COMPONENTS-AND-TOKENS.md §10, §12). */
-object ShahSound {
-    const val sessionComplete: String = "snd_session_complete"
+    // v1.1 «المجلس» (DESIGN-SYSTEM-DELTAS §1.4)
+    /** Nadeem talking: ring pulse around the avatar (scale 0.92 → 1.18, alpha 0.7 → 0). */
+    const val nadeemRingMs = 1600
+    const val nadeemRingFromScale = 0.92f
+    const val nadeemRingToScale = 1.18f
+    const val nadeemRingFromAlpha = 0.7f
 }
 
 // ---------------------------------------------------------------------------------------------

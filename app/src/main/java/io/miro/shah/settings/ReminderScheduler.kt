@@ -22,7 +22,6 @@ import androidx.core.content.ContextCompat
 import io.miro.shah.AppContainer
 import io.miro.shah.R
 import io.miro.shah.core.data.ShahData
-import io.miro.shah.core.data.db.SessionStepKind
 import io.miro.shah.core.designsystem.formatPositionCount
 import io.miro.shah.feature.puzzles.PuzzleThemes
 import java.time.Instant
@@ -46,13 +45,13 @@ import kotlinx.coroutines.launch
  *
  * Mechanism: one inexact alarm (`AlarmManager.setWindow`, 15 minutes, no `SCHEDULE_EXACT_ALARM`), re-armed after each
  * delivery, after boot, after a time-zone or clock change and after an app update. The receiver decides at delivery
- * time ([ReminderRules.decide]): at most one notification a day, never when today's session is done, never in quiet
- * hours, never right after he used Shah. Content is built on the phone; nothing is sent anywhere.
+ * time ([ReminderRules.decide]): at most one notification a day, never in quiet hours, never right after he used
+ * Shah. It never counts minutes or days in a row. Content is built on the phone; nothing is sent anywhere.
  */
 object ReminderScheduler {
     const val CHANNEL_ID = "study_reminder"
-    /** The deep link in the notification (opens Today / the next undone step). */
-    const val DEEP_LINK = "shah://session"
+    /** The default deep link in the notification (the home, المجلس); due positions open the review instead. */
+    const val DEEP_LINK = "shah://majlis"
 
     internal const val ACTION_FIRE = "io.miro.shah.action.STUDY_REMINDER"
     internal const val ACTION_SNOOZE = "io.miro.shah.action.STUDY_REMINDER_LATER"
@@ -145,25 +144,26 @@ object ReminderScheduler {
         val app = context.applicationContext
         val store = store(app)
         val data = AppContainer.from(app).data
-        val session = runBlocking { snapshot(data) }
+        val snapshot = runBlocking { snapshot(data) }
         val decision = ReminderRules.decide(
-            ReminderRules.Delivery(now, zone, store.reminder, store.lastPostedDate, session, store.lastForegroundMs, canPost(app), snoozed),
+            ReminderRules.Delivery(now, zone, store.reminder, store.lastPostedDate, snapshot, store.lastForegroundMs, canPost(app), snoozed),
         )
         if (decision is ReminderRules.Decision.Show) {
             ensureChannel(app)
-            val text = ReminderText.compose(localized(app), decision.copy, session.goalMinutes)
-            post(app, text.title, text.body, canSnooze = store.snoozeDate != Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
+            val text = ReminderText.compose(localized(app), decision.copy)
+            post(app, text.title, text.body, canSnooze = store.snoozeDate != Instant.ofEpochMilli(now).atZone(zone).toLocalDate(),
+                link = ReminderRules.linkFor(decision.copy))
             if (!snoozed) store.lastPostedDate = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         }
     }
 
     private fun <T> runBlocking(block: suspend () -> T): T = kotlinx.coroutines.runBlocking(Dispatchers.Default) { block() }
 
-    internal suspend fun snapshot(data: ShahData): SessionSnapshot {
-        val session = data.sessions.todaySession()
-        val streak = data.sessions.observeStreak().first()
-        val done = data.db.learning().sessions().filter { it.completedAt != null }.map { java.time.LocalDate.parse(it.date) }
-        return SessionSnapshot.of(session, streak, done)
+    internal suspend fun snapshot(data: ShahData): ReminderSnapshot {
+        val due = runCatching { io.miro.shah.feature.practice.ShahCardReviewRepository(data).due(emptySet(), Int.MAX_VALUE).size }.getOrDefault(0)
+        val moment = runCatching { data.profile.observeTodayMoments(1).first().isNotEmpty() }.getOrDefault(false)
+        val theme = runCatching { data.profile.observePuzzleRecommendation().first().theme }.getOrNull()
+        return ReminderSnapshot(due, moment, theme)
     }
 
     /** Settings preview and the notification share this: today's copy for the situation right now. */
@@ -172,15 +172,15 @@ object ReminderScheduler {
     }.getOrNull()
 
     /** Debug/test hook: posts [copy] now through the same builder (used by the debug gallery, never by the app). */
-    internal fun postNow(context: Context, copy: ReminderCopy, goalMinutes: Int = 10) {
+    internal fun postNow(context: Context, copy: ReminderCopy) {
         ensureChannel(context)
-        val text = ReminderText.compose(localized(context), copy, goalMinutes)
-        post(context, text.title, text.body, canSnooze = true)
+        val text = ReminderText.compose(localized(context), copy)
+        post(context, text.title, text.body, canSnooze = true, link = ReminderRules.linkFor(copy))
     }
 
-    private fun post(context: Context, title: String, body: String, canSnooze: Boolean) {
+    private fun post(context: Context, title: String, body: String, canSnooze: Boolean, link: String = DEEP_LINK) {
         val open = PendingIntent.getActivity(
-            context, 0, Intent(Intent.ACTION_VIEW, Uri.parse(DEEP_LINK)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            context, 0, Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -265,45 +265,22 @@ class ReminderReceiver : BroadcastReceiver() {
 object ReminderText {
     data class Text(val title: String, val body: String)
 
-    fun compose(context: Context, copy: ReminderCopy, goalMinutes: Int): Text = when (copy) {
-        is ReminderCopy.Ready -> Text(
-            context.getString(R.string.mem_rem_title_ready),
-            when {
-                copy.dueReviews > 0 && copy.hasFix -> context.getString(R.string.mem_rem_body_reviews_fix, formatPositionCount(context, copy.dueReviews), minutes(context, goalMinutes))
-                copy.dueReviews > 0 -> context.getString(R.string.mem_rem_body_reviews, formatPositionCount(context, copy.dueReviews), minutes(context, goalMinutes))
-                else -> context.getString(R.string.mem_rem_body_fix, minutes(context, goalMinutes))
-            },
+    fun compose(context: Context, copy: ReminderCopy): Text = when (copy) {
+        is ReminderCopy.Due -> Text(
+            context.getString(R.string.mem_rem_title_due),
+            context.getString(if (copy.hasMoment) R.string.mem_rem_body_due_moment else R.string.mem_rem_body_due,
+                formatPositionCount(context, copy.count)),
         )
+        ReminderCopy.Moment -> Text(context.getString(R.string.mem_rem_title_moment), context.getString(R.string.mem_rem_body_moment))
         is ReminderCopy.Idea -> Text(
-            context.getString(R.string.mem_rem_title_ready),
-            context.getString(R.string.mem_rem_body_idea, copy.theme?.let { themeLabel(context, it) } ?: context.getString(R.string.mem_rem_idea_generic)),
+            context.getString(R.string.mem_rem_title_idea),
+            context.getString(R.string.mem_rem_body_idea_open, copy.theme?.let { themeLabel(context, it) } ?: context.getString(R.string.mem_rem_idea_generic)),
         )
-        ReminderCopy.YesterdayBack -> Text(context.getString(R.string.mem_rem_title_yesterday), context.getString(R.string.mem_rem_body_yesterday))
-        is ReminderCopy.Streak -> Text(
-            context.resources.getQuantityString(R.plurals.mem_rem_title_streak, copy.days, num(copy.days)),
-            context.getString(R.string.mem_rem_body_streak),
-        )
-        is ReminderCopy.OneStepLeft -> {
-            val step = context.getString(stepName(copy.step))
-            Text(
-                context.getString(R.string.mem_rem_title_one_left),
-                if (copy.count > 0) context.getString(R.string.mem_rem_body_next_count, step, formatPositionCount(context, copy.count))
-                else context.getString(R.string.mem_rem_body_next, step),
-            )
-        }
     }
 
-    private fun num(n: Int) = n.toString() // Western digits (DECISIONS Q3)
 
-    private fun minutes(context: Context, n: Int) = context.resources.getQuantityString(R.plurals.mem_rem_minutes, n, num(n))
 
     private fun themeLabel(context: Context, theme: String) =
         PuzzleThemes.nameRes(theme)?.let(context::getString) ?: PuzzleThemes.fallback(theme)
 
-    fun stepName(step: SessionStepKind): Int = when (step) {
-        SessionStepKind.FIX -> R.string.mem_rem_step_fix
-        SessionStepKind.LEARN -> R.string.mem_rem_step_learn
-        SessionStepKind.REVIEW -> R.string.mem_rem_step_review
-        SessionStepKind.PLAY -> R.string.mem_rem_step_play
-    }
 }

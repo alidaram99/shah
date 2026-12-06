@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «راجع مواضعك» (spaced review, no daily limit) and the continuous moment trainer. Wave 9. -->
+<resources>
+    <string name="practice_error_body">مبارياتك وتقدّمك محفوظة.</string>
+    <string name="practice_hint">تلميح</string>
+    <string name="practice_hint_more">تلميح آخر</string>
+    <string name="practice_show_answer">أرني الحل</string>
+    <string name="practice_keep_going">أكمل!</string>
+    <string name="practice_ago_today">اليوم</string>
+    <string name="practice_ago">قبل %1$s</string>
+    <string name="practice_prompt">رأيت هذا الموقف من قبل. ماذا تلعب؟</string>
+    <string name="practice_last_found">آخر مرة: وجدتها.</string>
+    <string name="practice_last_hint">آخر مرة: وجدتها بتلميح.</string>
+    <string name="practice_last_missed">آخر مرة: لم تجدها.</string>
+    <string name="practice_correct">صحيح! %1$s.</string>
+    <string name="practice_rating_title">كم كنت تعرفها؟</string>
+    <string name="practice_missed">ليست هذه. الحل: %1$s.</string>
+    <string name="practice_revealed">الحل: %1$s.</string>
+    <string name="practice_next_position">الموقف التالي</string>
+    <string name="practice_mistap">كانت ضغطة خاطئة</string>
+    <string name="practice_saved">سُجّلت: %1$s · %2$s</string>
+    <string name="practice_undo">تراجع</string>
+    <string name="practice_checking">أتحقّق…</string>
+    <string name="practice_check_error">تعذّر التحقق من نقلتك.</string>
+    <string name="practice_save_error">تعذّر حفظ تقدّمك</string>
+    <string name="practice_save_error_body">إجابتك محفوظة عندنا. حاول مرة أخرى.</string>
+    <string name="practice_title">راجع مواضعك</string>
+    <string name="practice_ctx_game">الموقف %1$s · من مباراتك %2$s · %3$s</string>
+    <string name="practice_ctx_games">الموقف %1$s · من مبارياتك · %2$s</string>
+    <string name="practice_ctx_puzzle">الموقف %1$s · لغز %2$s · %3$s</string>
+    <string name="practice_back_sooner">سيعود إليك أبكر.</string>
+    <string name="practice_caught_up_title">لا شيء مستحق الآن</string>
+    <string name="practice_caught_up_next">الموقف التالي يحين %1$s. ويمكنك المتابعة الآن إن شئت.</string>
+    <string name="practice_caught_up_plain">يمكنك المتابعة الآن إن شئت.</string>
+    <string name="practice_review_ahead">راجع مسبقًا الآن</string>
+    <string name="practice_ahead_note">مراجعة مسبقة: هذه المواقف لم يحن وقتها بعد.</string>
+    <string name="practice_empty_title">لا مواقف للمراجعة بعد</string>
+    <string name="practice_empty_body">اللحظات التي تتدرّب عليها من مبارياتك والألغاز التي تفوتك تعود إليك هنا بفواصل تثبّتها.</string>
+    <string name="practice_train_moment">تدرّب على لحظة من مبارياتك</string>
+    <string name="practice_puzzles">حلّ ألغازًا</string>
+    <string name="moments_all_done_title">هذه كل اللحظات حاليًا</string>
+    <string name="moments_all_done_body">جرّبت كل لحظة وجدها شاه في مبارياتك. المباريات الجديدة تأتي بلحظات جديدة، ومواقفك تعود في المراجعة.</string>
+    <string name="moments_title_n">اللحظة %1$s</string>
+    <string name="moments_back">رجوع</string>
+</resources>

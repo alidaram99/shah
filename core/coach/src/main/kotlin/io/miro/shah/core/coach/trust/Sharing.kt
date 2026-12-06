@@ -60,7 +60,8 @@ enum class SharingCategory {
 
 /**
  * Spending caps enforced on the phone (FEATURE-PARITY M12, M19, R3). Defaults are conservative: 30 AI questions a
- * day (chesskey's default), about $1 a day and $10 a month by the local price table.
+ * day (chesskey's default), about $1 a day and $10 a month by the local price table. They protect the owner's own
+ * API key; he can raise each one or turn it off ([NO_LIMIT]: 0 questions / $0 = no cap). "Pause" still stops all.
  */
 @Serializable
 data class SpendingLimits(
@@ -70,12 +71,16 @@ data class SpendingLimits(
     /** "Pause AI spending": no AI request at all until switched back. */
     val paused: Boolean = false,
 ) {
-    val dailyMicros: Long get() = usdToMicros(dailyUsd)
-    val monthlyMicros: Long get() = usdToMicros(monthlyUsd)
+    val dailyMicros: Long get() = if (dailyUsd <= 0.0) Long.MAX_VALUE else usdToMicros(dailyUsd)
+    val monthlyMicros: Long get() = if (monthlyUsd <= 0.0) Long.MAX_VALUE else usdToMicros(monthlyUsd)
+    /** False when the daily question cap is off. */
+    val questionsCapped: Boolean get() = dailyQuestions > 0
 
     companion object {
-        val QUESTION_CHOICES = listOf(10, 20, 30, 50, 100)
-        val DAILY_USD_CHOICES = listOf(0.25, 0.5, 1.0, 2.0, 5.0)
-        val MONTHLY_USD_CHOICES = listOf(2.0, 5.0, 10.0, 20.0, 50.0)
+        /** A cap set to this (0 questions, $0) is off. */
+        const val NO_LIMIT = 0
+        val QUESTION_CHOICES = listOf(10, 20, 30, 50, 100, 200, NO_LIMIT)
+        val DAILY_USD_CHOICES = listOf(0.25, 0.5, 1.0, 2.0, 5.0, 10.0, NO_LIMIT.toDouble())
+        val MONTHLY_USD_CHOICES = listOf(2.0, 5.0, 10.0, 20.0, 50.0, 100.0, NO_LIMIT.toDouble())
     }
 }

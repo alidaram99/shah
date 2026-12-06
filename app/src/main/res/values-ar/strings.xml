@@ -1,9 +1,5 @@
 <resources>
     <string name="app_name">شاه</string>
-    <string name="tab_today">اليوم</string>
-    <string name="tab_games">مبارياتي</string>
-    <string name="tab_me">أنا</string>
-    <string name="tab_coach">المدرّب</string>
     <string name="onb_welcome_headline">خطوتك الأولى نحو نقلة أفضل</string>
     <string name="onb_welcome_headline_other">A better move starts here</string>
     <string name="onb_choose_language">اختر لغتك</string>
@@ -45,14 +41,14 @@
     <string name="onb_syncing">جارٍ المزامنة مع Chess.com…</string>
     <string name="onb_sync_progress">الأشهر التي تم فحصها · %1$d من %2$d</string>
     <string name="onb_keeps_going">يمكنك مغادرة هذه الشاشة بينما يكمل شاه العمل.</string>
-    <string name="onb_continue_today">انتقل إلى اليوم</string>
+    <string name="onb_continue_today">انتقل إلى المجلس</string>
     <string name="onb_continue_back">العودة إلى الإعدادات</string>
     <string name="onb_result_title_empty">لم تُضَف مباريات</string>
     <string name="onb_result_title">مبارياتك جاهزة</string>
     <string name="onb_result_from_chesskey">من chesskey</string>
     <string name="onb_result_from_chesscom">من Chess.com</string>
     <string name="onb_result_analysis_off">التحليل في الخلفية متوقّف.</string>
-    <string name="onb_go_today">انتقل إلى اليوم</string>
+    <string name="onb_go_today">انتقل إلى المجلس</string>
     <string name="onb_done">تم</string>
     <string name="onb_issues_title">تفاصيل الاستيراد</string>
     <string name="onb_issues_sub">المباريات التي تعذّر على شاه استيرادها</string>
@@ -126,14 +122,6 @@
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_source">الشيفرة المصدرية على GitHub</string>
     <string name="licences_title">التراخيص</string>
-    <string name="licences_stockfish">Stockfish · GPLv3</string>
-    <string name="licences_fonts">IBM Plex Sans Arabic وInter · ترخيص الخطوط المفتوح SIL</string>
-    <string name="licences_pieces">قطع Cburnett وMerida · GPL-2.0 أو أحدث</string>
-    <string name="licences_lichess">بيانات ألغاز Lichess · CC0</string>
-    <string name="nav_back">رجوع</string>
-    <string name="nav_review">مراجعة المباراة</string>
-    <string name="nav_play">العب ضد المحرّك</string>
-    <string name="nav_puzzle">لغز</string>
     <string name="nav_position">الموقف</string>
     <string name="update_title">تحديثات التطبيق</string>
     <string name="update_check">التحقّق من التحديثات</string>
@@ -332,7 +320,6 @@
     <string name="review_not_analysed">لم تُحلّل هذه المباراة بعد</string>
     <string name="review_not_found_body">هذه المباراة غير متاحة في مبارياتي.</string>
     <string name="review_not_found_title">لم نجد المباراة</string>
-    <string name="review_open_chesscom">افتح في Chess.com</string>
     <string name="review_opponent">الخصم</string>
     <string name="review_reason_allowed_mate">أتاح كش مات</string>
     <string name="review_reason_allowed_tactic">أتاح فرصة تكتيكية</string>

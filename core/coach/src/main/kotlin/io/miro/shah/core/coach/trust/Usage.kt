@@ -124,7 +124,7 @@ class UsageGuard(
         val l = limits()
         if (l.paused) return LlmError.LimitReached(LimitKind.PAUSED, 0.0)
         val today = ledger.todayTotals()
-        if (today.questions >= l.dailyQuestions) return LlmError.LimitReached(LimitKind.DAILY_QUESTIONS, l.dailyQuestions.toDouble())
+        if (l.questionsCapped && today.questions >= l.dailyQuestions) return LlmError.LimitReached(LimitKind.DAILY_QUESTIONS, l.dailyQuestions.toDouble())
         val reserved = synchronized(this) { reservedMicros }
         if (today.costMicros + reserved >= l.dailyMicros) return LlmError.LimitReached(LimitKind.DAILY_COST, l.dailyUsd)
         if (ledger.monthTotals().costMicros + reserved >= l.monthlyMicros) return LlmError.LimitReached(LimitKind.MONTHLY_COST, l.monthlyUsd)

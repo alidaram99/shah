@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -105,6 +107,16 @@ import io.miro.shah.core.designsystem.components.SkeletonCard
 import io.miro.shah.core.designsystem.components.StepDots
 import io.miro.shah.core.designsystem.components.UserMessage
 import io.miro.shah.core.designsystem.components.VariationBar
+import io.miro.shah.core.designsystem.components.BottomNavItem
+import io.miro.shah.core.designsystem.components.CoachLine
+import io.miro.shah.core.designsystem.components.GameResultKind
+import io.miro.shah.core.designsystem.components.GameRow
+import io.miro.shah.core.designsystem.components.NadeemAvatar
+import io.miro.shah.core.designsystem.components.NadeemState
+import io.miro.shah.core.designsystem.components.RailTile
+import io.miro.shah.core.designsystem.components.ShahBottomNav
+import io.miro.shah.core.designsystem.components.StatusChip
+import io.miro.shah.core.designsystem.mqText
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
@@ -122,12 +134,7 @@ import io.miro.shah.core.designsystem.components.session.SessionProgress
 import io.miro.shah.core.designsystem.components.session.SessionProgressBar
 import io.miro.shah.core.designsystem.components.session.SessionSegment
 import io.miro.shah.core.designsystem.components.session.SessionSegmentState
-import io.miro.shah.core.designsystem.components.session.SessionStepItem
-import io.miro.shah.core.designsystem.components.session.SessionStepState
-import io.miro.shah.core.designsystem.components.session.SessionStepper
-import io.miro.shah.core.designsystem.components.session.SessionStepperLayout
 import io.miro.shah.core.designsystem.components.session.StepHeader
-import io.miro.shah.core.designsystem.components.session.StreakChip
 import io.miro.shah.core.designsystem.components.session.TrendChip
 import io.miro.shah.core.designsystem.components.session.TrendChipSize
 import io.miro.shah.core.designsystem.components.session.formatRecallInterval
@@ -176,9 +183,9 @@ val GallerySections: List<Pair<String, @Composable () -> Unit>> = listOf(
     "Banners and snackbar" to { BannersSection() },
     "Empty, loading, error" to { StatesSection() },
     "Progress and player strip" to { ProgressSection() },
-    "v0.2 · Session stepper" to { SessionStepperSection() },
+    "v1.1 المجلس" to { MajlisSection() },
     "v0.2 · Step header & progress" to { StepHeaderProgressSection() },
-    "v0.2 · Streak & memory chips" to { StreakAndMemoryChipsSection() },
+    "v0.2 · Memory chip" to { MemoryChipSection() },
     "v0.2 · Recall rating bar" to { RecallRatingSection() },
     "v0.2 · Trend chips" to { TrendChipSection() },
     "v0.2 · Repeat markers & timeline" to { RepeatMarkerSection() },
@@ -567,58 +574,6 @@ fun ProgressSection() {
 // ------------------------------------------------------------------------------------------------- v0.2 session & memory
 
 @Composable
-fun SessionStepperSection() {
-    Pad {
-        Caption(t("Horizontal — in progress (Done · InProgress 2/3 · Upcoming · Upcoming)", "أفقي — قيد التقدّم"))
-        ShahCard {
-            SessionStepper(
-                steps = listOf(
-                    SessionStepItem(1, t("Fix", "صحّح"), t("1 move", "نقلة واحدة"), SessionStepState.Done),
-                    SessionStepItem(
-                        number = 2,
-                        label = t("Learn", "تعلّم"),
-                        caption = t("Forks", "الشوكة"),
-                        state = SessionStepState.InProgress,
-                        progress = 2f / 3f,
-                        progressDescription = t("2 of 3 puzzles", "2 من 3 ألغاز"),
-                    ),
-                    SessionStepItem(3, t("Review", "راجع"), t("3 due", "3 حان وقتها"), SessionStepState.Upcoming),
-                    SessionStepItem(4, t("Play", "العب"), t("Rapid", "سريع"), SessionStepState.Upcoming),
-                ),
-                onStepClick = {},
-                animateInitialDraw = false,
-            )
-        }
-        Caption(t("All remaining states (Current · Skipped · Rest · Preparing)", "بقية الحالات (الحالية · تخطّيتها · لا شيء · نجهّزها)"))
-        ShahCard {
-            SessionStepper(
-                steps = listOf(
-                    SessionStepItem(1, t("Fix", "صحّح"), t("1 move", "نقلة واحدة"), SessionStepState.Current),
-                    SessionStepItem(2, t("Learn", "تعلّم"), t("Skipped", "تخطّيتها"), SessionStepState.Skipped),
-                    SessionStepItem(3, t("Review", "راجع"), t("Starts tomorrow", "تبدأ غداً"), SessionStepState.Rest),
-                    SessionStepItem(4, t("Play", "العب"), t("Analysing…", "قيد التحليل…"), SessionStepState.Preparing),
-                ),
-                onStepClick = {},
-                animateInitialDraw = false,
-            )
-        }
-        Caption(t("Vertical layout (auto at fontScale >= 1.5 or width < 320dp)", "التخطيط العمودي (تلقائي عند تكبير الخط ≥ 1.5)"))
-        ShahCard {
-            SessionStepper(
-                steps = listOf(
-                    SessionStepItem(1, t("Fix", "صحّح"), t("Hanging pieces", "القطع المعلّقة"), SessionStepState.Done),
-                    SessionStepItem(2, t("Learn", "تعلّم"), t("Forks · 1 of 3", "الشوكة · 1 من 3"), SessionStepState.InProgress, progress = 1f / 3f),
-                    SessionStepItem(3, t("Review", "راجع"), t("Starts tomorrow", "تبدأ غداً"), SessionStepState.Rest),
-                    SessionStepItem(4, t("Play", "العب"), t("10+5 Rapid", "سريع 10+5"), SessionStepState.Upcoming),
-                ),
-                onStepClick = {},
-                layout = SessionStepperLayout.Vertical,
-            )
-        }
-    }
-}
-
-@Composable
 fun StepHeaderProgressSection() {
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
         StepHeader(
@@ -662,14 +617,8 @@ fun StepHeaderProgressSection() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StreakAndMemoryChipsSection() {
+fun MemoryChipSection() {
     Pad {
-        Caption(t("StreakChip: counted today (accent) · not counted yet (outlineStrong) · 0 (hidden)", "شريحة السلسلة: احتُسب اليوم · لم يُحتسب بعد · 0 مخفية"))
-        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.md), verticalAlignment = Alignment.CenterVertically) {
-            StreakChip(streakDays = 5, countedToday = true, onClick = {})
-            StreakChip(streakDays = 5, countedToday = false, onClick = {})
-            StreakChip(streakDays = 0, countedToday = false, onClick = {}) // renders nothing
-        }
         Caption(t("AddedToMemoryChip", "شريحة الإضافة للمراجعة"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
             AddedToMemoryChip(nextReviewLabel = formatRecallInterval(1), onClick = {})
@@ -783,9 +732,8 @@ fun RepeatMarkerSection() {
     }
 }
 
-@ShahPreviews @Composable private fun PreviewSessionStepper() = GalleryTheme { SessionStepperSection() }
 @ShahPreviews @Composable private fun PreviewStepHeaderProgress() = GalleryTheme { StepHeaderProgressSection() }
-@ShahPreviews @Composable private fun PreviewStreakAndMemoryChips() = GalleryTheme { StreakAndMemoryChipsSection() }
+@ShahPreviews @Composable private fun PreviewMemoryChip() = GalleryTheme { MemoryChipSection() }
 @ShahPreviews @Composable private fun PreviewRecallRating() = GalleryTheme { RecallRatingSection() }
 @ShahPreviews @Composable private fun PreviewTrendChip() = GalleryTheme { TrendChipSection() }
 @ShahPreviews @Composable private fun PreviewRepeatMarker() = GalleryTheme { RepeatMarkerSection() }
@@ -794,9 +742,8 @@ fun RepeatMarkerSection() {
 @Composable
 private fun PreviewV02LargeFont() = GalleryTheme {
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        SessionStepperSection()
         StepHeaderProgressSection()
-        StreakAndMemoryChipsSection()
+        MemoryChipSection()
         RecallRatingSection()
         TrendChipSection()
         RepeatMarkerSection()
@@ -806,3 +753,146 @@ private fun PreviewV02LargeFont() = GalleryTheme {
 @Preview(name = "Gallery · EN · 200% font", locale = "en", fontScale = 2f, widthDp = 412, heightDp = 1600, showBackground = true)
 @Composable
 private fun PreviewGalleryLargeFont() = GalleryTheme { Column(Modifier.verticalScroll(rememberScrollState())) { ButtonsSection(); CoachSection() } }
+
+// ------------------------------------------------------------------------------------------------- v1.1 «المجلس»
+
+/** Every v1.1 component (DESIGN-SYSTEM-DELTAS §1–2) in the current theme and language. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MajlisSection() {
+    val c = ShahTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+        Pad {
+            Caption(t("NadeemAvatar · 28 / 36 / 54 / 72 × idle · talking · thinking", "نديم · 28 / 36 / 54 / 72 × ساكت · يتكلّم · يفكّر"))
+            NadeemState.entries.forEach { st ->
+                Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.lg), verticalAlignment = Alignment.CenterVertically) {
+                    listOf(ShahLayout.nadeemAvatarSmall, ShahLayout.nadeemAvatar, ShahLayout.nadeemAvatarLarge, ShahLayout.nadeemAvatarHero).forEach { size ->
+                        NadeemAvatar(size = size, state = st)
+                    }
+                }
+            }
+            Caption(t("StatusChip", "شريحة الحالة"))
+            Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
+                StatusChip(t("Match arrived", "وصلت مباراة"), dotColor = c.success, onClick = {})
+                StatusChip(ltrIsolate("712"), icon = ShahIcons.Bolt)
+                ShahIconButton(ShahIcons.Search, t("Search", "بحث"), {})
+                ShahIconButton(ShahIcons.AnalysisBoard, t("Analysis board", "رقعة التحليل"), {})
+            }
+        }
+        CoachLine(
+            buildAnnotatedString {
+                append(t("You lost yesterday vs karim_77 after a good start. It turned on ", "خسرت أمس ضد كريم_77 بعد ما كنت أحسن. انحسمت "))
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(t("move ", "بالنقلة ") + ltrIsolate("14")) }
+                append(t(": the king left ", ": الملك ترك "))
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(ltrIsolate("f2")) }
+                append(t(" unguarded.", " بلا حارس."))
+            },
+            kicker = t("Nadeem", "نديم"),
+            state = NadeemState.Talking,
+            modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
+        )
+        CoachLine(
+            buildAnnotatedString { append(t("Thinking about your last game…", "أفكّر بمباراتك الأخيرة…")) },
+            kicker = t("Nadeem · your games", "نديم · مبارياتك"),
+            avatarSize = ShahLayout.nadeemAvatar,
+            state = NadeemState.Thinking,
+            maxLines = 2,
+            modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
+        )
+        Pad {
+            Caption(t("mqText (verdict text colours on coachSurface)", "ألوان نص التصنيف"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+                MoveQuality.entries.forEach { q -> Text(q.label(), style = ShahTheme.type.label, color = c.mqText(q)) }
+            }
+            Caption(t("Board: danger arrow, short arrow (d7–d6), clamped h8 badge, pulse on f2", "رقعة: سهم خطر، سهم قصير، شارة h8 داخل الرقعة، نبض على f2"))
+            val s = remember { Samples.majlisBoardState() }
+            ChessBoard(s, Modifier.fillMaxWidth(), decorations = Samples.majlisDecorations, inset = true)
+        }
+        Pad { Caption(t("RailTile (board · icon)", "بطاقات الشريط")) }
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ShahLayout.screenPadding),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            RailTile(
+                title = t("The exposed f2", "f2 المكشوف"),
+                onClick = {},
+                kicker = t("Your recurring opponent", "خصمك المتكرر"),
+                subtitle = t("Came back 3 times · you broke it twice", "رجع 3 مرات · كسرته مرتين"),
+                board = BoardPosition.fromPosition(Samples.positionAfter(7)),
+                decorations = BoardDecorations(pulse = io.miro.shah.core.chess.Squares.sq("f2")),
+                footer = { PowerBarSample(alive = 2) },
+            )
+            RailTile(
+                title = t("The fork", "شوكة الحصان"),
+                onClick = {},
+                kicker = t("Course · tactics", "كورس · التكتيك"),
+                subtitle = t("Lesson 1 of 6", "الدرس 1 من 6"),
+                icon = ShahIcons.Ladder,
+            )
+        }
+        Column {
+            GameRow(
+                title = t("Loss vs karim_77 ", "خسارة ضد كريم_77 ") + ltrIsolate("(731)"),
+                subtitle = t("Italian · 10+5 · yesterday", "الإيطالية · ") + ltrIsolate("10+5") + t("", " · أمس"),
+                result = GameResultKind.Loss,
+                onClick = {},
+                trailing = "84.5",
+                badges = { MiniCounts(listOf(MoveQuality.Blunder to 1, MoveQuality.Mistake to 1, MoveQuality.Miss to 1)) },
+            )
+            GameRow(
+                title = t("Win vs Omar_KSA ", "فوز ضد Omar_KSA ") + ltrIsolate("(704)"),
+                subtitle = t("Sicilian · Bb5+ · Sunday", "الصقلية · ") + ltrIsolate("Bb5+") + t("", " · الأحد"),
+                result = GameResultKind.Win,
+                onClick = {},
+                trailing = "88.1",
+            )
+            GameRow(
+                title = t("Draw vs Zaid_99 ", "تعادل ضد Zaid_99 ") + ltrIsolate("(745)"),
+                subtitle = t("London System · Saturday", "نظام لندن · السبت"),
+                result = GameResultKind.Draw,
+                onClick = {},
+                trailing = "79.3",
+            )
+        }
+        var tab by remember { mutableIntStateOf(0) }
+        Box(Modifier.fillMaxWidth().padding(top = ShahLayout.navFabRaise)) {
+            ShahBottomNav(
+                start = listOf(
+                    BottomNavItem(t("Majlis", "المجلس"), ShahIcons.Home, tab == 0) { tab = 0 },
+                    BottomNavItem(t("Play", "العب"), ShahIcons.Knight, tab == 1) { tab = 1 },
+                ),
+                end = listOf(
+                    BottomNavItem(t("Learn", "تعلّم"), ShahIcons.Ladder, tab == 3) { tab = 3 },
+                    BottomNavItem(t("Openings", "افتتاحيات"), ShahIcons.Branch, tab == 4) { tab = 4 },
+                ),
+                centreLabel = t("Nadeem", "نديم"),
+                onCentre = { tab = 2 },
+                centreSelected = tab == 2,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PowerBarSample(alive: Int) {
+    val c = ShahTheme.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(3) { i ->
+            Box(Modifier.width(22.dp).height(6.dp).background(if (i < alive) c.danger else c.surfaceSunken, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
+        }
+    }
+}
+
+@Composable
+private fun MiniCounts(counts: List<Pair<MoveQuality, Int>>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
+        counts.forEach { (q, n) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                MoveQualityBadge(q, size = io.miro.shah.core.designsystem.BadgeTokens.miniSize)
+                Text(ltrIsolate(n.toString()), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
+            }
+        }
+    }
+}
+
+@ShahPreviews @Composable private fun PreviewMajlis() = GalleryTheme { MajlisSection() }

@@ -35,7 +35,7 @@ private class FakePort : BackupPort {
     override suspend fun afterRestore() { rebuilt++ }
 }
 
-private fun summary(positions: Int) = BackupSummary(1_800_000_000_000L, "0.2.0", positions, 6, 1, 12, 40)
+private fun summary(positions: Int) = BackupSummary(1_800_000_000_000L, "0.2.0", positions, 6, 1)
 
 private class FakeFiles : BackupFiles {
     var snapshot: Pair<LocalDate, String>? = null
@@ -131,7 +131,7 @@ class LearningBackupViewModelTest {
         assertEquals("the snapshot is the record from before the restore", "PHONE-RECORD", files.snapshot!!.second)
         assertEquals(1, port.rebuilt)
         val done = (vm.state.value.restore as RestoreFlow.Done).result
-        assertEquals(34, done.newPositions); assertEquals(12, done.updatedPositions); assertEquals(12, done.streakDays); assertEquals(2, done.pendingLinks)
+        assertEquals(34, done.newPositions); assertEquals(12, done.updatedPositions); assertEquals(2, done.pendingLinks)
         assertTrue(done.canUndo)
     }
 

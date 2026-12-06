@@ -16,6 +16,9 @@ import kotlin.math.sqrt
  * [shaft] is the centre-line polyline the shaft is stroked along (2 points for straight arrows, 3 for
  * a knight's L). The head is the triangle [headTip], [headLeft], [headRight]. The shaft ends at the
  * head base so translucent colours never overlap (they are drawn in one layer anyway).
+ *
+ * [haloWidth] is how far the white halo extends on each side of the shaft and head (v1.1: drawn on
+ * every arrow, 3 units of 100 per square).
  */
 @Immutable
 data class ArrowLayout(
@@ -24,6 +27,7 @@ data class ArrowLayout(
     val headLeft: Offset,
     val headRight: Offset,
     val shaftWidth: Float,
+    val haloWidth: Float = 0f,
 ) {
     val headBase: Offset get() = (headLeft + headRight) / 2f
 }
@@ -37,8 +41,28 @@ object ArrowLayouts {
         return (df == 1 && dr == 2) || (df == 2 && dr == 1)
     }
 
+    /** Centre-to-centre length of a from→to arrow in squares (straight line, also for knight jumps). */
+    fun lengthInSquares(from: Int, to: Int): Float {
+        val df = (Squares.file(to) - Squares.file(from)).toFloat()
+        val dr = (Squares.rank(to) - Squares.rank(from)).toFloat()
+        return sqrt(df * df + dr * dr)
+    }
+
+    /** v1.1 short-arrow rule applies below [ArrowGeometry.shortBelowSquares] (1-square pushes, d7–d6). */
+    fun isShortArrow(from: Int, to: Int): Boolean = from != to && lengthInSquares(from, to) < ArrowGeometry.shortBelowSquares
+
+    /**
+     * Head width for a short arrow, in squares: at least 1.9 × shaft, otherwise min([ArrowGeometry.headWidth], 2.4 × shaft)
+     * (prototype `lib2.js arrowSVG`).
+     */
+    fun shortHeadWidth(shaftOfSquare: Float): Float =
+        maxOf(shaftOfSquare * ArrowGeometry.shortHeadMinOfShaft, minOf(ArrowGeometry.headWidth, shaftOfSquare * ArrowGeometry.shortHeadMaxOfShaft))
+
     /**
      * Lays out an arrow from [from] to [to].
+     *
+     * Arrows shorter than 1.6 squares use the short-arrow rule (DESIGN-SYSTEM-DELTAS §1.2): start inset
+     * 0.10, end inset 0.04, head length <= 0.42 × length and head width >= 1.9 × shaft.
      *
      * @param progress 0..1 growth (180 ms grow animation); 1 = full arrow.
      * @param targetOffsetIndex 0 for the first arrow into a target; 1, 2… shift the head sideways by
@@ -56,6 +80,9 @@ object ArrowLayouts {
         val sq = geometry.squarePx
         val start0 = geometry.center(from)
         var end0 = geometry.center(to)
+        val short = isShortArrow(from, to)
+        val startInset = if (short) ArrowGeometry.shortStartInset else ArrowGeometry.startInset
+        val endInset = if (short) ArrowGeometry.shortEndInset else ArrowGeometry.endInset
 
         val corner: Offset? = if (isKnightJump(from, to)) {
             val df = Squares.file(to) - Squares.file(from)
@@ -76,12 +103,14 @@ object ArrowLayouts {
         }
 
         val firstDir = ((corner ?: end0) - start0).unit()
-        val start = start0 + firstDir * (ArrowGeometry.startInset * sq)
-        val tip = end0 - dir * (ArrowGeometry.endInset * sq)
+        val start = start0 + firstDir * (startInset * sq)
+        val tip = end0 - dir * (endInset * sq)
 
         val full = if (corner != null) listOf(start, corner, tip) else listOf(start, tip)
         val total = full.zipWithNext { a, b -> (b - a).getDistance() }.sum()
-        val headLen = ArrowGeometry.headLength * sq
+        val headLen = if (short) minOf(ArrowGeometry.headLength, ArrowGeometry.shortHeadOfLength * lengthInSquares(from, to)) * sq
+        else ArrowGeometry.headLength * sq
+        val headWidth = (if (short) shortHeadWidth(shaftOfSquare) else ArrowGeometry.headWidth) * sq
         val p = progress.coerceIn(0f, 1f)
         val visible = total * p
         // Head shrinks with the arrow when the arrow is shorter than its head (early in the grow).
@@ -90,7 +119,7 @@ object ArrowLayouts {
         val tipNow = truncated.last()
         val lastDir = (truncated.last() - truncated[truncated.size - 2]).unitOr(dir)
         val base = tipNow - lastDir * effHead
-        val halfW = ArrowGeometry.headWidth * sq / 2f * (effHead / headLen)
+        val halfW = headWidth / 2f * (effHead / headLen)
         val perp = Offset(-lastDir.y, lastDir.x)
         val shaft = truncate(full, (visible - effHead).coerceAtLeast(0f))
         return ArrowLayout(
@@ -99,6 +128,7 @@ object ArrowLayouts {
             headLeft = base + perp * halfW,
             headRight = base - perp * halfW,
             shaftWidth = shaftOfSquare * sq,
+            haloWidth = ArrowGeometry.haloOfSquare * sq,
         )
     }
 

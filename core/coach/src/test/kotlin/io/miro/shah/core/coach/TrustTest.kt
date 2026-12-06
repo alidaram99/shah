@@ -143,6 +143,22 @@ class TrustTest {
         assertTrue(paused.questionBlock()?.limit == LimitKind.PAUSED)
     }
 
+    @Test fun guard_noLimitChoicesTurnEachCapOff_butPauseStillStops() {
+        val ledger = UsageLedger(clock = { at(2026, 12, 6) }, zone = utc)
+        val off = SpendingLimits(dailyQuestions = SpendingLimits.NO_LIMIT, dailyUsd = 0.0, monthlyUsd = 0.0)
+        val guard = UsageGuard(ledger) { off }
+        repeat(500) { guard.beginQuestion() }
+        assertEquals(500, ledger.todayTotals().questions)
+        val req = LlmRequest("sys", listOf(ChatItem.User("hi")), emptyList(), shareAll)
+        repeat(5) { guard.settle(guard.reserve(Provider.ANTHROPIC, "claude-sonnet-5-5", req), Usage(1_000_000, 8_000)) }
+        assertTrue(ledger.todayTotals().costMicros > SpendingLimits().monthlyMicros) // past the old caps, still allowed
+        assertTrue(SpendingLimits.NO_LIMIT in SpendingLimits.QUESTION_CHOICES && 0.0 in SpendingLimits.DAILY_USD_CHOICES &&
+            0.0 in SpendingLimits.MONTHLY_USD_CHOICES)
+        assertEquals(LimitKind.PAUSED, UsageGuard(ledger) { off.copy(paused = true) }.questionBlock()?.limit)
+        // The defaults are unchanged: conservative caps until he changes them.
+        assertEquals(SpendingLimits(30, 1.0, 10.0, false), SpendingLimits())
+    }
+
     @Test fun limitReached_midTurn_stopsWithoutCallingTheModelAgain() = runBlocking {
         val ledger = UsageLedger(clock = { at(2026, 12, 6) }, zone = utc)
         val guard = UsageGuard(ledger) { SpendingLimits(dailyUsd = 0.10) }

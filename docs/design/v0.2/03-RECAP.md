@@ -1,3 +1,5 @@
+> **Superseded by «المجلس» (v1.1)** — rejected on 6 Dec; kept for history. See DESIGN-SYSTEM.md "v1.1 «المجلس» deltas".
+
 # R End-of-session recap «ملخّص الجلسة»
 
 _Shown once when the last training step (Fix/Learn/Review, whichever exist) is finished. Reopened later from Today's compact card («شاهد ملخّص اليوم») without the animation._

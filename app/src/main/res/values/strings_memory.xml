@@ -43,7 +43,7 @@
     <string name="mem_hidden_snack">Pattern hidden. Its positions are paused.</string>
     <string name="mem_hidden_section">Hidden patterns (%1$s)</string>
     <string name="mem_hidden_paused">Hidden. Its positions are paused.</string>
-    <string name="mem_due_first">Nothing yet. What you fix in today\'s session appears here.</string>
+    <string name="mem_due_first">Nothing yet. Moments you train from your games appear here.</string>
     <string name="mem_due_none">Nothing today.</string>
     <string name="mem_due_none_next">Nothing today. Next: %1$s (%2$s).</string>
     <string name="mem_due_today">%1$s today</string>
@@ -167,30 +167,7 @@
     <string name="mem_rem_channel_name">Study reminder</string>
     <string name="mem_rem_channel_desc">One gentle reminder a day, at the time you choose.</string>
     <string name="mem_rem_later">Later</string>
-    <plurals name="mem_rem_minutes">
-        <item quantity="one">%s min</item>
-        <item quantity="other">%s min</item>
-    </plurals>
-    <string name="mem_rem_title_ready">Your session is ready</string>
-    <string name="mem_rem_body_reviews_fix">%1$s to review and one mistake to fix. About %2$s.</string>
-    <string name="mem_rem_body_reviews">%1$s to review. About %2$s.</string>
-    <string name="mem_rem_body_fix">One mistake to fix. About %1$s.</string>
-    <string name="mem_rem_body_idea">Today\'s idea: %1$s. 3 short puzzles.</string>
     <string name="mem_rem_idea_generic">a new idea</string>
-    <string name="mem_rem_title_yesterday">Yesterday\'s position is back</string>
-    <string name="mem_rem_body_yesterday">Do you still remember the right move? One minute.</string>
-    <plurals name="mem_rem_title_streak">
-        <item quantity="one">%s-day streak</item>
-        <item quantity="other">%s-day streak</item>
-    </plurals>
-    <string name="mem_rem_body_streak">A short session is enough today.</string>
-    <string name="mem_rem_title_one_left">One step left</string>
-    <string name="mem_rem_body_next">Next step: %1$s.</string>
-    <string name="mem_rem_body_next_count">Next step: %1$s (%2$s).</string>
-    <string name="mem_rem_step_fix">Fix</string>
-    <string name="mem_rem_step_learn">Learn</string>
-    <string name="mem_rem_step_review">Review</string>
-    <string name="mem_rem_step_play">Play</string>
     <string name="mem_rem_daily">Daily reminder</string>
     <string name="mem_rem_time">Time</string>
     <string name="mem_rem_time_around">around %1$s</string>
@@ -209,7 +186,7 @@
     <string name="mem_time_am">AM</string>
     <string name="mem_time_pm">PM</string>
     <string name="mem_primer_title">A daily nudge?</string>
-    <string name="mem_primer_body">One reminder a day when your session is ready. Never more.</string>
+    <string name="mem_primer_body">One reminder a day when positions are waiting. Never more.</string>
     <string name="mem_primer_morning">Morning %1$s</string>
     <string name="mem_primer_evening">Evening %1$s</string>
     <string name="mem_primer_night">Night %1$s</string>
@@ -222,13 +199,13 @@
 
     <!-- ===================== B1 Learning backup ===================== -->
     <string name="mem_bk_title">Learning backup</string>
-    <string name="mem_bk_info">Save what the coach remembers to a file: your review positions, patterns and streak. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
+    <string name="mem_bk_info">Save what the coach remembers to a file: your review positions and patterns. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
     <string name="mem_bk_included_link">What\'s included?</string>
     <string name="mem_bk_included_title">What\'s in the file?</string>
     <string name="mem_bk_in_head">Saved</string>
     <string name="mem_bk_in_1">Your review positions, with their next review dates</string>
     <string name="mem_bk_in_2">What the coach has checked, and the patterns you hid</string>
-    <string name="mem_bk_in_3">Your sessions and streak</string>
+    <string name="mem_bk_in_3">Your earlier training history</string>
     <string name="mem_bk_in_4">Your review answers</string>
     <string name="mem_bk_out_head">Never saved</string>
     <string name="mem_bk_out_1">Your games, PGNs, opponent names and usernames</string>
@@ -245,7 +222,7 @@
         <item quantity="other">%s days ago</item>
     </plurals>
     <string name="mem_bk_save">Save a backup file</string>
-    <string name="mem_bk_nothing">Nothing to save yet. Finish a session first.</string>
+    <string name="mem_bk_nothing">Nothing to save yet. Train a moment from your games first.</string>
     <string name="mem_bk_saved">Saved %1$s (%2$s). Keep it somewhere safe.</string>
     <string name="mem_bk_save_failed">Couldn\'t save the file. Try another place.</string>
     <string name="mem_bk_restore_group">Restore</string>
@@ -257,7 +234,6 @@
     <string name="mem_bk_by_version">Shah %1$s</string>
     <string name="mem_bk_sum_positions">%1$s for review</string>
     <string name="mem_bk_sum_patterns_hidden">%1$s · %2$s hidden</string>
-    <string name="mem_bk_sum_streak">Streak %1$s · %2$s sessions</string>
     <string name="mem_bk_merge">Merge (recommended)</string>
     <string name="mem_bk_merge_body">Keeps everything on this phone and adds what\'s new from the file. If a position is in both, we keep the one you reviewed most recently.</string>
     <string name="mem_bk_replace">Replace</string>
@@ -289,15 +265,15 @@
         <item quantity="one">%s position will link to its game after you sync.</item>
         <item quantity="other">%s positions will link to their games after you sync.</item>
     </plurals>
-    <string name="mem_bk_replace_removes">Will be removed: %1$s, %2$s, streak %3$s</string>
-    <string name="mem_bk_replace_adds">Will be added: %1$s, %2$s, streak %3$s</string>
+    <string name="mem_bk_replace_removes">Will be removed: %1$s, %2$s</string>
+    <string name="mem_bk_replace_adds">Will be added: %1$s, %2$s</string>
     <string name="mem_bk_restore_btn">Restore</string>
     <string name="mem_bk_replace_dialog_title">Replace your learning record?</string>
-    <string name="mem_bk_replace_dialog_body">What\'s on this phone (%1$s and a streak of %2$s) will be deleted and replaced by the file. You can undo this today.</string>
+    <string name="mem_bk_replace_dialog_body">What\'s on this phone (%1$s) will be deleted and replaced by the file. You can undo this today.</string>
     <string name="mem_bk_replace_confirm">Replace</string>
     <string name="mem_bk_done_title">Restored</string>
-    <string name="mem_bk_done_merge">%1$s · %2$s · streak %3$s</string>
-    <string name="mem_bk_done_replace">%1$s · streak %2$s</string>
+    <string name="mem_bk_done_merge">%1$s · %2$s</string>
+    <string name="mem_bk_done_replace">%1$s</string>
     <string name="mem_bk_done_open">See what the coach remembers</string>
     <string name="mem_bk_undo">Undo restore</string>
     <string name="mem_bk_undone">Restore undone</string>

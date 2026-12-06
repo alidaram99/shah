@@ -1,3 +1,5 @@
+> **Partly superseded by «المجلس» (v1.1):** §1 SessionStepper and §3 StreakChip and their tokens are retired (DESIGN-SYSTEM-DELTAS §4); the other components stay.
+
 # v0.2 components and tokens
 
 _New components for v0.2, specified like DESIGN-SYSTEM §8 (anatomy, sizes, states, tokens, motion, RTL, a11y). Everything else reuses v0.1 components unchanged. All new components live in `:core:designsystem` (`components/session/…` suggested) so features don't fork them._

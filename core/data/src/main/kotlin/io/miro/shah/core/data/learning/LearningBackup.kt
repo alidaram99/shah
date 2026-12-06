@@ -50,6 +50,7 @@ data class LearningBackupFile(
     /** Patterns the user hid (M3). Added with the memory UI; older files simply do not have it. */
     val hiddenPatterns: List<String> = emptyList(),
 ) {
+    /** [goalMinutes] is legacy (v0.2 daily session): older files may carry it; it is never written or restored. */
     @Serializable data class Settings(val retention: Double? = null, val goalMinutes: Int? = null)
 
     @Serializable data class Card(
@@ -98,9 +99,6 @@ data class BackupSummary(
     /** Patterns the coach has trained or mastered (the ones that carry learning state). */
     val patterns: Int,
     val hiddenPatterns: Int,
-    val streakDays: Int,
-    /** Completed sessions. */
-    val sessions: Int,
 )
 
 /**
@@ -158,7 +156,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         return LearningBackupFile(
             exportedAt = clock(), app = appVersion,
             settings = LearningBackupFile.Settings(
-                db.sync().get(Keys.KV_RETENTION)?.toDoubleOrNull(), db.sync().get(Keys.KV_GOAL_MINUTES)?.toIntOrNull(),
+                db.sync().get(Keys.KV_RETENTION)?.toDoubleOrNull(), goalMinutes = null,
             ),
             cards = cards.map { c ->
                 LearningBackupFile.Card(c.kind, c.refKey, c.patternKey, c.gameKey, c.ply, c.due, c.stability, c.difficulty, c.reps,
@@ -237,7 +235,6 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val parsed = parse(text)
         val file = parsed.file ?: return RestorePreview(parsed.failure!!.status, parsed.failure.message)
         val localGames = db.games().all().mapTo(HashSet()) { it.key }
-        val sessions = dao.sessions()
         val localCards = dao.cards().filter { it.kind in POSITION_KINDS }
         // Positions: exact classification of the file's positions against the phone.
         var new = 0; var updated = 0; var same = 0; var pending = 0
@@ -263,16 +260,12 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 positions = file.cards.count { it.kind in POSITION_KINDS },
                 patterns = file.patterns.count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = file.hiddenPatterns.size,
-                streakDays = streakOf(file.sessions.map { DayStreak(it.date, it.completedAt != null, it.streak) }),
-                sessions = file.sessions.count { it.completedAt != null },
             ),
             phone = BackupSummary(
                 exportedAt = null, app = null,
                 positions = localCards.size,
                 patterns = dao.patterns().count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = hiddenBefore.size,
-                streakDays = streakOf(sessions.map { DayStreak(it.date, it.completedAt != null, it.streak) }),
-                sessions = sessions.count { it.completedAt != null },
             ),
             newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
             emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty(),
@@ -317,7 +310,6 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
     private suspend fun mergeLocked(file: LearningBackupFile): RestoreReport {
         // ---- settings: only when the phone has none ----
         file.settings.retention?.let { if (db.sync().get(Keys.KV_RETENTION) == null) db.sync().put(KvEntity(Keys.KV_RETENTION, ReviewRepository.clampRetention(it).toString())) }
-        file.settings.goalMinutes?.let { if (db.sync().get(Keys.KV_GOAL_MINUTES) == null) db.sync().put(KvEntity(Keys.KV_GOAL_MINUTES, SessionRules.goal(it).toString())) }
 
         // ---- cards ----
         var cards = MergeCount()
@@ -415,11 +407,5 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
 
         /** Card kinds the player sees as "review positions" (a pattern card is bookkeeping, a lesson card is a placeholder). */
         internal val POSITION_KINDS = setOf(CardKind.MOMENT.name, CardKind.PUZZLE.name)
-
-        /** Streak = the streak stored on the latest completed day (date, completed, streak), 0 when none. */
-        internal fun streakOf(days: List<DayStreak>): Int =
-            days.filter { it.completed }.maxByOrNull { it.date }?.streak ?: 0
     }
 }
-
-internal data class DayStreak(val date: String, val completed: Boolean, val streak: Int)

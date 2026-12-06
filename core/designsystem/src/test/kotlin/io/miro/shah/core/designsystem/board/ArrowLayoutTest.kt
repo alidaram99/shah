@@ -138,4 +138,66 @@ class ArrowLayoutTest {
             ArrowLayouts.legendKinds(listOf(played, best, threat, idea), lastMove = null),
         )
     }
+
+    // ---- v1.1 (DESIGN-SYSTEM-DELTAS §1.2) ----
+
+    @Test fun shortArrowRuleAppliesBelowOnePointSixSquares() {
+        assertTrue(ArrowLayouts.isShortArrow(sq("d7"), sq("d6")))   // 1 square
+        assertTrue(ArrowLayouts.isShortArrow(sq("e4"), sq("f5")))   // diagonal, 1.41 squares
+        assertFalse(ArrowLayouts.isShortArrow(sq("e2"), sq("e4")))  // 2 squares
+        assertFalse(ArrowLayouts.isShortArrow(sq("g1"), sq("f3")))  // knight, 2.24 squares
+        assertFalse(ArrowLayouts.isShortArrow(sq("e4"), sq("e4")))
+        assertEquals(1.4142f, ArrowLayouts.lengthInSquares(sq("e4"), sq("f5")), 1e-3f)
+    }
+
+    @Test fun oneSquarePushHasShortInsetsAndAVisibleShaft() {
+        // d7 centre (350,150) → d6 centre (350,250) on a 100 px square board; arrow points down.
+        val a = ArrowLayouts.layout(g, sq("d7"), sq("d6"))!!
+        assertNear(Offset(350f, 150f + 10f), a.shaft.first())   // start inset .10
+        assertNear(Offset(350f, 250f - 4f), a.headTip)           // end inset .04
+        val headLen = (a.headTip - a.headBase).getDistance()
+        assertTrue("head <= .42 × length", headLen <= 0.42f * 100f + eps)
+        val headW = (a.headLeft - a.headRight).getDistance()
+        assertTrue("head width >= 1.9 × shaft", headW >= 1.9f * a.shaftWidth - eps)
+        assertEquals(ArrowLayouts.shortHeadWidth(ArrowGeometry.shaft) * 100f, headW, eps)
+        // The shaft is not swallowed by the head: 86 px drawn, 42 px head, 44 px shaft.
+        val shaftLen = (a.shaft.last() - a.shaft.first()).getDistance()
+        assertEquals(44f, shaftLen, 0.01f)
+        assertNear(a.headBase, a.shaft.last())
+    }
+
+    @Test fun shortHeadWidthIsAtLeast1point9ShaftForEveryKind() {
+        for (k in ArrowKind.entries) {
+            val w = ArrowLayouts.shortHeadWidth(k.shaftOfSquare)
+            assertTrue(k.name, w >= 1.9f * k.shaftOfSquare - 1e-6f)
+            assertTrue(k.name, w <= ArrowGeometry.headWidth + 1e-6f)
+        }
+        // Played (shaft .12): max(.228, min(.48, .288)) = .288.
+        assertEquals(0.288f, ArrowLayouts.shortHeadWidth(ArrowGeometry.playedShaft), 1e-5f)
+    }
+
+    @Test fun longArrowsKeepTheV10Geometry() {
+        val a = ArrowLayouts.layout(g, sq("e2"), sq("e4"))!!
+        assertEquals(ArrowGeometry.headWidth * 100f, (a.headLeft - a.headRight).getDistance(), eps)
+        assertNear(Offset(450f, 650f - 22f), a.shaft.first())
+    }
+
+    @Test fun haloIsThreeUnitsEachSideOnEveryArrow() {
+        assertEquals(0.03f, ArrowGeometry.haloOfSquare, 1e-6f)
+        assertEquals(0.55f, ArrowGeometry.halo.alpha, 1f / 255f)
+        for (k in ArrowKind.entries) {
+            val a = ArrowLayouts.layout(g, sq("b1"), sq("b5"), shaftOfSquare = k.shaftOfSquare)!!
+            assertEquals(k.name, 3f, a.haloWidth, eps)
+        }
+        assertEquals(3f, ArrowLayouts.layout(g, sq("d7"), sq("d6"))!!.haloWidth, eps)
+    }
+
+    @Test fun dangerArrowIsSolidRedAt85Percent() {
+        val d = ArrowKind.Danger
+        assertFalse(d.dashed)
+        assertEquals(0.85f, d.color.alpha, 1f / 255f)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFC62F3A), d.color.copy(alpha = 1f))
+        assertEquals(ArrowGeometry.shaft, d.shaftOfSquare, eps)
+        assertTrue(ArrowKind.Threat.dashed)
+    }
 }

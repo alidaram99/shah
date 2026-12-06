@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 /*
  * Ports of the training screens. The ViewModels only see these interfaces, so unit tests use fakes;
- * [ShahTrainingRepository] / [EngineMoveJudge] / [PrefsTodayPlanStore] implement them over :core:data and :core:engine.
+ * [ShahTrainingRepository] / [EngineMoveJudge] implement them over :core:data and :core:engine.
  */
 
 /** Ali's moments, attempts and analysis state (backed by `ShahData`). */
@@ -25,13 +25,8 @@ interface TrainingRepository {
     fun observePuzzleRecommendation(): Flow<PuzzleRecommendation>
     fun observeAnalysisProgress(): Flow<AnalysisProgress>
 
+    /** Records the try and adds the position to his spaced reviews (first due on the next learning day). */
     suspend fun recordMomentAttempt(key: MomentKey, found: Boolean, revealed: Boolean)
-}
-
-/** Stores today's pinned plan (one per day). */
-interface TodayPlanStore {
-    suspend fun load(): TodayPlan?
-    suspend fun save(plan: TodayPlan)
 }
 
 /**

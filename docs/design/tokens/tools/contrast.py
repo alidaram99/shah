@@ -7,6 +7,9 @@ def cr(a,b):
     la,lb=L(a),L(b); hi,lo=max(la,lb),min(la,lb); return (hi+0.05)/(lo+0.05)
 t=json.load(open(sys.argv[1],encoding='utf-8'))
 def get(theme,name):
+    # 'group.key' (e.g. 'mqText.blunder') resolves to color.<group>.<theme>.<key> (v1.1 per-theme groups)
+    if '.' in name:
+        g,k=name.split('.',1); return t['color'][g][theme][k]['$value']
     v=t['color'][theme][name]['$value']; return v
 fails=0
 rows=[]

@@ -23,6 +23,7 @@
     <string name="arrow_played">Your move</string>
     <string name="arrow_threat">Threat</string>
     <string name="arrow_idea">Idea</string>
+    <string name="arrow_danger">Danger</string>
 
     <string name="piece_king">king</string>
     <string name="piece_queen">queen</string>
@@ -36,11 +37,6 @@
     <string name="a11y_square_piece">%1$s, %2$s %3$s</string>
     <string name="a11y_square_empty">%1$s, empty</string>
     <string name="a11y_legal_move">legal move</string>
-    <string name="a11y_king_in_check">Your king would be in check</string>
-
-    <string name="result_win_short">W</string>
-    <string name="result_loss_short">L</string>
-    <string name="result_draw_short">D</string>
 
     <string name="action_try_again">Try again</string>
     <string name="action_cancel">Cancel</string>
@@ -50,11 +46,9 @@
     <string name="action_paste">Paste</string>
     <string name="state_loading_long">Still working…</string>
     <string name="state_offline">You\'re offline. Your games and the engine still work.</string>
-    <string name="state_generic_error">Something went wrong.</string>
     <string name="coach_checked_by_engine">Checked by the engine</string>
     <string name="coach_open_on_board">Open on board</string>
     <!-- Board: accessibility, controls, move input -->
-    <string name="a11y_board">Chess board</string>
     <string name="a11y_selected">selected</string>
     <string name="a11y_last_move">last move</string>
     <string name="a11y_in_check">in check</string>
@@ -72,7 +66,6 @@
     <string name="side_white">White</string>
     <string name="side_black">Black</string>
     <string name="board_flip">Flip board</string>
-    <string name="board_enter_move">Enter move</string>
     <string name="board_copy_fen">Copy position (FEN)</string>
     <string name="promote_to">Promote to %1$s</string>
     <string name="move_input_title">Enter move</string>
@@ -82,7 +75,6 @@
     <string name="move_input_text_hint">Nf3 or g1f3</string>
     <string name="move_input_play">Play move</string>
     <string name="move_input_invalid">That move isn\'t legal here.</string>
-    <string name="move_input_choose">Choose</string>
 
     <!-- Eval -->
     <string name="eval_a11y_white_better">Evaluation: White better, about %1$s</string>
@@ -115,15 +107,14 @@
     <string name="coach_thinking">Thinking…</string>
     <string name="coach_stopped">Stopped</string>
     <string name="coach_avatar">Coach</string>
-    <string name="coach_try_position">Try this position</string>
+    <string name="nadeem_name">Nadeem</string>
+    <string name="nadeem_state_talking">talking</string>
+    <string name="nadeem_state_thinking">thinking</string>
 
     <!-- Common -->
     <string name="state_loading">Loading</string>
-    <string name="action_see_all">See all</string>
     <string name="action_more">More options</string>
     <string name="progress_a11y">%1$d of %2$d done</string>
-    <string name="a11y_disabled">disabled</string>
-    <string name="a11y_selected_tab">selected</string>
     <string name="a11y_new_items">New</string>
 
     <!-- v0.2 session & memory plurals (00-OVERVIEW.md §5.1, §5.2) -->
@@ -173,22 +164,7 @@
     </plurals>
 
     <!-- v0.2 SessionStepper & StepHeader (08-COMPONENTS-AND-TOKENS.md §1, §2) -->
-    <string name="session_step_of">Step %1$d of %2$d</string>
-    <string name="session_step_state_upcoming">not started</string>
-    <string name="session_step_state_in_progress">in progress</string>
-    <string name="session_step_state_done">done</string>
-    <string name="session_step_state_skipped">skipped</string>
-    <string name="session_step_state_rest">nothing today</string>
-    <string name="session_step_state_preparing">preparing</string>
     <string name="session_step_info">Step info</string>
-    <string name="session_step_fix">Fix</string>
-    <string name="session_step_learn">Learn</string>
-    <string name="session_step_review">Review</string>
-    <string name="session_step_play">Play</string>
-
-    <!-- v0.2 StreakChip (08-COMPONENTS-AND-TOKENS.md §3) -->
-    <string name="streak_a11y">Streak: %1$s</string>
-    <string name="streak_a11y_not_counted_today">Streak: %1$s, today not counted yet</string>
 
     <!-- v0.2 RecallRatingBar (08-COMPONENTS-AND-TOKENS.md §4, 02-SESSION-STEPS.md §S3b) -->
     <string name="recall_grade_again">Guessed</string>

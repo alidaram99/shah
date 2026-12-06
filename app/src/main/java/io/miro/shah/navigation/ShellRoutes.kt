@@ -12,7 +12,18 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 
 internal object ShellRoutes {
-    const val TODAY = "today"
+    /** Navigation v2 tab roots («المجلس» · العب · (نديم) · تعلّم · افتتاحيات). */
+    const val HOME = "majlis"
+    const val PLAY_HUB = "play-hub"
+    const val LEARN = "learn"
+    const val OPENINGS = "openings"
+    /** «راجع مواضعك»: spaced review, continuous (no daily set). */
+    const val PRACTICE = "practice"
+    /** The moment trainer on the selector's next untried moment. */
+    const val MOMENTS_NEXT = "moments/next"
+    /** «العب من هنا»: an engine game from a position. */
+    const val PLAY_FROM = "play-from/{fen}"
+    fun playFrom(fen: String) = "play-from/${encode(fen)}"
     const val GAMES = "games"
     const val COACH = "coach"
     const val ME = "me"
@@ -89,8 +100,9 @@ internal object ShellRoutes {
             "position", "coach" -> query["fen"]?.takeIf { it.length in 1..128 }?.let {
                 if (uri.host == "coach") coach(CoachAttachment(fen = it)) else position(it)
             }
-            // v0.2: shah://session (next undone step) and shah://session/step/{fix|learn|review|play}.
-            "session" -> SessionRoutes.external(uri.rawPath)
+            // «المجلس» (wave 9). shah://session links from v0.2 notifications land on the home: the session is gone.
+            "majlis", "session" -> HOME
+            "practice" -> PRACTICE
             // A5: a PGN opened or shared from another app waits in IncomingImports; the link only opens the screen.
             "import" -> pgnImport("shared")
             // v0.2: shah://memory, shah://memory/pattern/{code}.

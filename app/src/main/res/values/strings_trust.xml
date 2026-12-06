@@ -72,6 +72,7 @@
     <string name="trust_limit_questions">Questions per day</string>
     <string name="trust_limit_daily">Spending per day</string>
     <string name="trust_limit_monthly">Spending per month</string>
+    <string name="trust_no_limit">No limit</string>
     <string name="trust_auto_title">Automatic report</string>
     <string name="trust_auto">AI report after a game is analysed</string>
     <string name="trust_auto_sub">Writes a short report for each newly analysed game, up to 3 a day. Each report counts as a question.</string>

@@ -72,6 +72,7 @@
     <string name="trust_limit_questions">عدد الأسئلة في اليوم</string>
     <string name="trust_limit_daily">الإنفاق في اليوم</string>
     <string name="trust_limit_monthly">الإنفاق في الشهر</string>
+    <string name="trust_no_limit">بلا حدّ</string>
     <string name="trust_auto_title">التقرير التلقائي</string>
     <string name="trust_auto">تقرير ذكاء اصطناعي بعد تحليل المباراة</string>
     <string name="trust_auto_sub">يكتب تقريراً قصيراً لكل مباراة جديدة بعد تحليلها، بحد أقصى 3 في اليوم. كل تقرير يُحسب سؤالاً.</string>

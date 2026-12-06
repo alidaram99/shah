@@ -5,6 +5,15 @@ _Companion files: [BOARD.md](BOARD.md), [SCREENS.md](SCREENS.md), [tokens/tokens
 
 If this document and `tokens.json` disagree, `tokens.json` wins. No screen may hard-code a color, size, duration or radius. Use the tokens.
 
+## v1.1 «المجلس» deltas (2026-12-06)
+
+v1.1 evolves this system; it does not restart it. The full delta spec is DESIGN-SYSTEM-DELTAS (design-majlis); the prototype CSS `tools/shell.css` is the reference implementation. In code:
+
+- **Colours:** `coachSurface` → `coachSurfaceEnd` (vertical gradient, `ShahColors.coachSurfaceBrush`) and `coachEdge` (1dp, decorative) in both themes. `ShahColors.mqText(q)` gives the move-quality TEXT colour (verdicts, kickers); `MoveQuality.color` stays for fills only. All pairs are in `tokens.json` `$contrastChecks` (report: `tokens/contrast-report.txt`).
+- **Board:** `ArrowKind.Danger` (#C62F3A α .85, solid). The white halo (α .55, 3 units of 100 per square each side) is drawn on every arrow. Short-arrow rule below 1.6 squares (insets .10/.04, head ≤ .42 × length, head width ≥ 1.9 × shaft). `BoardDecorations.pulse` = red "problem square" ring (r .41, stroke .07, 1.2 s opacity pulse, static with reduce motion). Badges sit at (+.84, +.16) of the square, clamped inside the board (cx ≤ 7.79, cy ≥ .21 squares).
+- **Components** (`components/Majlis.kt`): `NadeemAvatar` (28/36/54/72, idle/talking/thinking), `CoachLine`, `RailTile`, `GameRow`, `ShahBottomNav` (BottomNav v2, 78dp, raised centre Nadeem button; replaces §8.5 `ShahTabBar`), `StatusChip`. Icons: `Home`, `Knight`, `Ladder`, `Branch`, `AnalysisBoard`, `Bolt`.
+- **Retired:** the v0.2 SessionStepper and StreakChip and their tokens (stepper*, sessionProgress*, streakChipHeight, motion stepperDraw/streakPulse/streakTick, sound sessionComplete). StepHeader and AddedToMemoryChip now use `stepProgressHeight`/`stepProgressGap` and `memoryChipHeight`.
+
 ---
 
 ## 0. What we learned from chesskey (and must not repeat)

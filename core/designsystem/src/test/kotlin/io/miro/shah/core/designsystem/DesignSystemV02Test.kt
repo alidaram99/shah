@@ -7,7 +7,6 @@ import io.miro.shah.core.designsystem.components.session.RecallIntervalBucket
 import io.miro.shah.core.designsystem.components.session.RepeatOutcome
 import io.miro.shah.core.designsystem.components.session.SessionSegment
 import io.miro.shah.core.designsystem.components.session.SessionSegmentState
-import io.miro.shah.core.designsystem.components.session.SessionStepState
 import io.miro.shah.core.designsystem.components.session.addedToMemoryContentDescription
 import io.miro.shah.core.designsystem.components.session.classifyPatternTrend
 import io.miro.shah.core.designsystem.components.session.classifyRecallInterval
@@ -16,13 +15,8 @@ import io.miro.shah.core.designsystem.components.session.recallRatingContentDesc
 import io.miro.shah.core.designsystem.components.session.repeatOutcomeFromCounts
 import io.miro.shah.core.designsystem.components.session.repeatRowContentDescription
 import io.miro.shah.core.designsystem.components.session.sessionSegmentFillFraction
-import io.miro.shah.core.designsystem.components.session.sessionStepContentDescription
 import io.miro.shah.core.designsystem.components.session.shouldUseRecallRatingGrid
-import io.miro.shah.core.designsystem.components.session.shouldUseVerticalStepperLayout
 import io.miro.shah.core.designsystem.components.session.sliceRepeatTimeline
-import io.miro.shah.core.designsystem.components.session.stepperConnectorFilled
-import io.miro.shah.core.designsystem.components.session.stepperHorizontalConnectorSpan
-import io.miro.shah.core.designsystem.components.session.streakChipContentDescription
 import io.miro.shah.core.designsystem.components.session.suggestedRecallGrade
 import io.miro.shah.core.designsystem.components.session.trendChipColors
 import io.miro.shah.core.designsystem.components.session.trendChipIcon
@@ -74,15 +68,10 @@ class DesignSystemV02Test {
 
         val layout = root["layout"]!!.jsonObject
         val expectedLayout = mapOf(
-            "stepperNode" to ShahLayout.stepperNode,
-            "stepperNodeProgress" to ShahLayout.stepperNodeProgress,
-            "stepperConnector" to ShahLayout.stepperConnector,
-            "stepperMinHeight" to ShahLayout.stepperMinHeight,
-            "stepperVerticalRow" to ShahLayout.stepperVerticalRow,
-            "sessionProgressHeight" to ShahLayout.sessionProgressHeight,
-            "sessionProgressGap" to ShahLayout.sessionProgressGap,
+            "stepProgressHeight" to ShahLayout.stepProgressHeight,
+            "stepProgressGap" to ShahLayout.stepProgressGap,
+            "memoryChipHeight" to ShahLayout.memoryChipHeight,
             "ratingButtonHeight" to ShahLayout.ratingButtonHeight,
-            "streakChipHeight" to ShahLayout.streakChipHeight,
             "trendChipHeight" to ShahLayout.trendChipHeight,
             "trendChipHeightLarge" to ShahLayout.trendChipHeightLarge,
             "repeatMarker" to ShahLayout.repeatMarker,
@@ -98,10 +87,14 @@ class DesignSystemV02Test {
             assertEquals("Layout token mismatch for $key", jsonDp, ktDp)
         }
 
+        // v1.1 retired the session stepper / streak tokens (DESIGN-SYSTEM-DELTAS §4).
+        for (key in listOf("stepperNode", "stepperNodeProgress", "stepperConnector", "stepperMinHeight", "stepperVerticalRow", "sessionProgressHeight", "sessionProgressGap", "streakChipHeight")) {
+            assertFalse("retired layout token $key is still in tokens.json", layout.containsKey(key))
+        }
+
         val motion = root["motion"]!!.jsonObject
-        val stepperDraw = motion["stepperDraw"]!!.jsonObject
-        assertEquals(stepperDraw["duration"]!!.jsonPrimitive.int, ShahMotion.stepperDrawMs)
-        assertEquals(stepperDraw["stagger"]!!.jsonPrimitive.int, ShahMotion.stepperDrawStaggerMs)
+        for (key in listOf("stepperDraw", "streakPulse")) assertFalse("retired motion token $key", motion.containsKey(key))
+        assertFalse("retired sound tokens", root.containsKey("sound"))
 
         val celebration = motion["celebration"]!!.jsonObject
         assertEquals(celebration["total"]!!.jsonPrimitive.int, ShahMotion.celebrationTotalMs)
@@ -111,15 +104,9 @@ class DesignSystemV02Test {
         val dotsSpring = dots["spring"]!!.jsonObject
         assertEquals(dotsSpring["dampingRatio"]!!.jsonPrimitive.double.toFloat(), ShahMotion.celebrationDotsDampingRatio, 1e-4f)
         assertEquals(dotsSpring["stiffness"]!!.jsonPrimitive.double.toFloat(), ShahMotion.celebrationDotsStiffness, 1e-4f)
-        assertEquals(celebration["streakTick"]!!.jsonObject["duration"]!!.jsonPrimitive.int, ShahMotion.celebrationStreakTickMs)
+        assertFalse(celebration.containsKey("streakTick"))
 
         assertEquals(motion["timelineStagger"]!!.jsonPrimitive.int, ShahMotion.timelineStaggerMs)
-        val streakPulse = motion["streakPulse"]!!.jsonObject
-        assertEquals(streakPulse["duration"]!!.jsonPrimitive.int, ShahMotion.streakPulseMs)
-        assertEquals(streakPulse["scale"]!!.jsonPrimitive.double.toFloat(), ShahMotion.streakPulseScale, 1e-4f)
-
-        val sound = root["sound"]!!.jsonObject
-        assertEquals(sound["sessionComplete"]!!.jsonPrimitive.content, ShahSound.sessionComplete)
     }
 
     @Test fun v02IconsAutoMirrorFlagsMatchSpec() {
@@ -163,42 +150,7 @@ class DesignSystemV02Test {
         assertTrue(arXml.contains("تجنّبته"))
     }
 
-    // ---- 3. Stepper layout maths & progress bar ----
-
-    @Test fun stepperSwitchesToVerticalAtLargeFontOrNarrowWidth() {
-        assertFalse(shouldUseVerticalStepperLayout(fontScale = 1.0f, availableWidthDp = 412f))
-        assertFalse(shouldUseVerticalStepperLayout(fontScale = 1.49f, availableWidthDp = 320f))
-        assertTrue(shouldUseVerticalStepperLayout(fontScale = 1.5f, availableWidthDp = 412f))
-        assertTrue(shouldUseVerticalStepperLayout(fontScale = 2.0f, availableWidthDp = 600f))
-        assertTrue(shouldUseVerticalStepperLayout(fontScale = 1.0f, availableWidthDp = 319.9f))
-    }
-
-    @Test fun stepperConnectorFilledOnlyWhenPreviousStepIsDone() {
-        for (state in SessionStepState.entries) {
-            assertEquals(state == SessionStepState.Done, stepperConnectorFilled(state))
-        }
-    }
-
-    @Test fun stepperHorizontalConnectorSpanMirrorsCleanlyInRtl() {
-        val width = 400f
-        val nodeD = 32f
-        val gap = 4f
-        // 4 equal columns of 100px: centers at 50, 150, 250, 350; halfSpan = 20
-        val (lStart0, lEnd0) = stepperHorizontalConnectorSpan(0, 4, width, nodeD, gap, isRtl = false)
-        assertEquals(70f, lStart0, 1e-3f)
-        assertEquals(130f, lEnd0, 1e-3f)
-        assertTrue(lStart0 < lEnd0)
-
-        val (rStart0, rEnd0) = stepperHorizontalConnectorSpan(0, 4, width, nodeD, gap, isRtl = true)
-        assertEquals(width - lStart0, rStart0, 1e-3f)
-        assertEquals(width - lEnd0, rEnd0, 1e-3f)
-        assertTrue(rStart0 > rEnd0)
-
-        // Degenerate cases
-        assertEquals(0f to 0f, stepperHorizontalConnectorSpan(3, 4, width, nodeD, gap, isRtl = false))
-        assertEquals(0f to 0f, stepperHorizontalConnectorSpan(0, 1, width, nodeD, gap, isRtl = false))
-        assertEquals(0f to 0f, stepperHorizontalConnectorSpan(0, 4, 100f, nodeD, gap, isRtl = false))
-    }
+    // ---- 3. Progress bar ----
 
     @Test fun sessionSegmentFillFractionMatchesStateAndClamps() {
         assertEquals(1f, sessionSegmentFillFraction(SessionSegment(SessionSegmentState.Done)), 1e-5f)
@@ -317,49 +269,6 @@ class DesignSystemV02Test {
     // ---- 7. Content descriptions (TalkBack) ----
 
     @Test fun contentDescriptionsFormatCleanlyInEnglishAndArabic() {
-        assertEquals(
-            "Step 2 of 4, Learn, Forks, in progress, 1 of 3 puzzles",
-            sessionStepContentDescription(
-                stepOfTotal = "Step 2 of 4",
-                label = "Learn",
-                caption = "Forks",
-                stateLabel = "in progress",
-                progressDescription = "1 of 3 puzzles",
-                isArabic = false,
-            ),
-        )
-        assertEquals(
-            "الخطوة 2 من 4، تعلّم، الشوكة، جارية، 1 من 3 ألغاز",
-            sessionStepContentDescription(
-                stepOfTotal = "الخطوة 2 من 4",
-                label = "تعلّم",
-                caption = "الشوكة",
-                stateLabel = "جارية",
-                progressDescription = "1 من 3 ألغاز",
-                isArabic = true,
-            ),
-        )
-        assertEquals(
-            "Step 1 of 4, Fix, done",
-            sessionStepContentDescription(
-                stepOfTotal = "Step 1 of 4",
-                label = "Fix",
-                caption = null,
-                stateLabel = "done",
-                progressDescription = null,
-                isArabic = false,
-            ),
-        )
-
-        assertEquals(
-            "Streak: 5 days",
-            streakChipContentDescription("5 days", true, "Streak: %1\$s", "Streak: %1\$s, today not counted yet"),
-        )
-        assertEquals(
-            "السلسلة: 5 أيام، لم يُحتسب اليوم بعد",
-            streakChipContentDescription("5 أيام", false, "السلسلة: %1\$s", "السلسلة: %1\$s، لم يُحتسب اليوم بعد"),
-        )
-
         assertEquals(
             "Knew it. Next review In 5 days, Sunday 13 December. Suggested.",
             recallRatingContentDescription(

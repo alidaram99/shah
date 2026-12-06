@@ -113,7 +113,7 @@ fun AddedToMemoryChip(
             modifier = Modifier
                 .scale(pressScale)
                 .focusRing(focused, ShahShape.chip)
-                .heightIn(min = ShahLayout.streakChipHeight)
+                .heightIn(min = ShahLayout.memoryChipHeight)
                 .clip(ShahShape.chip)
                 .drawWithContent {
                     drawRect(c.surfaceSunken)

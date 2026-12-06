@@ -46,7 +46,7 @@
     <string name="mem_hidden_snack">أُخفي النمط. مواقفه متوقفة.</string>
     <string name="mem_hidden_section">أنماط مخفية (%1$s)</string>
     <string name="mem_hidden_paused">مخفي. مواقفه متوقفة.</string>
-    <string name="mem_due_first">لم نبدأ بعد. ما تصحّحه في جلسة اليوم يظهر هنا.</string>
+    <string name="mem_due_first">لم نبدأ بعد. اللحظات التي تتدرّب عليها من مبارياتك تظهر هنا.</string>
     <string name="mem_due_none">لا شيء اليوم.</string>
     <string name="mem_due_none_next">لا شيء اليوم. التالي: %1$s (%2$s).</string>
     <string name="mem_due_today">%1$s اليوم</string>
@@ -186,38 +186,7 @@
     <string name="mem_rem_channel_name">تذكير التدريب</string>
     <string name="mem_rem_channel_desc">تذكير هادئ واحد في اليوم، في الوقت الذي تختاره.</string>
     <string name="mem_rem_later">لاحقاً</string>
-    <plurals name="mem_rem_minutes">
-        <item quantity="zero">%s دقيقة</item>
-        <item quantity="one">دقيقة واحدة</item>
-        <item quantity="two">دقيقتان</item>
-        <item quantity="few">%s دقائق</item>
-        <item quantity="many">%s دقيقة</item>
-        <item quantity="other">%s دقيقة</item>
-    </plurals>
-    <string name="mem_rem_title_ready">جلستك جاهزة</string>
-    <string name="mem_rem_body_reviews_fix">%1$s للمراجعة وخطأ واحد لتصحيحه. حوالي %2$s.</string>
-    <string name="mem_rem_body_reviews">%1$s للمراجعة. حوالي %2$s.</string>
-    <string name="mem_rem_body_fix">خطأ واحد لتصحيحه. حوالي %1$s.</string>
-    <string name="mem_rem_body_idea">فكرة اليوم: %1$s. 3 ألغاز قصيرة.</string>
     <string name="mem_rem_idea_generic">فكرة جديدة</string>
-    <string name="mem_rem_title_yesterday">موقف الأمس عاد</string>
-    <string name="mem_rem_body_yesterday">هل ما زلت تتذكّر النقلة الصحيحة؟ دقيقة واحدة.</string>
-    <plurals name="mem_rem_title_streak">
-        <item quantity="zero">سلسلتك %s يوم</item>
-        <item quantity="one">سلسلتك يوم واحد</item>
-        <item quantity="two">سلسلتك يومان</item>
-        <item quantity="few">سلسلتك %s أيام</item>
-        <item quantity="many">سلسلتك %s يوماً</item>
-        <item quantity="other">سلسلتك %s يوم</item>
-    </plurals>
-    <string name="mem_rem_body_streak">جلسة قصيرة تكفي اليوم.</string>
-    <string name="mem_rem_title_one_left">بقيت خطوة واحدة</string>
-    <string name="mem_rem_body_next">الخطوة التالية: %1$s.</string>
-    <string name="mem_rem_body_next_count">الخطوة التالية: %1$s (%2$s).</string>
-    <string name="mem_rem_step_fix">صحّح</string>
-    <string name="mem_rem_step_learn">تعلّم</string>
-    <string name="mem_rem_step_review">راجع</string>
-    <string name="mem_rem_step_play">العب</string>
     <string name="mem_rem_daily">تذكير يومي</string>
     <string name="mem_rem_time">الوقت</string>
     <string name="mem_rem_time_around">حوالي %1$s</string>
@@ -236,7 +205,7 @@
     <string name="mem_time_am">ص</string>
     <string name="mem_time_pm">م</string>
     <string name="mem_primer_title">تذكير يومي؟</string>
-    <string name="mem_primer_body">تذكير واحد في اليوم عندما تكون جلستك جاهزة. لا أكثر.</string>
+    <string name="mem_primer_body">تذكير واحد في اليوم عندما تنتظرك مواقف. لا أكثر.</string>
     <string name="mem_primer_morning">صباحاً %1$s</string>
     <string name="mem_primer_evening">مساءً %1$s</string>
     <string name="mem_primer_night">ليلاً %1$s</string>
@@ -249,13 +218,13 @@
 
     <!-- ===================== B1 نسخة احتياطية للتعلّم ===================== -->
     <string name="mem_bk_title">نسخة احتياطية للتعلّم</string>
-    <string name="mem_bk_info">احفظ ما يتذكّره المدرّب في ملف: مواقف المراجعة، والأنماط، والسلسلة. احفظه في Drive أو على حاسوبك. مبارياتك ليست فيه: تعود عندما تربط Chess.com.</string>
+    <string name="mem_bk_info">احفظ ما يتذكّره المدرّب في ملف: مواقف المراجعة والأنماط. احفظه في Drive أو على حاسوبك. مبارياتك ليست فيه: تعود عندما تربط Chess.com.</string>
     <string name="mem_bk_included_link">ما الذي يُحفظ؟</string>
     <string name="mem_bk_included_title">ما الذي في الملف؟</string>
     <string name="mem_bk_in_head">يُحفظ</string>
     <string name="mem_bk_in_1">مواقف المراجعة ومواعيد مراجعتها التالية</string>
     <string name="mem_bk_in_2">ما قارنه المدرّب بمبارياتك، والأنماط التي أخفيتها</string>
-    <string name="mem_bk_in_3">جلساتك وسلسلتك</string>
+    <string name="mem_bk_in_3">سجل تدريبك السابق</string>
     <string name="mem_bk_in_4">إجاباتك في المراجعة</string>
     <string name="mem_bk_out_head">لا يُحفظ أبداً</string>
     <string name="mem_bk_out_1">مبارياتك وملفات PGN وأسماء الخصوم وأسماء المستخدمين</string>
@@ -276,7 +245,7 @@
         <item quantity="other">قبل %s يوم</item>
     </plurals>
     <string name="mem_bk_save">احفظ ملف النسخة</string>
-    <string name="mem_bk_nothing">لا يوجد ما يُحفظ بعد. أنهِ جلسة أولاً.</string>
+    <string name="mem_bk_nothing">لا يوجد ما يُحفظ بعد. تدرّب على لحظة من مبارياتك أولاً.</string>
     <string name="mem_bk_saved">حُفظ %1$s (%2$s). احتفظ به في مكان آمن.</string>
     <string name="mem_bk_save_failed">تعذّر حفظ الملف. جرّب مكاناً آخر.</string>
     <string name="mem_bk_restore_group">استرجاع</string>
@@ -288,7 +257,6 @@
     <string name="mem_bk_by_version">شاه %1$s</string>
     <string name="mem_bk_sum_positions">%1$s للمراجعة</string>
     <string name="mem_bk_sum_patterns_hidden">%1$s · %2$s مخفي</string>
-    <string name="mem_bk_sum_streak">سلسلة %1$s · %2$s جلسة</string>
     <string name="mem_bk_merge">دمج (مُستحسن)</string>
     <string name="mem_bk_merge_body">يُبقي كل ما على هذا الهاتف ويضيف الجديد من الملف. إذا كان الموقف في الاثنين، نُبقي الذي راجعته مؤخراً.</string>
     <string name="mem_bk_replace">استبدال</string>
@@ -344,15 +312,15 @@
         <item quantity="many">%s موقفاً سيرتبط بمباراته بعد المزامنة.</item>
         <item quantity="other">%s موقف سيرتبط بمباراته بعد المزامنة.</item>
     </plurals>
-    <string name="mem_bk_replace_removes">سيُحذف: %1$s، %2$s، سلسلة %3$s</string>
-    <string name="mem_bk_replace_adds">سيُضاف: %1$s، %2$s، سلسلة %3$s</string>
+    <string name="mem_bk_replace_removes">سيُحذف: %1$s، %2$s</string>
+    <string name="mem_bk_replace_adds">سيُضاف: %1$s، %2$s</string>
     <string name="mem_bk_restore_btn">استرجع</string>
     <string name="mem_bk_replace_dialog_title">استبدال سجل التعلّم؟</string>
-    <string name="mem_bk_replace_dialog_body">سيُحذف ما على هذا الهاتف (%1$s وسلسلة %2$s) ويُستبدل بما في الملف. يمكنك التراجع اليوم.</string>
+    <string name="mem_bk_replace_dialog_body">سيُحذف ما على هذا الهاتف (%1$s) ويُستبدل بما في الملف. يمكنك التراجع اليوم.</string>
     <string name="mem_bk_replace_confirm">استبدل</string>
     <string name="mem_bk_done_title">تمّ الاسترجاع</string>
-    <string name="mem_bk_done_merge">%1$s · %2$s · سلسلة %3$s</string>
-    <string name="mem_bk_done_replace">%1$s · سلسلة %2$s</string>
+    <string name="mem_bk_done_merge">%1$s · %2$s</string>
+    <string name="mem_bk_done_replace">%1$s</string>
     <string name="mem_bk_done_open">شاهد ما يتذكّره المدرّب</string>
     <string name="mem_bk_undo">تراجع عن الاسترجاع</string>
     <string name="mem_bk_undone">أُلغي الاسترجاع</string>

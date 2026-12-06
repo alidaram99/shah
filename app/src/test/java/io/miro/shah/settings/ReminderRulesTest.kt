@@ -1,10 +1,5 @@
 package io.miro.shah.settings
 
-import io.miro.shah.core.data.db.SessionStepKind
-import io.miro.shah.core.data.db.StepStatus
-import io.miro.shah.core.data.learning.DailySession
-import io.miro.shah.core.data.learning.SessionStep
-import io.miro.shah.core.data.learning.StepPayload
 import io.miro.shah.settings.ReminderRules.Decision
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -21,11 +16,10 @@ class ReminderRulesTest {
     private fun ms(y: Int, m: Int, d: Int, h: Int, min: Int = 0, zone: ZoneId = utc) =
         LocalDateTime.of(y, m, d, h, min).atZone(zone).toInstant().toEpochMilli()
     private val on = ReminderPrefs(enabled = true)    // 20:00 every day
-    private val open = SessionSnapshot(complete = false, anyStepDone = false, dueReviews = 3, hasFix = true, nextStep = SessionStepKind.FIX,
-        learnTheme = "fork", streakDays = 0, firstSessionWasYesterday = false)
+    private val open = ReminderSnapshot(dueReviews = 3, hasMoment = true, puzzleTheme = "fork")
 
     private fun delivery(
-        now: Long, prefs: ReminderPrefs = on, last: LocalDate? = null, session: SessionSnapshot = open,
+        now: Long, prefs: ReminderPrefs = on, last: LocalDate? = null, session: ReminderSnapshot = open,
         foreground: Long? = null, allowed: Boolean = true, snoozed: Boolean = false,
     ) = ReminderRules.Delivery(now, utc, prefs, last, session, foreground, allowed, snoozed)
 
@@ -73,13 +67,16 @@ class ReminderRulesTest {
     }
 
     // ---- delivery
-    @Test fun showsOnceWhenTheSessionIsOpen() {
+    @Test fun showsOnceWhenSomethingIsWaiting() {
         val d = ReminderRules.decide(delivery(ms(2027, 1, 10, 20, 5)))
         assertTrue(d is Decision.Show)
     }
 
-    @Test fun neverWhenTodaysSessionIsDone() {
-        assertEquals(SkipReason.SESSION_DONE, skip(delivery(ms(2027, 1, 10, 20, 5), session = open.copy(complete = true))))
+    @Test fun neverSaysDoneForToday() {
+        // No daily session or goal exists: there is no "done for today" skip, even with nothing due.
+        val idle = open.copy(dueReviews = 0, hasMoment = false)
+        assertTrue(ReminderRules.decide(delivery(ms(2027, 1, 10, 20, 5), session = idle)) is ReminderRules.Decision.Show)
+        assertTrue(SkipReason.entries.none { it.name.contains("DONE") || it.name.contains("SESSION") })
     }
 
     @Test fun aWeekOfAlarmsPostsAtMostOnePerDay() {
@@ -115,55 +112,25 @@ class ReminderRulesTest {
     @Test fun laterSnoozeSkipsTheOncePerDayCheckButNotTheOthers() {
         val now = ms(2027, 1, 10, 21, 10)
         assertTrue(ReminderRules.decide(delivery(now, last = LocalDate.of(2027, 1, 10), snoozed = true)) is Decision.Show)
-        assertEquals(SkipReason.SESSION_DONE, skip(delivery(now, session = open.copy(complete = true), snoozed = true)))
         assertEquals(SkipReason.QUIET_HOURS, skip(delivery(ms(2027, 1, 10, 22, 40), snoozed = true)))
     }
 
     // ---- copy (N3)
     @Test fun copyVariantsFollowTheSituation() {
-        assertEquals(ReminderCopy.Ready(3, true), ReminderRules.copyFor(open))
-        assertEquals(ReminderCopy.Ready(0, true), ReminderRules.copyFor(open.copy(dueReviews = 0)))
-        assertEquals(ReminderCopy.Idea("fork"), ReminderRules.copyFor(open.copy(dueReviews = 0, hasFix = false)))
-        assertEquals(ReminderCopy.YesterdayBack, ReminderRules.copyFor(open.copy(firstSessionWasYesterday = true)))
-        assertEquals(ReminderCopy.Streak(6), ReminderRules.copyFor(open.copy(dueReviews = 0, hasFix = false, streakDays = 6)))
-        assertEquals(ReminderCopy.OneStepLeft(SessionStepKind.REVIEW, 2),
-            ReminderRules.copyFor(open.copy(anyStepDone = true, nextStep = SessionStepKind.REVIEW, dueReviews = 2)))
-        assertEquals(ReminderCopy.OneStepLeft(SessionStepKind.LEARN, 0),
-            ReminderRules.copyFor(open.copy(anyStepDone = true, nextStep = SessionStepKind.LEARN)))
+        assertEquals(ReminderCopy.Due(3, true), ReminderRules.copyFor(open))
+        assertEquals(ReminderCopy.Due(3, false), ReminderRules.copyFor(open.copy(hasMoment = false)))
+        assertEquals(ReminderCopy.Moment, ReminderRules.copyFor(open.copy(dueReviews = 0)))
+        assertEquals(ReminderCopy.Idea("fork"), ReminderRules.copyFor(open.copy(dueReviews = 0, hasMoment = false)))
+        assertEquals("shah://practice", ReminderRules.linkFor(ReminderCopy.Due(1, false)))
+        assertEquals("shah://majlis", ReminderRules.linkFor(ReminderCopy.Moment))
     }
 
-    @Test fun copyNeverMentionsMissedDaysOrLosingTheStreak() {
-        // Every variant is built from today's session only: no variant carries a missed-day count or a "streak at risk".
-        fun name(c: ReminderCopy) = when (c) {
-            is ReminderCopy.Ready -> "Ready"; is ReminderCopy.Idea -> "Idea"; ReminderCopy.YesterdayBack -> "YesterdayBack"
-            is ReminderCopy.Streak -> "Streak"; is ReminderCopy.OneStepLeft -> "OneStepLeft"
-        }
-        val sessions = listOf(open, open.copy(dueReviews = 0), open.copy(dueReviews = 0, hasFix = false, streakDays = 9),
-            open.copy(anyStepDone = true, nextStep = SessionStepKind.LEARN), open.copy(firstSessionWasYesterday = true))
-        assertEquals(setOf("Ready", "YesterdayBack", "Streak", "OneStepLeft"), sessions.map { name(ReminderRules.copyFor(it)) }.toSet())
-        val streak = ReminderRules.copyFor(open.copy(dueReviews = 0, hasFix = false, streakDays = 9)) as ReminderCopy.Streak
-        assertEquals("shows the days kept, never days lost", 9, streak.days)
+    @Test fun copyNeverCarriesMinutesStreaksOrSteps() {
+        // The copy model only knows what is waiting: no minutes goal, no streak, no "steps left".
+        val fields = ReminderSnapshot::class.java.declaredFields.map { it.name.lowercase() }
+        assertTrue(fields.none { "minute" in it || "goal" in it || "streak" in it || "step" in it || "session" in it })
     }
 
-    // ---- session snapshot from the real session model
-    @Test fun snapshotReadsTheSessionModel() {
-        fun step(k: SessionStepKind, s: StepStatus, p: StepPayload) = SessionStep(k, s, p, null)
-        val date = LocalDate.of(2027, 1, 10)
-        val session = DailySession(date, 10, 1L, listOf(
-            step(SessionStepKind.FIX, StepStatus.DONE, StepPayload.Fix("FORK", emptyList())),
-            step(SessionStepKind.LEARN, StepStatus.PENDING, StepPayload.Learn("FORK", "fork", "top-weakness")),
-            step(SessionStepKind.REVIEW, StepStatus.PENDING, StepPayload.Review(listOf(1, 2, 3))),
-            step(SessionStepKind.PLAY, StepStatus.PENDING, StepPayload.Play("rapid", "10+0", null)),
-        ), completedAt = null, streak = 0)
-        val s = SessionSnapshot.of(session, streakDays = 4, completedDates = listOf(date.minusDays(1)))
-        assertTrue(s.anyStepDone); assertFalse(s.complete); assertEquals(3, s.dueReviews); assertFalse(s.hasFix)
-        assertEquals(SessionStepKind.LEARN, s.nextStep); assertEquals("fork", s.learnTheme); assertEquals(4, s.streakDays)
-        assertTrue(s.firstSessionWasYesterday)
-        val done = SessionSnapshot.of(session.copy(completedAt = 5L), 5, emptyList())
-        assertTrue(done.complete)
-    }
-
-    // ---- primer policy (N1)
     @Test fun primerAsksAtMostTwiceAndNotWithinAWeek() {
         val day = 86_400_000L
         assertTrue(PrimerPolicy.shouldShow(0, null, 1000, reminderOn = false, blocked = false))
