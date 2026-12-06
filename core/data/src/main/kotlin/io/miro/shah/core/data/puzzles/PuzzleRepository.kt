@@ -29,7 +29,7 @@ data class ThemeProgress(val theme: String, val attempts: Int, val solved: Int) 
  */
 class PuzzleRepository(
     private val db: ShahDatabase,
-    /** Opens the gzip CSV, or returns null when the build has no asset. */
+    /** Opens the puzzle CSV, plain or gzip-compressed, or returns null when the build has no asset. */
     private val openAsset: () -> InputStream?,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -52,10 +52,16 @@ class PuzzleRepository(
         }
     }
 
-    /** Imports a gzip puzzle CSV (header-driven, bad rows skipped). Returns the number of puzzles read. */
+    /** Imports a plain or gzip-compressed puzzle CSV (header-driven, bad rows skipped). Returns the number of puzzles read. */
     suspend fun load(gzipCsv: InputStream): Int = withContext(Dispatchers.IO) {
         var n = 0
-        PuzzleCsvParser().parseGzip(gzipCsv).chunked(BATCH).forEach { chunk ->
+        val input = gzipCsv.buffered()
+        input.mark(2)
+        val compressed = input.read() == 0x1f && input.read() == 0x8b
+        input.reset()
+        val parser = PuzzleCsvParser()
+        val puzzles = if (compressed) parser.parseGzip(input) else parser.parse(input.reader(Charsets.UTF_8))
+        puzzles.chunked(BATCH).forEach { chunk ->
             db.transaction {
                 db.puzzles().insertPuzzles(chunk.map { it.toEntity() })
                 db.puzzles().insertThemes(chunk.flatMap { p -> p.themes.distinct().map { PuzzleThemeEntity(it, p.id, p.rating) } })

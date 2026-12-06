@@ -62,7 +62,14 @@ class ShahData(
                 db = ShahDatabase.open(app),
                 http = http,
                 chessCom = ChessComClient(http),
-                puzzleAsset = { PuzzleAsset.open(app) },
+                puzzleAsset = {
+                    PuzzleAsset.open(app) ?: try {
+                        // APK packaging can expand .gz assets and strip their suffix.
+                        app.assets.open(PuzzleAsset.ASSET_PATH.removeSuffix(".gz"))
+                    } catch (_: java.io.FileNotFoundException) {
+                        null
+                    }
+                },
                 evaluatorFactory = { EnginePositionEvaluator(Stockfish.engine(app), settings) },
             )
         }
