@@ -64,21 +64,15 @@ internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, ask: () ->
     val p = state.currentPly
     if (p == null || (e == null && !state.coachLoading)) { fallback(); return }
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-            p.label?.let { MoveQualityBadge(GameLabels.quality(it)) }
-            Text(
-                buildAnnotatedString {
-                    p.label?.let { withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(GameLabels.quality(it).label()) }; append(" · ") }
-                    append(ltrIsolate(numberedMove(p.fenBefore, p.san)))
-                },
-                style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary,
-            )
-        }
+        MoveHeader(p)
         if (e == null) {
             Text(stringResource(R.string.cm_preparing), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
             return@Column
         }
-        Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
+        // At depth 2, omit the short headline when its sentence already appears verbatim in the expanded rows.
+        if (!state.fullDepth || !shortRepeatsRow(e)) {
+            Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
+        }
         if (state.fullDepth) ExplanationRows(e, vm::showSan)
         ChipRow {
             if (e.rows.isNotEmpty()) ShahSuggestionChip(stringResource(if (state.fullDepth) R.string.cm_less else R.string.cm_more), vm::toggleDepth)
@@ -92,6 +86,24 @@ internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, ask: () ->
         if (p.labelSource == LabelSource.CHESSKEY) {
             Text(stringResource(R.string.review_label_from_chesskey), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
         }
+    }
+}
+
+/** True when [MoveExplanation.short] ends with a sentence already shown verbatim in [MoveExplanation.rows]. */
+internal fun shortRepeatsRow(e: MoveExplanation): Boolean =
+    e.rows.any { row -> row.sentences.any { s -> s.text.isNotBlank() && e.short.text.endsWith(s.text) } }
+
+@Composable
+private fun MoveHeader(ply: ReviewPly) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        ply.label?.let { MoveQualityBadge(GameLabels.quality(it)) }
+        Text(
+            buildAnnotatedString {
+                ply.label?.let { withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(GameLabels.quality(it).label()) }; append(" · ") }
+                append(ltrIsolate(numberedMove(ply.fenBefore, ply.san)))
+            },
+            style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary,
+        )
     }
 }
 
@@ -135,17 +147,40 @@ private fun RowView(row: CoachRow, onSan: (String) -> Unit) {
 internal fun DialogCard(state: ReviewUiState, vm: ReviewViewModel) {
     val t: CoachTurn = state.dialog ?: return
     val c = ShahTheme.colors
+    val showRows = (t.step == DialogStep.EXPLAIN || t.step == DialogStep.DONE) && t.explanation != null
+    val hideRepeatedHeadline = showRows && shortRepeatsRow(t.explanation!!)
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Top) {
-            CoachAvatar()
-            Text(coachText(t.text, vm::showSan), style = ShahTheme.type.body, color = c.textPrimary, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        if (hideRepeatedHeadline) {
+            when {
+                state.dialogJudging -> Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
+                    CoachAvatar()
+                    Text(stringResource(R.string.cm_checking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+                }
+                t.feedback != null -> Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Top) {
+                    CoachAvatar()
+                    Text(coachText(t.feedback!!.text, vm::showSan), style = ShahTheme.type.body,
+                        color = if (t.feedback!!.good) c.success else c.danger,
+                        modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+                }
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
+                    CoachAvatar()
+                    val ply = state.currentPly
+                    if (ply != null) MoveHeader(ply)
+                    else Text(ltrIsolate(t.explanation!!.moveText), style = ShahTheme.type.titleSmall, color = c.textPrimary)
+                }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Top) {
+                CoachAvatar()
+                Text(coachText(t.text, vm::showSan), style = ShahTheme.type.body, color = c.textPrimary, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            when {
+                state.dialogJudging -> Text(stringResource(R.string.cm_checking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+                t.feedback != null -> Text(coachText(t.feedback!!.text, vm::showSan), style = ShahTheme.type.body,
+                    color = if (t.feedback!!.good) c.success else c.danger, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
         }
-        when {
-            state.dialogJudging -> Text(stringResource(R.string.cm_checking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
-            t.feedback != null -> Text(coachText(t.feedback!!.text, vm::showSan), style = ShahTheme.type.body,
-                color = if (t.feedback!!.good) c.success else c.danger, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        }
-        if (t.step == DialogStep.EXPLAIN || t.step == DialogStep.DONE) t.explanation?.let { ExplanationRows(it, vm::showSan) }
+        if (showRows) ExplanationRows(t.explanation!!, vm::showSan)
         if (t.chips.isNotEmpty()) ChipRow {
             for (chip in t.chips) ShahSuggestionChip(chip.label, onClick = { vm.onDialogChip(chip.id) })
         }
