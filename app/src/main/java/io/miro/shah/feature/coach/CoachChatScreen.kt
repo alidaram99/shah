@@ -149,7 +149,7 @@ fun CoachChatScreen(
                 ShahButton(tr(R.string.coach_detach), viewModel::detach, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.Bottom) {
             ShahTextField(draft, { draft = it }, tr(R.string.coach_input), Modifier.weight(1f).heightIn(max = 160.dp), singleLine = false)
             if (state.busy) ShahButton(tr(R.string.coach_stop), viewModel::stop, variant = ButtonVariant.Secondary)
             else ShahButton(tr(R.string.coach_send), submit, enabled = draft.isNotBlank())

@@ -95,7 +95,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     val prefs by container.settings.prefs.collectAsStateWithLifecycle()
     LaunchedEffect(entry, prefs.onboardingDone, launchLink) {
         if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != null) {
-            ShellRoutes.externalRoute(launchLink)?.let { nav.navigate(it) }
+            // singleTop: a PGN opened while the import screen is already showing must not stack a second, empty one.
+            ShellRoutes.externalRoute(launchLink)?.let { nav.navigate(it) { launchSingleTop = true } }
             onLinkHandled()
         }
     }

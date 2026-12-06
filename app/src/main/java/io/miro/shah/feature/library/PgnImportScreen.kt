@@ -107,7 +107,7 @@ private fun ColumnScope.InputStage(state: PgnImportState, vm: PgnImportViewModel
     ShahTextField(
         value = state.pasteText, onValueChange = vm::setPasteText, label = stringResource(R.string.lib_import_paste_label),
         placeholder = stringResource(R.string.lib_import_paste_hint), singleLine = false, ltr = true,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
+        modifier = Modifier.fillMaxWidth(),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         ShahButton(stringResource(R.string.lib_import_paste_clipboard), onClick = {
@@ -120,7 +120,7 @@ private fun ColumnScope.InputStage(state: PgnImportState, vm: PgnImportViewModel
 @Composable
 private fun PreviewStage(state: PgnImportState, p: PgnImportStage.Preview, vm: PgnImportViewModel) {
     val preview = p.preview
-    ShahCard {
+    ShahCard(Modifier.fillMaxWidth()) {
         Text(
             state.fileName?.let { stringResource(R.string.lib_import_file, ltrIsolate(it)) } ?: stringResource(R.string.lib_import_pasted),
             style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary,
@@ -200,7 +200,7 @@ internal fun encodingName(e: PgnEncoding): String = stringResource(
 
 @Composable
 private fun DoneStage(r: PgnImportReport, onOpenGame: (String) -> Unit, onOpenGames: () -> Unit, again: () -> Unit) {
-    ShahCard {
+    ShahCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.lib_import_done_title), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
         Text(pluralCount(R.plurals.lib_report_added, r.added), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
         if (r.duplicates > 0) Text(pluralCount(R.plurals.lib_report_duplicates, r.duplicates), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)

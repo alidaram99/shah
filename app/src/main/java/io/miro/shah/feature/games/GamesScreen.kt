@@ -54,7 +54,8 @@ fun GamesScreen(
         },
     ) { inset ->
         Column(Modifier.fillMaxSize().padding(inset)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.games_title), style = ShahTheme.type.title)
                 TextButton(onClick = {
                     search = !search
