@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Updater copy from docs/design/SCREENS.md §9 (U1 sheet, U2 settings row). For the UI wave. -->
+<resources>
+    <string name="update_title">New version %1$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_download_progress">%1$s of %2$s</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_continue_background">Continue in background</string>
+    <string name="update_verifying">Checking the file…</string>
+    <string name="update_ready">Ready to install</string>
+    <string name="update_install">Install</string>
+    <string name="update_permission_title">Allow Shah to install updates</string>
+    <string name="update_permission_body">Android asks once before an app can install its own updates. Shah only installs updates signed with its own key, after checking the file.</string>
+    <string name="update_permission_step1">1. Tap “Open settings”.</string>
+    <string name="update_permission_step2">2. Turn on “Allow from this source”, then come back.</string>
+    <string name="update_permission_once">You only need to do this once.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_error_network">Download stopped. Check your internet.</string>
+    <string name="update_error_safety">The file didn\'t pass our safety check, so we won\'t install it.</string>
+    <string name="update_error_storage">Not enough space. Free 30 MB and try again.</string>
+    <string name="update_error_generic">Something went wrong.</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_try_later">Try later</string>
+    <string name="update_required">This update is required to keep using Shah.</string>
+    <string name="update_row_title">Check for updates</string>
+    <string name="update_row_version">Version %1$s</string>
+    <string name="update_row_checking">Checking…</string>
+    <string name="update_row_up_to_date">You\'re up to date</string>
+    <string name="update_row_available">%1$s available</string>
+    <string name="update_row_error">Couldn\'t check for updates</string>
+    <string name="update_auto_check">Check automatically</string>
+    <string name="update_whats_new_in">What\'s new in %1$s</string>
+</resources>

@@ -19,12 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.miro.shah.update.AppUpdates
 
 /** Wave-1 shell: four destinations. Features land in wave 2. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) AppUpdates.controller(this).onAppStart() // launch check (≤ every 24 h)
         setContent {
             MaterialTheme {
                 val tabs = listOf(R.string.tab_today, R.string.tab_games, R.string.tab_me, R.string.tab_ask)
@@ -49,5 +51,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Continues an update after the user allowed "Install unknown apps" in system settings.
+        AppUpdates.controller(this).onResume()
     }
 }

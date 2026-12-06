@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">نسخة جديدة %1$s</string>
+    <string name="update_whats_new">ما الجديد</string>
+    <string name="update_now">حدّث الآن</string>
+    <string name="update_later">لاحقاً</string>
+    <string name="update_downloading">جارٍ التنزيل…</string>
+    <string name="update_download_progress">%1$s من %2$s</string>
+    <string name="update_cancel">إلغاء</string>
+    <string name="update_continue_background">أكمل في الخلفية</string>
+    <string name="update_verifying">نتحقّق من الملف…</string>
+    <string name="update_ready">جاهز للتثبيت</string>
+    <string name="update_install">ثبّت</string>
+    <string name="update_permission_title">اسمح لشاه بتثبيت التحديثات</string>
+    <string name="update_permission_body">يطلب أندرويد موافقتك مرة واحدة قبل أن يثبّت أي تطبيق تحديثاته بنفسه. شاه لا يثبّت إلا تحديثاً موقّعاً بمفتاحه هو، بعد فحص الملف.</string>
+    <string name="update_permission_step1">1. اضغط «افتح الإعدادات».</string>
+    <string name="update_permission_step2">2. فعّل «السماح من هذا المصدر» ثم ارجع.</string>
+    <string name="update_permission_once">هذا مطلوب مرة واحدة فقط.</string>
+    <string name="update_open_settings">افتح الإعدادات</string>
+    <string name="update_error_network">توقّف التنزيل. تحقّق من الإنترنت.</string>
+    <string name="update_error_safety">الملف لم يجتز فحص الأمان، لذلك لن نثبّته.</string>
+    <string name="update_error_storage">لا توجد مساحة كافية. حرّر 30 MB وحاول مرة أخرى.</string>
+    <string name="update_error_generic">حدث خطأ غير متوقع.</string>
+    <string name="update_try_again">حاول مرة أخرى</string>
+    <string name="update_try_later">حاول لاحقاً</string>
+    <string name="update_required">هذا التحديث مطلوب لمتابعة الاستخدام.</string>
+    <string name="update_row_title">البحث عن تحديث</string>
+    <string name="update_row_version">الإصدار %1$s</string>
+    <string name="update_row_checking">جارٍ البحث…</string>
+    <string name="update_row_up_to_date">لديك أحدث إصدار</string>
+    <string name="update_row_available">يتوفّر %1$s</string>
+    <string name="update_row_error">تعذّر البحث عن تحديث</string>
+    <string name="update_auto_check">فحص تلقائي</string>
+    <string name="update_whats_new_in">الجديد في %1$s</string>
+</resources>

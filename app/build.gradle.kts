@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,6 +12,38 @@ val sourceRevision: String = providers.exec {
     isIgnoreExitValue = true
 }.standardOutput.asText.map { it.trim().ifEmpty { "unversioned" } }.getOrElse("unversioned")
 
+// ---- Version: single source of truth is <repo>/version.properties (also read by tools/release/publish.ps1).
+val versionProps = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val shahVersionName: String = versionProps.getProperty("versionName")
+    ?: error("version.properties: versionName missing")
+val shahVersionCode: Int = versionProps.getProperty("versionCode")?.toIntOrNull()
+    ?: error("version.properties: versionCode missing or not a number")
+require(Regex("""\d+\.\d+\.\d+""").matches(shahVersionName)) { "versionName must be MAJOR.MINOR.PATCH" }
+
+// ---- Release signing (docs/RELEASE.md). Secrets live ONLY in a gitignored signing.properties:
+//   -Pshah.signing=<path>  >  env SHAH_SIGNING  >  <repo>/private/signing/signing.properties
+//   >  <main checkout>/private/signing/signing.properties (when building from a git worktree).
+// Keys: storeFile (relative to the properties file, or absolute), storePassword, keyAlias, keyPassword.
+val signingPropsFile: File? = run {
+    val explicit = (findProperty("shah.signing") as String?) ?: System.getenv("SHAH_SIGNING")
+    if (explicit != null) return@run file(explicit).also {
+        require(it.isFile) { "shah.signing points to a missing file: $it" }
+    }
+    val local = rootProject.file("private/signing/signing.properties")
+    if (local.isFile) return@run local
+    val commonDir = providers.exec {
+        commandLine("git", "rev-parse", "--path-format=absolute", "--git-common-dir")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.map { it.trim() }.getOrElse("")
+    commonDir.takeIf { it.isNotEmpty() }?.let { File(it).parentFile?.resolve("private/signing/signing.properties") }
+        ?.takeIf { it.isFile }
+}
+val signingProps: Properties? = signingPropsFile?.let { f ->
+    Properties().apply { f.inputStream().use { load(it) } }
+}
+
 android {
     namespace = "io.miro.shah"
     compileSdk = 36
@@ -20,10 +54,31 @@ android {
         applicationId = "io.miro.shah"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = shahVersionCode
+        versionName = shahVersionName
         buildConfigField("String", "SOURCE_REVISION", "\"$sourceRevision\"")
+        // Updater (:core:update). Release applicationId the manifest must name; debug builds disable the updater.
+        buildConfigField("String", "RELEASE_APPLICATION_ID", "\"io.miro.shah\"")
+        val manifestUrl = (findProperty("shah.updateManifestUrl") as String?)
+            ?: "https://github.com/alidaram99/shah/releases/latest/download/update.json"
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$manifestUrl\"")
         ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    signingConfigs {
+        if (signingProps != null) {
+            create("release") {
+                val dir = signingPropsFile!!.parentFile
+                val store = signingProps.getProperty("storeFile") ?: error("signing.properties: storeFile missing")
+                storeFile = File(store).let { if (it.isAbsolute) it else File(dir, store) }
+                storePassword = signingProps.getProperty("storePassword") ?: error("signing.properties: storePassword missing")
+                keyAlias = signingProps.getProperty("keyAlias") ?: error("signing.properties: keyAlias missing")
+                keyPassword = signingProps.getProperty("keyPassword") ?: error("signing.properties: keyPassword missing")
+                enableV1Signing = false // minSdk 26: v2 + v3 are enough
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -33,6 +88,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
@@ -46,6 +102,13 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
 }
 
+
+if (signingProps == null) {
+    logger.warn(
+        "Shah: no signing.properties found (-Pshah.signing / SHAH_SIGNING / private/signing/). " +
+            "Release APKs will be UNSIGNED and cannot be installed or published. See docs/RELEASE.md."
+    )
+}
 
 dependencies {
     implementation(project(":core:designsystem"))
