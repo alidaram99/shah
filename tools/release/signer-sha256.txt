@@ -1,0 +1,4 @@
+# SHA-256 of Shah's release signing CERTIFICATE (public, not a secret). publish.ps1 refuses any APK whose
+# signer differs: Android only accepts updates signed by the same key, so a different key would strand users.
+# Subject: CN=Shah, O=Miro · RSA 4096 · valid 2026-12-06 .. 2056-12-06
+798662f530c3a5ed42bd1df9072c8b59162a552b248d63361a8c068087c771f3

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- PackageInstaller session status. Not exported: only Shah's own PendingIntent can reach it. -->
+        <receiver
+            android:name=".android.InstallStatusReceiver"
+            android:exported="false" />
+    </application>
+</manifest>
