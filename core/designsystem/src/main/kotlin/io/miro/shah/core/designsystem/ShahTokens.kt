@@ -102,7 +102,26 @@ data class ShahColors(
     val skeleton: Color,
     val skeletonHighlight: Color,
     val isDark: Boolean,
-)
+) {
+    // v0.2 semantic colour role aliases (08-COMPONENTS-AND-TOKENS.md §12) — no new hex values.
+    val trendImproving: Color get() = success
+    val trendImprovingContainer: Color get() = successContainer
+    val onTrendImprovingContainer: Color get() = onSuccessContainer
+    val trendSteady: Color get() = textSecondary
+    val trendSteadyContainer: Color get() = surfaceSunken
+    val onTrendSteadyContainer: Color get() = textSecondary
+    val trendAttention: Color get() = warning
+    val trendAttentionContainer: Color get() = warningContainer
+    val onTrendAttentionContainer: Color get() = onWarningContainer
+    val repeatRepeated: Color get() = warning
+    val repeatAvoided: Color get() = success
+    val repeatUntested: Color get() = outlineStrong
+    val stepDone: Color get() = primary
+    val stepCurrent: Color get() = primaryContainer
+    val stepBorder: Color get() = outlineStrong
+    val progressTrack: Color get() = if (isDark) outline else surfaceSunken
+    val streak: Color get() = accent
+}
 
 val LightShahColors = ShahColors(
     bg = Color(0xFFF6F4EF),
@@ -568,6 +587,26 @@ object ShahLayout {
     /** Space the review layout must leave below the board (strips + explanation). */
     val reviewMinBelowBoard: Dp = 120.dp
     val shortWindowHeight: Dp = 680.dp
+
+    // v0.2 session & memory components (08-COMPONENTS-AND-TOKENS.md §12)
+    val stepperNode: Dp = 32.dp
+    val stepperNodeProgress: Dp = 38.dp
+    val stepperConnector: Dp = 2.dp
+    val stepperMinHeight: Dp = 72.dp
+    val stepperVerticalRow: Dp = 56.dp
+    val sessionProgressHeight: Dp = 4.dp
+    val sessionProgressGap: Dp = 4.dp
+    val ratingButtonHeight: Dp = 64.dp
+    val streakChipHeight: Dp = 32.dp
+    val trendChipHeight: Dp = 28.dp
+    val trendChipHeightLarge: Dp = 36.dp
+    val repeatMarker: Dp = 16.dp
+    val repeatMarkerLarge: Dp = 20.dp
+    val repeatTimelineGap: Dp = 8.dp
+    val sparklineHeightCard: Dp = 32.dp
+    val sparklineHeightDetail: Dp = 64.dp
+    val patternExampleBoard: Dp = 160.dp
+    val celebrationSize: Dp = 120.dp
 }
 
 object ShahRadius {
@@ -676,6 +715,29 @@ object ShahMotion {
     fun <T> enter(): TweenSpec<T> = tween(ShahDuration.medium, easing = ShahEasing.Enter)
     fun <T> exit(): TweenSpec<T> = tween(ShahDuration.short, easing = ShahEasing.Exit)
     fun <T> standard(durationMs: Int = ShahDuration.short): TweenSpec<T> = tween(durationMs, easing = ShahEasing.Standard)
+
+    // v0.2 session & memory motion tokens (08-COMPONENTS-AND-TOKENS.md §12)
+    const val stepperDrawMs = 300
+    const val stepperDrawStaggerMs = 60
+    const val celebrationTotalMs = 1600
+    const val celebrationDotsDampingRatio = 0.55f
+    const val celebrationDotsStiffness = 500f
+    const val celebrationDotsStaggerMs = 80
+    const val celebrationStreakTickMs = 220
+    const val celebrationRowsStaggerMs = 40
+    const val timelineStaggerMs = 30
+    const val streakPulseMs = 450
+    const val streakPulseScale = 1.15f
+    const val progressEndDotFadeMs = 450
+    const val memoryChipEnterDelayMs = 150
+
+    fun <T> celebrationDotPop(reduceMotion: Boolean): AnimationSpec<T> =
+        if (reduceMotion) snap() else spring(dampingRatio = celebrationDotsDampingRatio, stiffness = celebrationDotsStiffness)
+}
+
+/** Sound resource names referenced by v0.2 flows (08-COMPONENTS-AND-TOKENS.md §10, §12). */
+object ShahSound {
+    const val sessionComplete: String = "snd_session_complete"
 }
 
 // ---------------------------------------------------------------------------------------------

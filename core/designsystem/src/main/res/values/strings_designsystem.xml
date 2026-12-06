@@ -125,4 +125,100 @@
     <string name="a11y_disabled">disabled</string>
     <string name="a11y_selected_tab">selected</string>
     <string name="a11y_new_items">New</string>
+
+    <!-- v0.2 session & memory plurals (00-OVERVIEW.md §5.1, §5.2) -->
+    <plurals name="count_days">
+        <item quantity="one">1 day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="count_positions">
+        <item quantity="one">1 position</item>
+        <item quantity="other">%1$d positions</item>
+    </plurals>
+    <plurals name="count_puzzles">
+        <item quantity="one">1 puzzle</item>
+        <item quantity="other">%1$d puzzles</item>
+    </plurals>
+    <plurals name="count_games">
+        <item quantity="one">1 game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <plurals name="count_mistakes">
+        <item quantity="one">1 mistake</item>
+        <item quantity="other">%1$d mistakes</item>
+    </plurals>
+    <plurals name="count_patterns">
+        <item quantity="one">1 pattern</item>
+        <item quantity="other">%1$d patterns</item>
+    </plurals>
+    <plurals name="count_weeks">
+        <item quantity="one">1 week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="count_months">
+        <item quantity="one">1 month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="interval_in_days">
+        <item quantity="one">In 1 day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <plurals name="interval_in_weeks">
+        <item quantity="one">In a week</item>
+        <item quantity="other">In %1$d weeks</item>
+    </plurals>
+    <plurals name="interval_in_months">
+        <item quantity="one">In a month</item>
+        <item quantity="other">In %1$d months</item>
+    </plurals>
+
+    <!-- v0.2 SessionStepper & StepHeader (08-COMPONENTS-AND-TOKENS.md §1, §2) -->
+    <string name="session_step_of">Step %1$d of %2$d</string>
+    <string name="session_step_state_upcoming">not started</string>
+    <string name="session_step_state_in_progress">in progress</string>
+    <string name="session_step_state_done">done</string>
+    <string name="session_step_state_skipped">skipped</string>
+    <string name="session_step_state_rest">nothing today</string>
+    <string name="session_step_state_preparing">preparing</string>
+    <string name="session_step_info">Step info</string>
+    <string name="session_step_fix">Fix</string>
+    <string name="session_step_learn">Learn</string>
+    <string name="session_step_review">Review</string>
+    <string name="session_step_play">Play</string>
+
+    <!-- v0.2 StreakChip (08-COMPONENTS-AND-TOKENS.md §3) -->
+    <string name="streak_a11y">Streak: %1$s</string>
+    <string name="streak_a11y_not_counted_today">Streak: %1$s, today not counted yet</string>
+
+    <!-- v0.2 RecallRatingBar (08-COMPONENTS-AND-TOKENS.md §4, 02-SESSION-STEPS.md §S3b) -->
+    <string name="recall_grade_again">Guessed</string>
+    <string name="recall_grade_hard">Hard</string>
+    <string name="recall_grade_good">Knew it</string>
+    <string name="recall_grade_easy">Easy</string>
+    <string name="recall_interval_moment">In a moment</string>
+    <string name="recall_interval_tomorrow">Tomorrow</string>
+    <string name="recall_hint_caption">You used a hint, so it comes back soon.</string>
+    <string name="recall_a11y_next">%1$s. Next review %2$s.</string>
+    <string name="recall_a11y_next_with_date">%1$s. Next review %2$s, %3$s.</string>
+    <string name="recall_a11y_suggested_suffix">Suggested.</string>
+
+    <!-- v0.2 AddedToMemoryChip (08-COMPONENTS-AND-TOKENS.md §5) -->
+    <string name="memory_added_prefix">Added to your reviews</string>
+    <string name="memory_added_chip">%1$s · Next: %2$s</string>
+    <string name="memory_added_a11y">%1$s. Back %2$s. Explains more.</string>
+
+    <!-- v0.2 TrendChip (08-COMPONENTS-AND-TOKENS.md §7) -->
+    <string name="trend_improving">Improving</string>
+    <string name="trend_steady">Steady</string>
+    <string name="trend_attention">Needs attention</string>
+    <string name="trend_came_back">Came back</string>
+    <string name="trend_too_early">Too early to tell</string>
+    <string name="trend_mastered">Mastered</string>
+
+    <!-- v0.2 RepeatMarker & RepeatTimeline (08-COMPONENTS-AND-TOKENS.md §9, 05-DID-IT-REPEAT.md) -->
+    <string name="repeat_status_repeated">Repeated</string>
+    <string name="repeat_status_avoided">Avoided</string>
+    <string name="repeat_status_untested">Didn\'t come up</string>
+    <string name="repeat_status_didnt_repeat">Didn\'t repeat</string>
+    <string name="repeat_status_mixed">Repeated and avoided</string>
 </resources>

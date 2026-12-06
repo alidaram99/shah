@@ -97,4 +97,5 @@ fixed #E0A526 on #2A4DB8   3.36 need 3.0 PASS (coach avatar saffron dots on ligh
 fixed #F6F4EF on #2A4DB8   6.70 need 4.5 PASS (coach avatar bone silhouette on light primary)
 fixed #F0B640 on #22336E   6.49 need 3.0 PASS (coach avatar saffron dots on dark primaryContainer)
 fixed #F6F4EF on #22336E  10.81 need 4.5 PASS (coach avatar bone silhouette on dark primaryContainer)
+fixed #9DB2F7 on #2A303D   6.39 need 3.0 PASS (dark session progress active fill on outline track)
 FAILS: 0
