@@ -339,6 +339,26 @@ class TrustTest {
         assertEquals(JsonPrimitive("x"), JsonPrimitive("x"))
     }
 
+    @Test fun anthropicCachedTokensCountAsInput_soTheMeterNeverUnderReports() = runBlocking {
+        val server = MockWebServer().apply { start() }
+        try {
+            val start = "message_start" to obj {
+                put("type", "message_start")
+                put("message", obj {
+                    put("id", "m"); put("type", "message"); put("role", "assistant"); put("model", "claude-sonnet-5-5")
+                    put("content", kotlinx.serialization.json.JsonArray(emptyList()))
+                    put("usage", obj { put("input_tokens", 10); put("cache_creation_input_tokens", 200); put("cache_read_input_tokens", 300); put("output_tokens", 1) })
+                })
+            }
+            server.enqueue(sseResponse(listOf(start) + Anth.text(0, "hi") + Anth.stop("end_turn", 5)))
+            val client = io.miro.shah.core.coach.llm.AnthropicClient({ FAKE_KEY }, baseUrl = localUrl(server))
+            val done = client.stream(LlmRequest("", listOf(ChatItem.User("x")), emptyList(), shareAll)).toList().last() as LlmEvent.Completed
+            assertEquals(510, done.usage.inputTokens); assertEquals(5, done.usage.outputTokens)
+        } finally {
+            server.shutdown()
+        }
+    }
+
     @Test fun estimateInputTokens_isConservative() {
         val s = shareAll
         val latin = UsageGuard.estimateInputTokens(LlmRequest("", listOf(ChatItem.User("a".repeat(3_000))), emptyList(), s))
