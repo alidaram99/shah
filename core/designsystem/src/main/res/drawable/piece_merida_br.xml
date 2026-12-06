@@ -1,0 +1,25 @@
+<!-- Chess piece 'bR' from the 'merida' set. -->
+<!-- Author: Armando Hernandez Marroquin. Licence: GPL-2.0-or-later. -->
+<!-- Source: https://raw.githubusercontent.com/lichess-org/lila/2d17a3c311480ba8a37afbe0bbf488bc31563453/public/piece/merida/bR.svg -->
+<!-- Converted to VectorDrawable with third_party/pieces/tools/svg2vd.py (metadata stripped, path geometry copied unchanged). See third_party/pieces/merida/LICENSE.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="50"
+    android:viewportHeight="50">
+    <path
+        android:pathData="M28.408,9.22 h4.216 V5.825 h6.799 v9.296 l-5.503,4.242 v11.862 l4.216,4.216 v5.08 h3.793 v5.927 H8.071 V40.52 h3.793 v-5.08 l4.242,-4.216 V19.363 l-5.504,-4.242 V5.825 h6.774 V9.22 h4.242 V5.825 h6.79 z"
+        android:fillColor="#1F1A17"
+        android:fillType="evenOdd" />
+    <path
+        android:pathData="M25.013,35.043 h-10.27 L13.6,36.11 v1.44 h22.826 v-1.44 l-1.143,-1.067 z M13.6,40.123 v2.532 h22.826 v-2.532 z M25.013,13.04 h-12.7 v1.142 l1.812,1.364 h21.801 l1.761,-1.364 V13.04 z m0,4.19 h-8.679 l1.482,1.169 v1.414 h14.393 v-1.414 l1.482,-1.168 z m0,13.547 h-7.197 v1.143 l-1.482,1.44 h17.357 l-1.482,-1.44 v-1.143 z"
+        android:fillType="evenOdd">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="21.192" android:startY="37.552" android:endX="77.736" android:endY="37.429" android:tileMode="clamp">
+                <item android:offset="0" android:color="#FFFFFF"/>
+                <item android:offset="1" android:color="#00FFFFFF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

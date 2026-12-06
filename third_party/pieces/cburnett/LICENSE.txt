@@ -1,0 +1,61 @@
+Chess piece set "cburnett"
+==========================
+
+Files in Shah:
+  core/designsystem/src/main/res/drawable/piece_cburnett_{w,b}{k,q,r,b,n,p}.xml
+  (Android VectorDrawable conversions of the SVGs below; see ../PROVENANCE.md)
+
+Author: Colin M.L. Burnett (Wikipedia/Wikimedia Commons user "Cburnett")
+
+Source used (exact files converted):
+  https://github.com/lichess-org/lila/tree/2d17a3c311480ba8a37afbe0bbf488bc31563453/public/piece/cburnett
+  (lichess-org/lila, commit 2d17a3c311480ba8a37afbe0bbf488bc31563453, fetched 2026-12-06)
+
+Original origin:
+  Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+  files Chess_klt45.svg, Chess_kdt45.svg, Chess_qlt45.svg, Chess_qdt45.svg,
+        Chess_rlt45.svg, Chess_rdt45.svg, Chess_blt45.svg, Chess_bdt45.svg,
+        Chess_nlt45.svg, Chess_ndt45.svg, Chess_plt45.svg, Chess_pdt45.svg
+  (l = light/white, d = dark/black). The lila files are optimised versions of
+  these; they are not byte-identical to the Commons files.
+
+Licence of the original
+-----------------------
+On Wikimedia Commons each of the twelve files carries the licence template
+{{self|GFDL|migration=relicense|BSD|GPL}} (checked 2026-12-06). The author
+published the work under several licences:
+  - GNU Free Documentation License, Version 1.2 or any later version
+    (with the migration to Creative Commons Attribution-Share Alike 3.0 Unported),
+  - Creative Commons Attribution-Share Alike 3.0 Unported,
+  - BSD licence (3-clause text),
+  - GNU General Public License as published by the Free Software Foundation;
+    either version 2 of the License, or any later version.
+The Commons page states: "You may select the license of your choice."
+
+lila's COPYING.md (same commit) lists this set as follows (exact line):
+  public/piece/cburnett | [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](https://www.gnu.org/licenses/gpl-2.0.txt)
+
+Licence used by Shah
+--------------------
+Shah uses these pieces under the GNU General Public License version 2 or
+(at your option) any later version (SPDX: GPL-2.0-or-later). This is
+compatible with Shah's own licence, GPL-3.0-or-later.
+
+  Copyright (c) Colin M.L. Burnett
+
+  This work is free software; you can redistribute it and/or modify it under
+  the terms of the GNU General Public License as published by the Free
+  Software Foundation; either version 2 of the License, or (at your option)
+  any later version.
+
+  This work is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+  details.
+
+Full licence text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+Modifications by Shah: SVG converted to Android VectorDrawable XML with
+third_party/pieces/tools/svg2vd.py. The path geometry, colours and stroke
+attributes are unchanged; the SVG wrapper and its metadata attributes are
+not carried over. Each XML starts with a comment naming the source.

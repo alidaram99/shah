@@ -1,0 +1,18 @@
+<!-- Chess piece 'bP' from the 'cburnett' set. -->
+<!-- Author: Colin M.L. Burnett. Licence: GPL-2.0-or-later. -->
+<!-- Source: https://raw.githubusercontent.com/lichess-org/lila/2d17a3c311480ba8a37afbe0bbf488bc31563453/public/piece/cburnett/bP.svg -->
+<!-- Converted to VectorDrawable with third_party/pieces/tools/svg2vd.py (metadata stripped, path geometry copied unchanged). See third_party/pieces/cburnett/LICENSE.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="45"
+    android:viewportHeight="45">
+    <path
+        android:pathData="M22.5,9 a4,4 0 0,0 -3.22,6.38 a6.48,6.48 0 0,0 -0.87,10.65 c-3,1.06 -7.41,5.55 -7.41,13.47 h23 c0,-7.92 -4.41,-12.41 -7.41,-13.47 a6.46,6.46 0 0,0 -0.87,-10.65 A4.01,4.01 0 0,0 22.5,9 z"
+        android:fillColor="#000000"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="4" />
+</vector>
