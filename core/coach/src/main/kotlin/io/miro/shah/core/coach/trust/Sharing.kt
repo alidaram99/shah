@@ -14,7 +14,7 @@ data class DataSharing(
     val allowedProviders: List<Provider> = emptyList(),
     /** Recent games, a game's moves and results, key moments (tools get_game, list_recent_games, get_key_moments). */
     val gameHistory: Boolean = false,
-    /** Rating, accuracy, frequent problems, openings (system prompt profile block, get_profile). */
+    /** Rating, accuracy, frequent problems, openings, learning memory (profile block, get_profile, player_model, due_reviews). */
     val profile: Boolean = false,
     /** Real usernames of the player and opponents. Off = pseudonyms (M21 minimiser). */
     val playerNames: Boolean = false,
@@ -51,7 +51,8 @@ enum class SharingCategory {
         /** Which category a tool's result belongs to (null = public data, covered by the provider opt-in). */
         fun forTool(name: String): SharingCategory? = when (name) {
             "get_game", "list_recent_games", "get_key_moments" -> GAME_HISTORY
-            "get_profile" -> PROFILE
+            // v0.2 learning memory: what the coach remembers about the player is profile data.
+            "get_profile", "player_model", "due_reviews" -> PROFILE
             else -> null
         }
     }

@@ -61,6 +61,11 @@ class AnalysisPipeline(
     private val evaluator: PositionEvaluator,
     private val clock: () -> Long = System::currentTimeMillis,
     private val maxAttempts: Int = 3,
+    /**
+     * Called once after a game was analysed and stored (v0.2: `LearningLoop.onGameAnalysed`, "did it repeat?").
+     * Runs outside the pipeline lock; a failure here is swallowed — it never fails the analysis.
+     */
+    private val onAnalysed: (suspend (gameKey: String) -> Unit)? = null,
 ) {
     companion object {
         const val CLASSIFIER = "shah-class-1"
@@ -106,8 +111,18 @@ class AnalysisPipeline(
         return PipelineRunReport(analysed, skipped, failed, pending().size, error)
     }
 
-    suspend fun analyzeGame(gameKey: String): GameAnalysisOutcome = lock.withLock {
-        withContext(Dispatchers.IO) { analyzeLocked(gameKey) }
+    suspend fun analyzeGame(gameKey: String): GameAnalysisOutcome {
+        val outcome = lock.withLock { withContext(Dispatchers.IO) { analyzeLocked(gameKey) } }
+        if (outcome == GameAnalysisOutcome.ANALYSED && onAnalysed != null) {
+            try {
+                onAnalysed.invoke(gameKey)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The learning memory catches up at the next analysed game (rebuild is idempotent).
+            }
+        }
+        return outcome
     }
 
     private suspend fun analyzeLocked(gameKey: String): GameAnalysisOutcome {

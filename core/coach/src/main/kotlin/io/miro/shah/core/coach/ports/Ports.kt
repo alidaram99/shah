@@ -143,6 +143,54 @@ fun interface LiveGameCheck {
     }
 }
 
+/** One pattern of the player model (v0.2 learning memory), as the coach may see it. */
+data class LearnedPattern(
+    /** Analysis theme name, e.g. HANGING_PIECE, MISSED_THREAT, FORK, OPENING_PHASE. */
+    val key: String,
+    val occurrences: Int,
+    val games: Int,
+    /** NEW / RISING / STEADY / FALLING / GONE. */
+    val trend: String,
+    val trained: Boolean,
+    val mastered: Boolean,
+    /** Pattern games in a row without it since training (or since its last repeat). */
+    val cleanGames: Int,
+    /** Last "did it repeat?" verdict: REPEATED / AVOIDED / NOT_SEEN, null if never checked. */
+    val lastOutcome: String? = null,
+)
+
+/** A fact about the player with how it is known (MEASURED / SELF_REPORTED / INFERRED) and a 0..1 confidence. */
+data class LearnedFact(val key: String, val value: String, val provenance: String, val confidence: Double)
+
+data class PlayerModelView(
+    val studiedGames: Int,
+    val patternGames: Int,
+    /** Worst first. */
+    val weaknesses: List<LearnedPattern>,
+    val mastered: List<LearnedPattern>,
+    val facts: List<LearnedFact>,
+    val dueReviews: Int,
+)
+
+/** A spaced-repetition card that is due. No game id: only whether it comes from the student's own game. */
+data class DueReview(
+    /** MOMENT / PUZZLE / PATTERN / LESSON. */
+    val kind: String,
+    val pattern: String?,
+    /** Lichess puzzle id (public data) for PUZZLE cards. */
+    val puzzleId: String? = null,
+    val fromOwnGame: Boolean,
+    val overdueDays: Int,
+    val reps: Int,
+    val lapses: Int,
+)
+
+/** Read-only view of the learning memory (`:core:data` player model + reviews). */
+interface LearningMemory {
+    suspend fun playerModel(): PlayerModelView?
+    suspend fun dueReviews(limit: Int): List<DueReview>
+}
+
 /** All ports in one bundle. Missing ports make the matching tools answer "not available". */
 data class CoachPorts(
     val engine: CoachEngine? = null,
@@ -150,6 +198,8 @@ data class CoachPorts(
     val profile: PlayerProfileProvider? = null,
     val openings: OpeningStatsProvider? = null,
     val puzzles: PuzzleFinder? = null,
+    /** v0.2 learning memory (player model, due reviews); null = tools answer "not available". */
+    val learning: LearningMemory? = null,
     val liveGame: LiveGameCheck = LiveGameCheck.NEVER,
     /** The player's own usernames (Chess.com, imports): replaced by "the-student" toward the provider (M21). */
     val ownNames: suspend () -> List<String> = { emptyList() },

@@ -3,7 +3,15 @@ package io.miro.shah.coach
 import io.miro.shah.core.coach.ports.CoachEngine
 import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.ports.ExplorerOpeningStats
+import io.miro.shah.core.coach.ports.DueReview
+import io.miro.shah.core.coach.ports.LearnedFact
+import io.miro.shah.core.coach.ports.LearnedPattern
+import io.miro.shah.core.coach.ports.LearningMemory
 import io.miro.shah.core.coach.ports.LiveGameCheck
+import io.miro.shah.core.coach.ports.PlayerModelView
+import io.miro.shah.core.data.Times
+import io.miro.shah.core.data.db.CardKind
+import io.miro.shah.core.data.learning.PatternStatus
 import io.miro.shah.core.coach.ports.OpeningResult
 import io.miro.shah.core.coach.ports.OpeningStatsProvider
 import io.miro.shah.core.data.ShahData
@@ -33,6 +41,8 @@ object CoachWiring {
         val explorerPaused: () -> Boolean = { false },
         /** Which stored games the coach may see (the Today/Me "studied games" rule). */
         val studyFilter: suspend () -> StudyFilter = { StudyFilter() },
+        /** v0.2 learning memory (player model + due reviews) for the read-only coach tools. */
+        val learning: LearningMemory? = null,
     )
 
     fun ports(i: Inputs): CoachPorts = CoachPorts(
@@ -41,6 +51,7 @@ object CoachWiring {
         profile = DataProfileProvider(i.summary, i.rapidRating),
         openings = i.openings?.let { PausableOpenings(it, i.explorerPaused) },
         puzzles = DataPuzzleFinder(i.puzzles),
+        learning = i.learning,
         liveGame = ChessComLiveGameCheck(i.username, { id -> i.games.game(id) != null }, i.dailyGames) as LiveGameCheck,
         ownNames = { listOfNotNull(i.username()) },
     )
@@ -64,7 +75,33 @@ object CoachWiring {
         username = { data.account.username() },
         dailyGames = { u -> daily.ongoing(u) },
         explorerPaused = explorerPaused,
+        learning = DataLearningMemory(data),
     )
+}
+
+/** The coach's read-only view of the v0.2 learning memory in `:core:data` (no game ids leave this adapter). */
+class DataLearningMemory(private val data: ShahData, private val clock: () -> Long = System::currentTimeMillis) : LearningMemory {
+    override suspend fun playerModel(): PlayerModelView {
+        val m = data.playerModel.snapshot(dueLimit = 0)
+        fun p(s: PatternStatus) = LearnedPattern(s.key, s.occurrences, s.games, s.trend.name, s.trained, s.mastered, s.cleanGames, s.lastOutcome?.name)
+        return PlayerModelView(
+            studiedGames = m.studiedGames, patternGames = m.patternGames,
+            weaknesses = m.weaknesses.map(::p), mastered = m.mastered.map(::p),
+            facts = m.facts.map { LearnedFact(it.key, it.value, it.provenance, it.confidence) },
+            dueReviews = m.dueCount,
+        )
+    }
+
+    override suspend fun dueReviews(limit: Int): List<DueReview> {
+        val now = clock()
+        return data.reviews.dueCards(limit, now).map { c ->
+            DueReview(
+                kind = c.kind, pattern = c.patternKey, puzzleId = c.refKey.takeIf { c.kind == CardKind.PUZZLE.name },
+                fromOwnGame = c.kind == CardKind.MOMENT.name, overdueDays = ((now - c.due) / Times.DAY_MS).toInt().coerceAtLeast(0),
+                reps = c.reps, lapses = c.lapses,
+            )
+        }
+    }
 }
 
 /** S1: while the explorer is paused, no position is sent to Lichess and the coach is told why. */
