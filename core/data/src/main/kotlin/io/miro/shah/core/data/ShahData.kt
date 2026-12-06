@@ -1,0 +1,70 @@
+package io.miro.shah.core.data
+
+import android.content.Context
+import io.miro.shah.core.data.analysis.AnalysisPipeline
+import io.miro.shah.core.data.analysis.AnalysisSettings
+import io.miro.shah.core.data.analysis.EnginePositionEvaluator
+import io.miro.shah.core.data.analysis.PositionEvaluator
+import io.miro.shah.core.data.db.ShahDatabase
+import io.miro.shah.core.data.importer.BundleImporter
+import io.miro.shah.core.data.puzzles.PuzzleRepository
+import io.miro.shah.core.data.sync.ChessComSync
+import io.miro.shah.core.engine.android.Stockfish
+import io.miro.shah.core.sources.chesscom.ChessComClient
+import io.miro.shah.core.sources.http.SourceHttpClient
+import io.miro.shah.core.sources.puzzles.PuzzleAsset
+import java.io.InputStream
+
+/**
+ * The data layer, wired by hand (no DI framework). One instance per process: use [get] from the app and from
+ * workers; [create] builds an independent graph (tests, previews).
+ *
+ * ```
+ * val data = ShahData.get(context)
+ * data.games.observeGameList()            // My games
+ * data.profile.observeTodayMoments()      // Today
+ * data.importer.importUri(context, uri)   // O3
+ * data.sync.sync()                        // ⟳
+ * ```
+ */
+class ShahData(
+    val db: ShahDatabase,
+    val http: SourceHttpClient,
+    val chessCom: ChessComClient,
+    private val puzzleAsset: () -> InputStream?,
+    private val evaluatorFactory: () -> PositionEvaluator,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    val importer: BundleImporter by lazy { BundleImporter(db, clock) }
+    val sync: ChessComSync by lazy { ChessComSync(db, chessCom, clock) }
+    val games: GameRepository by lazy { GameRepository(db) }
+    val profile: ProfileRepository by lazy { ProfileRepository(db, clock) }
+    val account: AccountRepository by lazy { AccountRepository(db, chessCom) }
+    val imports: ImportHistory by lazy { ImportHistory(db) }
+    val puzzles: PuzzleRepository by lazy { PuzzleRepository(db, puzzleAsset, clock) }
+
+    private val pipeline by lazy { AnalysisPipeline(db, evaluatorFactory(), clock) }
+
+    /** The analysis pipeline (starts the engine lazily on first use). */
+    fun analysisPipeline(): AnalysisPipeline = pipeline
+
+    companion object {
+        @Volatile private var instance: ShahData? = null
+
+        fun get(context: Context): ShahData = instance ?: synchronized(this) {
+            instance ?: create(context).also { instance = it }
+        }
+
+        fun create(context: Context, settings: AnalysisSettings = AnalysisSettings()): ShahData {
+            val app = context.applicationContext
+            val http = SourceHttpClient()
+            return ShahData(
+                db = ShahDatabase.open(app),
+                http = http,
+                chessCom = ChessComClient(http),
+                puzzleAsset = { PuzzleAsset.open(app) },
+                evaluatorFactory = { EnginePositionEvaluator(Stockfish.engine(app), settings) },
+            )
+        }
+    }
+}
