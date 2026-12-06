@@ -1,0 +1,6 @@
+<resources>
+    <color name="shell_lapis">#2A4DB8</color>
+    <style name="Theme.Shah" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/shell_lapis</item>
+    </style>
+</resources>

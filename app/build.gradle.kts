@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val emulatorAbi = providers.gradleProperty("shah.engine.emulator").map { it.toBoolean() }.getOrElse(false)
+
 val sourceRevision: String = providers.exec {
     commandLine("git", "rev-parse", "--short=12", "HEAD")
     isIgnoreExitValue = true
@@ -27,6 +29,7 @@ require(Regex("""\d+\.\d+\.\d+""").matches(shahVersionName)) { "versionName must
 //   >  <main checkout>/private/signing/signing.properties (when building from a git worktree).
 // Keys: storeFile (relative to the properties file, or absolute), storePassword, keyAlias, keyPassword.
 val signingPropsFile: File? = run {
+    if (providers.gradleProperty("shah.skipSigning").orNull == "true") return@run null
     val explicit = (findProperty("shah.signing") as String?) ?: System.getenv("SHAH_SIGNING")
     if (explicit != null) return@run file(explicit).also {
         require(it.isFile) { "shah.signing points to a missing file: $it" }
@@ -62,7 +65,12 @@ android {
         val manifestUrl = (findProperty("shah.updateManifestUrl") as String?)
             ?: "https://github.com/alidaram99/shah/releases/latest/download/update.json"
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$manifestUrl\"")
-        ndk { abiFilters += listOf("arm64-v8a") }
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+            // Emulator runs only (same switch as :core:engine): -Pshah.engine.emulator=true adds x86_64.
+            if (emulatorAbi) abiFilters += "x86_64"
+        }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -100,6 +108,7 @@ android {
         buildConfig = true
     }
     packaging { jniLibs { useLegacyPackaging = true } }
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 
@@ -111,6 +120,7 @@ if (signingProps == null) {
 }
 
 dependencies {
+    implementation(project(":core:chess"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:engine"))
     implementation(project(":core:analysis"))
@@ -120,6 +130,7 @@ dependencies {
     implementation(project(":core:update"))
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -128,6 +139,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
 }
