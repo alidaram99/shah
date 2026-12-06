@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puzzles (feature.puzzles). EN. Lichess theme names in plain words. -->
+<resources>
+    <string name="puzzle_theme_hanging_piece">Hanging piece</string>
+    <string name="puzzle_theme_fork">Fork</string>
+    <string name="puzzle_theme_pin">Pin</string>
+    <string name="puzzle_theme_skewer">Skewer</string>
+    <string name="puzzle_theme_discovered_attack">Discovered attack</string>
+    <string name="puzzle_theme_double_check">Double check</string>
+    <string name="puzzle_theme_defensive_move">Defensive move</string>
+    <string name="puzzle_theme_back_rank_mate">Back-rank mate</string>
+    <string name="puzzle_theme_mate">Checkmate</string>
+    <string name="puzzle_theme_mate_in_1">Mate in 1</string>
+    <string name="puzzle_theme_mate_in_2">Mate in 2</string>
+    <string name="puzzle_theme_mate_in_3">Mate in 3</string>
+    <string name="puzzle_theme_smothered_mate">Smothered mate</string>
+    <string name="puzzle_theme_trapped_piece">Trapped piece</string>
+    <string name="puzzle_theme_sacrifice">Sacrifice</string>
+    <string name="puzzle_theme_deflection">Deflection</string>
+    <string name="puzzle_theme_attraction">Attraction</string>
+    <string name="puzzle_theme_clearance">Clearance</string>
+    <string name="puzzle_theme_interference">Interference</string>
+    <string name="puzzle_theme_intermezzo">In-between move</string>
+    <string name="puzzle_theme_capturing_defender">Remove the defender</string>
+    <string name="puzzle_theme_x_ray_attack">X-ray attack</string>
+    <string name="puzzle_theme_quiet_move">Quiet move</string>
+    <string name="puzzle_theme_zugzwang">Zugzwang</string>
+    <string name="puzzle_theme_exposed_king">Exposed king</string>
+    <string name="puzzle_theme_kingside_attack">Kingside attack</string>
+    <string name="puzzle_theme_queenside_attack">Queenside attack</string>
+    <string name="puzzle_theme_attacking_f_2_f_7">Attacking f2/f7</string>
+    <string name="puzzle_theme_advanced_pawn">Advanced pawn</string>
+    <string name="puzzle_theme_promotion">Promotion</string>
+    <string name="puzzle_theme_endgame">Endgame</string>
+    <string name="puzzle_theme_middlegame">Middlegame</string>
+    <string name="puzzle_theme_opening">Opening</string>
+    <string name="puzzle_theme_pawn_endgame">Pawn endgame</string>
+    <string name="puzzle_theme_rook_endgame">Rook endgame</string>
+    <string name="puzzle_theme_short">Short tactic</string>
+    <string name="puzzle_theme_long">Longer tactic</string>
+    <string name="puzzle_theme_one_move">One move</string>
+    <string name="puzzle_theme_crushing">Winning blow</string>
+    <string name="puzzle_theme_advantage">Win an advantage</string>
+    <string name="puzzle_theme_equality">Save the game</string>
+    <string name="puzzle_theme_en_passant">En passant</string>
+    <string name="puzzle_theme_castling">Castling</string>
+    <string name="puzzle_title">Puzzles</string>
+    <string name="puzzle_title_theme">Puzzles: %1$s</string>
+    <!-- "Puzzle · Lichess · rating 900 · idea: hanging piece" -->
+    <string name="puzzle_context">Puzzle · Lichess · rating %1$s · idea: %2$s</string>
+    <string name="puzzle_counter">%1$s of %2$s</string>
+    <string name="puzzle_your_move_white">You play White. Find the best move.</string>
+    <string name="puzzle_your_move_black">You play Black. Find the best move.</string>
+    <string name="puzzle_keep_going">Keep going!</string>
+    <string name="puzzle_wrong">Not this one. Try again: what does your opponent leave unprotected?</string>
+    <string name="puzzle_wrong_after">Not this one. The puzzle will count as missed, but you can still find it.</string>
+    <string name="puzzle_hint">Hint</string>
+    <string name="puzzle_hint_more">Show the move</string>
+    <string name="puzzle_hint_piece">Look at this piece.</string>
+    <string name="puzzle_hint_move">Play the arrow.</string>
+    <string name="puzzle_show_solution">Show solution</string>
+    <string name="puzzle_solved">Solved!</string>
+    <string name="puzzle_solved_hint">Solved with a hint.</string>
+    <string name="puzzle_missed">Not this time. Here is the solution.</string>
+    <!-- "Puzzle rating 812 → 826" -->
+    <string name="puzzle_rating_change">Puzzle rating %1$s → %2$s</string>
+    <string name="puzzle_rating_same">Puzzle rating %1$s (no change after a hint)</string>
+    <string name="puzzle_next">Next puzzle</string>
+    <string name="puzzle_done">Done</string>
+    <string name="puzzle_enough">That\'s enough for today, well done.</string>
+    <plurals name="puzzle_session_result">
+        <item quantity="one">You solved %1$s of %2$s.</item>
+        <item quantity="other">You solved %1$s of %2$s.</item>
+    </plurals>
+    <string name="puzzle_loading">Fetching a puzzle…</string>
+    <string name="puzzle_empty_title">No puzzles available</string>
+    <string name="puzzle_empty_body">This build has no offline puzzle pack. Try again later.</string>
+    <string name="puzzle_error_title">Couldn\'t load puzzles</string>
+    <string name="puzzle_error_body">Something went wrong. Try again.</string>
+    <string name="puzzle_source">Puzzles from the Lichess database (CC0).</string>
+    <string name="puzzle_close">Close</string>
+</resources>
