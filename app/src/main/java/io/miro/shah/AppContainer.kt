@@ -3,7 +3,15 @@ package io.miro.shah
 import android.content.Context
 import android.content.res.Resources
 import io.miro.shah.coach.ChessComDailyGames
+import io.miro.shah.coach.AutoReportStore
+import io.miro.shah.coach.AutoReports
 import io.miro.shah.coach.CoachWiring
+import io.miro.shah.core.coach.trust.CoachDiagnostics
+import io.miro.shah.core.coach.trust.TrustStore
+import io.miro.shah.core.coach.trust.UsageGuard
+import io.miro.shah.core.coach.trust.UsageLedger
+import io.miro.shah.settings.SharedPrefsTrustStore
+import io.miro.shah.sound.BoardSounds
 import io.miro.shah.core.coach.Coach
 import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.config.CoachSettings
@@ -61,16 +69,31 @@ class AppContainer(context: Context) {
     val tokens: TokenStore by lazy { AndroidKeystoreTokens.create(app) }
 
     // ---- coach ----------------------------------------------------------------------------------------------
-    val llmClients: LlmClientFactory by lazy { LlmClientFactory(aiKeys) }
+    /** Usage meter, spending limits and call diagnostics (M19, M24): one private file, not backed up. */
+    val trustStore: TrustStore = SharedPrefsTrustStore.create(app)
+    val usageLedger = UsageLedger(trustStore)
+    val usageGuard = UsageGuard(usageLedger) { coachSettings.current.limits }
+    val diagnostics = CoachDiagnostics(trustStore)
+
+    val llmClients: LlmClientFactory by lazy { LlmClientFactory(aiKeys, guard = usageGuard, diagnostics = diagnostics) }
     val connectionTester = ConnectionTester()
     val coachPorts: CoachPorts by lazy {
-        CoachWiring.ports(CoachWiring.inputs(data, engine, explorer, { tokens.get(TokenStore.LICHESS) != null }, chessComDaily))
+        CoachWiring.ports(CoachWiring.inputs(data, engine, explorer, { tokens.get(TokenStore.LICHESS) != null }, chessComDaily,
+            explorerPaused = { settings.current.lichessPaused }))
     }
 
     /** S2 settings with the answer language following the app language. Read per question by [coach]. */
     fun effectiveCoachSettings(): CoachSettings = coachSettings.current.copy(language = coachLanguage())
 
     val coach: Coach by lazy { Coach(settings = ::effectiveCoachSettings, clients = llmClients, ports = coachPorts) }
+
+    /** M12 automatic AI report after analysis (off unless the user switched it on and allowed game history). */
+    val autoReports: AutoReports by lazy {
+        AutoReports(appScope, { data }, { coach }, ::effectiveCoachSettings, coachSettings.settings, usageGuard, AutoReportStore(trustStore))
+    }
+
+    // ---- board sounds (O1) ------------------------------------------------------------------------------------
+    val boardSounds = BoardSounds()
 
     // ---- updates --------------------------------------------------------------------------------------------
     val updater: UpdateController by lazy { AppUpdates.controller(app) }
@@ -94,6 +117,7 @@ class AppContainer(context: Context) {
     /** Called once from [ShahApplication.onCreate]: re-applies stored choices that live outside our prefs. */
     internal fun onAppStart() {
         updater.onAppStart()
+        if (settings.current.onboardingDone && coachSettings.current.autoReport) runCatching { autoReports.start() }
         if (settings.current.onboardingDone && settings.current.backgroundAnalysis) {
             appScope.launch { runCatching { applyBackgroundAnalysis(true) } }
         }

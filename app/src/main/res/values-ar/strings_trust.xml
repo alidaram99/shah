@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- الثقة في الذكاء الاصطناعي (الموافقة، الحدود، العدّاد، التشخيص)، الخصوصية، المصادر، العمل في الخلفية، عن التطبيق والتراخيص.
+     الأرقام ومعرّفات النماذج والروابط تُحاط بعزل LTR في الشيفرة. -->
+<resources>
+    <!-- أصوات الرقعة (O1) -->
+    <string name="settings_sounds_sub">النقلة والأكل والكش والتبييت ونهاية المباراة. يصنعها التطبيق بنفسه.</string>
+
+    <!-- إعدادات الذكاء الاصطناعي: خادم مخصّص (R6) -->
+    <string name="trust_endpoint_title">خادم مخصّص (اختياري)</string>
+    <string name="trust_endpoint_sub">لوسيط خاص بك أو خادم محلي يتكلم بالبروتوكول نفسه. اتركه فارغاً لاستخدام الخادم الرسمي.</string>
+    <string name="trust_endpoint_label">عنوان الخادم</string>
+    <string name="trust_endpoint_warning">سيذهب مفتاحك وأسئلتك إلى %1$s بدلاً من المزوّد. استخدم خادماً تتحكم به أو تثق به فقط.</string>
+    <string name="trust_endpoint_https">استخدم عنواناً يبدأ بـ https://. العنوان http:// مسموح فقط لهذا الهاتف نفسه (localhost).</string>
+    <string name="trust_endpoint_credentials">احذف اسم المستخدم وكلمة المرور من العنوان. المفتاح يُرسَل بشكل منفصل وآمن.</string>
+    <string name="trust_endpoint_query">احذف كل ما بعد «؟» أو «#».</string>
+    <string name="trust_endpoint_invalid">هذا ليس عنوان ويب صالحاً.</string>
+
+    <!-- الخصوصية والمشاركة (M20, M21) -->
+    <string name="trust_sharing_title">الخصوصية والمشاركة</string>
+    <string name="trust_sharing_intro">لا يُرسَل شيء إلى مزوّد الذكاء الاصطناعي قبل أن تسمح به هنا. المدرّب الأساسي لا يرسل شيئاً أبداً. يمكنك تغيير هذه المفاتيح في أي وقت.</string>
+    <string name="trust_providers">المزوّدون</string>
+    <string name="trust_allow_provider">السماح بالإرسال إلى %1$s</string>
+    <string name="trust_allow_provider_sub">أسئلتك والمواقف التي تسأل عنها</string>
+    <string name="trust_what_title">ما يمكن للمدرّب رؤيته</string>
+    <string name="trust_cat_games">سجل المباريات</string>
+    <string name="trust_cat_games_sub">تواريخ مبارياتك ونتائجها وافتتاحاتها وتقييماتها ونقلاتها وأخطاؤها، ليشرحها لك</string>
+    <string name="trust_cat_profile">ملفك</string>
+    <string name="trust_cat_profile_sub">التقييم وعدد المباريات المحلَّلة والدقة والمشكلات المتكررة والافتتاحات المفضلة</string>
+    <string name="trust_cat_names">أسماء اللاعبين</string>
+    <string name="trust_cat_names_sub">عند الإيقاف: تظهر باسم «the-student» والخصوم «opponent-1» والمباريات «game-1». يعيد شاه الأسماء الحقيقية على هاتفك.</string>
+    <string name="trust_sent_title">ما يُرسَل بالضبط</string>
+    <string name="trust_sent_always">دائماً بعد السماح لمزوّد: سؤالك والمواقف والنقلات التي ترفقها أو تسأل عنها ونتائج المحرّك والافتتاحات لها. تُحذف الروابط وكلمة «chess.com» من نصك.</string>
+    <string name="trust_sent_never">لا يُرسَل أبداً: مفتاح API (يذهب للمزوّد فقط ضمن ترويسة)، رمز Lichess، معلومات الجهاز، الموقع، أو أي شيء عن تطبيقات أخرى.</string>
+    <string name="trust_preview_title">معاينة من بياناتك أنت</string>
+    <string name="trust_preview_sub">تُنتَج بالشيفرة نفسها التي تتحدث مع المزوّد وبحسب مفاتيحك الحالية.</string>
+    <string name="trust_preview_games">آخر مباراة لك كما سيستلمها المدرّب</string>
+    <string name="trust_preview_profile">ملفك كما سيستلمه المدرّب</string>
+    <string name="trust_preview_none">لا يُرسَل شيء من هذه الفئة.</string>
+    <string name="trust_preview_nogames">لا توجد مباريات بعد.</string>
+    <string name="trust_preview_noprofile">لا يوجد ملف بعد.</string>
+    <string name="trust_confirm_title">السماح بالإرسال إلى %1$s؟</string>
+    <string name="trust_confirm_body">سيرسل شاه أسئلتك والمواقف التي تسأل عنها إلى %1$s، مع البيانات الإضافية التي تفعّلها أدناه. يبقى مفتاحك على هذا الهاتف. يمكنك إيقاف هذا في أي وقت.</string>
+    <string name="trust_confirm_allow">سماح</string>
+    <string name="trust_confirm_cancel">إلغاء</string>
+
+    <!-- سطر كل إجابة في المدرّب -->
+    <string name="trust_shared_this_turn">أُرسل في هذه الإجابة: %1$s</string>
+    <string name="trust_shared_positions">السؤال والمواقف</string>
+    <string name="trust_shared_games">سجل المباريات</string>
+    <string name="trust_shared_profile">الملف</string>
+    <string name="trust_shared_names">أسماء اللاعبين</string>
+    <string name="trust_shared_hidden">الأسماء مخفية</string>
+    <string name="trust_report_title">آخر تقرير ذكاء اصطناعي عن مباراة</string>
+
+    <!-- الاستخدام والحدود (M12, M19) -->
+    <string name="trust_usage_title">الاستخدام والحدود</string>
+    <string name="trust_usage_intro">يُحسب على هذا الهاتف مما يبلّغ عنه المزوّد. التكاليف تقديرية، وفاتورة المزوّد هي المرجع.</string>
+    <string name="trust_today">اليوم</string>
+    <string name="trust_month">هذا الشهر</string>
+    <string name="trust_stat_questions">الأسئلة</string>
+    <string name="trust_stat_requests">الطلبات</string>
+    <string name="trust_stat_input">الرموز المرسلة (tokens)</string>
+    <string name="trust_stat_output">الرموز المستلمة (tokens)</string>
+    <string name="trust_stat_cost">التكلفة التقديرية / الحد</string>
+    <string name="trust_by_model">حسب النموذج هذا الشهر</string>
+    <string name="trust_model_line">%1$d طلب · %2$s</string>
+    <string name="trust_price_assumed">السعر مفترض لأن النموذج ليس في جدول الأسعار</string>
+    <string name="trust_limits_title">الحدود</string>
+    <string name="trust_limits_sub">إيقاف صارم: يرفض المدرّب السؤال قبل إرساله إذا كان يمكن أن تتجاوز إجابته حداً. المدرّب الأساسي يبقى يعمل.</string>
+    <string name="trust_pause">إيقاف إنفاق الذكاء الاصطناعي مؤقتاً</string>
+    <string name="trust_pause_sub">لا يُرسَل أي طلب حتى توقف هذا الخيار</string>
+    <string name="trust_limit_questions">عدد الأسئلة في اليوم</string>
+    <string name="trust_limit_daily">الإنفاق في اليوم</string>
+    <string name="trust_limit_monthly">الإنفاق في الشهر</string>
+    <string name="trust_auto_title">التقرير التلقائي</string>
+    <string name="trust_auto">تقرير ذكاء اصطناعي بعد تحليل المباراة</string>
+    <string name="trust_auto_sub">يكتب تقريراً قصيراً لكل مباراة جديدة بعد تحليلها، بحد أقصى 3 في اليوم. كل تقرير يُحسب سؤالاً.</string>
+    <string name="trust_auto_needs">يحتاج مزوّد ذكاء اصطناعي، والسماح بالإرسال إليه، وتفعيل «سجل المباريات» في الخصوصية والمشاركة.</string>
+    <string name="trust_prices_note">الأسعار من جدول شاه الخاص، آخر تحديث %1$s.</string>
+
+    <!-- التشخيص (M24) -->
+    <string name="trust_diag_title">تشخيص المدرّب</string>
+    <string name="trust_diag_intro">آخر طلبات الذكاء الاصطناعي: أي نموذج، كم استغرق، كم حجمه، وأي أدوات. لا تُسجَّل الأسئلة ولا الإجابات ولا المفاتيح، فيمكن مشاركتها عند الإبلاغ عن مشكلة.</string>
+    <string name="trust_diag_copy">نسخ التشخيص</string>
+    <string name="trust_diag_copied">تم النسخ.</string>
+    <string name="trust_diag_empty">لا توجد طلبات ذكاء اصطناعي بعد.</string>
+    <string name="trust_diag_line">%1$d م.ث · أُرسل %2$s · استُلم %3$s · %4$s</string>
+    <string name="trust_diag_tools">الأدوات: %1$s</string>
+    <string name="trust_diag_error">خطأ: %1$s</string>
+
+    <!-- صفحة الخصوصية (B8, S3) -->
+    <string name="privacy_title">الخصوصية</string>
+    <string name="privacy_intro">ما يحتفظ به شاه، وما يرسله، وما لا يفعله أبداً.</string>
+    <string name="privacy_stays_title">يبقى على هاتفك</string>
+    <string name="privacy_stays_body">مبارياتك وتحليلاتها وتقدّمك في التدريب وإعداداتك وعدّاد الاستخدام. محرّك الشطرنج يعمل على هذا الهاتف. مفاتيح الذكاء الاصطناعي والرموز مشفّرة بالتخزين الآمن في أندرويد ولا تدخل النسخ الاحتياطي أبداً.</string>
+    <string name="privacy_sent_title">يُرسَل عند الحاجة فقط</string>
+    <string name="privacy_sent_chesscom">Chess.com: اسم المستخدم لجلب مبارياتك العامة المنتهية عند الربط أو المزامنة. يمكنك إيقافه من «المصادر».</string>
+    <string name="privacy_sent_lichess">Lichess: الموقف لقراءة إحصاءات الافتتاح (لا هويتك). ورمز Lichess فقط إن أضفته. يمكنك إيقافه من «المصادر».</string>
+    <string name="privacy_sent_updates">GitHub: طلب لمعرفة أحدث إصدار عند تشغيل التطبيق (مرة في اليوم تقريباً) وعند الضغط على «التحقق من التحديثات».</string>
+    <string name="privacy_sent_ai">مزوّد الذكاء الاصطناعي: بعد سماحك فقط، وما تختاره في «الخصوصية والمشاركة» فقط.</string>
+    <string name="privacy_never_title">لا يحدث أبداً</string>
+    <string name="privacy_never_body">لا حسابات لدينا، لا إعلانات، لا تحليلات ولا تتبّع. لا تُستخدم مبارياتك وبياناتك لتدريب نماذج الذكاء الاصطناعي، ولا يرفع شاه مبارياتك من Chess.com إلى أي مكان بنفسه: النسخ الاحتياطي في أندرويد معطّل للتطبيق. والمفاتيح والرموز مستثناة أيضاً من نقل البيانات بين الأجهزة.</string>
+
+    <!-- المصادر والأذونات (S1, S2, S3) -->
+    <string name="sources_title">المصادر والأذونات</string>
+    <string name="sources_intro">اختر من أين يجلب شاه البيانات وماذا يفعل بمبارياتك. يمكنك إيقاف أي خيار أو تغييره لاحقاً.</string>
+    <string name="sources_chesscom">Chess.com</string>
+    <string name="sources_chesscom_sync">مزامنة مبارياتي</string>
+    <string name="sources_chesscom_sub">مرتبط بالحساب %1$s. يجلب مبارياتك العامة المنتهية.</string>
+    <string name="sources_chesscom_none">لا يوجد حساب مرتبط. اربط حساباً من «البيانات».</string>
+    <string name="sources_lichess">Lichess</string>
+    <string name="sources_lichess_explorer">إحصاءات الافتتاح</string>
+    <string name="sources_lichess_sub">يرسل الموقف، لا هويتك، إلى مستكشف الافتتاحات في Lichess.</string>
+    <string name="sources_lichess_sub_token">يرسل الموقف إلى مستكشف الافتتاحات في Lichess مع رمزك لحدود أعلى.</string>
+    <string name="sources_purposes">ما يستطيع شاه فعله بمبارياتك</string>
+    <string name="sources_analyse_phone">تحليل مبارياتي على هذا الهاتف تلقائياً</string>
+    <string name="sources_analyse_phone_sub">يستخدم محرّك الهاتف في الخلفية. لا يغادر شيء الهاتف.</string>
+    <string name="sources_ai_link">السماح لمدرّب الذكاء الاصطناعي برؤية مبارياتي</string>
+    <string name="sources_holds">لماذا لا يحدث شيء ما</string>
+    <string name="sources_holds_none">لا شيء معلَّق.</string>
+    <string name="sources_never_title">غير مسموح أبداً</string>
+    <string name="sources_never_body">تدريب نماذج الذكاء الاصطناعي على مبارياتك، ونسخ بيانات Chess.com احتياطياً خارج هذا الهاتف. لا يمكن تفعيل هذين.</string>
+    <string name="hold_chesscom_paused">مزامنة Chess.com متوقفة بقرار منك. فعّلها أعلاه لجلب المباريات الجديدة.</string>
+    <string name="hold_no_account">لا يوجد حساب Chess.com مرتبط، فلا شيء للمزامنة. يمكنك استيراد المباريات من ملف.</string>
+    <string name="hold_background_off">التحليل التلقائي متوقف. تُحلَّل المباراة عند فتحها.</string>
+    <string name="hold_lichess_paused">إحصاءات الافتتاح متوقفة. يجيب المدرّب بدونها.</string>
+    <string name="hold_ai_not_allowed">اخترت مزوّد ذكاء اصطناعي لكنك لم تسمح بالإرسال إليه، فيبقى المدرّب أساسياً.</string>
+    <string name="hold_ai_games">لا يستطيع مدرّب الذكاء الاصطناعي رؤية مبارياتك. فعّل «سجل المباريات» في الخصوصية والمشاركة ليشرحها لك.</string>
+
+    <!-- العمل في الخلفية (N2) -->
+    <string name="bg_title">العمل في الخلفية</string>
+    <string name="bg_intro">كل ما يفعله شاه والتطبيق مغلق، ومتى.</string>
+    <string name="bg_analysis_title">تحليل المباريات</string>
+    <string name="bg_analysis_what">يحلّل مبارياتك الجديدة بمحرّك الشطرنج على هذا الهاتف.</string>
+    <string name="bg_analysis_when">متى: مرة كل ساعة تقريباً، وبعد المزامنة أو الاستيراد بوقت قصير.</string>
+    <string name="bg_analysis_constraints">الشروط: فقط عندما لا تكون البطارية منخفضة (أو الهاتف على الشاحن). لا يحتاج إنترنت.</string>
+    <string name="bg_analysis_limit">حتى 8 دقائق في كل مرة. المباراة غير المكتملة تُكمَل في المرة التالية.</string>
+    <string name="bg_status_off">متوقف. تُحلَّل المباراة عند فتحها.</string>
+    <string name="bg_status_running">يعمل الآن</string>
+    <string name="bg_status_waiting">مجدول. ينتظر الشروط المناسبة.</string>
+    <string name="bg_status_idle">لا شيء مجدول الآن</string>
+    <string name="bg_next">التشغيل التالي نحو %1$s</string>
+    <string name="bg_analyse_now">حلّل المباريات الجديدة الآن</string>
+    <string name="bg_sync_title">مزامنة Chess.com</string>
+    <string name="bg_sync_body">تعمل عند الضغط على «مزامنة» وفي الصفحات التي تحدّث مبارياتك. لا تعمل وحدها في الخلفية في هذا الإصدار.</string>
+    <string name="bg_update_title">تحديثات التطبيق</string>
+    <string name="bg_update_body">عند تشغيل التطبيق، مرة في اليوم على الأكثر. تحتاج إنترنت. لا يُثبَّت شيء بدون ضغطتك.</string>
+    <string name="bg_ai_title">مدرّب الذكاء الاصطناعي</string>
+    <string name="bg_ai_body">يعمل فقط والتطبيق مفتوح وعندما تسأل. الاستثناء الوحيد هو التقرير التلقائي عن المباراة، ويمكنك تفعيله من «الاستخدام والحدود».</string>
+
+    <!-- عن التطبيق (B9) -->
+    <string name="about_version_label">الإصدار</string>
+    <string name="about_revision">نسخة الشيفرة</string>
+    <string name="about_engine">محرّك الشطرنج</string>
+    <string name="about_package">معرّف التطبيق</string>
+    <string name="about_gpl_title">برنامج حر</string>
+    <string name="about_gpl_body">شاه برنامج حر برخصة GNU العمومية العامة الإصدار 3 أو أحدث، ويأتي بدون أي ضمان. ومحرّك الشطرنج Stockfish تحت رخصة GPL v3 أيضاً. يمكنك الحصول على الشيفرة المصدرية الكاملة، والمصدر الدقيق لهذا الإصدار، من الرابط أدناه.</string>
+    <string name="about_credit_sounds">أصوات الرقعة يولّدها التطبيق بنفسه، ولا توجد مواد صوتية من طرف ثالث.</string>
+
+    <!-- التراخيص -->
+    <string name="licences_intro">يقوم شاه على برمجيات حرة وبيانات مفتوحة. نصوص التراخيص الكاملة في مستودع الشيفرة المصدرية.</string>
+    <string name="licences_open">فتح الصفحة</string>
+    <string name="licences_texts">نصوص التراخيص: ملف LICENSE ومجلد third_party في الشيفرة المصدرية.</string>
+    <string name="lic_shah">شاه</string>
+    <string name="lic_shah_use">هذا التطبيق، ويشمل رابط المحرّك وأصوات الرقعة.</string>
+    <string name="lic_stockfish">Stockfish 15.1 وملف الشبكة</string>
+    <string name="lic_stockfish_use">محرّك الشطرنج الذي يحلّل مبارياتك على الهاتف.</string>
+    <string name="lic_lichess">قاعدة ألغاز Lichess</string>
+    <string name="lic_lichess_use">ألغاز التدريب، ملكية عامة.</string>
+    <string name="lic_plex">IBM Plex Sans Arabic</string>
+    <string name="lic_plex_use">الخط العربي.</string>
+    <string name="lic_inter">Inter</string>
+    <string name="lic_inter_use">الخط اللاتيني.</string>
+    <string name="lic_cburnett">قطع الشطرنج Cburnett</string>
+    <string name="lic_cburnett_use">من تصميم Colin M. L. Burnett، مأخوذة من Lichess.</string>
+    <string name="lic_merida">قطع الشطرنج Merida</string>
+    <string name="lic_merida_use">من تصميم Armando Hernandez Marroquin، مأخوذة من Lichess.</string>
+    <string name="lic_chesslib">chesslib</string>
+    <string name="lic_chesslib_use">مكتبة قواعد الشطرنج.</string>
+    <string name="lic_androidx">Android Jetpack وCompose</string>
+    <string name="lic_androidx_use">مكتبات الواجهة والتنقل وقاعدة البيانات والعمل في الخلفية من Google.</string>
+    <string name="lic_kotlin">Kotlin وkotlinx</string>
+    <string name="lic_kotlin_use">اللغة ومكتبات التزامن والتسلسل من JetBrains.</string>
+    <string name="lic_okhttp">OkHttp وOkio</string>
+    <string name="lic_okhttp_use">مكتبة الشبكة من Square.</string>
+    <string name="lic_sounds">أصوات الرقعة</string>
+    <string name="lic_sounds_use">تولّدها شيفرة شاه نفسها. لا تسجيلات ولا مواد صوتية من طرف ثالث.</string>
+    <string name="trust_state_on">مفعّل</string>
+    <string name="trust_state_off">متوقف</string>
+</resources>

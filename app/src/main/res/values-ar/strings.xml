@@ -104,7 +104,7 @@
     <string name="settings_save">حفظ</string>
     <string name="settings_clear">حذف</string>
     <string name="settings_secret_error">تعذّر تعديل التخزين الآمن.</string>
-    <string name="settings_consent">عند استخدام المدرّب بالذكاء الاصطناعي، تُرسل أسماء اللاعبين وتقييماتهم ومواقف اللعب إلى مزود الخدمة الذي تختاره.</string>
+    <string name="settings_consent">لا يُرسَل شيء إلى مزوّد الذكاء الاصطناعي قبل أن تسمح به في «الخصوصية والمشاركة». بعدها يُرسَل فقط سؤالك والمواقف التي تسأل عنها والبيانات الإضافية التي تفعّلها.</string>
     <string name="settings_test">اختبار الاتصال</string>
     <string name="settings_testing">جارٍ الاختبار…</string>
     <string name="settings_test_ok">الاتصال يعمل.</string>

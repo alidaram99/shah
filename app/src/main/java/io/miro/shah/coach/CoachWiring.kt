@@ -4,6 +4,7 @@ import io.miro.shah.core.coach.ports.CoachEngine
 import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.ports.ExplorerOpeningStats
 import io.miro.shah.core.coach.ports.LiveGameCheck
+import io.miro.shah.core.coach.ports.OpeningResult
 import io.miro.shah.core.coach.ports.OpeningStatsProvider
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.db.AnalysisSource
@@ -27,15 +28,18 @@ object CoachWiring {
         val openings: OpeningStatsProvider?,
         val username: suspend () -> String?,
         val dailyGames: suspend (String) -> List<ChessComLiveGameCheck.OngoingGame>?,
+        /** S1: the user paused the Lichess opening explorer. */
+        val explorerPaused: () -> Boolean = { false },
     )
 
     fun ports(i: Inputs): CoachPorts = CoachPorts(
         engine = i.engine?.let { EngineCoachEngine(it) as CoachEngine },
         games = DataGameRepository(i.games),
         profile = DataProfileProvider(i.summary, i.rapidRating),
-        openings = i.openings,
+        openings = i.openings?.let { PausableOpenings(it, i.explorerPaused) },
         puzzles = DataPuzzleFinder(i.puzzles),
         liveGame = ChessComLiveGameCheck(i.username, { id -> i.games.game(id) != null }, i.dailyGames) as LiveGameCheck,
+        ownNames = { listOfNotNull(i.username()) },
     )
 
     /** The production inputs over `:core:data`, the engine singleton and `:core:sources`. */
@@ -45,6 +49,7 @@ object CoachWiring {
         explorer: OpeningExplorerClient,
         hasLichessToken: () -> Boolean,
         daily: ChessComDailyGames,
+        explorerPaused: () -> Boolean = { false },
     ) = Inputs(
         engine = engine,
         games = ShahDataGameStore(data),
@@ -54,7 +59,14 @@ object CoachWiring {
         openings = ExplorerOpeningStats(explorer, hasLichessToken),
         username = { data.account.username() },
         dailyGames = { u -> daily.ongoing(u) },
+        explorerPaused = explorerPaused,
     )
+}
+
+/** S1: while the explorer is paused, no position is sent to Lichess and the coach is told why. */
+class PausableOpenings(private val inner: OpeningStatsProvider, private val paused: () -> Boolean) : OpeningStatsProvider {
+    override suspend fun stats(fen: String, lichessRating: Int?): OpeningResult =
+        if (paused()) OpeningResult.Unavailable("the student paused the Lichess opening explorer in Settings") else inner.stats(fen, lichessRating)
 }
 
 class ShahDataGameStore(private val data: ShahData) : GameStore {

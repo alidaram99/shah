@@ -15,6 +15,7 @@ import io.miro.shah.feature.games.GamesViewModel
 import io.miro.shah.feature.me.MeScreen
 import io.miro.shah.feature.me.MeViewModel
 import io.miro.shah.feature.play.PlayScreen
+import io.miro.shah.sound.PlaySoundEffect
 import io.miro.shah.feature.play.PlayViewModel
 import io.miro.shah.feature.puzzles.PuzzleScreen
 import io.miro.shah.feature.puzzles.PuzzleViewModel
@@ -173,6 +174,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                             ShellRoutes.attachment(it.arguments::text), it.arguments.text("prompt"),
                             container::effectiveCoachSettings, container.coachPorts)),
                         onOpenAiSettings = { nav.navigate(SettingsPage.AI.route) },
+                        reports = container.autoReports.store.reports.collectAsStateWithLifecycle().value,
                         onOpenBoard = { fen, line -> nav.navigate(ShellRoutes.position(fen, line)) },
                         onOpenGame = openReview,
                         onOpenPuzzles = { theme, ids -> nav.navigate(ShellRoutes.puzzles(theme, ids = ids)) },
@@ -215,8 +217,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 )
             }
             composable(ShellRoutes.PLAY) {
-                PlayScreen(viewModel(factory = PlayViewModel.factory(container.data, container.engine)),
-                    onReviewGame = { openReview(it, null) }, onBack = back)
+                val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
+                PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
+                PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)
             }
             composable(ShellRoutes.POSITION, arguments = fenArgument() + optionalStrings(listOf("lineUci"))) {
                 PositionRoute(requireNotNull(it.arguments.text("fen")),

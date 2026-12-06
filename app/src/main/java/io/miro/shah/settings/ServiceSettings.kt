@@ -28,9 +28,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun CoachSettingsScreen(c: AppContainer) {
+internal fun CoachSettingsScreen(c: AppContainer, open: (SettingsPage) -> Unit) {
     val settings by c.coachSettings.settings.collectAsStateWithLifecycle()
     Text(stringResource(R.string.settings_ai_intro), style = MaterialTheme.typography.bodySmall)
+    Note(stringResource(R.string.settings_consent))
     Choices(R.string.settings_provider, settings.provider, listOf(
         Provider.NONE to stringResource(R.string.settings_basic),
         Provider.ANTHROPIC to "Anthropic", Provider.OPENAI to "OpenAI",
@@ -39,9 +40,12 @@ internal fun CoachSettingsScreen(c: AppContainer) {
         R.string.settings_standard, R.string.settings_iraqi)) { dialect ->
         c.coachSettings.update { it.copy(dialect = dialect) }
     }
+    ShellLink(R.string.trust_sharing_title) { open(SettingsPage.AI_SHARING) }
+    ShellLink(R.string.trust_usage_title) { open(SettingsPage.AI_USAGE) }
+    ShellLink(R.string.trust_diag_title) { open(SettingsPage.AI_DIAGNOSTICS) }
     val provider = settings.provider
     if (provider == Provider.NONE) return
-    val models = CoachModels.presets(provider).map { it.id to it.id }
+    val models = CoachModels.presets(provider).map { it.id to io.miro.shah.core.designsystem.ltrIsolate(it.id) }
     Choices(R.string.settings_model, settings.model, models) { model ->
         c.coachSettings.update { it.copy(modelId = model) }
     }
@@ -59,7 +63,7 @@ internal fun CoachSettingsScreen(c: AppContainer) {
         R.string.settings_short, R.string.settings_normal, R.string.settings_long)) { answer ->
         c.coachSettings.update { it.withAnswerLength(answer) }
     }
-    Text(stringResource(R.string.settings_consent), style = MaterialTheme.typography.bodySmall)
+    EndpointField(c, settings)
     key(provider) {
         SecretEditor(R.string.settings_key, { c.aiKeys.get(provider) != null },
             { c.aiKeys.put(provider, it) }, { c.aiKeys.remove(provider) }) { hasKey, changed ->
@@ -95,11 +99,11 @@ internal fun CoachSettingsScreen(c: AppContainer) {
 
 @Composable
 internal fun DataSettings(c: AppContainer, prefs: AppPrefs, open: (SettingsPage) -> Unit) {
-    ShahSwitchRow(stringResource(R.string.settings_upgrade), prefs.reanalyseImported, { value ->
+    SwitchRow(stringResource(R.string.settings_upgrade), prefs.reanalyseImported, { value ->
         c.settings.update { it.copy(reanalyseImported = value) }
         c.applyReanalyseImported(value)
     })
-    ShahSwitchRow(stringResource(R.string.onb_background_title), prefs.backgroundAnalysis, { value ->
+    SwitchRow(stringResource(R.string.onb_background_title), prefs.backgroundAnalysis, { value ->
         c.settings.update { it.copy(backgroundAnalysis = value) }
         c.applyBackgroundAnalysis(value)
     }, summary = stringResource(R.string.onb_background_sub))
@@ -123,6 +127,7 @@ internal fun DataSettings(c: AppContainer, prefs: AppPrefs, open: (SettingsPage)
             SyncReport.Status.FAILED -> stringResource(R.string.onb_sync_failed)
         })
         SyncStatus.Failed -> Text(stringResource(R.string.onb_sync_failed))
+        SyncStatus.Paused -> Text(stringResource(R.string.hold_chesscom_paused))
     }
     SecretEditor(R.string.settings_lichess, { c.tokens.get(TokenStore.LICHESS) != null },
         { c.tokens.put(TokenStore.LICHESS, it) }, { c.tokens.remove(TokenStore.LICHESS) })
@@ -133,6 +138,8 @@ private sealed interface SyncStatus {
     data class Working(val done: Int = 0, val total: Int = 0) : SyncStatus
     data class Finished(val report: SyncReport) : SyncStatus
     data object Failed : SyncStatus
+    /** S1: the user paused Chess.com sync. */
+    data object Paused : SyncStatus
 }
 
 private class ManualSync(private val c: AppContainer) : ViewModel() {
@@ -140,6 +147,7 @@ private class ManualSync(private val c: AppContainer) : ViewModel() {
 
     fun start() {
         if (status.value is SyncStatus.Working) return
+        if (c.settings.current.chessComPaused) { status.value = SyncStatus.Paused; return }
         status.value = SyncStatus.Working()
         c.appScope.launch {
             try {
