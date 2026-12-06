@@ -1,9 +1,11 @@
 package io.miro.shah.core.designsystem.board
 
 import androidx.compose.ui.geometry.Offset
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares.sq
 import io.miro.shah.core.designsystem.ArrowGeometry
+import io.miro.shah.core.designsystem.ArrowKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -80,5 +82,60 @@ class ArrowLayoutTest {
         assertNull(ArrowLayouts.layout(g, sq("e4"), sq("e4")))
         assertNull(ArrowLayouts.layout(BoardGeometry(0f), sq("e2"), sq("e4")))
         assertNotNull(ArrowLayouts.layout(g, sq("e2"), sq("e3")))
+    }
+
+    @Test fun playedArrowMatchingLastMoveIsFilteredOut() {
+        val played = BoardArrow(sq("f3"), sq("e5"), ArrowKind.Played)
+        val best = BoardArrow(sq("f3"), sq("d4"), ArrowKind.Best)
+        val threat = BoardArrow(sq("d8"), sq("g5"), ArrowKind.Threat)
+        val visible = ArrowLayouts.visibleArrows(listOf(played, best, threat), Move.parse("f3e5"))
+        assertEquals(listOf(best, threat), visible)
+    }
+
+    @Test fun playedArrowWhenNotLastMoveIsKeptAndThinnerFainter() {
+        val played = BoardArrow(sq("f3"), sq("e5"), ArrowKind.Played)
+        val best = BoardArrow(sq("f3"), sq("d4"), ArrowKind.Best)
+        assertEquals(listOf(played, best), ArrowLayouts.visibleArrows(listOf(played, best), lastMove = null))
+        assertEquals(listOf(played, best), ArrowLayouts.visibleArrows(listOf(played, best), Move.parse("c6d4")))
+
+        assertEquals(0.12f, ArrowKind.Played.shaftOfSquare, eps)
+        assertEquals(0.60f, ArrowKind.Played.color.alpha, 1f / 255f)
+        assertEquals(0.17f, ArrowKind.Best.shaftOfSquare, eps)
+        assertEquals(0.88f, ArrowKind.Best.color.alpha, 1f / 255f)
+
+        val playedLayout = ArrowLayouts.layout(g, sq("f3"), sq("e5"), shaftOfSquare = ArrowKind.Played.shaftOfSquare)!!
+        val bestLayout = ArrowLayouts.layout(g, sq("f3"), sq("d4"), shaftOfSquare = ArrowKind.Best.shaftOfSquare)!!
+        assertEquals(12f, playedLayout.shaftWidth, eps)
+        assertEquals(17f, bestLayout.shaftWidth, eps)
+    }
+
+    @Test fun legendVisibilityThresholdAndDistinctKinds() {
+        val played = BoardArrow(sq("f3"), sq("e5"), ArrowKind.Played)
+        val best = BoardArrow(sq("f3"), sq("d4"), ArrowKind.Best)
+        val best2 = BoardArrow(sq("d1"), sq("h5"), ArrowKind.Best)
+        val threat = BoardArrow(sq("d8"), sq("g5"), ArrowKind.Threat)
+        val idea = BoardArrow(sq("c4"), sq("f7"), ArrowKind.Idea)
+        val user = BoardArrow(sq("e2"), sq("e4"), ArrowKind.User)
+
+        assertFalse(ArrowLayouts.shouldShowLegend(emptyList()))
+        assertFalse(ArrowLayouts.shouldShowLegend(listOf(best)))
+        assertFalse(ArrowLayouts.shouldShowLegend(listOf(best, best2)))
+        assertFalse(ArrowLayouts.shouldShowLegend(listOf(best, user)))
+        // Played equals lastMove -> only Best remains visible -> legend hidden.
+        assertFalse(ArrowLayouts.shouldShowLegend(listOf(played, best), Move.parse("f3e5")))
+
+        // Pre-move / Try again (no matching lastMove): Played + Best -> legend shown.
+        assertTrue(ArrowLayouts.shouldShowLegend(listOf(played, best), lastMove = null))
+        assertEquals(listOf(ArrowKind.Played, ArrowKind.Best), ArrowLayouts.legendKinds(listOf(played, best), lastMove = null))
+
+        // Normal review: Played suppressed, Best + Threat remain -> legend shown with Best & Threat.
+        assertTrue(ArrowLayouts.shouldShowLegend(listOf(played, best, threat), Move.parse("f3e5")))
+        assertEquals(listOf(ArrowKind.Best, ArrowKind.Threat), ArrowLayouts.legendKinds(listOf(played, best, threat), Move.parse("f3e5")))
+
+        // At most 3 items in legend.
+        assertEquals(
+            listOf(ArrowKind.Played, ArrowKind.Best, ArrowKind.Threat),
+            ArrowLayouts.legendKinds(listOf(played, best, threat, idea), lastMove = null),
+        )
     }
 }

@@ -152,7 +152,7 @@ fun ShahSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
     Slider(
         value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, steps = steps, valueRange = valueRange,
         colors = SliderDefaults.colors(
-            thumbColor = c.primary, activeTrackColor = c.primary, inactiveTrackColor = c.surfaceSunken,
+            thumbColor = c.primary, activeTrackColor = c.primary, inactiveTrackColor = if (c.isDark) c.outline else c.surfaceSunken,
             activeTickColor = c.onPrimary, inactiveTickColor = c.outlineStrong,
         ),
     )

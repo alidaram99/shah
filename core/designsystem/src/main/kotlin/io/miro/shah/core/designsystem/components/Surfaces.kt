@@ -164,16 +164,17 @@ fun ShahFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifi
     }
 }
 
-/** Suggestion chip (coach quick replies): `surfaceSunken`, no border. */
+/** Suggestion chip (coach quick replies): `surfaceSunken`, with 1dp `outline` border in dark theme. */
 @Composable
 fun ShahSuggestionChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = ShahTheme.colors
-    ChipFrame(modifier.clickable(role = Role.Button, onClick = onClick), c.surfaceSunken, null) {
+    val border = if (c.isDark) BorderStroke(1.dp, c.outline) else null
+    ChipFrame(modifier.clickable(role = Role.Button, onClick = onClick), c.surfaceSunken, border) {
         Text(label, style = ShahTheme.type.label, color = c.textPrimary)
     }
 }
 
-/** SAN inside text: `surfaceSunken`, radius `sm`, notation style, LTR-isolated. Tap shows that position. */
+/** SAN inside text: `surfaceSunken` (+ 1dp `outline` border in dark), radius `sm`, notation style, LTR-isolated. Tap shows that position. */
 @Composable
 fun MoveChip(san: String, onClick: () -> Unit, modifier: Modifier = Modifier, current: Boolean = false) {
     val c = ShahTheme.colors
@@ -182,6 +183,7 @@ fun MoveChip(san: String, onClick: () -> Unit, modifier: Modifier = Modifier, cu
             .heightIn(min = 32.dp)
             .clip(ShahShape.moveChip)
             .background(if (current) c.primaryContainer else c.surfaceSunken)
+            .then(if (c.isDark && !current) Modifier.border(1.dp, c.outline, ShahShape.moveChip) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ShahSpace.sm, vertical = ShahSpace.xs),
         contentAlignment = Alignment.Center,
@@ -270,11 +272,12 @@ fun ShahSegmentedControl(
                     .fillMaxHeight()
                     .padding(3.dp)
                     .shadow(if (c.isDark) 0.dp else ShahElevation.e1 * 2, ShahShape.chip)
-                    .background(if (c.isDark) c.surfaceRaised else c.surface, ShahShape.chip),
+                    .background(if (c.isDark) c.primaryContainer else c.surface, ShahShape.chip),
             )
             Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
                 options.forEachIndexed { i, label ->
                     val selected = i == selectedIndex
+                    val selectedText = if (c.isDark) c.onPrimaryContainer else c.textPrimary
                     Box(
                         Modifier
                             .weight(1f)
@@ -283,7 +286,7 @@ fun ShahSegmentedControl(
                             .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(i) }),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, style = ShahTheme.type.label, color = if (selected) c.textPrimary else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(label, style = ShahTheme.type.label, color = if (selected) selectedText else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

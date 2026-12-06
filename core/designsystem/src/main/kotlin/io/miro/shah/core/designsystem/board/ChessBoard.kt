@@ -139,7 +139,6 @@ fun ChessBoard(
     inset: Boolean = false,
     onRequestMoveInput: (() -> Unit)? = null,
 ) {
-    val appRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val reduceMotion = ShahTheme.reduceMotion
     val colors = ShahTheme.colors
     SideEffect { state.reduceMotion = reduceMotion }
@@ -236,7 +235,7 @@ fun ChessBoard(
                 badgeScale.animateTo(1f, ShahMotion.badgePop(reduceMotion))
             }
             // Coach/engine arrows grow over 180 ms when they change.
-            val arrows = decorations.arrows.take(ArrowGeometry.maxVisible)
+            val arrows = ArrowLayouts.visibleArrows(decorations.arrows, state.lastMove)
             val arrowGrow = remember { Animatable(1f) }
             val grownFor = remember { mutableStateOf<List<BoardArrow>>(emptyList()) }
             LaunchedEffect(arrows) {
@@ -272,7 +271,7 @@ fun ChessBoard(
                 coordLabels = coordLabels, targets = targets, decorations = decorations, arrows = arrows,
                 arrowGrow = arrowGrow, grownFor = grownFor, badgeScale = badgeScale, shownBadge = shownBadge,
                 badgeDiameter = badgeDiameter, badgeGlyphs = badgeGlyphs, badgeRing = if (colors.isDark) BadgeTokens.ringDark else BadgeTokens.ringLight,
-                inlineEndIsRight = !appRtl, hintPulse = hintPulse, blinkAlpha = blinkAlpha, focusRing = colors.focusRing,
+                hintPulse = hintPulse, blinkAlpha = blinkAlpha, focusRing = colors.focusRing,
                 showFocus = focused, coordinates = interaction.coordinates,
                 px1 = with(density) { 1.dp.toPx() },
             )
@@ -556,6 +555,10 @@ internal fun describeLegalMoves(context: android.content.Context, square: Int, p
 // Coordinates
 // -------------------------------------------------------------------------------------------------
 
+/** True when inside coordinates should be drawn (hidden below [BoardOverlay.coordMinSquare]). */
+internal fun shouldDrawCoordinates(mode: CoordinatesMode, squarePx: Float, minSquarePx: Float): Boolean =
+    mode == CoordinatesMode.Inside && squarePx >= minSquarePx
+
 internal class CoordinateLabels(val files: List<TextLayoutResult>, val ranks: List<TextLayoutResult>)
 
 @Composable
@@ -608,7 +611,6 @@ private class BoardRender(
     val badgeDiameter: Float,
     val badgeGlyphs: BadgeGlyphs,
     val badgeRing: Color,
-    val inlineEndIsRight: Boolean,
     val hintPulse: State<Float>?,
     val blinkAlpha: androidx.compose.runtime.MutableFloatState,
     val focusRing: Color,
@@ -665,8 +667,8 @@ private class BoardRender(
             if (showFocus) state.keyboardCursor?.let { innerStroke(it, focusRing, 2.dp.toPx()) }
         }
 
-        // 3. Coordinates (never rotate; cross-fade during a flip).
-        if (coordinates == CoordinatesMode.Inside) {
+        // 3. Coordinates (never rotate; cross-fade during a flip; hidden on small boards < 28dp/sq).
+        if (shouldDrawCoordinates(coordinates, sq, BoardOverlay.coordMinSquare.toPx())) {
             if (flip < 1f) drawCoordinates(g.copy(orientation = g.orientation.opposite), 1f - flip)
             drawCoordinates(g, flip)
         }
@@ -687,7 +689,7 @@ private class BoardRender(
         // 6. Badge (only once the board is upright and the piece has landed).
         val b = shownBadge.value
         if (b != null && flip >= 1f && state.moveProgress >= 1f) {
-            val center = badgeCenter(g, b.square, badgeDiameter, inlineEndIsRight)
+            val center = badgeCenter(g, b.square, badgeDiameter)
             drawQualityBadge(b.quality, center, badgeDiameter, badgeRing, BadgeTokens.ringWidth.toPx(), badgeGlyphs, badgeScale.value)
         }
 
@@ -808,7 +810,7 @@ private class BoardRender(
 
     private fun DrawScope.drawArrow(a: BoardArrow, progress: Float, sharedIndex: Int, c: DrawCaches) {
         if (progress <= 0f) return
-        val layout = ArrowLayouts.layout(geometry, a.from, a.to, progress, sharedIndex) ?: return
+        val layout = ArrowLayouts.layout(geometry, a.from, a.to, progress, sharedIndex, a.kind.shaftOfSquare) ?: return
         val sq = geometry.squarePx
         val halo = ArrowGeometry.haloWidth.toPx()
         c.shaft.rewind()

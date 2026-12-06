@@ -155,7 +155,7 @@ val DarkShahColors = ShahColors(
     bg = Color(0xFF0F1218),
     surface = Color(0xFF171B23),
     surfaceRaised = Color(0xFF1F2430),
-    surfaceSunken = Color(0xFF0B0D12),
+    surfaceSunken = Color(0xFF232835),
     surfaceInverse = Color(0xFFECEEF3),
     onSurfaceInverse = Color(0xFF171B23),
     inversePrimary = Color(0xFF2A4DB8),
@@ -290,7 +290,7 @@ object BadgeTokens {
     val ringWidth: Dp = 1.5.dp
     val ringLight = Color(0xFFFFFFFF)
     val ringDark = Color(0xFF0F1218)
-    /** Fraction of the badge that overhangs the square's top inline-end corner. */
+    /** Fraction of the badge that overhangs the square's top-right corner (absolute; never mirrors in RTL). */
     const val overhang = 0.25f
 }
 
@@ -337,11 +337,17 @@ object BoardOverlay {
     /** Coordinate label size as a fraction of the square, min 9.sp. */
     const val coordSizeOfSquare = 0.20f
     val coordMinSize: TextUnit = 9.sp
+    /** Minimum square size at which inside coordinate labels are drawn (BOARD.md §6). */
+    val coordMinSquare: Dp = 28.dp
 }
 
-enum class ArrowKind(val color: Color, val dashed: Boolean) {
+enum class ArrowKind(
+    val color: Color,
+    val dashed: Boolean,
+    val shaftOfSquare: Float = ArrowGeometry.shaft,
+) {
     Best(Color(0xFF0C8A6A).copy(alpha = 0.88f), false),
-    Played(Color(0xFFC62F3A).copy(alpha = 0.85f), false),
+    Played(Color(0xFFC62F3A).copy(alpha = 0.60f), false, shaftOfSquare = ArrowGeometry.playedShaft),
     Threat(Color(0xFFE8792F).copy(alpha = 0.90f), true),
     Idea(Color(0xFF7B45C2).copy(alpha = 0.85f), false),
     User(Color(0xFFE0A526).copy(alpha = 0.90f), false),
@@ -350,6 +356,8 @@ enum class ArrowKind(val color: Color, val dashed: Boolean) {
 /** All values are fractions of one square unless noted. */
 object ArrowGeometry {
     const val shaft = 0.17f
+    /** Thinner shaft for [ArrowKind.Played] so it stays distinct from [ArrowKind.Best] without relying on hue. */
+    const val playedShaft = 0.12f
     const val headLength = 0.42f
     const val headWidth = 0.48f
     const val startInset = 0.22f

@@ -139,12 +139,12 @@ private fun DrawScope.drawBadgeShape(shape: BadgeShape, c: Offset, d: Float, col
     }
 }
 
-/** Badge position on a destination square: top inline-end corner, overhanging by 25% of the badge, kept on the board. */
-fun badgeCenter(geometry: BoardGeometry, square: Int, diameterPx: Float, inlineEndIsRight: Boolean): Offset {
+/** Badge position on a destination square: absolute top-right corner (never mirrors in RTL), overhanging by 25% of the badge, kept on the board. */
+fun badgeCenter(geometry: BoardGeometry, square: Int, diameterPx: Float): Offset {
     val tl = geometry.topLeft(square)
     val sq = geometry.squarePx
     val over = BadgeTokens.overhang * diameterPx
-    var x = if (inlineEndIsRight) tl.x + sq + over - diameterPx / 2f else tl.x - over + diameterPx / 2f
+    var x = tl.x + sq + over - diameterPx / 2f
     var y = tl.y - over + diameterPx / 2f
     val min = geometry.inset + diameterPx / 2f
     val max = geometry.inset + geometry.boardPx - diameterPx / 2f

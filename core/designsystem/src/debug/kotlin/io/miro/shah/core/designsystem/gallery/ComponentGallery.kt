@@ -169,7 +169,7 @@ fun BoardReviewSection() {
     var ply by remember { mutableIntStateOf(7) }
     Column {
         PlayerStrip(t("Ahmed", "أحمد"), rating = 712, captured = emptyList(), clock = null)
-        BoardWithEvalBar(Evaluation.Cp(-150), whiteAtBottom = true) { m ->
+        BoardWithEvalBar(Evaluation.Cp(-150), whiteAtBottom = true, decorations = Samples.reviewDecorations, lastMove = state.lastMove) { m ->
             ChessBoard(state, m, decorations = Samples.reviewDecorations, interaction = BoardInteraction.Review, legalMoves = legalMovesOf(Samples.positionAfter(7)))
         }
         PlayerStrip(t("You", "أنت"), rating = 655, captured = listOf(Piece(Side.BLACK, PieceKind.PAWN)), materialAdvantage = 1)
