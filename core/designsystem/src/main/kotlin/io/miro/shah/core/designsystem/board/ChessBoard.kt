@@ -282,7 +282,7 @@ fun ChessBoard(
                 Modifier
                     .fillMaxSize()
                     .drawBehind { render.draw(this, caches) }
-                    .pointerInput(state) {
+                    .pointerInput(state, haptics) {
                         boardGestures(
                             state = state,
                             geometry = { currentGeometry },

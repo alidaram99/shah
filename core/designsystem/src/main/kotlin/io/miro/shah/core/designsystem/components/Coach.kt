@@ -174,7 +174,7 @@ fun CoachMiniBoard(
     val c = ShahTheme.colors
     val open = stringResource(R.string.coach_open_on_board)
     Column(modifier.widthIn(max = ShahLayout.miniBoardMax), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-        Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)) {
+        Box(Modifier.fillMaxWidth()) {
             ChessBoard(state = state, modifier = Modifier.fillMaxWidth(), decorations = decorations, inset = true)
             // Catch taps over the (read-only) board so the whole board opens it.
             Box(Modifier.matchParentSize().clickable(role = Role.Button, onClickLabel = open, onClick = onOpen))
