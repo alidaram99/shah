@@ -54,6 +54,15 @@ class ReviewViewModelTest {
     }
 
     @Test
+    fun initialPlyOpensMovesOnceAndClampsToTheGame() = withReview(initialPly = 99) { vm, source ->
+        assertEquals(ReviewTab.MOVES, vm.state.value.tab)
+        assertEquals(2, vm.state.value.index)
+        vm.first()
+        source.finishAnalysis()
+        assertEquals(0, vm.state.value.index)
+    }
+
+    @Test
     fun judgesStoredBestAndKeepsUnverifiedTriesHonest() = withReview { vm, _ ->
         vm.openAt(1)
         vm.tryBestMove()
@@ -98,11 +107,15 @@ class ReviewViewModelTest {
         }
     }
 
-    private fun withReview(engine: Engine? = null, test: (ReviewViewModel, FakeReviewSource) -> Unit) {
+    private fun withReview(
+        engine: Engine? = null,
+        initialPly: Int? = null,
+        test: (ReviewViewModel, FakeReviewSource) -> Unit,
+    ) {
         val scope = CoroutineScope(Dispatchers.Unconfined)
         val source = FakeReviewSource()
         try {
-            test(ReviewViewModel("test", source, engine, TemplateCoach(CoachLanguage.EN), scope = scope), source)
+            test(ReviewViewModel("test", source, engine, TemplateCoach(CoachLanguage.EN), scope = scope, initialPly = initialPly), source)
         } finally {
             scope.cancel()
         }

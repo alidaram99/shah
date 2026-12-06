@@ -191,6 +191,7 @@ class ReviewViewModel(
     /** Start the foreground analysis automatically for unanalysed games played in Shah (P3 → "Review this game"). */
     private val autoAnalyseShahGames: Boolean = true,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+    private val initialPly: Int? = null,
 ) : ViewModel(scope) {
 
     private val explainer = ReviewExplainer(coach)
@@ -218,16 +219,17 @@ class ReviewViewModel(
         }
         val game = (load as? ReviewLoad.Ready)?.game
         _state.update { s ->
-            val index = s.index.coerceIn(0, game?.plyCount ?: 0)
+            val openAt = initialPly.takeIf { firstLoad && game != null }
+            val index = (openAt ?: s.index).coerceIn(0, game?.plyCount ?: 0)
             s.copy(
-                load = load, index = index,
+                load = load, index = index, tab = if (openAt != null) ReviewTab.MOVES else s.tab,
                 flipped = if (firstLoad) game?.header?.mySide == Side.BLACK else s.flipped,
                 analysis = analysisOf(detail, game),
             ).withDerived()
         }
-        if (firstLoad) {
+        if (firstLoad && game != null) {
             firstLoad = false
-            if (autoAnalyseShahGames && game != null && !game.shahAnalysed && game.header.source == GameSourceKind.SHAH &&
+            if (autoAnalyseShahGames && !game.shahAnalysed && game.header.source == GameSourceKind.SHAH &&
                 detail.job?.status != JobStatus.RUNNING && detail.job?.status != JobStatus.SKIPPED
             ) analyseNow()
         }
@@ -456,14 +458,14 @@ class ReviewViewModel(
          * Factory for the shell: `viewModel(factory = ReviewViewModel.factory(gameId, ShahData.get(ctx),
          * Stockfish.engine(ctx), TemplateCoach(lang, dialect)))`.
          */
-        fun factory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach): ViewModelProvider.Factory =
-            ReviewViewModelFactory(gameId, data, engine, coach)
+        fun factory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach, initialPly: Int? = null): ViewModelProvider.Factory =
+            ReviewViewModelFactory(gameId, data, engine, coach, initialPly)
     }
 }
 
-class ReviewViewModelFactory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach) :
+class ReviewViewModelFactory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach, initialPly: Int? = null) :
     ViewModelProvider.Factory by viewModelFactory({
-        initializer { ReviewViewModel(gameId, ShahDataReviewSource(data), engine, coach) }
+        initializer { ReviewViewModel(gameId, ShahDataReviewSource(data), engine, coach, initialPly = initialPly) }
     })
 
 /** The factual note handed to the coach with a position (moves in SAN, labels, verified facts only). */

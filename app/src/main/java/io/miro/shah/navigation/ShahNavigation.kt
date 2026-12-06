@@ -1,6 +1,35 @@
 package io.miro.shah.navigation
 
-import android.net.Uri
+import android.os.Bundle
+import android.widget.Toast
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavHostController
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.core.coach.template.TemplateCoach
+import io.miro.shah.core.designsystem.board.BoardPosition
+import io.miro.shah.feature.coach.CoachChatScreen
+import io.miro.shah.feature.coach.CoachChatViewModel
+import io.miro.shah.feature.games.GamesScreen
+import io.miro.shah.feature.games.GamesViewModel
+import io.miro.shah.feature.me.MeScreen
+import io.miro.shah.feature.me.MeViewModel
+import io.miro.shah.feature.play.PlayScreen
+import io.miro.shah.feature.play.PlayViewModel
+import io.miro.shah.feature.puzzles.PuzzleScreen
+import io.miro.shah.feature.puzzles.PuzzleViewModel
+import io.miro.shah.feature.review.ReviewScreen
+import io.miro.shah.feature.review.ReviewViewModel
+import io.miro.shah.feature.today.MomentKey
+import io.miro.shah.feature.today.MomentTrainerScreen
+import io.miro.shah.feature.today.MomentTrainerViewModel
+import io.miro.shah.feature.today.TodayScreen
+import io.miro.shah.feature.today.TodayViewModel
+import io.miro.shah.settings.AppPrefs
+import io.miro.shah.settings.PositionPreview
+import io.miro.shah.settings.ShellPage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
@@ -24,21 +53,6 @@ import io.miro.shah.settings.SettingsScreen
 import io.miro.shah.update.UpdateSheet
 import io.miro.shah.update.InstalledUpdateNotes
 
-internal object ShellRoutes {
-    const val TODAY = "today"
-    const val GAMES = "games"
-    const val COACH = "coach"
-    const val ME = "me"
-    const val REVIEW = "review/{gameId}?ply={ply}"
-    const val PLAY = "play"
-    const val PUZZLE = "puzzle"
-    const val POSITION = "position/{fen}"
-    const val COACH_POSITION = "coach-position/{fen}"
-
-    fun review(gameId: String, ply: Int?) = "review/${Uri.encode(gameId)}" + (ply?.let { "?ply=$it" } ?: "")
-    fun position(fen: String, coach: Boolean) = (if (coach) "coach-position/" else "position/") + Uri.encode(fen)
-}
-
 private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 @Composable
@@ -53,12 +67,22 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             Tab(ShellRoutes.ME, R.string.tab_me, ShahIcons.Me),
         )
     }
-    val atRoot = tabs.any { it.route == entry?.destination?.route }
+    val destination = entry?.destination?.route
+    val selectedTab = if (destination == ShellRoutes.FILTERED_GAMES) ShellRoutes.GAMES else destination
+    val atRoot = tabs.any { it.route == selectedTab }
+    val back: () -> Unit = { nav.popBackStack() }
+    val openPlay: () -> Unit = { nav.navigate(ShellRoutes.PLAY) }
+    val openImport: () -> Unit = { nav.navigate(SettingsPage.IMPORT.route) }
+    val openReview: (String, Int?) -> Unit = { id, ply -> nav.navigate(ShellRoutes.review(id, ply)) }
+    val openMoment: (MomentKey) -> Unit = { nav.navigate(ShellRoutes.moment(it)) }
+    val openPuzzles: (String?, Int?, Int?) -> Unit = { theme, min, max ->
+        nav.navigate(ShellRoutes.puzzles(theme, min, max))
+    }
     val start = rememberSaveable { if (container.settings.current.onboardingDone) ShellRoutes.TODAY else "onboarding" }
     val prefs by container.settings.prefs.collectAsStateWithLifecycle()
     LaunchedEffect(entry, prefs.onboardingDone, launchLink) {
         if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != null) {
-            externalRoute(launchLink)?.let { nav.navigate(it) }
+            ShellRoutes.externalRoute(launchLink)?.let { nav.navigate(it) }
             onLinkHandled()
         }
     }
@@ -66,14 +90,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
         if (atRoot) NavigationBar {
             tabs.forEach { tab ->
                 NavigationBarItem(
-                    selected = entry?.destination?.route == tab.route,
-                    onClick = {
-                        nav.navigate(tab.route) {
-                            popUpTo(ShellRoutes.TODAY) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    selected = selectedTab == tab.route,
+                    onClick = { if (destination != tab.route) nav.openTab(tab.route) },
                     icon = { Icon(tab.icon, contentDescription = null) },
                     label = { Text(stringResource(tab.label)) },
                 )
@@ -88,31 +106,126 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 }
             }
             composable(ShellRoutes.TODAY) {
-                TodayRoute({ nav.navigate(ShellRoutes.PUZZLE) }, { nav.navigate(ShellRoutes.PLAY) }) {
-                    InstalledUpdateNotes(container.updater)
+                val pendingNotes by container.updater.whatsNew.collectAsStateWithLifecycle()
+                val updateNotes: (@Composable () -> Unit)? =
+                    if (pendingNotes != null) ({ InstalledUpdateNotes(container.updater) }) else null
+                TodayScreen(
+                    viewModel(factory = TodayViewModel.factory(container.data, container.app)),
+                    onOpenMoment = openMoment,
+                    onOpenPuzzles = openPuzzles,
+                    onImportHistory = openImport,
+                    onOpenGame = openReview,
+                    onOpenReview = { nav.openTab(ShellRoutes.GAMES) },
+                    onPlay = openPlay,
+                    updateNotes = updateNotes,
+                    onBrowsePuzzles = { nav.navigate(ShellRoutes.puzzles()) },
+                )
+            }
+            composable(ShellRoutes.MOMENT, arguments = listOf(
+                navArgument("gameId") { type = NavType.StringType },
+                navArgument("ply") { type = NavType.IntType },
+            )) {
+                val args = requireNotNull(it.arguments)
+                val startMoment = MomentKey(requireNotNull(args.getString("gameId")), args.getInt("ply"))
+                MomentTrainerScreen(
+                    viewModel(factory = MomentTrainerViewModel.factory(container.data, container.app,
+                        container.engine, container::effectiveCoachSettings, startMoment, container.coach)),
+                    onBack = back,
+                    onOpenGame = openReview,
+                    onOpenPuzzles = openPuzzles,
+                    onAskCoach = { fen, label ->
+                        nav.navigate(ShellRoutes.coach(CoachAttachment(fen = fen, label = label)))
+                    },
+                )
+            }
+            listOf(ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES).forEach { route ->
+                val filtered = route == ShellRoutes.FILTERED_GAMES
+                composable(route, arguments = if (filtered) optionalStrings(ShellRoutes.gamesArgs) else emptyList()) {
+                    val initial = if (filtered) ShellRoutes.gamesFilter(it.arguments::text) else null
+                    GamesScreen(
+                        viewModel(factory = GamesViewModel.factory(container.data, initial)),
+                        onOpenGame = { id -> openReview(id, null) },
+                        onPlay = openPlay,
+                        onAddGames = openImport,
+                    )
                 }
             }
-            composable(ShellRoutes.GAMES) {
-                GamesRoute({ id, ply -> nav.navigate(ShellRoutes.review(id, ply)) }, { nav.navigate(ShellRoutes.PLAY) })
+            composable(ShellRoutes.ME) {
+                MeScreen(
+                    viewModel(factory = MeViewModel.factory(container.data)),
+                    onOpenGames = { nav.openTab(ShellRoutes.games(it), restore = false) },
+                    onOpenMoment = openMoment,
+                    onOpenPuzzles = { openPuzzles(it, null, null) },
+                    onAskCoach = { nav.navigate(ShellRoutes.coach(prompt = it)) },
+                    onOpenSettings = { nav.navigate(SettingsPage.MAIN.route) },
+                    onImportHistory = openImport,
+                )
             }
-            composable(ShellRoutes.ME) { MeRoute { nav.navigate(SettingsPage.MAIN.route) } }
-            composable(ShellRoutes.COACH) { CoachRoute(null, prefs, { nav.navigate(SettingsPage.AI.route) }) }
+            listOf(ShellRoutes.COACH, ShellRoutes.COACH_PUSHED, ShellRoutes.COACH_POSITION).forEach { route ->
+                val arguments = when (route) {
+                    ShellRoutes.COACH_POSITION -> fenArgument() + optionalStrings(ShellRoutes.coachArgs)
+                    ShellRoutes.COACH_PUSHED -> optionalStrings(listOf("prompt"))
+                    else -> emptyList()
+                }
+                composable(route, arguments = arguments) {
+                    CoachChatScreen(
+                        viewModel(factory = CoachChatViewModel.factory(container.data, container.coach,
+                            ShellRoutes.attachment(it.arguments::text), it.arguments.text("prompt"),
+                            container::effectiveCoachSettings, container.coachPorts)),
+                        onOpenAiSettings = { nav.navigate(SettingsPage.AI.route) },
+                        onOpenBoard = { fen, line -> nav.navigate(ShellRoutes.position(fen, line)) },
+                        onOpenGame = openReview,
+                        onOpenPuzzles = { theme, ids -> nav.navigate(ShellRoutes.puzzles(theme, ids = ids)) },
+                        onBack = back.takeUnless { route == ShellRoutes.COACH },
+                    )
+                }
+            }
             composable(ShellRoutes.REVIEW, arguments = listOf(
                 navArgument("gameId") { type = NavType.StringType },
-                navArgument("ply") { type = NavType.IntType; defaultValue = -1 },
-            )) {
-                val gameId = requireNotNull(it.arguments?.getString("gameId"))
-                val ply = it.arguments?.getInt("ply")?.takeIf { index -> index >= 0 }
-                ReviewRoute(gameId, ply, { nav.popBackStack() }, { fen -> nav.navigate(ShellRoutes.position(fen, true)) })
+            ) + optionalStrings(listOf("ply"))) {
+                val id = requireNotNull(it.arguments.text("gameId"))
+                val ply = ShellRoutes.ply(it.arguments.text("ply"))
+                val config = container.effectiveCoachSettings()
+                val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(id, container.data,
+                    container.engine, TemplateCoach(config.language, config.dialect), ply))
+                val scope = rememberCoroutineScope()
+                val context = LocalContext.current
+                val momentUnavailable = stringResource(R.string.nav_moment_unavailable)
+                ReviewScreen(
+                    vm,
+                    onBack = back,
+                    onTrainMoment = { momentId ->
+                        scope.launch {
+                            val moment = try {
+                                container.data.db.analyses().moment(momentId)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
+                            if (nav.currentBackStackEntry == it) {
+                                if (moment != null) openMoment(MomentKey(moment.gameKey, moment.ply))
+                                else Toast.makeText(context, momentUnavailable, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                    onAskCoach = { fen, label ->
+                        nav.navigate(ShellRoutes.coach(CoachAttachment(fen, id, vm.state.value.index, label)))
+                    },
+                )
             }
-            composable(ShellRoutes.POSITION, arguments = listOf(navArgument("fen") { type = NavType.StringType })) {
-                PlayRoute(it.arguments?.getString("fen"), prefs) { nav.popBackStack() }
+            composable(ShellRoutes.PLAY) {
+                PlayScreen(viewModel(factory = PlayViewModel.factory(container.data, container.engine)),
+                    onReviewGame = { openReview(it, null) }, onBack = back)
             }
-            composable(ShellRoutes.COACH_POSITION, arguments = listOf(navArgument("fen") { type = NavType.StringType })) {
-                CoachRoute(it.arguments?.getString("fen"), prefs, { nav.navigate(SettingsPage.AI.route) }) { nav.popBackStack() }
+            composable(ShellRoutes.POSITION, arguments = fenArgument() + optionalStrings(listOf("lineUci"))) {
+                PositionRoute(requireNotNull(it.arguments.text("fen")),
+                    ShellRoutes.unpack(it.arguments.text("lineUci")), prefs, back)
             }
-            composable(ShellRoutes.PLAY) { PlayRoute(null, prefs) { nav.popBackStack() } }
-            composable(ShellRoutes.PUZZLE) { PuzzleRoute { nav.popBackStack() } }
+            composable(ShellRoutes.PUZZLE, arguments = optionalStrings(ShellRoutes.puzzleArgs)) {
+                val filter = ShellRoutes.puzzleFilter(it.arguments::text)
+                PuzzleScreen(viewModel(factory = PuzzleViewModel.factory(container.data, filter)), onBack = back)
+            }
             SettingsPage.entries.forEach { page ->
                 composable(page.route) {
                     SettingsScreen(page, container, { nav.popBackStack() }) { nav.navigate(it.route) }
@@ -124,16 +237,42 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
         manual = entry?.destination?.route == SettingsPage.UPDATES.route)
 }
 
-private fun externalRoute(link: String): String? {
-    val uri = Uri.parse(link)
-    if (uri.scheme != "shah") return null
-    return when (uri.host) {
-        "game" -> uri.pathSegments.singleOrNull()?.takeIf { it.length in 1..256 }?.let {
-            ShellRoutes.review(it, uri.getQueryParameter("ply")?.toIntOrNull()?.takeIf { ply -> ply >= 0 })
+private fun NavHostController.openTab(route: String, restore: Boolean = true) {
+    navigate(route) {
+        popUpTo(ShellRoutes.TODAY) { saveState = currentDestination?.route != ShellRoutes.FILTERED_GAMES }
+        launchSingleTop = true
+        restoreState = restore
+    }
+}
+
+private fun optionalStrings(names: List<String>) = names.map {
+    navArgument(it) {
+        type = NavType.StringType
+        nullable = true
+        defaultValue = null
+    }
+}
+
+private fun fenArgument() = listOf(navArgument("fen") { type = NavType.StringType })
+private fun Bundle?.text(name: String) = this?.getString(name)
+
+@Composable
+private fun PositionRoute(fen: String, moves: List<String>, prefs: AppPrefs, back: () -> Unit) {
+    val line = remember(fen, moves) { positionLine(fen, moves) }
+    var index by rememberSaveable(fen, moves) { mutableIntStateOf(0) }
+    ShellPage(R.string.nav_position, back) {
+        val position = line.getOrNull(index)?.let { BoardPosition.fromFen(it.fen) }
+        if (position == null) Text(stringResource(R.string.nav_invalid_position))
+        else {
+            PositionPreview(position, prefs)
+            if (line.size > 1) Row {
+                TextButton(onClick = { index-- }, enabled = index > 0) {
+                    Text(stringResource(R.string.review_nav_prev))
+                }
+                TextButton(onClick = { index++ }, enabled = index < line.lastIndex) {
+                    Text(stringResource(R.string.review_nav_next))
+                }
+            }
         }
-        "position", "coach" -> uri.getQueryParameter("fen")?.takeIf { it.length in 1..128 }?.let {
-            ShellRoutes.position(it, uri.host == "coach")
-        }
-        else -> null
     }
 }
