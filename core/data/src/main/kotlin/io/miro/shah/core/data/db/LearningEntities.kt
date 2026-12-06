@@ -211,6 +211,10 @@ enum class StepStatus { PENDING, DONE, SKIPPED, EMPTY }
  * One day's session (v0.2 "الجلسة اليومية"). [date] is the local calendar day `YYYY-MM-DD`. The plan is computed once
  * per day and stored so it stays the same all day; the steps are [SessionStepEntity] rows.
  */
+/**
+ * Legacy (wave 9): the daily session, its minutes goal and streak are gone from Shah. The table and its columns stay
+ * (no destructive migration); old rows are kept and still travel in learning backups, but nothing reads them.
+ */
 @Entity(tableName = "daily_sessions")
 data class DailySessionEntity(
     @PrimaryKey val date: String,

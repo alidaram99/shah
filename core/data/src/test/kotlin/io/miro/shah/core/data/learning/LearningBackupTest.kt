@@ -8,6 +8,8 @@ import io.miro.shah.core.data.db.CardKind
 import io.miro.shah.core.data.db.KvEntity
 import io.miro.shah.core.data.db.Rating
 import io.miro.shah.core.data.db.RecurrenceEventEntity
+import io.miro.shah.core.data.db.DailySessionEntity
+import io.miro.shah.core.data.db.SessionStepEntity
 import io.miro.shah.core.data.db.SessionStepKind
 import io.miro.shah.core.data.db.StepStatus
 import io.miro.shah.core.data.testing.TestDb
@@ -20,6 +22,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,9 +49,12 @@ class LearningBackupTest {
         dbA.learning().putRecurrence(listOf(RecurrenceEventEntity(patternKey = "HANGING_PIECE", gameKey = "chesscom:g2", ply = 9,
             outcome = "AVOIDED", avoidedCount = 1, gameEndMs = now, detectedAt = now)))
         a.reviews.setRetention(0.85)
-        a.sessions.setGoalMinutes(20)
-        val s = a.sessions.todaySession()
-        a.sessions.setStepStatus(s.date, SessionStepKind.LEARN, StepStatus.DONE)
+        // A legacy v0.2 daily-session row (with its old goal column) still travels in the backup as history.
+        dbA.learning().insertSession(DailySessionEntity("2027-01-09", 20, 1, now, updatedAt = now))
+        dbA.learning().putSteps(listOf(SessionStepEntity("2027-01-09", SessionStepKind.LEARN.name, 1, StepStatus.DONE.name,
+            StepPayload.encode(StepPayload.Learn("FORK", "fork", "top-weakness")), now)))
+        // A stale goal value from v0.2 is never exported.
+        dbA.sync().put(io.miro.shah.core.data.db.KvEntity(Keys.KV_GOAL_MINUTES, "20"))
     }
 
     @Test fun exportRestoreRoundTrip() = runBlocking {
@@ -67,7 +73,8 @@ class LearningBackupTest {
         val exportedB = b.learningBackup.export()
         val exportedA = a.learningBackup.export()
         assertEquals(exportedA.copy(exportedAt = 0, app = null), exportedB.copy(exportedAt = 0))
-        assertEquals("0.85", dbB.sync().get(Keys.KV_RETENTION)); assertEquals("20", dbB.sync().get(Keys.KV_GOAL_MINUTES))
+        assertEquals("0.85", dbB.sync().get(Keys.KV_RETENTION)); assertNull("no daily goal is exported or restored", dbB.sync().get(Keys.KV_GOAL_MINUTES))
+        assertNull(a.learningBackup.export().settings.goalMinutes)
         // The restored card keeps its FSRS state and is scheduled from it.
         val card = b.reviews.card(CardKind.MOMENT, "chesscom:g1@14")!!
         assertEquals(1, card.lapses); assertEquals(2, card.reps)

@@ -36,7 +36,7 @@ class ShahData(
     private val clock: () -> Long = System::currentTimeMillis,
     /** Where original PGN files are kept byte-for-byte (C8); null = not kept (tests). */
     private val originalsDir: () -> java.io.File? = { null },
-    /** Time zone of "today" for the daily session and FSRS day counting (the phone's zone in the app). */
+    /** Time zone of the learning day (FSRS day counting, 04:00 boundary) (the phone's zone in the app). */
     private val zone: () -> java.time.ZoneId = { java.time.ZoneId.systemDefault() },
 ) {
     val importer: BundleImporter by lazy { BundleImporter(db, clock) }
@@ -54,10 +54,6 @@ class ShahData(
     val reviews: io.miro.shah.core.data.learning.ReviewRepository by lazy { io.miro.shah.core.data.learning.ReviewRepository(db, clock, zone) }
     /** The persisted player model (patterns, facts, mastery). */
     val playerModel: io.miro.shah.core.data.learning.PlayerModelRepository by lazy { io.miro.shah.core.data.learning.PlayerModelRepository(db, clock) }
-    /** The daily 4-step session (FIX, LEARN, REVIEW, PLAY). */
-    val sessions: io.miro.shah.core.data.learning.SessionRepository by lazy {
-        io.miro.shah.core.data.learning.SessionRepository(db, clock, zone, playerModel, reviews)
-    }
     /** Backup/restore of the learning history ("shah.learning/v1"). */
     val learningBackup: io.miro.shah.core.data.learning.LearningBackup by lazy { io.miro.shah.core.data.learning.LearningBackup(db, clock) }
     /** Hide / show a pattern (M3) and the thresholds the memory UI must share ([io.miro.shah.core.data.learning.MemoryRules]). */

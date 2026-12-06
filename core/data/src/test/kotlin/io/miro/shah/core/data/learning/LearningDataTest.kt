@@ -193,43 +193,4 @@ class LearningDataTest {
         assertNull(db.learning().fact("goal"))
     }
 
-    @Test fun dailySessionPlanStatusAndStreak() = runBlocking {
-        val s = data.sessions
-        assertEquals(10, s.goalMinutes())
-        s.setGoalMinutes(7); assertEquals(5, s.goalMinutes())
-        data.reviews.ensurePatternCard("FORK")
-        val day1 = s.todaySession()
-        assertEquals(java.time.LocalDate.of(2027, 1, 10), day1.date)
-        assertEquals(5, day1.goalMinutes)
-        assertEquals(day1, s.todaySession()) // stored: the same plan all day
-        assertEquals(StepStatus.EMPTY, day1.step(SessionStepKind.FIX).status)
-        assertEquals(StepStatus.PENDING, day1.step(SessionStepKind.REVIEW).status)
-        val learn = day1.step(SessionStepKind.LEARN).payload as StepPayload.Learn
-        assertEquals("default", learn.reason)
-
-        s.setStepStatus(day1.date, SessionStepKind.LEARN, StepStatus.DONE)
-        assertNotNull("finishing Learn marks its pattern trained", db.learning().pattern(learn.pattern!!)!!.trainedSince)
-        s.setStepStatus(day1.date, SessionStepKind.REVIEW, StepStatus.DONE)
-        assertFalse(s.session(day1.date)!!.isComplete)
-        val done1 = s.setStepStatus(day1.date, SessionStepKind.PLAY, StepStatus.SKIPPED)
-        assertTrue(done1.isComplete); assertEquals(1, done1.streak)
-        assertEquals(1, s.observeStreak().first())
-
-        now += Times.DAY_MS
-        val day2 = s.todaySession()
-        assertEquals(java.time.LocalDate.of(2027, 1, 11), day2.date)
-        assertEquals(1, s.observeStreak().first()) // still alive today
-        for (k in listOf(SessionStepKind.LEARN, SessionStepKind.REVIEW, SessionStepKind.PLAY)) {
-            if (day2.step(k).status != StepStatus.EMPTY) s.setStepStatus(day2.date, k, StepStatus.DONE)
-        }
-        assertEquals(2, s.session(day2.date)!!.streak)
-        assertEquals(2, s.observeSession(day2.date).first()!!.streak)
-
-        // Re-plan keeps finished steps.
-        val again = s.replan(day2.date)
-        assertEquals(StepStatus.DONE, again.step(SessionStepKind.PLAY).status)
-
-        now += 3 * Times.DAY_MS
-        assertEquals("a missed day breaks the streak", 0, s.observeStreak().first())
-    }
 }

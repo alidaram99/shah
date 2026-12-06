@@ -28,7 +28,10 @@ object Keys {
     const val KV_LAST_SYNC_ATTEMPT = "chesscom.lastSyncAttemptAt"
     /** FSRS retention target (0.70–0.97, default 0.9), v0.2 learning. */
     const val KV_RETENTION = "learning.retention"
-    /** Daily session length in minutes (5 / 10 / 20, default 10). */
+    /**
+     * Legacy v0.2 daily-session length. No longer read or written (wave 9 removed every learning limit); kept only so
+     * a learning-backup replace can clear a stale value.
+     */
     const val KV_GOAL_MINUTES = "learning.goalMinutes"
     /** Comma-separated pattern keys the user hid from "What the coach remembers" (v0.2 M3). Owner: `MemoryControls`. */
     const val KV_HIDDEN_PATTERNS = "memory.hidden"

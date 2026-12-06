@@ -81,14 +81,6 @@ class MemoryControlsAndBackupTest {
         assertTrue("overdue cards are spread over the next 3 days, not all today: $dueDays", dueDays.max() in 1..2 && dueDays.min() == 0L)
     }
 
-    @Test fun hiddenPatternIsNotUsedForTodaysSession() = runBlocking {
-        history()
-        val pattern = a.playerModel.snapshot().topWeakness!!.key
-        a.memory.hide(pattern)
-        val input = a.sessions.plannerInput(a.sessions.today())
-        assertTrue(input.model.weaknesses.none { it.key == pattern })
-        assertTrue("the model itself still knows it (M1 lists it under Hidden)", a.playerModel.snapshot().all.any { it.key == pattern })
-    }
 
     @Test fun exportHoldsNoUsernamesOpponentsPgnUrlsRatingsOrSecrets() = runBlocking {
         history()
