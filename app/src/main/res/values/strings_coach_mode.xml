@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coach mode in Review (design-majlis COACH-MODE.md): explanation depths, the moment dialog, line playback. -->
+<resources>
+    <string name="cm_more">Explain more</string>
+    <string name="cm_less">Less</string>
+    <string name="cm_row_why">Why</string>
+    <string name="cm_row_opponent">Opponent</string>
+    <string name="cm_row_better">Better</string>
+    <string name="cm_row_think">Thinking</string>
+    <string name="cm_preparing">Preparing the explanation…</string>
+    <string name="cm_checked">Every sentence here comes from the engine and the board</string>
+    <string name="cm_term">What is “%1$s”?</string>
+    <string name="cm_quiz_me">Quiz me on this move</string>
+    <string name="cm_mode_dialog">Coach mode</string>
+    <string name="cm_tap_board">or tap the square on the board</string>
+    <string name="cm_hint">Hint</string>
+    <string name="cm_hint_level">Hint %1$d of 4</string>
+    <string name="cm_reveal">Show answer</string>
+    <string name="cm_just_explain">Just explain</string>
+    <string name="cm_try_again">Try again</string>
+    <string name="cm_checking">Checking your move…</string>
+    <string name="cm_next">Next</string>
+    <string name="cm_watch_line">Watch the line</string>
+    <string name="cm_line_step">Move %1$d of %2$d</string>
+    <string name="cm_line_start">Start position of the line</string>
+    <string name="cm_line_title_board">Line on the board</string>
+    <string name="cm_no_engine_try">The engine is not available, so tries can\'t be checked right now.</string>
+    <string name="cm_square_a11y">Square %1$s</string>
+</resources>

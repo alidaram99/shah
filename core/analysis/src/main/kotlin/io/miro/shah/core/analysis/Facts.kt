@@ -165,6 +165,18 @@ data class EngineFact(
         .format(java.util.Locale.ROOT, winBest, winPlayed, loss)
 }
 
+/**
+ * The played move was the only good one (GREAT): the engine's best line keeps [winBest] for the mover, while its
+ * second choice [second] (MultiPV 2, replayed and legal) only keeps [winSecond]. Win chances are the mover's view.
+ */
+@Serializable
+data class OnlyMoveFact(val winBest: Double, val winSecond: Double, val second: VerifiedLine?) : Fact {
+    override val certainty get() = Certainty.ENGINE
+    val gap: Double get() = winBest - winSecond
+    override fun describe() = "Only good move: best keeps %.1f%%, the next best ${second?.text ?: "?"} only %.1f%%"
+        .format(java.util.Locale.ROOT, winBest, winSecond)
+}
+
 /** A board-verified sacrifice: material [invested] pawns given and not recovered within the played line. */
 @Serializable
 data class SacrificeFact(val piece: PieceOn, val invested: Int, val line: VerifiedLine) : Fact {

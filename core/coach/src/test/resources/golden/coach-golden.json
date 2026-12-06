@@ -1,0 +1,4901 @@
+{
+ "schema": "shah-coach-golden/0.1-draft",
+ "generated_by": "scripts/build_golden.py (python-chess 1.11.2, rules only, no engine); design job COACH-BRAIN draft",
+ "sources": {
+  "lichess": "core/sources/src/main/assets/puzzles/lichess_puzzles_subset.csv.gz (Lichess puzzle DB, CC0)",
+  "games": "public-domain games already in the repo (ExampleGame.kt, WholeGameTest.kt)"
+ },
+ "conventions": {
+  "material": "pawn=1 knight=3 bishop=3 rook=5 queen=9, solver point of view, relative to the puzzle position",
+  "material_trace": "material after each ply of the solution",
+  "plies": "0-based index into the solution",
+  "engine_dependent": "fields saying ENGINE_DEPENDENT / engine-dependent are checked against Stockfish at test time, never hard-coded"
+ },
+ "count": 40,
+ "positions": [
+  {
+   "id": "P01-hangingPiece",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "k0ioH",
+   "rating": 783,
+   "lichess_themes": [
+    "endgame",
+    "hangingPiece",
+    "master",
+    "mate",
+    "mateIn1",
+    "oneMove"
+   ],
+   "game_url": "https://lichess.org/game/s1q3zk3p#93",
+   "fen_before_setup": "1r2k3/5pb1/4p3/3pP3/Pq6/p1Q2B2/P5R1/K5R1 w - - 10 47",
+   "setup_move": {
+    "uci": "g2g7",
+    "san": "Rxg7",
+    "by": "white"
+   },
+   "position_fen": "1r2k3/5pR1/4p3/3pP3/Pq6/p1Q2B2/P7/K5R1 b - - 0 47",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "b4c3"
+    ],
+    "san": [
+     "Qxc3#"
+    ],
+    "text": "47... Qxc3#"
+   },
+   "facts": {
+    "mate_in": 1,
+    "net_material_for_solver": 9,
+    "net_material_for_solver_from_before_setup": 6,
+    "material_trace": [
+     9
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "queen",
+      "square": "c3"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "queen",
+      "from": "b4",
+      "to": "c3"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "queen",
+      "square": "c3"
+     },
+     "captured_was_defended": false,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "c3"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "a1"
+      },
+      {
+       "side": "white",
+       "kind": "bishop",
+       "square": "f3"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "white",
+        "kind": "pawn",
+        "square": "e5"
+       },
+       {
+        "side": "white",
+        "kind": "rook",
+        "square": "g7"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "b4c3",
+     "motif_any_of": [
+      "HANGING_PIECE",
+      "MATE_IN_1"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 1,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "b4c3",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "a1",
+     "c3",
+     "f3"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 1"
+   }
+  },
+  {
+   "id": "P02-hangingPiece",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "mDxnD",
+   "rating": 711,
+   "lichess_themes": [
+    "advantage",
+    "hangingPiece",
+    "middlegame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/9QuVR00l#51",
+   "fen_before_setup": "3br3/1p3pkp/pnr3p1/n1p5/P3P1N1/2P1BP2/4B1PP/1R1R2K1 w - - 8 26",
+   "setup_move": {
+    "uci": "e3c5",
+    "san": "Bxc5",
+    "by": "white"
+   },
+   "position_fen": "3br3/1p3pkp/pnr3p1/n1B5/P3P1N1/2P2P2/4B1PP/1R1R2K1 b - - 0 26",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "c6c5",
+     "d1d8",
+     "e8d8"
+    ],
+    "san": [
+     "Rxc5",
+     "Rxd8",
+     "Rxd8"
+    ],
+    "text": "26... Rxc5 27. Rxd8 Rxd8"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 5,
+    "net_material_for_solver_from_before_setup": 4,
+    "material_trace": [
+     3,
+     0,
+     5
+    ],
+    "checks_at_ply": [],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "bishop",
+      "square": "c5"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "bishop",
+      "square": "d8"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "rook",
+      "square": "d8"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "rook",
+      "from": "c6",
+      "to": "c5"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "bishop",
+      "square": "c5"
+     },
+     "captured_was_defended": false,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "c6c5",
+     "motif_any_of": [
+      "HANGING_PIECE"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 5
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "c6c5",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c5"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P03-hangingPiece",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "PovfZ",
+   "rating": 860,
+   "lichess_themes": [
+    "endgame",
+    "hangingPiece",
+    "mate",
+    "mateIn2",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/55oulq2V/black#60",
+   "fen_before_setup": "4rr1k/ppq3pp/4Q3/4NR2/2P5/PP5P/6P1/7K b - - 0 30",
+   "setup_move": {
+    "uci": "f8f5",
+    "san": "Rxf5",
+    "by": "black"
+   },
+   "position_fen": "4r2k/ppq3pp/4Q3/4Nr2/2P5/PP5P/6P1/7K w - - 0 31",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "e6e8",
+     "f5f8",
+     "e8f8"
+    ],
+    "san": [
+     "Qxe8+",
+     "Rf8",
+     "Qxf8#"
+    ],
+    "text": "31. Qxe8+ Rf8 32. Qxf8#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": 10,
+    "net_material_for_solver_from_before_setup": 5,
+    "material_trace": [
+     5,
+     5,
+     10
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "rook",
+      "square": "e8"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "rook",
+      "square": "f8"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "queen",
+      "from": "e6",
+      "to": "e8"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "black",
+      "kind": "rook",
+      "square": "e8"
+     },
+     "captured_was_defended": false,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "e8"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "h8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "e6e8",
+     "motif_any_of": [
+      "HANGING_PIECE",
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "e6e8",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e8",
+     "h8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P04-fork",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "su5D2",
+   "rating": 990,
+   "lichess_themes": [
+    "anastasiaMate",
+    "endgame",
+    "fork",
+    "mate",
+    "mateIn2",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/W8SCx3Sf/black#54",
+   "fen_before_setup": "r4rk1/pp3pp1/3p4/3Nn3/2P1P3/6P1/PP2BR2/4K3 b - - 0 27",
+   "setup_move": {
+    "uci": "a8c8",
+    "san": "Rac8",
+    "by": "black"
+   },
+   "position_fen": "2r2rk1/pp3pp1/3p4/3Nn3/2P1P3/6P1/PP2BR2/4K3 w - - 1 28",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "d5e7",
+     "g8h7",
+     "f2h2"
+    ],
+    "san": [
+     "Ne7+",
+     "Kh7",
+     "Rh2#"
+    ],
+    "text": "28. Ne7+ Kh7 29. Rh2#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": 0,
+    "net_material_for_solver_from_before_setup": 0,
+    "material_trace": [
+     0,
+     0,
+     0
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "knight",
+      "from": "d5",
+      "to": "e7"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "knight",
+       "square": "e7"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "c8"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "g8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "d5e7",
+     "motif_any_of": [
+      "ANASTASIA_MATE(NEW)",
+      "FORK",
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "d5e7",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c8",
+     "e7",
+     "g8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P05-fork",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "X7iLj",
+   "rating": 846,
+   "lichess_themes": [
+    "advancedPawn",
+    "crushing",
+    "endgame",
+    "fork",
+    "master",
+    "promotion",
+    "short",
+    "underPromotion"
+   ],
+   "game_url": "https://lichess.org/game/QrILJv8L#101",
+   "fen_before_setup": "8/8/8/8/5K1p/7k/P3Q1p1/8 w - - 0 51",
+   "setup_move": {
+    "uci": "f4f3",
+    "san": "Kf3",
+    "by": "white"
+   },
+   "position_fen": "8/8/8/8/7p/5K1k/P3Q1p1/8 b - - 1 51",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "g2g1n",
+     "f3f2",
+     "g1e2"
+    ],
+    "san": [
+     "g1=N+",
+     "Kf2",
+     "Nxe2"
+    ],
+    "text": "51... g1=N+ 52. Kf2 Nxe2"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 11,
+    "net_material_for_solver_from_before_setup": 11,
+    "material_trace": [
+     2,
+     2,
+     11
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "e2"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "pawn",
+      "from": "g2",
+      "to": "g1"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "g1"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "e2"
+      },
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "f3"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "g2g1n",
+     "motif_any_of": [
+      "FORK",
+      "PROMOTION(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 11
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "g2g1n",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e2",
+     "f3",
+     "g1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P06-fork",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "SS5vA",
+   "rating": 941,
+   "lichess_themes": [
+    "advancedPawn",
+    "crushing",
+    "endgame",
+    "fork",
+    "long",
+    "master",
+    "promotion",
+    "underPromotion"
+   ],
+   "game_url": "https://lichess.org/game/HvYZ6s1s#129",
+   "fen_before_setup": "8/1Q6/8/8/8/7p/4K1pk/8 w - - 4 65",
+   "setup_move": {
+    "uci": "b7f3",
+    "san": "Qf3",
+    "by": "white"
+   },
+   "position_fen": "8/8/8/8/8/5Q1p/4K1pk/8 b - - 5 65",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "g2g1n",
+     "e2e3",
+     "g1f3",
+     "e3f3",
+     "h2g1"
+    ],
+    "san": [
+     "g1=N+",
+     "Ke3",
+     "Nxf3",
+     "Kxf3",
+     "Kg1"
+    ],
+    "text": "65... g1=N+ 66. Ke3 Nxf3 67. Kxf3 Kg1"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 8,
+    "net_material_for_solver_from_before_setup": 8,
+    "material_trace": [
+     2,
+     2,
+     11,
+     8,
+     8
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "f3"
+     },
+     {
+      "ply": 3,
+      "by": "opponent",
+      "piece": "knight",
+      "square": "f3"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     4
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "pawn",
+      "from": "g2",
+      "to": "g1"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "g1"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "e2"
+      },
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "f3"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "g2g1n",
+     "motif_any_of": [
+      "FORK",
+      "PROMOTION(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 8
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "g2g1n",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e2",
+     "f3",
+     "g1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P07-pin",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "fIswW",
+   "rating": 1090,
+   "lichess_themes": [
+    "crushing",
+    "long",
+    "middlegame",
+    "pin",
+    "queensideAttack"
+   ],
+   "game_url": "https://lichess.org/game/wcpDyZUV#37",
+   "fen_before_setup": "2kr3r/1bq1b2p/p2p1ppP/1pn1p1P1/4P3/P1N1BP2/1PPQB3/2KR3R w - - 0 19",
+   "setup_move": {
+    "uci": "c3d5",
+    "san": "Nd5",
+    "by": "white"
+   },
+   "position_fen": "2kr3r/1bq1b2p/p2p1ppP/1pnNp1P1/4P3/P3BP2/1PPQB3/2KR3R b - - 1 19",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "c5b3",
+     "c1b1",
+     "b3d2",
+     "d1d2",
+     "b7d5"
+    ],
+    "san": [
+     "Nb3+",
+     "Kb1",
+     "Nxd2+",
+     "Rxd2",
+     "Bxd5"
+    ],
+    "text": "19... Nb3+ 20. Kb1 Nxd2+ 21. Rxd2 Bxd5"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 9,
+    "net_material_for_solver_from_before_setup": 9,
+    "material_trace": [
+     0,
+     0,
+     9,
+     6,
+     9
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "d2"
+     },
+     {
+      "ply": 3,
+      "by": "opponent",
+      "piece": "knight",
+      "square": "d2"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "knight",
+      "square": "d5"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "knight",
+      "from": "c5",
+      "to": "b3"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "b3"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "c1"
+      },
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "d2"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "white",
+       "kind": "pawn",
+       "square": "c2"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "c5b3",
+     "motif_any_of": [
+      "PIN"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 9
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "c5b3",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "b3",
+     "c1",
+     "d2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P08-pin",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "tFDwW",
+   "rating": 1080,
+   "lichess_themes": [
+    "crushing",
+    "endgame",
+    "master",
+    "pin",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/W8bKoxLF/black#96",
+   "fen_before_setup": "5k2/R4p2/8/3KPpp1/3N1q2/8/8/8 b - - 2 48",
+   "setup_move": {
+    "uci": "f8g7",
+    "san": "Kg7",
+    "by": "black"
+   },
+   "position_fen": "8/R4pk1/8/3KPpp1/3N1q2/8/8/8 w - - 3 49",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "d4e6",
+     "g7g6",
+     "e6f4"
+    ],
+    "san": [
+     "Ne6+",
+     "Kg6",
+     "Nxf4+"
+    ],
+    "text": "49. Ne6+ Kg6 50. Nxf4+"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 9,
+    "net_material_for_solver_from_before_setup": 9,
+    "material_trace": [
+     0,
+     0,
+     9
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "f4"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "knight",
+      "from": "d4",
+      "to": "e6"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "knight",
+       "square": "e6"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "f4"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "g7"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "black",
+       "kind": "pawn",
+       "square": "f7"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "d4e6",
+     "motif_any_of": [
+      "PIN"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 9
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "d4e6",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e6",
+     "f4",
+     "g7"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P09-pin",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "F4wgd",
+   "rating": 1098,
+   "lichess_themes": [
+    "crushing",
+    "endgame",
+    "pin",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/VxDGHB9h#53",
+   "fen_before_setup": "4r2k/2p3p1/p7/1p6/1P1Q4/P5qP/5RP1/6K1 w - - 3 27",
+   "setup_move": {
+    "uci": "d4f4",
+    "san": "Qf4",
+    "by": "white"
+   },
+   "position_fen": "4r2k/2p3p1/p7/1p6/1P3Q2/P5qP/5RP1/6K1 b - - 4 27",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "e8e1",
+     "f2f1",
+     "g3f4"
+    ],
+    "san": [
+     "Re1+",
+     "Rf1",
+     "Qxf4"
+    ],
+    "text": "27... Re1+ 28. Rf1 Qxf4"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 9,
+    "net_material_for_solver_from_before_setup": 9,
+    "material_trace": [
+     0,
+     0,
+     9
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "f4"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "rook",
+      "from": "e8",
+      "to": "e1"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "e1"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g1"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "white",
+       "kind": "pawn",
+       "square": "g2"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "e8e1",
+     "motif_any_of": [
+      "PIN"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 9
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "e8e1",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e1",
+     "g1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P10-skewer",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "ZGF9O",
+   "rating": 1055,
+   "lichess_themes": [
+    "crushing",
+    "endgame",
+    "long",
+    "master",
+    "rookEndgame",
+    "skewer"
+   ],
+   "game_url": "https://lichess.org/game/tiyuFqxy/black#110",
+   "fen_before_setup": "8/7P/3k4/4p3/2K5/7r/R7/8 b - - 0 55",
+   "setup_move": {
+    "uci": "h3h7",
+    "san": "Rxh7",
+    "by": "black"
+   },
+   "position_fen": "8/7r/3k4/4p3/2K5/8/R7/8 w - - 0 56",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "a2a6",
+     "d6d7",
+     "a6a7",
+     "d7e6",
+     "a7h7"
+    ],
+    "san": [
+     "Ra6+",
+     "Kd7",
+     "Ra7+",
+     "Ke6",
+     "Rxh7"
+    ],
+    "text": "56. Ra6+ Kd7 57. Ra7+ Ke6 58. Rxh7"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 5,
+    "net_material_for_solver_from_before_setup": 4,
+    "material_trace": [
+     0,
+     0,
+     0,
+     0,
+     5
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "rook",
+      "square": "h7"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "a2",
+      "to": "a6"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "rook",
+       "square": "a6"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "d6"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "a2a6",
+     "motif_any_of": [
+      "SKEWER"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 5
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "a2a6",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "a6",
+     "d6"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P11-skewer",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "PJJt8",
+   "rating": 1058,
+   "lichess_themes": [
+    "crushing",
+    "endgame",
+    "exposedKing",
+    "long",
+    "skewer"
+   ],
+   "game_url": "https://lichess.org/game/8h1KlM8J/black#80",
+   "fen_before_setup": "4k3/r7/7R/6p1/6P1/5n2/5K1P/8 b - - 1 40",
+   "setup_move": {
+    "uci": "f3h4",
+    "san": "Nh4",
+    "by": "black"
+   },
+   "position_fen": "4k3/r7/7R/6p1/6Pn/8/5K1P/8 w - - 2 41",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "h6h8",
+     "e8f7",
+     "h8h7",
+     "f7e6",
+     "h7a7"
+    ],
+    "san": [
+     "Rh8+",
+     "Kf7",
+     "Rh7+",
+     "Ke6",
+     "Rxa7"
+    ],
+    "text": "41. Rh8+ Kf7 42. Rh7+ Ke6 43. Rxa7"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 5,
+    "net_material_for_solver_from_before_setup": 5,
+    "material_trace": [
+     0,
+     0,
+     0,
+     0,
+     5
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "rook",
+      "square": "a7"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "h6",
+      "to": "h8"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "rook",
+       "square": "h8"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "h4"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "e8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "h6h8",
+     "motif_any_of": [
+      "EXPOSED_KING(NEW)",
+      "SKEWER"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 5
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "h6h8",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e8",
+     "h4",
+     "h8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P12-discoveredAttack",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "ZJ7FS",
+   "rating": 1059,
+   "lichess_themes": [
+    "attraction",
+    "crushing",
+    "discoveredAttack",
+    "kingsideAttack",
+    "long",
+    "middlegame",
+    "sacrifice"
+   ],
+   "game_url": "https://lichess.org/game/wv7pZ6Us/black#64",
+   "fen_before_setup": "3n1rk1/1p3p2/pP2p1p1/2Q1P1Pp/2P1qP1P/3rB3/8/4RRK1 b - - 2 32",
+   "setup_move": {
+    "uci": "d8c6",
+    "san": "Nc6",
+    "by": "black"
+   },
+   "position_fen": "5rk1/1p3p2/pPn1p1p1/2Q1P1Pp/2P1qP1P/3rB3/8/4RRK1 w - - 3 33",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "c5f8",
+     "g8f8",
+     "e3c5",
+     "f8e8",
+     "e1e4"
+    ],
+    "san": [
+     "Qxf8+",
+     "Kxf8",
+     "Bc5+",
+     "Ke8",
+     "Rxe4"
+    ],
+    "text": "33. Qxf8+ Kxf8 34. Bc5+ Ke8 35. Rxe4"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 5,
+    "net_material_for_solver_from_before_setup": 5,
+    "material_trace": [
+     5,
+     -4,
+     -4,
+     -4,
+     5
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "rook",
+      "square": "f8"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "queen",
+      "square": "f8"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "queen",
+      "square": "e4"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "queen",
+      "from": "c5",
+      "to": "f8"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "black",
+      "kind": "rook",
+      "square": "f8"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "f8"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "g8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "c5f8",
+     "motif_any_of": [
+      "ATTRACTION(NEW)",
+      "DISCOVERED_ATTACK",
+      "SACRIFICE"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 5
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "c5f8",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "f8",
+     "g8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P13-discoveredAttack",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "RRRzQ",
+   "rating": 958,
+   "lichess_themes": [
+    "advantage",
+    "discoveredAttack",
+    "middlegame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/biKBOg2h/black#26",
+   "fen_before_setup": "r3kb1r/1pp2pp1/p2pbn2/6Bp/1P1qP3/P2B3P/2P2PP1/R2Q1RK1 b kq - 3 13",
+   "setup_move": {
+    "uci": "d6d5",
+    "san": "d5",
+    "by": "black"
+   },
+   "position_fen": "r3kb1r/1pp2pp1/p3bn2/3p2Bp/1P1qP3/P2B3P/2P2PP1/R2Q1RK1 w kq - 0 14",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "d3b5",
+     "a6b5",
+     "d1d4"
+    ],
+    "san": [
+     "Bb5+",
+     "axb5",
+     "Qxd4"
+    ],
+    "text": "14. Bb5+ axb5 15. Qxd4"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 6,
+    "net_material_for_solver_from_before_setup": 6,
+    "material_trace": [
+     0,
+     -3,
+     6
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "bishop",
+      "square": "b5"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "d4"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "bishop",
+      "from": "d3",
+      "to": "b5"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "bishop",
+       "square": "b5"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "e8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "d3b5",
+     "motif_any_of": [
+      "DISCOVERED_ATTACK"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 6
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "d3b5",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "b5",
+     "e8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P14-backRankMate",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "popOX",
+   "rating": 979,
+   "lichess_themes": [
+    "backRankMate",
+    "endgame",
+    "mate",
+    "mateIn2",
+    "sacrifice",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/N8tvZ6pv#47",
+   "fen_before_setup": "4r1k1/2R2ppp/3n4/8/8/4BQ2/5PPP/1q4K1 w - - 1 24",
+   "setup_move": {
+    "uci": "c7c1",
+    "san": "Rc1",
+    "by": "white"
+   },
+   "position_fen": "4r1k1/5ppp/3n4/8/8/4BQ2/5PPP/1qR3K1 b - - 2 24",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "b1c1",
+     "e3c1",
+     "e8e1"
+    ],
+    "san": [
+     "Qxc1+",
+     "Bxc1",
+     "Re1#"
+    ],
+    "text": "24... Qxc1+ 25. Bxc1 Re1#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": -4,
+    "net_material_for_solver_from_before_setup": -4,
+    "material_trace": [
+     5,
+     -4,
+     -4
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "rook",
+      "square": "c1"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "queen",
+      "square": "c1"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "queen",
+      "from": "b1",
+      "to": "c1"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "rook",
+      "square": "c1"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "c1"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g1"
+      },
+      {
+       "side": "white",
+       "kind": "bishop",
+       "square": "e3"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "b1c1",
+     "motif_any_of": [
+      "BACK_RANK_MATE",
+      "SACRIFICE",
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "b1c1",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c1",
+     "e3",
+     "g1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P15-backRankMate",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "XnuiS",
+   "rating": 960,
+   "lichess_themes": [
+    "backRankMate",
+    "fork",
+    "mate",
+    "mateIn2",
+    "middlegame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/cfiChlJS#43",
+   "fen_before_setup": "4rrk1/pp4p1/2p1R1Qp/3p4/3qn3/2N5/PPP2PPP/4R1K1 w - - 1 22",
+   "setup_move": {
+    "uci": "e6e8",
+    "san": "Rxe8",
+    "by": "white"
+   },
+   "position_fen": "4Rrk1/pp4p1/2p3Qp/3p4/3qn3/2N5/PPP2PPP/4R1K1 b - - 0 22",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "d4f2",
+     "g1h1",
+     "f2e1"
+    ],
+    "san": [
+     "Qxf2+",
+     "Kh1",
+     "Qxe1#"
+    ],
+    "text": "22... Qxf2+ 23. Kh1 Qxe1#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": 6,
+    "net_material_for_solver_from_before_setup": 1,
+    "material_trace": [
+     1,
+     1,
+     6
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "f2"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "rook",
+      "square": "e1"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "queen",
+      "from": "d4",
+      "to": "f2"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "pawn",
+      "square": "f2"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "f2"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "rook",
+       "square": "e1"
+      },
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g1"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "white",
+        "kind": "pawn",
+        "square": "g2"
+       },
+       {
+        "side": "white",
+        "kind": "pawn",
+        "square": "h2"
+       }
+      ],
+      [
+       {
+        "side": "white",
+        "kind": "pawn",
+        "square": "c2"
+       },
+       {
+        "side": "white",
+        "kind": "pawn",
+        "square": "b2"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "d4f2",
+     "motif_any_of": [
+      "BACK_RANK_MATE",
+      "FORK",
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "d4f2",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e1",
+     "f2",
+     "g1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P16-mateIn1",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "g2jQG",
+   "rating": 696,
+   "lichess_themes": [
+    "kingsideAttack",
+    "mate",
+    "mateIn1",
+    "middlegame",
+    "oneMove"
+   ],
+   "game_url": "https://lichess.org/game/0Ux4fa1F#25",
+   "fen_before_setup": "r4rk1/ppp2ppp/2nq4/8/4P1n1/2NP4/PPP1N1PP/R2Q1RK1 w - - 5 13",
+   "setup_move": {
+    "uci": "d1e1",
+    "san": "Qe1",
+    "by": "white"
+   },
+   "position_fen": "r4rk1/ppp2ppp/2nq4/8/4P1n1/2NP4/PPP1N1PP/R3QRK1 b - - 6 13",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "d6h2"
+    ],
+    "san": [
+     "Qxh2#"
+    ],
+    "text": "13... Qxh2#"
+   },
+   "facts": {
+    "mate_in": 1,
+    "net_material_for_solver": 1,
+    "net_material_for_solver_from_before_setup": 1,
+    "material_trace": [
+     1
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "h2"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "queen",
+      "from": "d6",
+      "to": "h2"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "pawn",
+      "square": "h2"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "h2"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g1"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "white",
+        "kind": "pawn",
+        "square": "g2"
+       },
+       {
+        "side": "white",
+        "kind": "knight",
+        "square": "e2"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "d6h2",
+     "motif_any_of": [
+      "MATE_IN_1"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 1,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "d6h2",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "g1",
+     "h2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 1"
+   }
+  },
+  {
+   "id": "P17-mateIn2",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "zzpMK",
+   "rating": 944,
+   "lichess_themes": [
+    "bodenMate",
+    "mate",
+    "mateIn2",
+    "middlegame",
+    "queensideAttack",
+    "sacrifice",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/SIbQC0W0/black#30",
+   "fen_before_setup": "2kr2nr/pp1nq1p1/2p1p1p1/5pN1/1bBP1BP1/5Q1P/PPP5/R4RK1 b - - 1 15",
+   "setup_move": {
+    "uci": "g8f6",
+    "san": "Ngf6",
+    "by": "black"
+   },
+   "position_fen": "2kr3r/pp1nq1p1/2p1pnp1/5pN1/1bBP1BP1/5Q1P/PPP5/R4RK1 w - - 2 16",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "f3c6",
+     "b7c6",
+     "c4a6"
+    ],
+    "san": [
+     "Qxc6+",
+     "bxc6",
+     "Ba6#"
+    ],
+    "text": "16. Qxc6+ bxc6 17. Ba6#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": -8,
+    "net_material_for_solver_from_before_setup": -8,
+    "material_trace": [
+     1,
+     -8,
+     -8
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "c6"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "queen",
+      "square": "c6"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "queen",
+      "from": "f3",
+      "to": "c6"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "black",
+      "kind": "pawn",
+      "square": "c6"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "c6"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "d7"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "c8"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "black",
+        "kind": "pawn",
+        "square": "e6"
+       },
+       {
+        "side": "black",
+        "kind": "knight",
+        "square": "f6"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "f3c6",
+     "motif_any_of": [
+      "SACRIFICE",
+      "MATE_IN_2",
+      "BODEN_MATE(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "f3c6",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c6",
+     "c8",
+     "d7"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P18-mateIn2",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "NBCcM",
+   "rating": 1035,
+   "lichess_themes": [
+    "endgame",
+    "mate",
+    "mateIn2",
+    "queenRookEndgame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/sV4hdqfp/black#78",
+   "fen_before_setup": "5r1k/pp3P1p/2p4q/3p4/3P4/3K2R1/PP6/6R1 b - - 2 39",
+   "setup_move": {
+    "uci": "h6e6",
+    "san": "Qe6",
+    "by": "black"
+   },
+   "position_fen": "5r1k/pp3P1p/2p1q3/3p4/3P4/3K2R1/PP6/6R1 w - - 3 40",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "g3g8",
+     "f8g8",
+     "g1g8"
+    ],
+    "san": [
+     "Rg8+",
+     "Rxg8",
+     "Rxg8#"
+    ],
+    "text": "40. Rg8+ Rxg8 41. Rxg8#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": 0,
+    "net_material_for_solver_from_before_setup": 0,
+    "material_trace": [
+     0,
+     -5,
+     0
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "rook",
+      "square": "g8"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "rook",
+      "square": "g8"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "g3",
+      "to": "g8"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "rook",
+       "square": "g8"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "f8"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "h8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "g3g8",
+     "motif_any_of": [
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "g3g8",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "f8",
+     "g8",
+     "h8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P19-smotheredMate",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "E5TAb",
+   "rating": 1194,
+   "lichess_themes": [
+    "mate",
+    "mateIn1",
+    "oneMove",
+    "opening",
+    "pin",
+    "smotheredMate"
+   ],
+   "game_url": "https://lichess.org/game/i3FUzuSg/black#20",
+   "fen_before_setup": "2rqkb1r/pp1bpp1p/2np3p/1N1N4/4n3/8/PPP1QPPP/R3KB1R b KQk - 1 10",
+   "setup_move": {
+    "uci": "e4c5",
+    "san": "Nc5",
+    "by": "black"
+   },
+   "position_fen": "2rqkb1r/pp1bpp1p/2np3p/1NnN4/8/8/PPP1QPPP/R3KB1R w KQk - 2 11",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "b5d6"
+    ],
+    "san": [
+     "Nxd6#"
+    ],
+    "text": "11. Nxd6#"
+   },
+   "facts": {
+    "mate_in": 1,
+    "net_material_for_solver": 1,
+    "net_material_for_solver_from_before_setup": 1,
+    "material_trace": [
+     1
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "d6"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "knight",
+      "from": "b5",
+      "to": "d6"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "black",
+      "kind": "pawn",
+      "square": "d6"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "knight",
+       "square": "d6"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "c8"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "e8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "black",
+       "kind": "pawn",
+       "square": "e7"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "b5d6",
+     "motif_any_of": [
+      "PIN",
+      "SMOTHERED_MATE(NEW)",
+      "MATE_IN_1"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 1,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "b5d6",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c8",
+     "d6",
+     "e8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 1"
+   }
+  },
+  {
+   "id": "P20-trappedPiece",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "BSYSQ",
+   "rating": 1188,
+   "lichess_themes": [
+    "advantage",
+    "opening",
+    "short",
+    "trappedPiece"
+   ],
+   "game_url": "https://lichess.org/game/0hRX5J6K/black#20",
+   "fen_before_setup": "rnb2rk1/pp3ppp/4p3/q2p4/1bP1n3/1P2PN2/PBQN1PPP/3RKB1R b K - 2 10",
+   "setup_move": {
+    "uci": "a5a2",
+    "san": "Qxa2",
+    "by": "black"
+   },
+   "position_fen": "rnb2rk1/pp3ppp/4p3/3p4/1bP1n3/1P2PN2/qBQN1PPP/3RKB1R w K - 0 11",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "d1a1",
+     "a2b2",
+     "c2b2"
+    ],
+    "san": [
+     "Ra1",
+     "Qxb2",
+     "Qxb2"
+    ],
+    "text": "11. Ra1 Qxb2 12. Qxb2"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 6,
+    "net_material_for_solver_from_before_setup": 5,
+    "material_trace": [
+     0,
+     -3,
+     6
+    ],
+    "checks_at_ply": [],
+    "captures": [
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "bishop",
+      "square": "b2"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "b2"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     0
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "d1",
+      "to": "a1"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "a2"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "black",
+        "kind": "queen",
+        "square": "a2"
+       },
+       {
+        "side": "black",
+        "kind": "pawn",
+        "square": "a7"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "d1a1",
+     "motif_any_of": [
+      "TRAPPED_PIECE"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 6
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "d1a1",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "a1",
+     "a2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P21-trappedPiece",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "YtpU6",
+   "rating": 1196,
+   "lichess_themes": [
+    "crushing",
+    "long",
+    "opening",
+    "pin",
+    "trappedPiece"
+   ],
+   "game_url": "https://lichess.org/game/6GUv3k2w/black#14",
+   "fen_before_setup": "rnbqk1nr/p4ppp/3bp3/1p1pN3/2pP1B2/P1P1P3/1P3PPP/RN1QKB1R b KQkq - 2 7",
+   "setup_move": {
+    "uci": "f7f6",
+    "san": "f6",
+    "by": "black"
+   },
+   "position_fen": "rnbqk1nr/p5pp/3bpp2/1p1pN3/2pP1B2/P1P1P3/1P3PPP/RN1QKB1R w KQkq - 0 8",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "d1h5",
+     "g7g6",
+     "e5g6",
+     "h7g6",
+     "h5h8"
+    ],
+    "san": [
+     "Qh5+",
+     "g6",
+     "Nxg6",
+     "hxg6",
+     "Qxh8"
+    ],
+    "text": "8. Qh5+ g6 9. Nxg6 hxg6 10. Qxh8"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 3,
+    "net_material_for_solver_from_before_setup": 3,
+    "material_trace": [
+     0,
+     0,
+     1,
+     -2,
+     3
+    ],
+    "checks_at_ply": [
+     0
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "g6"
+     },
+     {
+      "ply": 3,
+      "by": "opponent",
+      "piece": "knight",
+      "square": "g6"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "rook",
+      "square": "h8"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "queen",
+      "from": "d1",
+      "to": "h5"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "h5"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "e8"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "black",
+        "kind": "pawn",
+        "square": "h7"
+       },
+       {
+        "side": "black",
+        "kind": "rook",
+        "square": "h8"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "d1h5",
+     "motif_any_of": [
+      "PIN",
+      "TRAPPED_PIECE"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 3
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "d1h5",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e8",
+     "h5"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P22-deflection",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "eK8HX",
+   "rating": 1140,
+   "lichess_themes": [
+    "deflection",
+    "kingsideAttack",
+    "mate",
+    "mateIn2",
+    "middlegame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/XWJ96qUX#53",
+   "fen_before_setup": "6k1/2qb2pp/2p5/2Ppbp1Q/1R1Np3/4P2P/1R3PP1/r4NK1 w - - 2 27",
+   "setup_move": {
+    "uci": "d4f5",
+    "san": "Nxf5",
+    "by": "white"
+   },
+   "position_fen": "6k1/2qb2pp/2p5/2PpbN1Q/1R2p3/4P2P/1R3PP1/r4NK1 b - - 0 27",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "e5h2",
+     "g1h1",
+     "a1f1"
+    ],
+    "san": [
+     "Bh2+",
+     "Kh1",
+     "Rxf1#"
+    ],
+    "text": "27... Bh2+ 28. Kh1 Rxf1#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": 3,
+    "net_material_for_solver_from_before_setup": 2,
+    "material_trace": [
+     0,
+     0,
+     3
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "knight",
+      "square": "f1"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "bishop",
+      "from": "e5",
+      "to": "h2"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "bishop",
+       "square": "h2"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g1"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "white",
+       "kind": "knight",
+       "square": "f1"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "e5h2",
+     "motif_any_of": [
+      "DEFLECTION(NEW)",
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "e5h2",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "g1",
+     "h2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P23-deflection",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "OkmJk",
+   "rating": 1195,
+   "lichess_themes": [
+    "backRankMate",
+    "deflection",
+    "endgame",
+    "fork",
+    "long",
+    "mate",
+    "mateIn3"
+   ],
+   "game_url": "https://lichess.org/game/QcnECkcb/black#46",
+   "fen_before_setup": "4rRk1/p5pp/2p1n3/2p1pQ2/4P3/1P1q2P1/P6P/5R1K b - - 0 23",
+   "setup_move": {
+    "uci": "e6f8",
+    "san": "Nxf8",
+    "by": "black"
+   },
+   "position_fen": "4rnk1/p5pp/2p5/2p1pQ2/4P3/1P1q2P1/P6P/5R1K w - - 0 24",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "f5f7",
+     "g8h8",
+     "f7f8",
+     "e8f8",
+     "f1f8"
+    ],
+    "san": [
+     "Qf7+",
+     "Kh8",
+     "Qxf8+",
+     "Rxf8",
+     "Rxf8#"
+    ],
+    "text": "24. Qf7+ Kh8 25. Qxf8+ Rxf8 26. Rxf8#"
+   },
+   "facts": {
+    "mate_in": 3,
+    "net_material_for_solver": -1,
+    "net_material_for_solver_from_before_setup": -6,
+    "material_trace": [
+     0,
+     0,
+     3,
+     -6,
+     -1
+    ],
+    "checks_at_ply": [
+     0,
+     2,
+     4
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "knight",
+      "square": "f8"
+     },
+     {
+      "ply": 3,
+      "by": "opponent",
+      "piece": "queen",
+      "square": "f8"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "rook",
+      "square": "f8"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "queen",
+      "from": "f5",
+      "to": "f7"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "f7"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "e8"
+      },
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "f8"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "g8"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "black",
+        "kind": "pawn",
+        "square": "g7"
+       },
+       {
+        "side": "black",
+        "kind": "pawn",
+        "square": "h7"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "f5f7",
+     "motif_any_of": [
+      "BACK_RANK_MATE",
+      "DEFLECTION(NEW)",
+      "FORK",
+      "MATE_IN_N(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 3,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "f5f7",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "e8",
+     "f7",
+     "f8",
+     "g8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "mate in 3 > MateSearch limit 2"
+   }
+  },
+  {
+   "id": "P24-attraction",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "mrDdX",
+   "rating": 1262,
+   "lichess_themes": [
+    "attraction",
+    "long",
+    "mate",
+    "mateIn3",
+    "middlegame",
+    "sacrifice"
+   ],
+   "game_url": "https://lichess.org/game/y6pJo6eK/black#52",
+   "fen_before_setup": "8/3qbrpk/3p1n1p/p3pN2/Pp2P3/6RQ/1r1B1PPP/3R2K1 b - - 1 26",
+   "setup_move": {
+    "uci": "f6e4",
+    "san": "Nxe4",
+    "by": "black"
+   },
+   "position_fen": "8/3qbrpk/3p3p/p3pN2/Pp2n3/6RQ/1r1B1PPP/3R2K1 w - - 0 27",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "g3g7",
+     "f7g7",
+     "h3h6",
+     "h7g8",
+     "h6g7"
+    ],
+    "san": [
+     "Rxg7+",
+     "Rxg7",
+     "Qxh6+",
+     "Kg8",
+     "Qxg7#"
+    ],
+    "text": "27. Rxg7+ Rxg7 28. Qxh6+ Kg8 29. Qxg7#"
+   },
+   "facts": {
+    "mate_in": 3,
+    "net_material_for_solver": 2,
+    "net_material_for_solver_from_before_setup": 1,
+    "material_trace": [
+     1,
+     -4,
+     -3,
+     -3,
+     2
+    ],
+    "checks_at_ply": [
+     0,
+     2,
+     4
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "g7"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "rook",
+      "square": "g7"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "h6"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "rook",
+      "square": "g7"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "g3",
+      "to": "g7"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "black",
+      "kind": "pawn",
+      "square": "g7"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "rook",
+       "square": "g7"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "f7"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "h7"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "black",
+        "kind": "rook",
+        "square": "f7"
+       },
+       {
+        "side": "black",
+        "kind": "bishop",
+        "square": "e7"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "black",
+       "kind": "pawn",
+       "square": "h6"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "g3g7",
+     "motif_any_of": [
+      "ATTRACTION(NEW)",
+      "SACRIFICE",
+      "MATE_IN_N(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 3,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "g3g7",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "f7",
+     "g7",
+     "h7"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "mate in 3 > MateSearch limit 2"
+   }
+  },
+  {
+   "id": "P25-capturingDefender",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "iXPra",
+   "rating": 1243,
+   "lichess_themes": [
+    "capturingDefender",
+    "crushing",
+    "opening",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/E0FL3Ylp#23",
+   "fen_before_setup": "r1b2rk1/pp2bppp/1qn1p3/3pP3/3PnP2/2N2N2/PP2B1PP/R1BQ1R1K w - - 1 12",
+   "setup_move": {
+    "uci": "a1b1",
+    "san": "Rb1",
+    "by": "white"
+   },
+   "position_fen": "r1b2rk1/pp2bppp/1qn1p3/3pP3/3PnP2/2N2N2/PP2B1PP/1RBQ1R1K b - - 2 12",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "e4c3",
+     "b2c3",
+     "b6b1"
+    ],
+    "san": [
+     "Nxc3",
+     "bxc3",
+     "Qxb1"
+    ],
+    "text": "12... Nxc3 13. bxc3 Qxb1"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 5,
+    "net_material_for_solver_from_before_setup": 5,
+    "material_trace": [
+     3,
+     0,
+     5
+    ],
+    "checks_at_ply": [],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "knight",
+      "square": "c3"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "knight",
+      "square": "c3"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "rook",
+      "square": "b1"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "knight",
+      "from": "e4",
+      "to": "c3"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "knight",
+      "square": "c3"
+     },
+     "captured_was_defended": true,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "rook",
+       "square": "b1"
+      },
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "d1"
+      },
+      {
+       "side": "white",
+       "kind": "bishop",
+       "square": "e2"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "e4c3",
+     "motif_any_of": [
+      "REMOVE_DEFENDER(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 5
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "e4c3",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "b1",
+     "c3",
+     "d1",
+     "e2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P26-xRayAttack",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "VIPJe",
+   "rating": 1180,
+   "lichess_themes": [
+    "backRankMate",
+    "endgame",
+    "long",
+    "mate",
+    "mateIn3",
+    "xRayAttack"
+   ],
+   "game_url": "https://lichess.org/game/N83yj4pk/black#62",
+   "fen_before_setup": "r5k1/5ppp/1q6/2p5/rp6/P3NQP1/5P1P/R5K1 b - - 1 31",
+   "setup_move": {
+    "uci": "a4a3",
+    "san": "Rxa3",
+    "by": "black"
+   },
+   "position_fen": "r5k1/5ppp/1q6/2p5/1p6/r3NQP1/5P1P/R5K1 w - - 0 32",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "f3a8",
+     "a3a8",
+     "a1a8",
+     "b6b8",
+     "a8b8"
+    ],
+    "san": [
+     "Qxa8+",
+     "Rxa8",
+     "Rxa8+",
+     "Qb8",
+     "Rxb8#"
+    ],
+    "text": "32. Qxa8+ Rxa8 33. Rxa8+ Qb8 34. Rxb8#"
+   },
+   "facts": {
+    "mate_in": 3,
+    "net_material_for_solver": 10,
+    "net_material_for_solver_from_before_setup": 9,
+    "material_trace": [
+     5,
+     -4,
+     1,
+     1,
+     10
+    ],
+    "checks_at_ply": [
+     0,
+     2,
+     4
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "rook",
+      "square": "a8"
+     },
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "queen",
+      "square": "a8"
+     },
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "rook",
+      "square": "a8"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "queen",
+      "square": "b8"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "queen",
+      "from": "f3",
+      "to": "a8"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "black",
+      "kind": "rook",
+      "square": "a8"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "a8"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "rook",
+       "square": "a3"
+      },
+      {
+       "side": "black",
+       "kind": "king",
+       "square": "g8"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "f3a8",
+     "motif_any_of": [
+      "BACK_RANK_MATE",
+      "X_RAY(NEW)",
+      "MATE_IN_N(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 3,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "f3a8",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "a3",
+     "a8",
+     "g8"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "mate in 3 > MateSearch limit 2"
+   }
+  },
+  {
+   "id": "P27-doubleCheck",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "S5TNz",
+   "rating": 1169,
+   "lichess_themes": [
+    "discoveredCheck",
+    "doubleCheck",
+    "mate",
+    "mateIn2",
+    "middlegame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/WixqRyDX#39",
+   "fen_before_setup": "r4rk1/ppq4p/2n1p1p1/2p5/P1NpP1Q1/3P2nP/1PPB2Bb/R3NR1K w - - 4 20",
+   "setup_move": {
+    "uci": "h1h2",
+    "san": "Kxh2",
+    "by": "white"
+   },
+   "position_fen": "r4rk1/ppq4p/2n1p1p1/2p5/P1NpP1Q1/3P2nP/1PPB2BK/R3NR2 b - - 0 20",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "g3f1",
+     "h2g1",
+     "c7h2"
+    ],
+    "san": [
+     "Nxf1+",
+     "Kg1",
+     "Qh2#"
+    ],
+    "text": "20... Nxf1+ 21. Kg1 Qh2#"
+   },
+   "facts": {
+    "mate_in": 2,
+    "net_material_for_solver": 5,
+    "net_material_for_solver_from_before_setup": 2,
+    "material_trace": [
+     5,
+     5,
+     5
+    ],
+    "checks_at_ply": [
+     0,
+     2
+    ],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "rook",
+      "square": "f1"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "knight",
+      "from": "g3",
+      "to": "f1"
+     },
+     "is_capture": true,
+     "captured": {
+      "side": "white",
+      "kind": "rook",
+      "square": "f1"
+     },
+     "captured_was_defended": true,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "f1"
+      },
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "c7"
+      }
+     ],
+     "double_check": true,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "bishop",
+       "square": "d2"
+      },
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "h2"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "g3f1",
+     "motif_any_of": [
+      "DISCOVERED_CHECK(NEW)",
+      "DOUBLE_CHECK(NEW)",
+      "MATE_IN_2"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 2,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "g3f1",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "d2",
+     "f1",
+     "h2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2"
+   }
+  },
+  {
+   "id": "P28-intermezzo",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "aiRTw",
+   "rating": 1399,
+   "lichess_themes": [
+    "advantage",
+    "endgame",
+    "intermezzo",
+    "long"
+   ],
+   "game_url": "https://lichess.org/game/9z5V7Tzj#47",
+   "fen_before_setup": "4r1k1/pQ2bppp/6q1/8/8/1P2P1P1/PB1R1PKP/8 w - - 1 24",
+   "setup_move": {
+    "uci": "b7e7",
+    "san": "Qxe7",
+    "by": "white"
+   },
+   "position_fen": "4r1k1/p3Qppp/6q1/8/8/1P2P1P1/PB1R1PKP/8 b - - 0 24",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "g6c6",
+     "g2g1",
+     "e8e7",
+     "d2d8",
+     "e7e8"
+    ],
+    "san": [
+     "Qc6+",
+     "Kg1",
+     "Rxe7",
+     "Rd8+",
+     "Re8"
+    ],
+    "text": "24... Qc6+ 25. Kg1 Rxe7 26. Rd8+ Re8"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 9,
+    "net_material_for_solver_from_before_setup": 6,
+    "material_trace": [
+     0,
+     0,
+     9,
+     9,
+     9
+    ],
+    "checks_at_ply": [
+     0,
+     3
+    ],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "queen",
+      "square": "e7"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     4
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "queen",
+      "from": "g6",
+      "to": "c6"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "c6"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g2"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "g6c6",
+     "motif_any_of": [
+      "INTERMEZZO(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 9
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "g6c6",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c6",
+     "g2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P29-promotion",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "utBZc",
+   "rating": 1187,
+   "lichess_themes": [
+    "advancedPawn",
+    "crushing",
+    "endgame",
+    "promotion",
+    "veryLong"
+   ],
+   "game_url": "https://lichess.org/game/Ph1kb3aS#93",
+   "fen_before_setup": "8/8/3R4/1p6/1k3K1P/pr4P1/6B1/8 w - - 0 47",
+   "setup_move": {
+    "uci": "h4h5",
+    "san": "h5",
+    "by": "white"
+   },
+   "position_fen": "8/8/3R4/1p5P/1k3K2/pr4P1/6B1/8 b - - 0 47",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "a3a2",
+     "d6d1",
+     "b3b1",
+     "g2d5",
+     "a2a1q",
+     "d1b1",
+     "a1b1"
+    ],
+    "san": [
+     "a2",
+     "Rd1",
+     "Rb1",
+     "Bd5",
+     "a1=Q",
+     "Rxb1+",
+     "Qxb1"
+    ],
+    "text": "47... a2 48. Rd1 Rb1 49. Bd5 a1=Q 50. Rxb1+ Qxb1"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 8,
+    "net_material_for_solver_from_before_setup": 8,
+    "material_trace": [
+     0,
+     0,
+     0,
+     0,
+     8,
+     3,
+     8
+    ],
+    "checks_at_ply": [
+     5
+    ],
+    "captures": [
+     {
+      "ply": 5,
+      "by": "opponent",
+      "piece": "rook",
+      "square": "b1"
+     },
+     {
+      "ply": 6,
+      "by": "solver",
+      "piece": "rook",
+      "square": "b1"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     0,
+     2
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "pawn",
+      "from": "a3",
+      "to": "a2"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "a3a2",
+     "motif_any_of": [
+      "PROMOTION(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 8
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "a3a2",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "a2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P30-enPassant",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "IKXHa",
+   "rating": 1287,
+   "lichess_themes": [
+    "advancedPawn",
+    "bishopEndgame",
+    "crushing",
+    "enPassant",
+    "endgame",
+    "master",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/yTHh4YSZ#99",
+   "fen_before_setup": "8/8/5k2/p5p1/1p2K1B1/1PP5/P7/8 w - - 0 50",
+   "setup_move": {
+    "uci": "a2a4",
+    "san": "a4",
+    "by": "white"
+   },
+   "position_fen": "8/8/5k2/p5p1/Pp2K1B1/1PP5/8/8 b - a3 0 50",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "b4a3",
+     "e4d3",
+     "a3a2"
+    ],
+    "san": [
+     "bxa3",
+     "Kd3",
+     "a2"
+    ],
+    "text": "50... bxa3 51. Kd3 a2"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 1,
+    "net_material_for_solver_from_before_setup": 1,
+    "material_trace": [
+     1,
+     1,
+     1
+    ],
+    "checks_at_ply": [],
+    "captures": [
+     {
+      "ply": 0,
+      "by": "solver",
+      "piece": "pawn",
+      "square": "a3"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     2
+    ],
+    "en_passant_in_line": true,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "pawn",
+      "from": "b4",
+      "to": "a3"
+     },
+     "is_capture": true,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "b4a3",
+     "motif_any_of": [
+      "EN_PASSANT(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 1
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "b4a3",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "a3"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "en passant in the line (Board.captures omits e.p.)"
+   }
+  },
+  {
+   "id": "P31-quietMove",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "RrcVo",
+   "rating": 1301,
+   "lichess_themes": [
+    "advantage",
+    "long",
+    "opening",
+    "quietMove"
+   ],
+   "game_url": "https://lichess.org/game/3yK9SaOw/black#36",
+   "fen_before_setup": "rn1q1rk1/p1p1bp2/1p1pp1pQ/4Pb2/3P4/1PP5/P4P2/RNB1K1R1 b Q - 1 18",
+   "setup_move": {
+    "uci": "d6e5",
+    "san": "dxe5",
+    "by": "black"
+   },
+   "position_fen": "rn1q1rk1/p1p1bp2/1p2p1pQ/4pb2/3P4/1PP5/P4P2/RNB1K1R1 w Q - 0 19",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "g1h1",
+     "e7h4",
+     "h1h4",
+     "d8h4",
+     "h6h4"
+    ],
+    "san": [
+     "Rh1",
+     "Bh4",
+     "Rxh4",
+     "Qxh4",
+     "Qxh4"
+    ],
+    "text": "19. Rh1 Bh4 20. Rxh4 Qxh4 21. Qxh4"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 7,
+    "net_material_for_solver_from_before_setup": 6,
+    "material_trace": [
+     0,
+     0,
+     3,
+     -2,
+     7
+    ],
+    "checks_at_ply": [],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "bishop",
+      "square": "h4"
+     },
+     {
+      "ply": 3,
+      "by": "opponent",
+      "piece": "rook",
+      "square": "h4"
+     },
+     {
+      "ply": 4,
+      "by": "solver",
+      "piece": "queen",
+      "square": "h4"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     0
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "g1",
+      "to": "h1"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "g1h1",
+     "motif_any_of": [
+      "QUIET_MOVE(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 7
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "g1h1",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "h1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P32-defensiveMove",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "4705K",
+   "rating": 1298,
+   "lichess_themes": [
+    "advantage",
+    "defensiveMove",
+    "opening",
+    "pin",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/O3W8sTWM/black#22",
+   "fen_before_setup": "rnb1k2r/pppp1p1p/3b1p2/8/2BP1p2/5N2/PPP3qP/R1BQKR2 b Qkq - 1 11",
+   "setup_move": {
+    "uci": "e8g8",
+    "san": "O-O",
+    "by": "black"
+   },
+   "position_fen": "rnb2rk1/pppp1p1p/3b1p2/8/2BP1p2/5N2/PPP3qP/R1BQKR2 w Q - 2 12",
+   "side_to_move": "white",
+   "solution": {
+    "uci": [
+     "f1g1",
+     "f8e8",
+     "c4e2"
+    ],
+    "san": [
+     "Rg1",
+     "Re8+",
+     "Be2"
+    ],
+    "text": "12. Rg1 Re8+ 13. Be2"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 0,
+    "net_material_for_solver_from_before_setup": 0,
+    "material_trace": [
+     0,
+     0,
+     0
+    ],
+    "checks_at_ply": [
+     1
+    ],
+    "captures": [],
+    "solver_quiet_moves_at_ply": [
+     0,
+     2
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "white",
+      "kind": "rook",
+      "from": "f1",
+      "to": "g1"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "g2"
+      }
+     ],
+     "slider_ray_pairs_after": [
+      [
+       {
+        "side": "black",
+        "kind": "queen",
+        "square": "g2"
+       },
+       {
+        "side": "black",
+        "kind": "king",
+        "square": "g8"
+       }
+      ]
+     ],
+     "absolutely_pinned_defenders_after": [
+      {
+       "side": "black",
+       "kind": "pawn",
+       "square": "f7"
+      },
+      {
+       "side": "black",
+       "kind": "queen",
+       "square": "g2"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "black",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "first_move": "f1g1",
+     "motif_any_of": [
+      "DEFENSIVE_MOVE(NEW)",
+      "PIN"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "white",
+     "first_move": "f1g1",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "g1",
+     "g2"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "solver plays a non-capture (quiet move or check) after the first move: outside the capture search, needs the engine PV walk"
+   }
+  },
+  {
+   "id": "P33-interference",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "mev4t",
+   "rating": 1384,
+   "lichess_themes": [
+    "advantage",
+    "interference",
+    "middlegame",
+    "short"
+   ],
+   "game_url": "https://lichess.org/game/b0SBCVA6#37",
+   "fen_before_setup": "3rr1k1/pppq1ppp/2n3n1/2B3Q1/2B5/P2P3P/1PP2PP1/R4RK1 w - - 9 19",
+   "setup_move": {
+    "uci": "a1d1",
+    "san": "Rad1",
+    "by": "white"
+   },
+   "position_fen": "3rr1k1/pppq1ppp/2n3n1/2B3Q1/2B5/P2P3P/1PP2PP1/3R1RK1 b - - 10 19",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "e8e5",
+     "g5c1",
+     "e5c5"
+    ],
+    "san": [
+     "Re5",
+     "Qc1",
+     "Rxc5"
+    ],
+    "text": "19... Re5 20. Qc1 Rxc5"
+   },
+   "facts": {
+    "mate_in": null,
+    "net_material_for_solver": 3,
+    "net_material_for_solver_from_before_setup": 3,
+    "material_trace": [
+     0,
+     0,
+     3
+    ],
+    "checks_at_ply": [],
+    "captures": [
+     {
+      "ply": 2,
+      "by": "solver",
+      "piece": "bishop",
+      "square": "c5"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [
+     0
+    ],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "rook",
+      "from": "e8",
+      "to": "e5"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": false,
+     "checkers": [],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "bishop",
+       "square": "c5"
+      },
+      {
+       "side": "white",
+       "kind": "queen",
+       "square": "g5"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "e8e5",
+     "motif_any_of": [
+      "INTERFERENCE(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "FORK",
+      "WINS_MATERIAL"
+     ],
+     "mate_in": null,
+     "material_gain_at_least": 3
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "e8e5",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "c5",
+     "e5",
+     "g5"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "first move + every defence + captures (Board.settle)"
+   }
+  },
+  {
+   "id": "P34-clearance",
+   "source": "lichess-puzzle-cc0",
+   "puzzle_id": "JBtUY",
+   "rating": 1453,
+   "lichess_themes": [
+    "clearance",
+    "exposedKing",
+    "kingsideAttack",
+    "long",
+    "mate",
+    "mateIn3",
+    "middlegame",
+    "sacrifice"
+   ],
+   "game_url": "https://lichess.org/game/Hf9p1Ui0#47",
+   "fen_before_setup": "1k1r3r/2p4q/ppP5/P4Rp1/3Pp3/1QP1P1b1/1B2B2n/RN4K1 w - - 1 24",
+   "setup_move": {
+    "uci": "a5b6",
+    "san": "axb6",
+    "by": "white"
+   },
+   "position_fen": "1k1r3r/2p4q/pPP5/5Rp1/3Pp3/1QP1P1b1/1B2B2n/RN4K1 b - - 0 24",
+   "side_to_move": "black",
+   "solution": {
+    "uci": [
+     "h2f3",
+     "e2f3",
+     "h7h2",
+     "g1f1",
+     "h2f2"
+    ],
+    "san": [
+     "Nf3+",
+     "Bxf3",
+     "Qh2+",
+     "Kf1",
+     "Qf2#"
+    ],
+    "text": "24... Nf3+ 25. Bxf3 Qh2+ 26. Kf1 Qf2#"
+   },
+   "facts": {
+    "mate_in": 3,
+    "net_material_for_solver": -3,
+    "net_material_for_solver_from_before_setup": -4,
+    "material_trace": [
+     0,
+     -3,
+     -3,
+     -3,
+     -3
+    ],
+    "checks_at_ply": [
+     0,
+     2,
+     4
+    ],
+    "captures": [
+     {
+      "ply": 1,
+      "by": "opponent",
+      "piece": "knight",
+      "square": "f3"
+     }
+    ],
+    "solver_quiet_moves_at_ply": [],
+    "en_passant_in_line": false,
+    "first_move": {
+     "moved_piece": {
+      "side": "black",
+      "kind": "knight",
+      "from": "h2",
+      "to": "f3"
+     },
+     "is_capture": false,
+     "captured": null,
+     "captured_was_defended": null,
+     "gives_check": true,
+     "checkers": [
+      {
+       "side": "black",
+       "kind": "knight",
+       "square": "f3"
+      }
+     ],
+     "double_check": false,
+     "pieces_attacked_by_moved_piece": [
+      {
+       "side": "white",
+       "kind": "king",
+       "square": "g1"
+      }
+     ],
+     "slider_ray_pairs_after": [],
+     "absolutely_pinned_defenders_after": []
+    }
+   },
+   "expected": {
+    "setup_move_is_error_by": "white",
+    "setup_move_class": "MISTAKE_OR_WORSE (engine-dependent; Lichess puzzles start after a losing move, verify with engine)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "black",
+     "first_move": "h2f3",
+     "motif_any_of": [
+      "CLEARANCE(NEW)",
+      "EXPOSED_KING(NEW)",
+      "SACRIFICE",
+      "MATE_IN_N(NEW)"
+     ],
+     "also_acceptable_if_board_true": [
+      "WINS_MATERIAL"
+     ],
+     "mate_in": 3,
+     "material_gain_at_least": null
+    },
+    "missed_fact_if_solver_plays_other_move": {
+     "role": "MISSED",
+     "side": "black",
+     "first_move": "h2f3",
+     "class_if_missed": "MISS or BLUNDER/MISTAKE (engine-dependent)"
+    },
+    "must_mention_in_explanation": [
+     "f3",
+     "g1"
+    ],
+    "must_not_claim": [
+     "any motif not in motif_any_of + WINS_MATERIAL",
+     "any square/piece not on the board in the referenced position",
+     "an evaluation number not produced by the engine"
+    ],
+    "current_detectors_within_horizon_estimate": false,
+    "horizon_note": "mate in 3 > MateSearch limit 2"
+   }
+  },
+  {
+   "id": "G-LEGAL-1",
+   "source": "repo ExampleGame.kt (Legal 1750, public domain)",
+   "position_fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+   "side_to_move": "black",
+   "played": {
+    "san": "Bxd1",
+    "uci": "g4d1"
+   },
+   "facts": {
+    "line_after_played": "5... Bxd1 6. Bxf7+ Ke7 7. Nd5#",
+    "ends_in_mate": true,
+    "material_trace_for_black": [
+     9,
+     8,
+     8,
+     8
+    ],
+    "checks_at_ply": [
+     1,
+     3
+    ],
+    "white_queen_on_d1_attacked_by_bishop_g4": true
+   },
+   "expected": {
+    "played_class": "BLUNDER (must: played move allows forced mate; engine mate score expected)",
+    "allowed_fact": {
+     "role": "ALLOWED",
+     "side": "white",
+     "motif_any_of": [
+      "MATE_IN_2",
+      "LEGALS_MATE_PATTERN(NEW)"
+     ],
+     "mate_in": 2,
+     "first_move": "c4f7"
+    },
+    "must_mention_in_explanation": [
+     "f7",
+     "d5",
+     "d1"
+    ],
+    "thinking_error": "HOPE_OR_GREED_CAPTURE: took the queen without checking the opponent's checks (CCT)",
+    "must_not_claim": [
+     "that taking the queen was good",
+     "that Black wins material"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "mate in 2 after the capture"
+   }
+  },
+  {
+   "id": "G-LEGAL-2",
+   "source": "repo ExampleGame.kt (Legal 1750, public domain)",
+   "position_fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+   "side_to_move": "white",
+   "played": {
+    "san": "Nxe5",
+    "uci": "f3e5"
+   },
+   "facts": {
+    "knight_f3_pinned_relatively_to_queen_d1_by_bg4": true,
+    "queen_d1_attacked_after_move": true
+   },
+   "expected": {
+    "played_class": "ENGINE_DEPENDENT: not BLUNDER (the queen 'offer' is backed by mate after Bxd1). BRILLIANT only if engine ranks it best/within 1 pt AND the sacrifice is accepted in the engine PV; if the PV declines (e.g. ...dxe5), say 'a trap' not 'a sacrifice'",
+    "must_mention_if_explained": [
+     "d1",
+     "f7"
+    ],
+    "must_not_claim": [
+     "that the knight on f3 was pinned absolutely (it is a relative pin to the queen)"
+    ],
+    "current_detectors_within_horizon_estimate": "partially (Sacrifice.detect needs the accepted line in the PV)"
+   }
+  },
+  {
+   "id": "G-OPERA-1",
+   "source": "repo WholeGameTest.kt (Morphy, Paris 1858, public domain)",
+   "position_fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+   "side_to_move": "white",
+   "played": {
+    "san": "Qb8+",
+    "uci": "b3b8"
+   },
+   "facts": {
+    "line": "16. Qb8+ Nxb8 17. Rd8#",
+    "ends_in_mate": true,
+    "material_trace_for_white": [
+     0,
+     -9,
+     -9
+    ]
+   },
+   "expected": {
+    "played_class": "BRILLIANT (queen sacrifice, forced mate in 2, position before not already >90% only if engine says so; if win-before > 90 the spec's 'already winning' rule downgrades it to GREAT/BEST - see §2.1)",
+    "played_fact": {
+     "role": "PLAYED",
+     "side": "white",
+     "motif_any_of": [
+      "MATE_IN_2",
+      "ATTRACTION(NEW)",
+      "BACK_RANK_MATE"
+     ],
+     "mate_in": 2
+    },
+    "must_mention_in_explanation": [
+     "b8",
+     "d8"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "WholeGameTest already asserts the mate in 2"
+   }
+  },
+  {
+   "id": "G-OPERA-2",
+   "source": "repo WholeGameTest.kt (Morphy, Paris 1858, public domain)",
+   "position_fen": "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w k - 0 17",
+   "side_to_move": "white",
+   "played": {
+    "san": "Rd8#",
+    "uci": "d1d8"
+   },
+   "expected": {
+    "played_class": "BEST",
+    "played_fact": {
+     "role": "PLAYED",
+     "motif_any_of": [
+      "BACK_RANK_MATE"
+     ],
+     "mate_in": 1
+    },
+    "must_mention_in_explanation": [
+     "d8",
+     "e8"
+    ],
+    "current_detectors_within_horizon_estimate": true
+   }
+  },
+  {
+   "id": "G-OPERA-NEG-1",
+   "source": "repo WholeGameTest.kt (Morphy 1858) - negative control",
+   "position_fen": "rn1qkbnr/ppp2ppp/3p4/4P3/4P3/5b2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+   "side_to_move": "white",
+   "played": {
+    "san": "Qxf3",
+    "uci": "d1f3"
+   },
+   "expected": {
+    "played_class": "BEST or EXCELLENT (engine-dependent)",
+    "must_not_have_facts": [
+     "TacticFact role PLAYED (a recapture is not a tactic)",
+     "HangingPieceFact"
+    ],
+    "current_detectors_within_horizon_estimate": true,
+    "horizon_note": "Detectors.playedTactic skips recaptures"
+   }
+  },
+  {
+   "id": "G-OPERA-NEG-2",
+   "source": "repo WholeGameTest.kt (Morphy 1858) - negative control",
+   "position_fen": "rn1qkbnr/ppp2ppp/3p4/4P3/4P3/5Q2/PPP2PPP/RNB1KB1R b KQkq - 0 5",
+   "side_to_move": "black",
+   "played": {
+    "san": "dxe5",
+    "uci": "d6e5"
+   },
+   "expected": {
+    "played_class": "not worse than INACCURACY (engine-dependent)",
+    "must_not_have_facts": [
+     "HangingPieceFact (pawns are never 'hanging pieces')",
+     "TacticFact role PLAYED"
+    ],
+    "current_detectors_within_horizon_estimate": true
+   }
+  }
+ ]
+}

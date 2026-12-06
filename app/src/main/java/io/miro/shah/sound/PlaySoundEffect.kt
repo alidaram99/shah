@@ -62,6 +62,8 @@ internal class ReviewSoundTracker {
             is ReviewMode.BestLine -> step("best${mode.forPly}", mode.index) { i ->
                 runCatching { Notation.sanLine(Position.fromFen(mode.startFen), mode.line.take(i))?.lastOrNull() }.getOrNull()
             }
+            is ReviewMode.Line -> step("line${mode.play.forPly}${mode.play.line.kind}", mode.play.index) { i -> mode.play.line.steps.getOrNull(i - 1)?.san }
+            is ReviewMode.Dialog -> { key = "dialog${mode.forPly}"; null }
             is ReviewMode.Retry -> {
                 val k = "retry${mode.forPly}"
                 if (key != k) { key = k; feedback = mode.feedback; return null }

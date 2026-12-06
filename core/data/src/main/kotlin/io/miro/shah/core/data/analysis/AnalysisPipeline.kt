@@ -273,7 +273,10 @@ class AnalysisPipeline(
             playedRank = parentEval?.lineFor(m.uci)?.multiPv, depth = parentEval?.depth?.takeIf { it > 0 },
             phase = m.phase.name, themes = m.themes.takeIf { it.isNotEmpty() }?.joinToString(" ") { it.name },
             clockMsAfter = m.clockMs, spentMs = m.spentMs,
-            factsJson = m.facts.takeIf { it.isNotEmpty() }?.let { json.encodeToString(ListSerializer(Fact.serializer()), it) },
+            // The engine fact (best line + the strongest reply, both replayed) is kept with the verified facts so the
+            // coach can walk the punishment line of any move later without a new search.
+            factsJson = (m.facts + listOfNotNull(m.engine)).takeIf { it.isNotEmpty() }
+                ?.let { json.encodeToString(ListSerializer(Fact.serializer()), it) },
         )
     }
 

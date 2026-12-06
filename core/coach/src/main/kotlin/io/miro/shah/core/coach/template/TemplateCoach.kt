@@ -11,6 +11,7 @@ import io.miro.shah.core.analysis.MoveAnalysis
 import io.miro.shah.core.analysis.MoveClass
 import io.miro.shah.core.analysis.PieceOn
 import io.miro.shah.core.analysis.Role
+import io.miro.shah.core.analysis.OnlyMoveFact
 import io.miro.shah.core.analysis.SacrificeFact
 import io.miro.shah.core.analysis.TacticFact
 import io.miro.shah.core.analysis.Theme
@@ -50,6 +51,16 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         is MissedThreatFact -> missedThreat(f, you)
         is EngineFact -> engine(f, you, mover)
         is SacrificeFact -> sacrifice(f, you)
+        is OnlyMoveFact -> onlyMove(f)
+    }
+
+    private fun onlyMove(f: OnlyMoveFact): String {
+        val next = f.second?.let { n(firstMove(it)) }
+        val a = f.winBest.roundToInt(); val b = f.winSecond.roundToInt()
+        return if (next != null) t("The only good move: the next best, $next, keeps only $b% instead of $a%.",
+            "النقلة الجيدة الوحيدة: ثاني أفضل نقلة، $next، تُبقي $b% فقط بدل $a%.",
+            "النقلة الزينة الوحيدة: ثاني أحسن نقلة، $next، تخلّي $b% بس بدل $a%.")
+        else t("The only good move.", "النقلة الجيدة الوحيدة.", "النقلة الزينة الوحيدة.")
     }
 
     private fun tactic(f: TacticFact, you: Side?): String {
@@ -194,6 +205,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     fun moveClass(cls: MoveClass): String = when (cls) {
         MoveClass.BRILLIANT -> t("Brilliant move!", "نقلة رائعة!", "نقلة خرافية!")
+        MoveClass.GREAT -> t("Great move: the only good one!", "نقلة قوية: الوحيدة الجيدة!", "نقلة قوية: الوحيدة الزينة!")
         MoveClass.BEST -> t("Best move.", "أفضل نقلة.", "أحسن نقلة.")
         MoveClass.EXCELLENT -> t("Excellent move.", "نقلة ممتازة.", "نقلة كلش زينة.")
         MoveClass.GOOD -> t("Good move.", "نقلة جيدة.", "نقلة زينة.")

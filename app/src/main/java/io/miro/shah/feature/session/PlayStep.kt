@@ -177,7 +177,6 @@ class PlayStepViewModel(
 fun PlayStepScreen(
     viewModel: PlayStepViewModel,
     onClose: () -> Unit,
-    onChessCom: () -> Unit,
     onEngineGame: () -> Unit,
     onLinkChessCom: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -196,15 +195,9 @@ fun PlayStepScreen(
                 ShahButton(tr(R.string.session_back_today), onClose, variant = if ((s.analysis ?: 0f) >= 1f) ButtonVariant.Ghost else ButtonVariant.Primary, fullWidth = true)
                 return@StepFrame
             }
-            val chessCom = { viewModel.onChessComOpened(); onChessCom() }
-            if (engineFirst) {
-                ShahButton(tr(R.string.session_play_engine), onEngineGame, size = ButtonSize.Large, fullWidth = true)
-                if (!s.hasUsername) ShahButton(tr(R.string.session_link_first), onLinkChessCom, variant = ButtonVariant.Secondary, fullWidth = true)
-                else ShahButton(tr(R.string.session_play_chesscom), chessCom, variant = ButtonVariant.Secondary, fullWidth = true)
-            } else {
-                ShahButton(tr(R.string.session_play_chesscom), chessCom, size = ButtonSize.Large, fullWidth = true, icon = ShahIcons.Forward)
-                ShahButton(tr(R.string.session_play_engine), onEngineGame, variant = ButtonVariant.Secondary, fullWidth = true)
-            }
+            // Ali's rule: Shah has no button that sends him to Chess.com. Games he played elsewhere still arrive by sync.
+            ShahButton(tr(R.string.session_play_engine), onEngineGame, size = ButtonSize.Large, fullWidth = true)
+            if (!s.hasUsername) ShahButton(tr(R.string.session_link_first), onLinkChessCom, variant = ButtonVariant.Secondary, fullWidth = true)
             ShahButton(tr(R.string.session_not_today), { viewModel.notToday(onClose) }, variant = ButtonVariant.Ghost, fullWidth = true)
         },
     ) {

@@ -146,6 +146,69 @@ class ReviewViewModelTest {
         }
     }
 
+    // ------------------------------------------------------------------ coach mode
+
+    @Test
+    fun keyMomentOpensTheDialogSolvingItExplainsAndFinishes() = withReview { vm, _ ->
+        vm.openAt(1)
+        val s = vm.state.value
+        assertTrue("dialog mode", s.mode is ReviewMode.Dialog)
+        val turn = requireNotNull(s.dialog)
+        assertEquals(io.miro.shah.core.coach.coachmode.DialogStep.TRY, turn.step)
+        assertEquals(io.miro.shah.core.coach.coachmode.Expect.MOVE, turn.expect)
+        assertEquals(io.miro.shah.core.chess.Side.WHITE, s.board()?.movable)
+        vm.onBoardMove("d2d4")                                                       // the stored best move
+        val explained = vm.state.value
+        assertEquals(io.miro.shah.core.coach.coachmode.DialogStep.EXPLAIN, explained.dialog?.step)
+        assertTrue(explained.dialog?.feedback?.good == true)
+        assertNotNull(explained.dialog?.explanation)
+        assertEquals(MoveLabel.BEST, explained.board()?.badge?.second)              // the found move wears its badge
+        var guard = 0
+        while (vm.state.value.mode is ReviewMode.Dialog && guard++ < 5) vm.dialogNext()
+        assertEquals(ReviewMode.Browse, vm.state.value.mode)
+        assertTrue("full explanation open after the dialog", vm.state.value.fullDepth)
+        vm.goTo(2); vm.openAt(1)
+        assertEquals("not asked twice", ReviewMode.Browse, vm.state.value.mode)
+        vm.quizMe()
+        assertTrue("quiz me asks again", vm.state.value.mode is ReviewMode.Dialog)
+    }
+
+    @Test
+    fun hintLadderEndsInTheRevealAndJustExplainIsAlwaysThere() = withReview { vm, _ ->
+        vm.openAt(1)
+        for (level in 1..4) {
+            vm.dialogHint()
+            assertEquals(level, vm.state.value.dialog?.hintLevel)
+        }
+        assertEquals("H4 marks the piece to move", "d2", vm.state.value.board()?.hint)
+        vm.dialogHint()                                                               // H5 = reveal
+        assertEquals(io.miro.shah.core.coach.coachmode.DialogStep.EXPLAIN, vm.state.value.dialog?.step)
+        vm.backToGame()
+        vm.quizMe()
+        vm.dialogSkip()
+        assertEquals(io.miro.shah.core.coach.coachmode.DialogStep.EXPLAIN, vm.state.value.dialog?.step)
+    }
+
+    @Test
+    fun everyMoveHasAThreeDepthExplanationAndLinesWearBadges() = withReview { vm, _ ->
+        vm.goTo(1)
+        val e = requireNotNull(vm.state.value.coachMode)
+        assertTrue(e.short.text.isNotBlank())
+        assertTrue(e.rows.any { it.kind == io.miro.shah.core.coach.coachmode.RowKind.BETTER })
+        assertTrue(e.rows.any { it.kind == io.miro.shah.core.coach.coachmode.RowKind.THINK })
+        assertTrue(io.miro.shah.core.coach.coachmode.ClaimVerifier.check(e, io.miro.shah.core.chess.Side.WHITE).isEmpty())
+        vm.toggleDepth(); assertTrue(vm.state.value.fullDepth)
+        vm.playLine(io.miro.shah.core.coach.coachmode.LineKind.BEST)
+        vm.lineStep(1)
+        val line = vm.state.value.mode as ReviewMode.Line
+        assertEquals(1, line.play.index)
+        assertEquals("d2d4", vm.state.value.board()?.lastMove?.uci)
+        assertEquals(MoveLabel.BEST, vm.state.value.board()?.badge?.second)
+        vm.backToGame()
+        vm.goTo(2)                                                                     // the opponent's move: no label, no invented text
+        assertNull(vm.state.value.coachMode)
+    }
+
     private fun withReview(
         engine: Engine? = null,
         initialPly: Int? = null,
@@ -154,7 +217,8 @@ class ReviewViewModelTest {
         val scope = CoroutineScope(Dispatchers.Unconfined)
         val source = FakeReviewSource()
         try {
-            test(ReviewViewModel("test", source, engine, TemplateCoach(CoachLanguage.EN), scope = scope, initialPly = initialPly), source)
+            test(ReviewViewModel("test", source, engine, TemplateCoach(CoachLanguage.EN), scope = scope, initialPly = initialPly,
+                compute = Dispatchers.Unconfined), source)
         } finally {
             scope.cancel()
         }

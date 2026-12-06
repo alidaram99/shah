@@ -8,6 +8,7 @@ import io.miro.shah.core.analysis.MissedThreatFact
 import io.miro.shah.core.analysis.MoveAnalysis
 import io.miro.shah.core.analysis.MoveClass
 import io.miro.shah.core.analysis.PieceOn
+import io.miro.shah.core.analysis.OnlyMoveFact
 import io.miro.shah.core.analysis.SacrificeFact
 import io.miro.shah.core.analysis.Score
 import io.miro.shah.core.analysis.TacticFact
@@ -464,6 +465,14 @@ class CoachToolbox(
                 f.playedScore?.let { put("played_eval", scoreText(it)) }
                 put("win_chance_best_pct", f.winBest.roundToInt())
                 put("win_chance_played_pct", f.winPlayed.roundToInt())
+            }
+            is OnlyMoveFact -> {
+                f.second?.let(ledger::addLine)
+                listOf(f.winBest, f.winSecond).forEach(ledger::addPercent)
+                put("type", "only_good_move")
+                f.second?.let { put("next_best_line", it.text) }
+                put("win_chance_best_pct", f.winBest.roundToInt())
+                put("win_chance_next_best_pct", f.winSecond.roundToInt())
             }
             is SacrificeFact -> {
                 ledger.addLine(f.line); ledger.addMaterial(f.invested)

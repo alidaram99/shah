@@ -20,6 +20,7 @@ class WholeGameTest {
         is MissedThreatFact -> listOf(f.before, f.threat.line)
         is SacrificeFact -> listOf(f.line)
         is EngineFact -> listOfNotNull(f.best, f.reply)
+        is OnlyMoveFact -> listOfNotNull(f.second)
     }
 
     @Test fun everyDetectorOnEveryPlyProducesOnlyLegalLines() {

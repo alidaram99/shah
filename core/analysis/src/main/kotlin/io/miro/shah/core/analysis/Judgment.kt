@@ -26,11 +26,12 @@ object WinChance {
 
 /**
  * Move classes. BRILLIANT is only given for a board-verified sacrifice that is also the engine's choice
- * (see [Thresholds]). MISS means a winning chance the opponent had just allowed was not taken, and the
+ * (see [Thresholds]). GREAT is the only good move: the engine's choice with a gap of at least [Thresholds.GREAT_GAP]
+ * to its second line (COACH-BRAIN §2.1, B600 value). MISS means a winning chance the opponent had just allowed was not taken, and the
  * analysis can name it (a verified tactic or a forced mate).
  */
 @Serializable
-enum class MoveClass { BRILLIANT, BEST, EXCELLENT, GOOD, INACCURACY, MISTAKE, MISS, BLUNDER;
+enum class MoveClass { BRILLIANT, GREAT, BEST, EXCELLENT, GOOD, INACCURACY, MISTAKE, MISS, BLUNDER;
     val isError: Boolean get() = this == INACCURACY || this == MISTAKE || this == MISS || this == BLUNDER
 }
 
@@ -53,6 +54,9 @@ object Thresholds {
     const val BRILLIANT_MAX_LOSS = 1.0
     const val BRILLIANT_MIN_AFTER = 45.0
     const val BRILLIANT_MAX_BEFORE = 90.0
+
+    /** Great ("only move"): the second-best line keeps at least this much less (win %, mover's view). */
+    const val GREAT_GAP = 15.0
 }
 
 /** Everything [classify] needs about one decision; all win chances are from the mover's point of view. */
@@ -71,6 +75,10 @@ data class Decision(
     val namedChance: Boolean,
     /** Board-verified sacrifice along the played line (see [Sacrifice]). */
     val sacrifice: Boolean,
+    /** Win-chance gap between the engine's first and second line (null: no second line known). */
+    val secondBestGap: Double? = null,
+    /** Not an "only move" even with a big gap: a recapture, ≤ 2 legal moves, checkmate itself, or taking a free piece (≥ 3). */
+    val onlyMoveExcluded: Boolean = false,
 )
 
 object Classifier {
@@ -86,6 +94,7 @@ object Classifier {
             d.loss >= Thresholds.INACCURACY -> MoveClass.INACCURACY
             d.sacrifice && d.loss <= Thresholds.BRILLIANT_MAX_LOSS && d.winPlayed >= Thresholds.BRILLIANT_MIN_AFTER &&
                 d.winBest <= Thresholds.BRILLIANT_MAX_BEFORE -> MoveClass.BRILLIANT
+            d.playedIsTop && !d.onlyMoveExcluded && (d.secondBestGap ?: 0.0) >= Thresholds.GREAT_GAP -> MoveClass.GREAT
             d.playedIsTop || d.loss <= Thresholds.BEST -> MoveClass.BEST
             d.loss < Thresholds.EXCELLENT -> MoveClass.EXCELLENT
             else -> MoveClass.GOOD
