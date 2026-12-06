@@ -1,0 +1,105 @@
+package io.miro.shah
+
+import android.content.Context
+import android.content.res.Resources
+import io.miro.shah.coach.ChessComDailyGames
+import io.miro.shah.coach.CoachWiring
+import io.miro.shah.core.coach.Coach
+import io.miro.shah.core.coach.config.CoachLanguage
+import io.miro.shah.core.coach.config.CoachSettings
+import io.miro.shah.core.coach.llm.ConnectionTester
+import io.miro.shah.core.coach.llm.LlmClientFactory
+import io.miro.shah.core.coach.ports.CoachPorts
+import io.miro.shah.core.coach.security.AndroidKeystoreSecrets
+import io.miro.shah.core.coach.security.SecretStore
+import io.miro.shah.core.data.ShahData
+import io.miro.shah.core.data.analysis.AnalysisScheduler
+import io.miro.shah.core.engine.Engine
+import io.miro.shah.core.engine.android.Stockfish
+import io.miro.shah.core.sources.chesscom.ChessComClient
+import io.miro.shah.core.sources.lichess.OpeningExplorerClient
+import io.miro.shah.core.update.UpdateController
+import io.miro.shah.security.AndroidKeystoreTokens
+import io.miro.shah.security.TokenStore
+import io.miro.shah.settings.CoachSettingsStore
+import io.miro.shah.settings.SettingsStore
+import io.miro.shah.settings.SharedPrefsBackend
+import io.miro.shah.update.AppUpdates
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/**
+ * The single app-wide object graph (no DI framework), created once by [ShahApplication]. Everything heavy is lazy:
+ * the database, the engine process, the Keystore and the HTTP clients start on first use, so app start stays cheap.
+ *
+ * Feature screens receive what they need from here as parameters (see NOTES-shell.md "Container API").
+ */
+class AppContainer(context: Context) {
+    val app: Context = context.applicationContext
+
+    /** Long-lived work that must outlive a screen (import, sync, applying settings). */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // ---- settings (plain prefs, backed up) ------------------------------------------------------------------
+    private val prefs = SharedPrefsBackend.create(app)
+    val settings = SettingsStore(prefs)
+    val coachSettings = CoachSettingsStore(prefs)
+
+    // ---- data, engine, sources ---------------------------------------------------------------------------
+    val data: ShahData by lazy { ShahData.get(app) }
+
+    /** The one Stockfish of the app (its own `:stockfish` process). */
+    val engine: Engine by lazy { Stockfish.engine(app) }
+    val chessCom: ChessComClient get() = data.chessCom
+    val explorer: OpeningExplorerClient by lazy { OpeningExplorerClient(data.http, tokenProvider = { tokens.get(TokenStore.LICHESS) }) }
+    val chessComDaily: ChessComDailyGames by lazy { ChessComDailyGames() }
+
+    // ---- secrets (Keystore-encrypted, excluded from backup) ----------------------------------------------
+    val aiKeys: SecretStore by lazy { AndroidKeystoreSecrets.create(app) }
+    val tokens: TokenStore by lazy { AndroidKeystoreTokens.create(app) }
+
+    // ---- coach ----------------------------------------------------------------------------------------------
+    val llmClients: LlmClientFactory by lazy { LlmClientFactory(aiKeys) }
+    val connectionTester = ConnectionTester()
+    val coachPorts: CoachPorts by lazy {
+        CoachWiring.ports(CoachWiring.inputs(data, engine, explorer, { tokens.get(TokenStore.LICHESS) != null }, chessComDaily))
+    }
+
+    /** S2 settings with the answer language following the app language. Read per question by [coach]. */
+    fun effectiveCoachSettings(): CoachSettings = coachSettings.current.copy(language = coachLanguage())
+
+    val coach: Coach by lazy { Coach(settings = ::effectiveCoachSettings, clients = llmClients, ports = coachPorts) }
+
+    // ---- updates --------------------------------------------------------------------------------------------
+    val updater: UpdateController by lazy { AppUpdates.controller(app) }
+
+    /** "ar" or "en": the UI language right now. */
+    fun languageTag(): String = settings.current.language.tag
+        ?: Resources.getSystem().configuration.locales[0].language.let { if (it == "ar") "ar" else "en" }
+
+    private fun coachLanguage() = if (languageTag() == "ar") CoachLanguage.AR else CoachLanguage.EN
+
+    /** O3/S1 consent: background analysis only with the user's OK (WorkManager: battery not low ⇒ charging or OK). */
+    fun applyBackgroundAnalysis(enabled: Boolean) {
+        if (enabled) AnalysisScheduler.schedulePeriodic(app) else AnalysisScheduler.cancelAll(app)
+    }
+
+    /** S1 Data: whether Shah adds its own evals beside classification-only chesskey imports. */
+    fun applyReanalyseImported(enabled: Boolean) {
+        appScope.launch { data.account.setUpgradeImported(enabled) }
+    }
+
+    /** Called once from [ShahApplication.onCreate]: re-applies stored choices that live outside our prefs. */
+    internal fun onAppStart() {
+        updater.onAppStart()
+        if (settings.current.onboardingDone && settings.current.backgroundAnalysis) {
+            appScope.launch { runCatching { applyBackgroundAnalysis(true) } }
+        }
+    }
+
+    companion object {
+        fun from(context: Context): AppContainer = (context.applicationContext as ShahApplication).container
+    }
+}
