@@ -23,6 +23,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -214,6 +217,12 @@ fun BoardWithEvalBar(
  * y = advantage, top = White. Area under the curve `evalWhite`, above `evalBlack`, 1dp `outlineStrong`
  * midline, key moments as diamonds in their badge colour, current ply marker in `primary`.
  * Tap/drag scrubs ([onScrub] gets the ply, 1-based). TalkBack: summary sentence + "Open moves".
+ *
+ * The graph always spans the whole game. Positions the engine did not evaluate (it stops on a forced mate) are
+ * never filled with invented numbers: see [EvalGraphSeries]. They are drawn as a dashed continuation (flat at the
+ * last measured value, or a straight dashed line to the next measured one), with an end-cap where the measurements
+ * stop. [stoppedAtMateLabel] ("Mate found, analysis stopped") / [stoppedLabel] ("Not analysed from here") label
+ * that end-cap; null = no label.
  */
 @Composable
 fun EvalGraph(
@@ -223,68 +232,101 @@ fun EvalGraph(
     currentPly: Int? = null,
     onScrub: ((Int) -> Unit)? = null,
     onOpenMoves: (() -> Unit)? = null,
+    stoppedAtMateLabel: String? = null,
+    stoppedLabel: String? = null,
 ) {
     val c = ShahTheme.colors
     val rtl = isRtl
     val context = LocalContext.current
     val n = evaluations.size
-    val shares = remember(evaluations) { evaluations.map { it?.whiteShare() } }
-    val swingPly = remember(shares) {
-        (1 until n).maxByOrNull { i -> abs((shares[i] ?: 0.5f) - (shares[i - 1] ?: 0.5f)) }?.plus(1) ?: 1
+    val series = remember(evaluations) { EvalGraphSeries.from(evaluations) }
+    val swingPly = remember(series) {
+        (1 until n).maxByOrNull { i -> abs((series.shares[i] ?: 0.5f) - (series.shares[i - 1] ?: 0.5f)) }?.plus(1) ?: 1
     }
     val moveCount = (n + 1) / 2
     val summary = pluralStringResource(R.plurals.eval_graph_a11y, moveCount, moveCount, (swingPly + 1) / 2)
     val openLabel = context.getString(R.string.eval_graph_open_moves)
     val scrub by rememberUpdatedState(onScrub)
     val path = remember { Path() }
+    val measurer = rememberTextMeasurer()
+    val capLabel = if (series.stoppedAtMate) stoppedAtMateLabel else stoppedLabel
+    // The label sits on a dp-sized canvas: its text grows with the system font only up to 130%.
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(0.5f)
+    val labelStyle = ShahTheme.type.caption.let { st ->
+        val k = minOf(fontScale, 1.3f) / fontScale
+        st.copy(fontSize = (st.fontSize.value * k).sp, lineHeight = (st.lineHeight.value * k).sp)
+    }
     Canvas(
         modifier
             .fillMaxWidth()
             .height(120.dp)
             .clipToBounds()
             .semantics {
-                contentDescription = summary
+                contentDescription = if (capLabel != null && series.firstGapStart != null) "$summary $capLabel" else summary
                 if (onOpenMoves != null) onClick(openLabel) { onOpenMoves(); true }
             }
             .pointerInput(n, rtl) {
-                fun plyAt(x: Float): Int {
-                    if (n <= 1) return 1
-                    val pad = 8.dp.toPx()
-                    val fx = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
-                    val f = if (rtl) 1f - fx else fx
-                    return (f * (n - 1)).roundToInt() + 1
-                }
-                detectTapGestures { scrub?.invoke(plyAt(it.x)) }
+                detectTapGestures { scrub?.invoke(EvalGraphGeometry.plyAt(it.x, n, size.width.toFloat(), 8.dp.toPx(), rtl)) }
             }
             .pointerInput(n, rtl) {
-                fun plyAt(x: Float): Int {
-                    if (n <= 1) return 1
-                    val pad = 8.dp.toPx()
-                    val fx = ((x - pad) / (size.width - 2 * pad)).coerceIn(0f, 1f)
-                    val f = if (rtl) 1f - fx else fx
-                    return (f * (n - 1)).roundToInt() + 1
+                detectHorizontalDragGestures { change, _ ->
+                    scrub?.invoke(EvalGraphGeometry.plyAt(change.position.x, n, size.width.toFloat(), 8.dp.toPx(), rtl))
                 }
-                detectHorizontalDragGestures { change, _ -> scrub?.invoke(plyAt(change.position.x)) }
             },
     ) {
         drawRect(c.evalBlack)
         if (n == 0) return@Canvas
         val padX = 8.dp.toPx() // keeps the first/last diamond inside the graph
-        val w = size.width - 2 * padX
-        fun x(i: Int): Float {
-            val f = if (n <= 1) 0f else i.toFloat() / (n - 1)
-            return padX + if (rtl) w * (1f - f) else w * f
+        val first = series.firstMeasured
+        fun x(i: Int): Float = EvalGraphGeometry.x(i, n, size.width, padX, rtl)
+        fun y(i: Int): Float = size.height * (1f - (series.shares[i] ?: 0.5f))
+        if (first >= 0) {
+            val startEdge = if (first == 0) (if (rtl) size.width else 0f) else x(first)
+            val endEdge = if (rtl) 0f else size.width
+            path.rewind()
+            path.moveTo(startEdge, size.height)
+            path.lineTo(startEdge, y(first))
+            for (i in first until n) path.lineTo(x(i), y(i))
+            path.lineTo(endEdge, y(n - 1))
+            path.lineTo(endEdge, size.height)
+            path.close()
+            drawPath(path, c.evalWhite)
         }
-        fun y(i: Int): Float = size.height * (1f - (shares[i] ?: 0.5f))
-        path.rewind()
-        path.moveTo(if (rtl) size.width else 0f, size.height)
-        path.lineTo(if (rtl) size.width else 0f, y(0))
-        for (i in 0 until n) path.lineTo(x(i), y(i))
-        path.lineTo(if (rtl) 0f else size.width, y(n - 1))
-        path.lineTo(if (rtl) 0f else size.width, size.height)
-        path.close()
-        drawPath(path, c.evalWhite)
         drawLine(c.outlineStrong, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())
+        if (first >= 0) {
+            // The curve itself, so the graph keeps a visible outline where White's share is ~100% and the fill
+            // is the same colour as the page (light theme): without it the graph seems to stop early.
+            val contour = Path().apply {
+                moveTo(x(first), y(first))
+                for (i in first + 1 until n) lineTo(x(i), y(i))
+            }
+            drawPath(contour, c.outlineStrong, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
+        }
+        drawRect(c.outlineStrong, style = Stroke(1.dp.toPx())) // frame: the graph's extent is always visible
+        // Unmeasured stretches (after the engine stopped): dashed, with a surface halo so they read on both fills.
+        if (first >= 0) {
+            val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+            var i = first + 1
+            while (i < n) {
+                if (series.isDashedAt(i)) {
+                    var e = i
+                    while (e + 1 < n && series.isDashedAt(e + 1)) e++
+                    val from = i - 1
+                    val to = if (e == n - 1) n - 1 else e + 1 // up to the next measured position, or the end
+                    val last = to == n - 1 && !series.measured[n - 1]
+                    val dashed = Path().apply {
+                        moveTo(x(from), y(from))
+                        for (k in i..to) lineTo(x(k), y(k))
+                        if (last) lineTo(if (rtl) 0f else size.width, y(n - 1))
+                    }
+                    drawPath(dashed, c.surface, style = Stroke(4.dp.toPx(), pathEffect = dash))
+                    drawPath(dashed, c.textPrimary, style = Stroke(2.dp.toPx(), pathEffect = dash))
+                    i = e + 1
+                } else {
+                    i++
+                }
+            }
+        }
         currentPly?.takeIf { it in 1..n }?.let { p ->
             drawLine(c.primary, Offset(x(p - 1), 0f), Offset(x(p - 1), size.height), 2.dp.toPx())
         }
@@ -297,6 +339,31 @@ fun EvalGraph(
                 drawRect(q.color, Offset(center.x - d / 2f, center.y - d / 2f), Size(d, d))
             }
         }
+        // End-cap where the measurements stop, and its label.
+        val gapStart = series.firstGapStart
+        val gapEnd = series.firstGapEnd
+        if (gapStart != null && gapEnd != null && gapStart >= 1) {
+            val capX = x(gapStart - 1)
+            val capH = 14.dp.toPx()
+            val capY = y(gapStart - 1).coerceIn(capH, size.height - capH)
+            drawLine(c.surface, Offset(capX, capY - capH), Offset(capX, capY + capH), 5.dp.toPx())
+            drawLine(c.textPrimary, Offset(capX, capY - capH), Offset(capX, capY + capH), 2.dp.toPx())
+            if (capLabel != null) {
+                val pillPad = 6.dp.toPx()
+                val layout = measurer.measure(
+                    capLabel, labelStyle, softWrap = false, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = (size.width - 2 * pillPad - 8.dp.toPx()).toInt().coerceAtLeast(0)),
+                )
+                val pillW = layout.size.width + 2 * pillPad
+                val pillH = layout.size.height + 2 * 2.dp.toPx()
+                val mid = (x(gapStart - 1) + x(if (gapEnd == n - 1) n - 1 else gapEnd + 1)) / 2f
+                val left = (mid - pillW / 2f).coerceIn(4.dp.toPx(), (size.width - pillW - 4.dp.toPx()).coerceAtLeast(4.dp.toPx()))
+                val top = size.height - pillH - 6.dp.toPx()
+                drawRoundRect(c.surface, Offset(left, top), Size(pillW, pillH), androidx.compose.ui.geometry.CornerRadius(pillH / 2f))
+                drawRoundRect(c.outlineStrong, Offset(left, top), Size(pillW, pillH), androidx.compose.ui.geometry.CornerRadius(pillH / 2f), style = Stroke(1.dp.toPx()))
+                drawText(layout, c.textPrimary, Offset(left + pillPad, top + 2.dp.toPx()))
+            }
+        }
     }
 }
-

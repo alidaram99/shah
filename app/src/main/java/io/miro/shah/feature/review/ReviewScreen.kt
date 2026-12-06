@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
 import io.miro.shah.core.chess.Position
@@ -175,7 +180,7 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
     var menu by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val uri = LocalUriHandler.current
-    ShahTopBar(title = vs, subtitle = sub, onBack = onBack, actions = {
+    ShahTopBar(title = vs, subtitle = sub.takeIf { showTopBarSubtitle(LocalDensity.current.fontScale) }, onBack = onBack, actions = {
         Box {
             ShahIconButton(ShahIcons.MoreVert, stringResource(DsR.string.action_more), onClick = { menu = true })
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -256,6 +261,9 @@ private fun ColumnScope.SummaryTab(
                 keyMoments = moments,
                 onScrub = { vm.openAt(it) },
                 onOpenMoves = { vm.selectTab(ReviewTab.MOVES) },
+                // The engine stops on a forced mate: the unmeasured tail is dashed and labelled, never filled in.
+                stoppedAtMateLabel = if (running) null else stringResource(R.string.review_graph_stopped_mate),
+                stoppedLabel = if (running) null else stringResource(R.string.review_graph_stopped),
                 modifier = Modifier.fillMaxWidth().height(120.dp),
             )
         } else if (running) {
@@ -389,6 +397,7 @@ private fun MoveTypes(game: ReviewGame, me: Side) {
     var open by rememberSaveable { mutableStateOf(false) }
     val mine = game.counts[me].orEmpty()
     val theirs = game.counts[me.opposite].orEmpty()
+    val headerStyle = ShahTheme.type.labelSmall.capScale(LocalDensity.current.fontScale)
     ShahCard(onClick = { open = !open }) {
         Text(
             stringResource(R.string.review_move_types), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary,
@@ -398,16 +407,16 @@ private fun MoveTypes(game: ReviewGame, me: Side) {
         val rows = if (open) MoveLabel.entries.toList() else MoveLabel.errors
         Row(Modifier.fillMaxWidth()) {
             Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.review_you), style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(72.dp), textAlign = TextAlign.Center)
-            Text(stringResource(R.string.review_opponent), style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(72.dp), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.review_you), style = headerStyle, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center, maxLines = 1)
+            Text(stringResource(R.string.review_opponent), style = headerStyle, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center, maxLines = 1)
         }
         rows.forEach { l ->
             Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
                 MoveQualityBadge(GameLabels.quality(l))
                 Spacer(Modifier.width(ShahSpace.md))
                 Text(GameLabels.quality(l).label(), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary, modifier = Modifier.weight(1f))
-                Text(ltrIsolate("${mine[l] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary, modifier = Modifier.width(72.dp), textAlign = TextAlign.Center)
-                Text(ltrIsolate("${theirs[l] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(72.dp), textAlign = TextAlign.Center)
+                Text(ltrIsolate("${mine[l] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
+                Text(ltrIsolate("${theirs[l] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
             }
         }
         Text(
@@ -440,7 +449,15 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         is ReviewMode.Retry -> m.forPly - 1
         ReviewMode.Browse -> state.index
     }
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+    // The explanation sits right under the board (design principle 1), so the board gives way to it: the board
+    // block is capped so that, below it, a coach panel of `explanationMinHeight` fits above the transport bar.
+    // Where the screen is too small even then (large font), the column scrolls and its end clears the transport
+    // bar (it is a sibling below, not an overlay) with bottom padding to spare.
+    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        val barWidth = if (showEvalNumber) ShahLayout.evalBarWidthWithNumber else ShahLayout.evalBarWidth
+        val boardBlockMax = boardBlockMaxWidth(maxHeight, maxWidth, barWidth, LocalDensity.current.fontScale)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+      Column(Modifier.widthIn(max = boardBlockMax).fillMaxWidth().align(Alignment.CenterHorizontally)) {
         StripFor(game, bottomSide.opposite, me, captured)
         val legal = remember(view.fen, view.movable) {
             if (view.movable != null) legalMovesOf(Position.fromFen(view.fen)) else NoLegalMoves
@@ -467,6 +484,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             )
         }
         StripFor(game, bottomSide, me, captured)
+      }
         when (val m = state.mode) {
             ReviewMode.Browse -> MoveStrip(
                 moves = game.plies.map { MoveItem(it.ply, it.san, it.label?.let(GameLabels::quality)) },
@@ -475,7 +493,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             is ReviewMode.BestLine -> ModeBar(stringResource(R.string.review_mode_best_line), vm::backToGame)
             is ReviewMode.Retry -> ModeBar(stringResource(R.string.review_mode_retry), vm::backToGame)
         }
-        Box(Modifier.padding(ShahLayout.screenPadding)) {
+        Box(Modifier.fillMaxWidth().padding(start = ShahLayout.screenPadding, end = ShahLayout.screenPadding, top = ShahLayout.screenPadding, bottom = ShahLayout.screenPadding + ShahSpace.md)) {
             when (val m = state.mode) {
                 ReviewMode.Browse -> CoachLine(state, vm, ask)
                 is ReviewMode.BestLine -> BestLineCard(game, m, vm, ask)
@@ -483,7 +501,50 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             }
         }
     }
+    }
     TransportBar(state, vm)
+}
+
+/**
+ * Style whose text grows with the system font only up to [max]x: for labels over fixed-width (dp) columns, where
+ * "Opponent" broke into "Oppo / nent" at 200%. Returns the style unchanged at or below [max].
+ */
+internal fun TextStyle.capScale(fontScale: Float, max: Float = 1.3f): TextStyle {
+    if (fontScale <= max) return this
+    val k = max / fontScale
+    return copy(fontSize = (fontSize.value * k).sp, lineHeight = (lineHeight.value * k).sp)
+}
+
+/**
+ * The 64dp top bar cannot hold title + subtitle once the font is much larger than 100%: at 200% in Arabic the
+ * subtitle (time control and date, also on the Games card) was cut to a sliver under the title. Drop it there.
+ */
+internal fun showTopBarSubtitle(fontScale: Float): Boolean = fontScale <= 1.3f
+
+/**
+ * Height of a player strip. The design system fixes it at 48dp, which clips the name and the captured-pieces row once
+ * the system font is larger than 100% (v0.1.1: "Legal ▲" cut off at 200%), so it grows by the extra line height.
+ */
+internal fun playerStripHeight(fontScale: Float): Dp = ShahLayout.playerStrip + 26.dp * (fontScale.coerceIn(1f, 2f) - 1f)
+
+// Fixed (not measured) allowances, so the board does not change size from one ply to the next: two player strips,
+// the move strip / mode bar, and the arrow legend under the board.
+internal fun boardChrome(fontScale: Float): Dp =
+    playerStripHeight(fontScale) * 2 + ShahLayout.moveStrip + 16.dp + 16.dp * fontScale.coerceIn(1f, 2f)
+
+/** Height reserved for the coach explanation under the board: padding + title + three lines of body text. */
+internal fun explanationMinHeight(fontScale: Float): Dp = 32.dp + 98.dp * fontScale.coerceIn(1f, 2f)
+
+/** Smallest board block (board + eval bar) the cap may shrink to; below this the column scrolls instead. */
+internal val MinBoardBlock = 260.dp
+
+/**
+ * Widest the board block (eval bar + square board) may be so that the explanation still fits on screen:
+ * the board is square, so its side is what is left of [availableHeight] after the chrome and the explanation.
+ */
+internal fun boardBlockMaxWidth(availableHeight: Dp, availableWidth: Dp, evalBarWidth: Dp, fontScale: Float): Dp {
+    val side = availableHeight - boardChrome(fontScale) - explanationMinHeight(fontScale)
+    return (side + evalBarWidth).coerceAtLeast(MinBoardBlock).coerceAtMost(availableWidth)
 }
 
 private val ArrowRole.kind: ArrowKind get() = when (this) {
@@ -498,6 +559,7 @@ private fun StripFor(game: ReviewGame, side: Side, me: Side?, captured: GameLabe
     // With no known owner the board's White side is the user's ("You"), Black the opponent.
     val mine = (me ?: Side.WHITE) == side
     PlayerStrip(
+        modifier = Modifier.heightIn(min = playerStripHeight(LocalDensity.current.fontScale)),
         name = stripName(if (mine) h.myName else h.opponent, mine),
         rating = if (mine) h.myRating else h.opponentRating,
         isEngine = !mine && GameLabels.engineLevel(h.opponent) != null,
