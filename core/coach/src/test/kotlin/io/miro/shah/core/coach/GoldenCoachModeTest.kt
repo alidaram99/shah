@@ -453,4 +453,34 @@ class GoldenCoachModeTest {
         )
         for (mu in mutations) assertTrue("mutation must fail: ${mu.text}", ClaimVerifier.check(mu, e.grounds, e.verdict, ctx.you).isNotEmpty())
     }
+
+    @Test
+    fun revealWordingSaysBetterMoveForErrorsInEnAndAr() {
+        val p = golden.first { it.s("id") == "P04-fork" }
+        val m = analyse("P04-fork", p.s("fen_before_setup"), p["setup_move"]!!.jsonObject.s("uci"), null)[0]
+        val ctx = context(m, Position.fromFen(p.s("fen_before_setup")).sideToMove)
+        val expected = listOf("The better move was ", "النقلة الأفضل كانت ", "النقلة الأحسن چانت ")
+        for ((c, prefix) in coaches.zip(expected)) {
+            val e = MoveExplainer(c).explain(ctx)
+            val d = MomentDialog(ctx, e, c)
+            val start = d.start()
+            if (start.step == DialogStep.ASK) {
+                val right = start.chips.map { it.id }.first { id -> id != MomentDialog.NONE && MomentDialog(ctx, e, c).select(id).step == DialogStep.TRY }
+                d.select(right)
+            }
+            val rev = d.reveal()
+            val msg = rev.feedback?.text.orEmpty()
+            assertTrue("expected prefix '$prefix' in '$msg'", msg.startsWith(prefix))
+        }
+        // Positive (GREAT) moment still asks for the played move.
+        val posCtx = ctx.copy(verdict = Verdict.GREAT)
+        val posExpected = listOf("The move was ", "النقلة كانت ", "النقلة چانت ")
+        for ((c, prefix) in coaches.zip(posExpected)) {
+            val e = MoveExplainer(c).explain(posCtx)
+            val d = MomentDialog(posCtx, e, c)
+            d.start()
+            val msg = d.reveal().feedback?.text.orEmpty()
+            assertTrue("expected positive prefix '$prefix' in '$msg'", msg.startsWith(prefix))
+        }
+    }
 }

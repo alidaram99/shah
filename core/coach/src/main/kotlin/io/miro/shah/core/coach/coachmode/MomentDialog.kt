@@ -150,7 +150,11 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
         revealed = true
         hint = 5
         val san = target?.let { parent.uciToSan(it) }
-        return explain(san?.let { Feedback(true, t("The move was ${n(it)}.", "النقلة كانت ${n(it)}.", "النقلة چانت ${n(it)}.")) })
+        return explain(san?.let {
+            val msg = if (positive) t("The move was ${n(it)}.", "النقلة كانت ${n(it)}.", "النقلة چانت ${n(it)}.")
+            else t("The better move was ${n(it)}.", "النقلة الأفضل كانت ${n(it)}.", "النقلة الأحسن چانت ${n(it)}.")
+            Feedback(true, msg)
+        })
     }
 
     /** "Just explain": leave the questions and show the explanation now. */
