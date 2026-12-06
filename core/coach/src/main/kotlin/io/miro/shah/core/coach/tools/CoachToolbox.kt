@@ -65,7 +65,13 @@ class CoachToolbox(
         return sharing?.allows(category) ?: true
     }
 
-    val specs: List<ToolSpec> get() = allSpecs.filter { allowed(it.name) }
+    /** The learning-memory tools are offered only when the app wired the port (v0.2). */
+    private fun available(tool: String): Boolean = when (tool) {
+        "player_model", "due_reviews" -> ports.learning != null
+        else -> true
+    }
+
+    val specs: List<ToolSpec> get() = allSpecs.filter { allowed(it.name) && available(it.name) }
 
     private val allSpecs: List<ToolSpec> = listOf(
         spec("analyse_position", "Ask the chess engine about a position (FEN). Returns the best lines in SAN with engine evaluations, " +
@@ -82,6 +88,11 @@ class CoachToolbox(
         spec("get_key_moments", "The most instructive moments of a game (blunders, missed wins, turning points) with verified facts " +
             "and the position before each move.", props = mapOf("game_id" to str("Game id")), required = listOf("game_id")),
         spec("get_profile", "The student's profile: rating, games analysed, results, accuracy, most frequent problems, goals."),
+        spec("player_model", "What the app remembers about the student (works offline, no AI needed to compute it): recurring " +
+            "weaknesses with counts and trend, which ones were trained and whether they repeated in later games, what is mastered, " +
+            "facts with how each is known (measured / self_reported / inferred) and how many reviews are due. Read-only."),
+        spec("due_reviews", "Spaced-repetition reviews that are due now (positions from the student's games, puzzles, patterns), most " +
+            "overdue first. Read-only: the app schedules them.", props = mapOf("limit" to int("1-10 (default 5)"))),
         spec("opening_stats", "How often each move is played from a position and how it scores, from the Lichess opening explorer " +
             "(players near the student's level when available, otherwise master games).",
             props = mapOf("fen" to str("Position in FEN"), "rating" to int("Lichess-scale rating for 'players at this level' (optional)")),
@@ -103,6 +114,8 @@ class CoachToolbox(
             "list_recent_games" -> "أبحث في مبارياتك…" to "Looking through your games…"
             "get_key_moments" -> "أبحث عن اللحظات المهمة…" to "Finding the key moments…"
             "get_profile" -> "أراجع ملفك…" to "Checking your profile…"
+            "player_model" -> "أتذكّر تدريبك…" to "Remembering your training…"
+            "due_reviews" -> "أشوف المراجعات المستحقة…" to "Checking your due reviews…"
             "opening_stats" -> "أبحث في قاعدة الافتتاحات…" to "Checking the opening explorer…"
             "find_puzzles" -> "أختار لك تمارين…" to "Picking puzzles for you…"
             else -> "أعمل…" to "Working…"
@@ -125,6 +138,8 @@ class CoachToolbox(
             "list_recent_games" -> listRecent(input.optInt("limit", 10, 1..20), ledger)
             "get_key_moments" -> keyMoments(input.reqString("game_id"), ledger)
             "get_profile" -> profile(ledger)
+            "player_model" -> playerModel()
+            "due_reviews" -> dueReviews(input.optInt("limit", 5, 1..10))
             "opening_stats" -> openingStats(input.reqString("fen"), input.optIntOrNull("rating", 400..3500), ledger)
             "find_puzzles" -> findPuzzles(input.reqString("theme"), input.optIntOrNull("rating", 400..3500),
                 input.optInt("count", 3, 1..5), ledger)
@@ -274,6 +289,53 @@ class CoachToolbox(
             }
             if (p.favouriteOpenings.isNotEmpty()) put("openings", JsonArray(p.favouriteOpenings.map(::JsonPrimitive)))
             if (p.goals.isNotEmpty()) put("goals", JsonArray(p.goals.map(::JsonPrimitive)))
+        }
+    }
+
+    private suspend fun playerModel(): JsonObject {
+        val m = ports.learning?.playerModel() ?: return buildJsonObject { put("available", false) }
+        fun pattern(p: io.miro.shah.core.coach.ports.LearnedPattern) = buildJsonObject {
+            put("pattern", p.key.lowercase()); put("occurrences", p.occurrences); put("games", p.games)
+            put("trend", p.trend.lowercase()); put("trained", p.trained); put("mastered", p.mastered)
+            if (p.trained) put("clean_games_since_training", p.cleanGames)
+            p.lastOutcome?.let { put("last_check_in_a_game", it.lowercase()) }
+        }
+        return buildJsonObject {
+            put("studied_games", m.studiedGames)
+            put("games_with_pattern_data", m.patternGames)
+            put("weaknesses", JsonArray(m.weaknesses.take(8).map(::pattern)))
+            put("mastered", JsonArray(m.mastered.take(8).map(::pattern)))
+            putJsonArray("facts") {
+                m.facts.take(20).forEach { f ->
+                    addJsonObject {
+                        put("key", f.key); put("value", f.value); put("basis", f.provenance.lowercase())
+                        put("confidence", (f.confidence * 100).roundToInt() / 100.0)
+                    }
+                }
+            }
+            put("reviews_due", m.dueReviews)
+            put("note", "trend compares the latest 10 analysed games with the 10 before; mastered = trained and not repeated in 5 games since")
+        }
+    }
+
+    private suspend fun dueReviews(limit: Int): JsonObject {
+        val memory = ports.learning ?: return buildJsonObject { put("available", false) }
+        val due = memory.dueReviews(limit)
+        return buildJsonObject {
+            putJsonArray("due") {
+                due.forEach { d ->
+                    addJsonObject {
+                        put("kind", d.kind.lowercase())
+                        d.pattern?.let { put("pattern", it.lowercase()) }
+                        d.puzzleId?.let { put("puzzle_id", it) }
+                        put("from_student_game", d.fromOwnGame)
+                        put("overdue_days", d.overdueDays)
+                        put("reviews_so_far", d.reps)
+                        put("forgotten_times", d.lapses)
+                    }
+                }
+            }
+            if (due.isEmpty()) put("note", "nothing is due")
         }
     }
 
