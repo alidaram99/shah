@@ -104,7 +104,7 @@
     <string name="settings_save">Save</string>
     <string name="settings_clear">Clear</string>
     <string name="settings_secret_error">Could not update secure storage.</string>
-    <string name="settings_consent">When you use the AI coach, player names, ratings and chess positions are sent to the chosen provider.</string>
+    <string name="settings_consent">Nothing is sent to an AI provider until you allow it in Privacy and sharing. Then only your questions, the positions you ask about, and the extra data you switch on are sent.</string>
     <string name="settings_test">Test connection</string>
     <string name="settings_testing">Testing…</string>
     <string name="settings_test_ok">Connection works.</string>

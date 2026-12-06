@@ -151,4 +151,6 @@ data class CoachPorts(
     val openings: OpeningStatsProvider? = null,
     val puzzles: PuzzleFinder? = null,
     val liveGame: LiveGameCheck = LiveGameCheck.NEVER,
+    /** The player's own usernames (Chess.com, imports): replaced by "the-student" toward the provider (M21). */
+    val ownNames: suspend () -> List<String> = { emptyList() },
 )

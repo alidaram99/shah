@@ -1,5 +1,7 @@
 package io.miro.shah.core.coach.config
 
+import io.miro.shah.core.coach.trust.DataSharing
+import io.miro.shah.core.coach.trust.SpendingLimits
 import kotlinx.serialization.Serializable
 
 /** Which brain answers. [NONE] = the template coach (no key, works offline). */
@@ -37,8 +39,14 @@ data class CoachSettings(
     val temperature: Double? = 0.3,
     val dialect: Dialect = Dialect.STANDARD,
     val language: CoachLanguage = CoachLanguage.AR,
-    /** Optional custom endpoint (own proxy). Null = the provider's official base URL. */
+    /** Optional custom endpoint (own proxy). Null = the provider's official base URL. See EndpointValidator. */
     val baseUrl: String? = null,
+    /** M20: what may be sent to which provider. Default: nothing until the user opts in. */
+    val sharing: DataSharing = DataSharing(),
+    /** M12/M19: daily question limit and spending caps. */
+    val limits: SpendingLimits = SpendingLimits(),
+    /** M12: write a short AI report automatically after a game's analysis finishes (off by default). */
+    val autoReport: Boolean = false,
 ) {
     val model: String get() = modelId?.takeIf { it.isNotBlank() } ?: CoachModels.defaultFor(provider)?.id.orEmpty()
     val preset: ModelPreset? get() = if (provider == Provider.NONE) null else CoachModels.describe(provider, model)

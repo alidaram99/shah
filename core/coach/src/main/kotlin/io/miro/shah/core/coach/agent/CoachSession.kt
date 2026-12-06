@@ -7,6 +7,9 @@ import io.miro.shah.core.coach.grounding.LedgerState
 import io.miro.shah.core.coach.llm.ChatItem
 import io.miro.shah.core.coach.llm.LlmError
 import io.miro.shah.core.coach.llm.Usage
+import io.miro.shah.core.coach.trust.NameBook
+import io.miro.shah.core.coach.trust.NameBookState
+import io.miro.shah.core.coach.trust.SharingCategory
 import java.util.UUID
 import kotlinx.serialization.Serializable
 
@@ -19,6 +22,8 @@ class CoachSession(
     val id: String = UUID.randomUUID().toString(),
     items: List<ChatItem> = emptyList(),
     val ledger: EvidenceLedger = EvidenceLedger(),
+    /** M21 pseudonyms used toward the provider in this chat. */
+    val names: NameBook = NameBook(),
 ) {
     private val list = items.toMutableList()
 
@@ -36,15 +41,15 @@ class CoachSession(
         })
     }
 
-    fun snapshot() = SessionSnapshot(id, items, ledger.snapshot())
+    fun snapshot() = SessionSnapshot(id, items, ledger.snapshot(), names.snapshot())
 
     companion object {
-        fun restore(s: SessionSnapshot) = CoachSession(s.id, s.items, EvidenceLedger(s.ledger))
+        fun restore(s: SessionSnapshot) = CoachSession(s.id, s.items, EvidenceLedger(s.ledger), NameBook(s.names))
     }
 }
 
 @Serializable
-data class SessionSnapshot(val id: String, val items: List<ChatItem>, val ledger: LedgerState)
+data class SessionSnapshot(val id: String, val items: List<ChatItem>, val ledger: LedgerState, val names: NameBookState = NameBookState())
 
 /** A position or game the user attached to a question (composer chip, "Ask the coach" from a review). */
 @Serializable
@@ -77,6 +82,10 @@ data class CoachReply(
     /** The step or token cap ended the turn. */
     val stoppedEarly: Boolean = false,
     val liveGameRefusal: Boolean = false,
+    /** M20 "Shared this turn": what left the phone for this answer (empty for the basic coach). */
+    val shared: Set<SharingCategory> = emptySet(),
+    /** Player names were replaced by pseudonyms toward the provider (M21). */
+    val namesHidden: Boolean = false,
 )
 
 /** What the chat screen renders while a turn runs (SCREENS C1 states). */

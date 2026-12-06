@@ -34,7 +34,7 @@ class ConnectionAndSecretsTest {
     @After fun tearDown() = server.shutdown()
 
     private fun factory(provider: Provider) = LlmClientFactory(InMemorySecretStore().apply { put(provider, FAKE_KEY) })
-    private fun settings(p: Provider, model: String? = null) = CoachSettings(provider = p, modelId = model, baseUrl = server.url("/").toString())
+    private fun settings(p: Provider, model: String? = null) = CoachSettings(provider = p, modelId = model, baseUrl = localUrl(server))
 
     private fun test(p: Provider, response: MockResponse, model: String? = null): ConnectionResult = runBlocking {
         server.enqueue(response)

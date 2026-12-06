@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import io.miro.shah.core.coach.config.CoachModels
 import io.miro.shah.core.coach.config.CoachSettings
 import io.miro.shah.core.coach.config.Provider
+import io.miro.shah.core.coach.trust.EndpointValidator
+import io.miro.shah.core.coach.trust.TrustStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,14 +44,18 @@ data class AppPrefs(
     val showLegalMoves: Boolean = true,
     val showEvalNumber: Boolean = false,
     val premoves: Boolean = false,
-    /** Sounds are not produced yet (DESIGN-SYSTEM §7.4): stored, shown disabled. */
-    val sounds: Boolean = false,
+    /** O1 board sounds (move, capture, check, castle, game end). Synthesised on the phone, see `BoardSounds`. */
+    val sounds: Boolean = true,
     val vibration: Boolean = true,
     val reduceMotion: Boolean = false,
     /** O3/S1 consent: analyse games in the background (WorkManager, battery-not-low ⇒ charging or battery OK). */
     val backgroundAnalysis: Boolean = true,
     /** S1 Data: add Shah's evals beside classification-only chesskey imports (FORMAT §7.6, `:core:data` switch). */
     val reanalyseImported: Boolean = true,
+    /** S1: the user paused Chess.com sync (the account stays linked). Checked by every sync entry point. */
+    val chessComPaused: Boolean = false,
+    /** S1: the user paused the Lichess opening explorer (no position leaves the phone for opening statistics). */
+    val lichessPaused: Boolean = false,
 )
 
 /** Minimal string/boolean storage; SharedPreferences on Android, a map in JVM tests. */
@@ -130,6 +136,8 @@ class SettingsStore(private val backend: PrefsBackend) {
             reduceMotion = b(K_REDUCE_MOTION, d.reduceMotion),
             backgroundAnalysis = b(K_BACKGROUND, d.backgroundAnalysis),
             reanalyseImported = b(K_REANALYSE, d.reanalyseImported),
+            chessComPaused = b(K_CHESSCOM_PAUSED, d.chessComPaused),
+            lichessPaused = b(K_LICHESS_PAUSED, d.lichessPaused),
         )
     }
 
@@ -149,6 +157,8 @@ class SettingsStore(private val backend: PrefsBackend) {
         putBoolean(K_REDUCE_MOTION, p.reduceMotion)
         putBoolean(K_BACKGROUND, p.backgroundAnalysis)
         putBoolean(K_REANALYSE, p.reanalyseImported)
+        putBoolean(K_CHESSCOM_PAUSED, p.chessComPaused)
+        putBoolean(K_LICHESS_PAUSED, p.lichessPaused)
     }
 
     companion object {
@@ -167,6 +177,8 @@ class SettingsStore(private val backend: PrefsBackend) {
         const val K_REDUCE_MOTION = "a11y.reduceMotion"
         const val K_BACKGROUND = "analysis.background"
         const val K_REANALYSE = "analysis.reanalyseImported"
+        const val K_CHESSCOM_PAUSED = "source.chesscom.paused"
+        const val K_LICHESS_PAUSED = "source.lichess.paused"
     }
 }
 
@@ -197,10 +209,22 @@ class CoachSettingsStore(private val backend: PrefsBackend) {
     private fun CoachSettings.normalised(): CoachSettings {
         val other = Provider.entries.filter { it != provider }.flatMap { CoachModels.presets(it) }.map { it.id }.toSet()
         val model = modelId?.trim()?.takeIf { it.isNotEmpty() && provider != Provider.NONE && it !in other }
-        return copy(modelId = model, baseUrl = baseUrl?.trim()?.takeIf { it.isNotEmpty() })
+        // R6: only a valid custom endpoint is ever stored (https, or http to this phone); anything else = official.
+        return copy(modelId = model, baseUrl = EndpointValidator.normalisedOrNull(baseUrl))
     }
 
     companion object {
         const val KEY = "coach.settings"
+    }
+}
+
+/** Usage meter and diagnostics live in their own private file (not backed up, no keys in it). */
+class SharedPrefsTrustStore(private val prefs: SharedPreferences) : TrustStore {
+    override fun read(key: String): String? = prefs.getString(key, null)
+    override fun write(key: String, value: String) { prefs.edit().putString(key, value).apply() }
+
+    companion object {
+        const val FILE = "shah_ai_trust"
+        fun create(context: Context) = SharedPrefsTrustStore(context.getSharedPreferences(FILE, Context.MODE_PRIVATE))
     }
 }

@@ -153,7 +153,11 @@ class AnthropicClient(
             val data = runCatching { CoachJson.parseToJsonElement(event.data).jsonObject }.getOrNull() ?: return
             when (data.str("type") ?: event.event) {
                 "message_start" -> data["message"]?.jsonObject?.get("usage")?.jsonObject?.let {
-                    input = it.int("input_tokens") ?: 0; output = it.int("output_tokens") ?: output
+                    // Cached tokens are reported separately by the API; they are counted as input so the meter
+                    // (spending limits) never under-reports (cache reads are billed lower, so this errs high).
+                    input = (it.int("input_tokens") ?: 0) + (it.int("cache_creation_input_tokens") ?: 0) +
+                        (it.int("cache_read_input_tokens") ?: 0)
+                    output = it.int("output_tokens") ?: output
                 }
                 "content_block_start" -> {
                     val idx = data.int("index") ?: return

@@ -14,6 +14,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
+import io.miro.shah.coach.AutoReport
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.coach.agent.CoachAction
@@ -33,6 +37,8 @@ fun CoachChatScreen(
     onOpenPuzzles: (theme: String, puzzleIds: List<String>) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    /** M12: finished automatic AI reports (newest first). */
+    reports: List<AutoReport> = emptyList(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshMode() }
@@ -51,15 +57,23 @@ fun CoachChatScreen(
         modifier.fillMaxSize().background(ShahTheme.colors.bg).imePadding().padding(ShahLayout.screenPadding),
         verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // B7: at 200% font size the title gives way (ellipsis) instead of pushing the buttons off screen.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) ShahButton(tr(R.string.coach_back), onBack, variant = ButtonVariant.Ghost)
-            Text(tr(R.string.coach_title), style = ShahTheme.type.title)
+            Text(tr(R.string.coach_title), Modifier.weight(1f).semantics { heading() }, style = ShahTheme.type.title,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             ShahButton(tr(R.string.coach_new), { draft = ""; viewModel.newChat() }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
         LazyColumn(Modifier.weight(1f), state = scroll, verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
             if (state.turns.isEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
                     CoachMessage(tr(R.string.coach_intro))
+                    reports.firstOrNull()?.let { report ->
+                        Text(tr(R.string.trust_report_title), style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary,
+                            modifier = Modifier.semantics { heading() })
+                        CoachMessage(report.text)
+                        ShahButton(tr(R.string.coach_open_game), { onOpenGame(report.gameKey, null) }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+                    }
                     val profile = state.profile
                     val study = tr(R.string.coach_prompt_study)
                     val review = tr(R.string.coach_prompt_review)
@@ -114,6 +128,7 @@ fun CoachChatScreen(
                                 if (button != null) ShahButton(button.first, button.second, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
                             }
                         })
+                    SharedLine(turn.reply)
                     if (latest && turn.phase == ChatPhase.STOPPED) {
                         ShahButton(tr(R.string.coach_retry), { viewModel.retry() }, variant = ButtonVariant.Ghost)
                     }
@@ -139,4 +154,20 @@ fun CoachChatScreen(
             else ShahButton(tr(R.string.coach_send), submit, enabled = draft.isNotBlank())
         }
     }
+}
+
+/** M20 "Shared this turn": what left the phone for an AI answer. Nothing for the basic coach. */
+@Composable
+private fun SharedLine(reply: io.miro.shah.core.coach.agent.CoachReply?) {
+    if (reply == null || reply.mode != io.miro.shah.core.coach.agent.CoachMode.AI || reply.liveGameRefusal || reply.shared.isEmpty()) return
+    val parts = reply.shared.map { category ->
+        tr(when (category) {
+            io.miro.shah.core.coach.trust.SharingCategory.QUESTIONS_AND_POSITIONS -> R.string.trust_shared_positions
+            io.miro.shah.core.coach.trust.SharingCategory.GAME_HISTORY -> R.string.trust_shared_games
+            io.miro.shah.core.coach.trust.SharingCategory.PROFILE -> R.string.trust_shared_profile
+            io.miro.shah.core.coach.trust.SharingCategory.PLAYER_NAMES -> R.string.trust_shared_names
+        })
+    }
+    val hidden = if (reply.namesHidden && io.miro.shah.core.coach.trust.SharingCategory.GAME_HISTORY in reply.shared) " · " + tr(R.string.trust_shared_hidden) else ""
+    Text(tr(R.string.trust_shared_this_turn, parts.joinToString(" · ")) + hidden, style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
 }

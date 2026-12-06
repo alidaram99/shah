@@ -43,7 +43,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AgentTest {
-    private val settings = CoachSettings(provider = Provider.ANTHROPIC, language = CoachLanguage.EN)
+    private val settings = CoachSettings(provider = Provider.ANTHROPIC, language = CoachLanguage.EN,
+        sharing = io.miro.shah.core.coach.trust.DataSharing.all(Provider.ANTHROPIC))
     private val fen = Fixtures.AFTER_NF3.fen
 
     private fun completed(text: String = "", calls: List<ToolCall> = emptyList(), stop: StopReason = if (calls.isEmpty()) StopReason.END_TURN else StopReason.TOOL_USE,
@@ -193,7 +194,7 @@ class AgentTest {
             server.enqueue(Anth.message(Anth.text(0, "2... Qh4 leaves your queen on h4 with no defender: 3. Nxh4 wins it. "),
                 Anth.text(1, "Play 2... Nc6 instead."), Anth.stop("end_turn")))
             val secrets = InMemorySecretStore().apply { put(Provider.ANTHROPIC, FAKE_KEY) }
-            val s = settings.copy(baseUrl = server.url("/").toString())
+            val s = settings.copy(baseUrl = localUrl(server))
             val coach = Coach({ s }, LlmClientFactory(secrets), Fixtures.ports())
             val events = coach.ask(CoachSession(), "Why was Qh4 bad?").toList()
             val done = events.last() as CoachEvent.Done

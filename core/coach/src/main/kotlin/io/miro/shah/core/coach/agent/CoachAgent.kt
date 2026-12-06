@@ -20,6 +20,9 @@ import io.miro.shah.core.coach.ports.PlayerProfile
 import io.miro.shah.core.coach.prompt.CoachPrompts
 import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.coach.tools.CoachToolbox
+import io.miro.shah.core.coach.trust.Minimizer
+import io.miro.shah.core.coach.trust.SharingCategory
+import io.miro.shah.core.coach.trust.UsageGuard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -47,13 +50,26 @@ class CoachAgent(
     private val ports: CoachPorts,
     private val profile: PlayerProfile? = null,
     private val limits: AgentLimits = AgentLimits(),
-    private val toolbox: CoachToolbox = CoachToolbox(ports, settings.language, TemplateCoach(settings.language, settings.dialect)),
+    /** M12/M19: counts the question against the daily limit before the first model call (null = no limits). */
+    private val guard: UsageGuard? = null,
+    /** The player's own usernames, replaced by pseudonyms toward the provider unless names are shared (M21). */
+    private val ownNames: List<String> = emptyList(),
+    private val toolbox: CoachToolbox = CoachToolbox(ports, settings.language, TemplateCoach(settings.language, settings.dialect),
+        sharing = settings.sharing),
 ) {
-    private val system = CoachPrompts.system(settings, profile)
+    /** The profile is only sent when the user shares it (M20). */
+    private val sharedProfile = profile?.takeIf { settings.sharing.profile }
+    private val system = CoachPrompts.system(settings, sharedProfile)
     private val template = TemplateCoach(settings.language, settings.dialect)
     private val lang = settings.language
 
     fun ask(session: CoachSession, question: String, attachment: CoachAttachment? = null): Flow<CoachEvent> = flow {
+        // M20: nothing is built or sent before the user allowed this provider.
+        if (!settings.sharing.allows(client.provider)) {
+            val e = LlmError.ConsentNeeded(client.provider)
+            emit(CoachEvent.Failed(e, LlmErrorText.chat(e, lang), listOf(CoachAction.SetUpKey, CoachAction.UseBasic)))
+            return@flow
+        }
         if (LiveGameGuard.mentionsLiveGame(question) || ports.liveGame.isLive(attachment?.fen, attachment?.gameId)) {
             val text = template.liveGameRefusal()
             session.append(ChatItem.User(question))
@@ -67,10 +83,20 @@ class CoachAgent(
             return@flow
         }
 
+        try {
+            guard?.beginQuestion()
+        } catch (e: LlmException) {
+            emit(CoachEvent.Failed(e.error, LlmErrorText.chat(e.error, lang), actionsFor(e.error)))
+            return@flow
+        }
+
+        val minimizer = Minimizer(settings.sharing.playerNames, session.names, ownNames)
         val attached = attachment?.fen?.let { (Position.parseFen(it) as? FenResult.Ok)?.position }
         attached?.let { session.ledger.addPosition(it.fen) }
-        profile?.averageAccuracy?.let(session.ledger::addPercent)
-        session.append(ChatItem.User(question + attachmentNote(attachment, attached)))
+        sharedProfile?.averageAccuracy?.let(session.ledger::addPercent)
+        session.append(ChatItem.User(minimizer.text(question) + attachmentNote(attachment, attached, minimizer)))
+        val shared = linkedSetOf(SharingCategory.QUESTIONS_AND_POSITIONS)
+        if (sharedProfile != null) shared += SharingCategory.PROFILE
 
         val guard = StreamingGuard(GroundingGuard(lang), session.ledger) { listOfNotNull(attached) }
         val answer = StringBuilder()
@@ -85,8 +111,9 @@ class CoachAgent(
                 emit(CoachEvent.Thinking)
                 var done: LlmEvent.Completed? = null
                 var newStep = answer.isNotEmpty()
-                suspend fun show(text: String) {
-                    if (text.isEmpty()) return
+                suspend fun show(checked: String) {
+                    if (checked.isEmpty()) return
+                    val text = minimizer.restore(checked)
                     val out = if (newStep && !answer.endsWith("\n")) "\n\n$text" else text
                     newStep = false
                     answer.append(out)
@@ -134,7 +161,11 @@ class CoachAgent(
                     } else {
                         emit(CoachEvent.ToolRunning(call.name, toolbox.label(call.name, lang)))
                         tools += call.name
-                        results += toolbox.execute(call, session.ledger)
+                        SharingCategory.forTool(call.name)?.takeIf { settings.sharing.allows(it) }?.let { category ->
+                            shared += category
+                            if (category == SharingCategory.GAME_HISTORY && settings.sharing.playerNames) shared += SharingCategory.PLAYER_NAMES
+                        }
+                        results += toolbox.execute(call, session.ledger, minimizer)
                     }
                 }
                 c.invalidToolCalls.forEach {
@@ -151,15 +182,17 @@ class CoachAgent(
             throw e
         }
         emit(CoachEvent.Done(CoachReply(answer.toString().trim(), CoachMode.AI, guard.lines.toList(), guard.issues.toList(),
-            toolsUsed = tools, usage = usage, steps = steps, stoppedEarly = stoppedEarly)))
+            toolsUsed = tools, usage = usage, steps = steps, stoppedEarly = stoppedEarly, shared = shared,
+            namesHidden = !settings.sharing.playerNames)))
     }
 
-    private fun attachmentNote(a: CoachAttachment?, pos: Position?): String {
+    private fun attachmentNote(a: CoachAttachment?, pos: Position?, minimizer: Minimizer): String {
         if (a == null) return ""
         val parts = buildList {
-            a.label?.let { add(it) }
+            a.label?.let { add(minimizer.text(it)) }
             pos?.let { add("position FEN ${it.fen}") }
-            a.gameId?.let { add("game id $it") }
+            // A game reference only helps when the model may open the game (M20 game history).
+            a.gameId?.takeIf { settings.sharing.gameHistory }?.let { add("game id ${minimizer.gameId(it)}") }
             a.ply?.let { add("ply $it") }
         }
         return if (parts.isEmpty()) "" else "\n\n[Attached: ${parts.joinToString("; ")}]"
@@ -167,6 +200,8 @@ class CoachAgent(
 
     private fun actionsFor(e: LlmError): List<CoachAction> = when (e) {
         is LlmError.InvalidKey, is LlmError.ModelNotFound -> listOf(CoachAction.SetUpKey)
+        is LlmError.LimitReached -> listOf(CoachAction.UseBasic, CoachAction.SetUpKey)
+        is LlmError.ConsentNeeded -> listOf(CoachAction.SetUpKey, CoachAction.UseBasic)
         is LlmError.NoNetwork -> listOf(CoachAction.Retry, CoachAction.UseBasic)
         is LlmError.ContextTooLong -> listOf(CoachAction.NewChat)
         is LlmError.Quota, is LlmError.RateLimited, is LlmError.Server, is LlmError.Timeout -> listOf(CoachAction.Retry)

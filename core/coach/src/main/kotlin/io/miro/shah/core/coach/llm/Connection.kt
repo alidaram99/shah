@@ -6,17 +6,38 @@ import io.miro.shah.core.coach.security.SecretStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withTimeout
+import io.miro.shah.core.coach.trust.CoachDiagnostics
+import io.miro.shah.core.coach.trust.EndpointValidator
+import io.miro.shah.core.coach.trust.MeteredLlmClient
+import io.miro.shah.core.coach.trust.UsageGuard
 import okhttp3.OkHttpClient
 
-/** Builds the client for the chosen provider; the key is read from [secrets] at call time, never cached here. */
+/**
+ * Builds the client for the chosen provider; the key is read from [secrets] at call time, never cached here.
+ * Every client is wrapped in [MeteredLlmClient] (consent check, spending limits, diagnostics). A custom endpoint
+ * that fails [EndpointValidator] is never used: [create] returns null and [endpointProblem] says why.
+ */
 class LlmClientFactory(
     private val secrets: SecretStore,
     private val http: OkHttpClient = CoachHttp.defaultOkHttp(),
+    val guard: UsageGuard? = null,
+    val diagnostics: CoachDiagnostics? = null,
 ) {
-    fun create(settings: CoachSettings): LlmClient? = when (settings.provider) {
-        Provider.ANTHROPIC -> AnthropicClient({ secrets.get(Provider.ANTHROPIC) }, http, settings.baseUrl)
-        Provider.OPENAI -> OpenAiClient({ secrets.get(Provider.OPENAI) }, http, settings.baseUrl)
-        Provider.NONE -> null
+    fun create(settings: CoachSettings): LlmClient? {
+        if (endpointProblem(settings) != null) return null
+        val base = EndpointValidator.normalisedOrNull(settings.baseUrl)
+        val raw = when (settings.provider) {
+            Provider.ANTHROPIC -> AnthropicClient({ secrets.get(Provider.ANTHROPIC) }, http, base)
+            Provider.OPENAI -> OpenAiClient({ secrets.get(Provider.OPENAI) }, http, base)
+            Provider.NONE -> null
+        } ?: return null
+        return MeteredLlmClient(raw, settings, guard, diagnostics)
+    }
+
+    /** Null when the endpoint is the official one or a valid custom URL. */
+    fun endpointProblem(settings: CoachSettings): EndpointValidator.Problem? {
+        val url = settings.baseUrl?.takeIf { it.isNotBlank() } ?: return null
+        return (EndpointValidator.validate(url) as? EndpointValidator.Result.Invalid)?.problem
     }
 
     fun hasKey(provider: Provider): Boolean = provider != Provider.NONE && secrets.get(provider) != null
@@ -38,7 +59,7 @@ class ConnectionTester(private val clock: () -> Long = System::currentTimeMillis
         return try {
             withTimeout(timeoutMs) {
                 client.stream(LlmRequest(system = "", items = listOf(ChatItem.User("ping")), tools = emptyList(),
-                    settings = settings, maxOutputTokens = 16)).collect()
+                    settings = settings, maxOutputTokens = 16, connectionTest = true)).collect()
             }
             ConnectionResult.Ok(clock() - start, settings.model)
         } catch (e: LlmException) {

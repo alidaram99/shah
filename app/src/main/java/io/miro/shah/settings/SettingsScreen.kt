@@ -48,6 +48,12 @@ internal enum class SettingsPage(val route: String, val title: Int) {
     ABOUT("settings/about", R.string.about_title),
     LICENCES("settings/licences", R.string.licences_title),
     UPDATES("settings/updates", R.string.update_title),
+    AI_SHARING("settings/ai/sharing", R.string.trust_sharing_title),
+    AI_USAGE("settings/ai/usage", R.string.trust_usage_title),
+    AI_DIAGNOSTICS("settings/ai/diagnostics", R.string.trust_diag_title),
+    PRIVACY("settings/privacy", R.string.privacy_title),
+    SOURCES("settings/sources", R.string.sources_title),
+    BACKGROUND("settings/background", R.string.bg_title),
 }
 
 @Composable
@@ -62,7 +68,8 @@ internal fun SettingsScreen(page: SettingsPage, c: AppContainer, back: () -> Uni
     ShellPage(page.title, back) {
         when (page) {
             SettingsPage.MAIN -> listOf(SettingsPage.LANGUAGE, SettingsPage.APPEARANCE, SettingsPage.BOARD,
-                SettingsPage.AI, SettingsPage.DATA, SettingsPage.ABOUT).forEach { ShellLink(it.title) { open(it) } }
+                SettingsPage.AI, SettingsPage.SOURCES, SettingsPage.DATA, SettingsPage.BACKGROUND, SettingsPage.PRIVACY,
+                SettingsPage.ABOUT).forEach { ShellLink(it.title) { open(it) } }
             SettingsPage.LANGUAGE -> Choices(
                 R.string.settings_language, prefs.language,
                 listOf(AppLanguage.SYSTEM to stringResource(R.string.settings_system),
@@ -80,28 +87,20 @@ internal fun SettingsScreen(page: SettingsPage, c: AppContainer, back: () -> Uni
                     R.string.settings_system, R.string.settings_light, R.string.settings_dark)) { theme ->
                     c.settings.update { it.copy(theme = theme) }
                 }
-                ShahSwitchRow(stringResource(R.string.settings_motion), prefs.reduceMotion,
+                SwitchRow(stringResource(R.string.settings_motion), prefs.reduceMotion,
                     { value -> c.settings.update { it.copy(reduceMotion = value) } })
             }
             SettingsPage.BOARD -> BoardSettings(prefs, c.settings)
-            SettingsPage.AI -> CoachSettingsScreen(c)
+            SettingsPage.AI -> CoachSettingsScreen(c, open)
+            SettingsPage.AI_SHARING -> SharingPage(c)
+            SettingsPage.AI_USAGE -> UsagePage(c)
+            SettingsPage.AI_DIAGNOSTICS -> DiagnosticsPage(c)
+            SettingsPage.PRIVACY -> PrivacyPage(open)
+            SettingsPage.SOURCES -> SourcesPage(c, open)
+            SettingsPage.BACKGROUND -> BackgroundPage(c)
             SettingsPage.DATA -> DataSettings(c, prefs, open)
-            SettingsPage.ABOUT -> {
-                BrandMark(60.dp)
-                Wordmark(stringResource(R.string.app_name))
-                Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME))
-                ShellLink(R.string.licences_title) { open(SettingsPage.LICENCES) }
-                ShellLink(R.string.about_source) {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/alidaram99/shah"))
-                    runCatching { context.startActivity(intent) }
-                }
-                ShellLink(R.string.update_check) {
-                    c.updater.checkNow()
-                    open(SettingsPage.UPDATES)
-                }
-            }
-            SettingsPage.LICENCES -> listOf(R.string.licences_stockfish, R.string.licences_fonts,
-                R.string.licences_pieces, R.string.licences_lichess).forEach { Text(stringResource(it)) }
+            SettingsPage.ABOUT -> AboutPage(c, open)
+            SettingsPage.LICENCES -> LicencesPage()
             SettingsPage.UPDATES -> UpdateStatus(c.updater)
             SettingsPage.LINK, SettingsPage.IMPORT -> Unit
         }
@@ -118,17 +117,18 @@ private fun BoardSettings(prefs: AppPrefs, store: SettingsStore) {
     Choices(R.string.settings_pieces, prefs.pieceSet, listOf("cburnett" to "Cburnett", "merida" to "Merida")) { id ->
         store.update { it.copy(pieceSet = id) }
     }
-    ShahSwitchRow(stringResource(R.string.settings_coordinates), prefs.coordinates == Coordinates.INSIDE,
+    SwitchRow(stringResource(R.string.settings_coordinates), prefs.coordinates == Coordinates.INSIDE,
         { value -> store.update { it.copy(coordinates = if (value) Coordinates.INSIDE else Coordinates.OFF) } })
-    ShahSwitchRow(stringResource(R.string.settings_figurines), prefs.notation == Notation.FIGURINES,
+    SwitchRow(stringResource(R.string.settings_figurines), prefs.notation == Notation.FIGURINES,
         { value -> store.update { it.copy(notation = if (value) Notation.FIGURINES else Notation.LETTERS) } })
-    ShahSwitchRow(stringResource(R.string.settings_legal), prefs.showLegalMoves,
+    SwitchRow(stringResource(R.string.settings_legal), prefs.showLegalMoves,
         { value -> store.update { it.copy(showLegalMoves = value) } })
-    ShahSwitchRow(stringResource(R.string.settings_eval), prefs.showEvalNumber,
+    SwitchRow(stringResource(R.string.settings_eval), prefs.showEvalNumber,
         { value -> store.update { it.copy(showEvalNumber = value) } })
-    ShahSwitchRow(stringResource(R.string.settings_premoves), prefs.premoves,
+    SwitchRow(stringResource(R.string.settings_premoves), prefs.premoves,
         { value -> store.update { it.copy(premoves = value) } })
-    ShahSwitchRow(stringResource(R.string.settings_sounds), false, {}, enabled = false)
+    SwitchRow(stringResource(R.string.settings_sounds), prefs.sounds, { value -> store.update { it.copy(sounds = value) } },
+        summary = stringResource(R.string.settings_sounds_sub))
 }
 
 @Composable

@@ -56,8 +56,19 @@ app (fair play on Chess.com).
         append("\n\n")
         append(languageBlock(settings.language, settings.dialect))
         append("\n\n")
-        append(profileBlock(profile))
+        if (profile == null && !settings.sharing.profile) append("Student profile: not shared by the student.")
+        else append(profileBlock(profile))
+        sharingBlock(settings).takeIf { it.isNotEmpty() }?.let { append("\n\n"); append(it) }
     }
+
+    /** What the student chose not to share (M20/M21), so the model neither asks for it nor guesses. */
+    fun sharingBlock(settings: CoachSettings): String = buildList {
+        if (!settings.sharing.gameHistory) add("The student has not shared their game history with you, so the game tools are " +
+            "not available. If they ask about their games, say briefly that they can allow \"Game history\" in Settings › AI coach " +
+            "› Privacy, and meanwhile help with positions they attach.")
+        if (!settings.sharing.playerNames) add("Player names are replaced by pseudonyms (the-student, opponent-1, …) and game ids " +
+            "by game-1, game-2, …. Call the student \"you\" and use the pseudonyms as they are; the app shows the real names.")
+    }.joinToString("\n")
 
     fun languageBlock(language: CoachLanguage, dialect: Dialect): String = when {
         language == CoachLanguage.EN -> "Answer in clear, simple English unless the student writes in Arabic; then answer in Arabic."

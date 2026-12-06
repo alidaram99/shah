@@ -1,4 +1,5 @@
 <full-backup-content>
         <exclude domain="sharedpref" path="shah_ai_keys.xml" />
         <exclude domain="sharedpref" path="shah_tokens.xml" />
+        <exclude domain="sharedpref" path="shah_ai_trust.xml" />
 </full-backup-content>
