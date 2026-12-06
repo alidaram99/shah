@@ -94,6 +94,8 @@ object SyncScheduler {
 
     fun periodicRequest(): PeriodicWorkRequest =
         PeriodicWorkRequestBuilder<SyncWorker>(SyncPolicy.PERIOD_MINUTES, TimeUnit.MINUTES)
+            // The first run waits one period: opening the app and linking already sync right away.
+            .setInitialDelay(SyncPolicy.PERIOD_MINUTES, TimeUnit.MINUTES)
             .setConstraints(SyncPolicy.constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, SyncPolicy.BACKOFF_SECONDS, TimeUnit.SECONDS)
             .addTag(PERIODIC)

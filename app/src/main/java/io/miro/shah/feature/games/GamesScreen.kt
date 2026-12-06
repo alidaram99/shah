@@ -33,6 +33,8 @@ fun GamesScreen(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
     onAddGames: (() -> Unit)? = null,
+    /** C16: open the example review (empty library). */
+    onExample: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
@@ -147,6 +149,7 @@ fun GamesScreen(
                             Text(stringResource(R.string.games_empty), style = ShahTheme.type.title)
                             Text(stringResource(R.string.games_empty_body))
                             if (onAddGames != null) Button(onClick = onAddGames) { Text(stringResource(R.string.games_add)) }
+                            if (onExample != null) TextButton(onClick = onExample) { Text(stringResource(R.string.games_example)) }
                             TextButton(onClick = onPlay) { Text(stringResource(R.string.games_practice)) }
                         }
                     }
@@ -203,7 +206,7 @@ private fun GameCard(row: GamesRow, onClick: () -> Unit) {
                     Text(title, Modifier.weight(1f), style = ShahTheme.type.titleSmall)
                     dayLabel(h.endTimeMs)?.let { Text(it, style = ShahTheme.type.caption) }
                 }
-                Text(listOfNotNull(outcomeWord(h.outcome), timeClassLabel(h.timeClass), GameLabels.timeControl(h.timeControl)?.let(::ltrIsolate), h.opening, sourceLabel(h.source)).joinToString(" · "), style = ShahTheme.type.bodySmall)
+                Text(listOfNotNull(outcomeWord(h.outcome), timeClassLabel(h.timeClass), GameLabels.timeControl(h.timeControl)?.let(::ltrIsolate), h.opening, sourceLabel(h.source), stringResource(R.string.games_vs_computer).takeIf { h.source != io.miro.shah.feature.review.GameSourceKind.SHAH && !io.miro.shah.core.data.library.StudyFilter.isHuman(item.game) }).joinToString(" · "), style = ShahTheme.type.bodySmall)
                 Text(listOfNotNull(h.myRating?.let { stringResource(R.string.games_your_rating, it) }, accuracy?.let { stringResource(R.string.games_accuracy_value, it.roundToInt()) }, analysis?.let { stringResource(R.string.games_moment_count, row.keyMoments) }, status).joinToString(" · "), style = ShahTheme.type.caption)
             }
         }

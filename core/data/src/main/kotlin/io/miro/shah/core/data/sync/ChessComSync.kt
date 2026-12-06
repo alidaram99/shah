@@ -28,6 +28,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -74,7 +75,14 @@ class ChessComSync(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun sync(username: String? = null, onProgress: (SyncProgress) -> Unit = {}): SyncReport = withContext(Dispatchers.IO) {
+    private companion object {
+        val SYNC_LOCK = kotlinx.coroutines.sync.Mutex()
+    }
+
+    /** One sync at a time per process (the hourly worker, sync-on-open and "Sync now" can overlap). */
+    suspend fun sync(username: String? = null, onProgress: (SyncProgress) -> Unit = {}): SyncReport = SYNC_LOCK.withLock { syncLocked(username, onProgress) }
+
+    private suspend fun syncLocked(username: String?, onProgress: (SyncProgress) -> Unit): SyncReport = withContext(Dispatchers.IO) {
         val user = (username ?: db.sync().get(Keys.KV_USERNAME))?.let(ChessComClient::normalizeUsername)
             ?: return@withContext SyncReport(SyncReport.Status.NO_USERNAME, message = "no Chess.com username linked")
         db.sync().put(KvEntity(Keys.KV_LAST_SYNC_ATTEMPT, clock().toString()))

@@ -18,6 +18,7 @@ import io.miro.shah.core.data.db.AnalysisEntity
 import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.GameEntity
+import io.miro.shah.core.data.db.GameOrigin
 import io.miro.shah.core.data.db.MomentEntity
 import io.miro.shah.core.data.db.MoveEntity
 import io.miro.shah.core.designsystem.components.Evaluation
@@ -50,14 +51,19 @@ enum class LabelSource { SHAH, CHESSKEY }
 
 /** Where the game itself came from (row caption, overflow actions). */
 enum class GameSourceKind {
-    CHESSCOM, CHESSKEY, SHAH;
+    CHESSCOM, CHESSKEY, SHAH, PGN, EXAMPLE;
 
     companion object {
         /** Origin written by Play vs engine (see `PlayGameStore`). */
         const val SHAH_ORIGIN = "shah-play"
 
+        /** Name Play wrote for the user before it used the linked username (shown as "You", never as text). */
+        const val LEGACY_PLAYER_NAME = "Player"
+
         fun of(game: GameEntity): GameSourceKind = when {
             game.origin == SHAH_ORIGIN -> SHAH
+            game.origin == GameOrigin.EXAMPLE -> EXAMPLE
+            game.origin in GameOrigin.PGN_IMPORTS -> PGN
             game.origin == "chesskey-import" && game.pgn == null -> CHESSKEY
             game.url != null || game.chesscomUuid != null -> CHESSCOM
             game.origin == "chesskey-import" -> CHESSKEY
@@ -142,6 +148,8 @@ data class ReviewGame(
     /** Shah's own analysis is READY (evals + facts present). */
     val shahAnalysed: Boolean,
     val pgn: String,
+    /** F16–F18: where the game and its analysis came from. */
+    val method: ReviewMethod = ReviewMethod.EMPTY,
 ) {
     val plyCount: Int get() = plies.size
     fun fenAt(index: Int): String = if (index <= 0) startFen else plies[index - 1].fenAfter
@@ -164,10 +172,12 @@ object ReviewBuilder {
     fun header(game: GameEntity): ReviewHeader {
         val mySide = when (game.myColor) { "white" -> Side.WHITE; "black" -> Side.BLACK; else -> null }
         val opp = mySide?.opposite
+        val myName = when (mySide) { Side.WHITE -> game.white; Side.BLACK -> game.black; null -> game.white }
         return ReviewHeader(
             opponent = when (opp) { Side.WHITE -> game.white; Side.BLACK -> game.black; null -> game.black },
             opponentRating = when (opp) { Side.WHITE -> game.whiteRating; Side.BLACK -> game.blackRating; null -> game.blackRating },
-            myName = when (mySide) { Side.WHITE -> game.white; Side.BLACK -> game.black; null -> game.white },
+            // Older practice games stored the English placeholder "Player": the UI shows the localized "You".
+            myName = myName?.takeUnless { game.origin == GameSourceKind.SHAH_ORIGIN && it == GameSourceKind.LEGACY_PLAYER_NAME }?.takeIf { it.isNotBlank() },
             myRating = when (mySide) { Side.WHITE -> game.whiteRating; Side.BLACK -> game.blackRating; null -> game.whiteRating },
             mySide = mySide,
             outcome = when (game.myOutcome) { "WIN" -> GameOutcome.WIN; "LOSS" -> GameOutcome.LOSS; "DRAW" -> GameOutcome.DRAW; else -> null },
@@ -184,8 +194,15 @@ object ReviewBuilder {
     fun decodeFacts(text: String?): List<Fact> = if (text.isNullOrBlank()) emptyList() else
         runCatching { json.decodeFromString(factList, text) }.getOrDefault(emptyList())
 
-    /** The analysis whose labels are shown: Shah's when READY, else a READY imported one. */
+    /** The analysis whose labels are shown: the strongest READY evidence (E8, `GameDetail.shown`). */
     fun shownAnalysis(detail: GameDetail): AnalysisEntity? = detail.shown
+
+    private fun rowsOf(detail: GameDetail, a: AnalysisEntity?, game: Game): Map<Int, MoveEntity> = a?.let {
+        detail.movesBySource[it.source].orEmpty().filter { r -> r.analysisId == it.id }.associateBy { r -> r.ply }
+    }.orEmpty().filter { (ply, row) ->
+        val move = game.moves.getOrNull(ply - 1)
+        move != null && (row.uci == null || row.uci == move.uci)
+    }
 
     fun build(detail: GameDetail): ReviewBuild {
         val g = detail.game
@@ -195,18 +212,13 @@ object ReviewBuilder {
         val game: Game = (parsed as? PgnReadResult.Ok)?.game ?: return ReviewBuild.Corrupt(header, pgn)
         if (game.moves.isEmpty()) return ReviewBuild.NoMoves(header)
 
+        // E8: labels come from the strongest evidence; evals, best lines and facts from the strongest full analysis
+        // (a deeper imported review keeps its labels after Shah adds its own phone analysis beside it).
         val shown = shownAnalysis(detail)
-        val source = when (shown?.source) {
-            AnalysisSource.SHAH_ENGINE -> LabelSource.SHAH
-            null -> null
-            else -> LabelSource.CHESSKEY
-        }
-        val rows: Map<Int, MoveEntity> = shown?.let { a ->
-            detail.movesBySource[a.source].orEmpty().filter { it.analysisId == a.id }.associateBy { it.ply }
-        }.orEmpty().filter { (ply, row) ->
-            val move = game.moves.getOrNull(ply - 1)
-            move != null && (row.uci == null || row.uci == move.uci)
-        }
+        val evalAnalysis = detail.evalSource ?: shown
+        val source = labelSourceOf(shown)
+        val rows: Map<Int, MoveEntity> = rowsOf(detail, shown, game)
+        val evalRows: Map<Int, MoveEntity> = if (evalAnalysis?.id == shown?.id) rows else rowsOf(detail, evalAnalysis, game)
 
         val positions = game.positions()
         val mySide = header.mySide
@@ -215,23 +227,24 @@ object ReviewBuilder {
             val before = positions[i]
             val after = positions[i + 1]
             val row = rows[ply]
+            val ev = evalRows[ply] ?: row
             val side = before.sideToMove
             ReviewPly(
                 ply = ply, side = side, san = m.san, uci = m.uci, fenBefore = before.fen, fenAfter = after.fen,
                 label = MoveLabel.of(row?.classification), labelSource = if (row?.classification != null) source else null,
-                bestUci = row?.bestUci?.takeIf { before.isLegal(it) },
-                bestLine = legalPrefix(before, row?.pv?.split(' ')?.filter { it.isNotBlank() }.orEmpty()),
-                winBest = row?.winBefore, winPlayed = row?.winAfter,
-                facts = decodeFacts(row?.factsJson),
+                bestUci = (row?.bestUci ?: ev?.bestUci)?.takeIf { before.isLegal(it) },
+                bestLine = legalPrefix(before, (row?.pv ?: ev?.pv)?.split(' ')?.filter { it.isNotBlank() }.orEmpty()),
+                winBest = ev?.winBefore, winPlayed = ev?.winAfter,
+                facts = decodeFacts(row?.factsJson ?: ev?.factsJson),
                 owner = mySide != null && side == mySide,
             )
         }
 
         val evals = ArrayList<Evaluation?>(plies.size + 1)
-        evals += rows[1]?.let { evalOf(it.evalBeforeCp, it.evalBeforeMate) }
+        evals += evalRows[1]?.let { evalOf(it.evalBeforeCp, it.evalBeforeMate) }
         for (i in 1..plies.size) {
-            val e = rows[i]?.let { evalOf(it.evalAfterCp, it.evalAfterMate) }
-                ?: rows[i + 1]?.let { evalOf(it.evalBeforeCp, it.evalBeforeMate) }
+            val e = evalRows[i]?.let { evalOf(it.evalAfterCp, it.evalAfterMate) }
+                ?: evalRows[i + 1]?.let { evalOf(it.evalBeforeCp, it.evalBeforeMate) }
                 ?: if (positions[i].isCheckmate) Evaluation.Mate(if (positions[i].sideToMove == Side.WHITE) -1 else 1) else null
             evals += e
         }
@@ -243,7 +256,9 @@ object ReviewBuilder {
             Side.WHITE to (shown?.accuracyWhite ?: accFor(g, Side.WHITE, mySide)),
             Side.BLACK to (shown?.accuracyBlack ?: accFor(g, Side.BLACK, mySide)),
         )
-        val momentRows = shown?.let { a -> detail.momentsBySource[a.source].orEmpty().filter { it.analysisId == a.id } }.orEmpty()
+        val momentRowsFor = { a: AnalysisEntity? -> a?.let { detail.momentsBySource[it.source].orEmpty().filter { m -> m.analysisId == it.id } }.orEmpty() }
+        // Shah's moments carry verified facts; use them when the shown labels are an imported review without moments.
+        val momentRows = momentRowsFor(shown).ifEmpty { momentRowsFor(evalAnalysis) }
         val moments = momentRows.filter { it.origin != "exercise" && it.kind != "exercise" && it.ply in 1..plies.size }
             .distinctBy { it.ply }
             .sortedBy { it.ply }
@@ -255,8 +270,15 @@ object ReviewBuilder {
                 accuracy = accuracy, counts = counts, moments = moments, labelSource = source,
                 shahAnalysed = detail.analyses.any { it.source == AnalysisSource.SHAH_ENGINE && it.status == AnalysisStatus.READY },
                 pgn = pgn,
+                method = ReviewMethod.of(detail, game.plyCount),
             ),
         )
+    }
+
+    fun labelSourceOf(a: AnalysisEntity?): LabelSource? = when (a?.source) {
+        AnalysisSource.SHAH_ENGINE -> LabelSource.SHAH
+        null -> null
+        else -> LabelSource.CHESSKEY
     }
 
     private fun accFor(g: GameEntity, side: Side, mySide: Side?): Double? = when {

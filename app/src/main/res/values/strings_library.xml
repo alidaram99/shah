@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Library hub ("Add games") -->
+    <string name="lib_title">Add games</string>
+    <string name="lib_section_chesscom">Chess.com</string>
+    <string name="lib_section_import">Import</string>
+    <string name="lib_section_study">Study</string>
+    <string name="lib_link_row">Link your Chess.com account</string>
+    <string name="lib_link_summary">Only your public username. No password. New games arrive by themselves.</string>
+    <string name="lib_linked_as">Linked: %1$s</string>
+    <string name="lib_last_sync">Last synced %1$s</string>
+    <string name="lib_never_synced">Not synced yet</string>
+    <string name="lib_sync_now">Sync now</string>
+    <string name="lib_syncing_progress">Syncing… %1$d of %2$d months</string>
+    <string name="lib_sync_none">You\'re up to date. No new games.</string>
+    <plurals name="lib_sync_new">
+        <item quantity="one">%1$d new game added.</item>
+        <item quantity="other">%1$d new games added.</item>
+    </plurals>
+    <string name="lib_sync_wait">Chess.com asked us to wait. Shah will try again later.</string>
+    <string name="lib_sync_not_found">Chess.com doesn\'t know this username anymore. Link your account again.</string>
+    <string name="lib_sync_no_user">Link your Chess.com account first.</string>
+    <string name="lib_sync_failed">Couldn\'t reach Chess.com. Check your connection and try again.</string>
+    <string name="lib_auto_sync">Sync automatically</string>
+    <string name="lib_auto_sync_summary">About every hour when you\'re online and the battery isn\'t low, and when you open Shah.</string>
+    <string name="lib_time_classes">Time controls to study</string>
+    <string name="lib_time_classes_summary">Games of these time controls count in your profile and are reviewed in the background. The others stay in My games.</string>
+    <string name="lib_bots_note">Games against computers stay in My games but never count in your profile.</string>
+    <string name="lib_disconnect">Disconnect Chess.com</string>
+    <string name="lib_disconnect_title">Disconnect %1$s?</string>
+    <string name="lib_disconnect_body">Shah stops syncing. You can link the account again at any time.</string>
+    <string name="lib_disconnect_keep">Keep my games in Shah</string>
+    <string name="lib_disconnect_keep_on">Games and reviews already here stay.</string>
+    <string name="lib_disconnect_keep_off">Games that came only from Chess.com sync will be removed with their reviews. Imported files and chesskey history stay.</string>
+    <string name="lib_disconnect_confirm">Disconnect</string>
+    <string name="lib_disconnected_kept">Disconnected. Your games are still here.</string>
+    <plurals name="lib_disconnected_removed">
+        <item quantity="one">Disconnected. %1$d synced game was removed.</item>
+        <item quantity="other">Disconnected. %1$d synced games were removed.</item>
+    </plurals>
+    <string name="lib_cancel">Cancel</string>
+    <string name="lib_import_file_row">Open a PGN file</string>
+    <string name="lib_import_file_summary">One game or a whole collection, up to 16 MB.</string>
+    <string name="lib_import_paste_row">Paste PGN</string>
+    <string name="lib_import_paste_summary">Copied from a website, a message or another app.</string>
+    <string name="lib_import_history_row">Import chesskey history</string>
+    <string name="lib_import_history_summary">Your reviews exported from chesskey.</string>
+    <string name="lib_board_row">Board from a position</string>
+    <string name="lib_board_summary">Type or paste a FEN and explore it with the engine.</string>
+    <string name="lib_example_row">See an example review</string>
+    <string name="lib_example_summary">A short classic game, reviewed on your phone. It never counts in your profile.</string>
+    <string name="lib_fair_play_note">Fair play: Shah never helps with a game that is still being played. Unfinished games are refused.</string>
+
+    <!-- PGN import -->
+    <string name="lib_import_title">Import games</string>
+    <string name="lib_import_choose_file">Choose a PGN file</string>
+    <string name="lib_import_paste_title">Or paste PGN</string>
+    <string name="lib_import_paste_label">PGN text</string>
+    <string name="lib_import_paste_hint">[Event "…"] 1. e4 e5 2. Nf3 …</string>
+    <string name="lib_import_paste_clipboard">Paste from clipboard</string>
+    <string name="lib_import_read">Read games</string>
+    <string name="lib_import_reading">Reading the games…</string>
+    <string name="lib_import_importing">Adding the games…</string>
+    <string name="lib_import_file">File: %1$s</string>
+    <string name="lib_import_pasted">Pasted text</string>
+    <plurals name="lib_import_found">
+        <item quantity="one">%1$d finished game can be added.</item>
+        <item quantity="other">%1$d finished games can be added.</item>
+    </plurals>
+    <plurals name="lib_import_will_refuse_unfinished">
+        <item quantity="one">%1$d game isn\'t finished and will be refused (fair play).</item>
+        <item quantity="other">%1$d games aren\'t finished and will be refused (fair play).</item>
+    </plurals>
+    <plurals name="lib_import_will_keep_variants">
+        <item quantity="one">%1$d game is a variant (like Chess960). Shah can\'t review it yet; its text is kept in the import report.</item>
+        <item quantity="other">%1$d games are variants (like Chess960). Shah can\'t review them yet; their text is kept in the import report.</item>
+    </plurals>
+    <plurals name="lib_import_will_skip_unreadable">
+        <item quantity="one">%1$d game can\'t be read (an illegal move or a broken position). Its text is kept in the import report.</item>
+        <item quantity="other">%1$d games can\'t be read (illegal moves or broken positions). Their text is kept in the import report.</item>
+    </plurals>
+    <string name="lib_import_players">Players: %1$s</string>
+    <string name="lib_import_nothing_to_add">There is no finished standard game to add.</string>
+    <string name="lib_encoding_guess">Names look wrong? Shah guessed how this file was written. Choose another encoding below.</string>
+    <string name="lib_encoding_current">Encoding: %1$s</string>
+    <string name="lib_encoding_utf8">Unicode (UTF-8)</string>
+    <string name="lib_encoding_utf16">Unicode (UTF-16)</string>
+    <string name="lib_encoding_latin1">Latin-1 (ISO-8859-1)</string>
+    <string name="lib_encoding_western">Western European (Windows-1252)</string>
+    <string name="lib_encoding_arabic">Arabic (Windows-1256)</string>
+    <string name="lib_declare_title">Where are these games from?</string>
+    <string name="lib_declare_body">Asked once for the whole import. It decides what counts in your profile.</string>
+    <string name="lib_declare_own">My own games</string>
+    <string name="lib_declare_own_body">Count in your profile and are reviewed in the background.</string>
+    <string name="lib_declare_published">Published games</string>
+    <string name="lib_declare_published_body">From a book, a tournament or a database. Reviewed when you open them; never counted as yours.</string>
+    <string name="lib_declare_permitted">Shared with permission</string>
+    <string name="lib_declare_permitted_body">A friend\'s or a student\'s games. Reviewed when you open them; never counted as yours.</string>
+    <plurals name="lib_import_action">
+        <item quantity="one">Add %1$d game</item>
+        <item quantity="other">Add %1$d games</item>
+    </plurals>
+    <string name="lib_import_done_title">Import finished</string>
+    <plurals name="lib_report_added">
+        <item quantity="one">%1$d game added.</item>
+        <item quantity="other">%1$d games added.</item>
+    </plurals>
+    <plurals name="lib_report_duplicates">
+        <item quantity="one">%1$d game was already in Shah.</item>
+        <item quantity="other">%1$d games were already in Shah.</item>
+    </plurals>
+    <plurals name="lib_report_unfinished">
+        <item quantity="one">%1$d unfinished game refused (fair play).</item>
+        <item quantity="other">%1$d unfinished games refused (fair play).</item>
+    </plurals>
+    <plurals name="lib_report_variants">
+        <item quantity="one">%1$d variant game kept in the report, not added.</item>
+        <item quantity="other">%1$d variant games kept in the report, not added.</item>
+    </plurals>
+    <plurals name="lib_report_unreadable">
+        <item quantity="one">%1$d unreadable game kept in the report, not added.</item>
+        <item quantity="other">%1$d unreadable games kept in the report, not added.</item>
+    </plurals>
+    <string name="lib_report_original_kept">The original file is kept exactly as it was.</string>
+    <string name="lib_report_open_game">Review this game</string>
+    <string name="lib_report_open_games">Open My games</string>
+    <string name="lib_import_more">Import more</string>
+    <string name="lib_import_again">Try again</string>
+    <string name="lib_import_empty">Paste some PGN first.</string>
+    <string name="lib_import_too_large">This file is larger than 16 MB. Split it into smaller files.</string>
+    <string name="lib_import_unreadable_file">Shah couldn\'t open this file. Choose it again from Files.</string>
+    <string name="lib_import_no_games">No games found. Is this a PGN file?</string>
+    <string name="lib_import_error">Something went wrong while reading the games. Nothing was added.</string>
+
+    <!-- Board from a position (C9) -->
+    <string name="lib_board_title">Board from a position</string>
+    <string name="lib_board_body">Paste a FEN. Shah checks that the position is legal before opening it.</string>
+    <string name="lib_board_fen_label">Position (FEN)</string>
+    <string name="lib_board_open">Open board</string>
+    <string name="lib_board_start_position">Start from the initial position</string>
+    <string name="lib_fen_empty">Type or paste a FEN.</string>
+    <string name="lib_fen_fields">A FEN has the board, the side to move, castling, en passant and two counters.</string>
+    <string name="lib_fen_board">The board part needs 8 ranks of 8 squares with known pieces.</string>
+    <string name="lib_fen_side">The side to move must be w or b.</string>
+    <string name="lib_fen_kings">Each side needs exactly one king.</string>
+    <string name="lib_fen_pawns">Pawns can\'t stand on the first or last rank.</string>
+    <string name="lib_fen_material">Too many pieces for a real game.</string>
+    <string name="lib_fen_castling">The castling rights don\'t match where the kings and rooks stand.</string>
+    <string name="lib_fen_en_passant">The en passant square doesn\'t follow a two-square pawn move.</string>
+    <string name="lib_fen_counters">The move counters at the end are not valid.</string>
+    <string name="lib_fen_check">This position can\'t happen: the side not to move is in check, or the check is impossible.</string>
+    <string name="lib_fen_in_progress">This is the position of a game you are still playing on Chess.com. Shah doesn\'t help during a game.</string>
+    <string name="lib_board_screen_title">Analysis board</string>
+    <string name="lib_board_thinking">The engine is thinking…</string>
+    <string name="lib_board_best_line">Engine\'s best line</string>
+    <string name="lib_board_engine_failed">The engine stopped. Make a move to try again.</string>
+    <string name="lib_board_white_to_move">White to move</string>
+    <string name="lib_board_black_to_move">Black to move</string>
+    <string name="lib_board_checkmate">Checkmate</string>
+    <string name="lib_board_draw">Draw</string>
+    <string name="lib_board_play_best">Play the best move</string>
+    <string name="lib_board_fair_play">For study only. Never use it during a game you are playing.</string>
+
+    <!-- My games -->
+    <string name="games_example">See an example review</string>
+    <string name="games_source_pgn">Imported PGN</string>
+    <string name="games_source_example">Example</string>
+    <string name="games_vs_computer">vs computer</string>
+
+    <!-- Review: how this review was made (F16–F18) -->
+    <string name="review_method_title">How this review was made</string>
+    <string name="review_method_source_chesscom">Game from Chess.com, synced from your account.</string>
+    <string name="review_method_source_chesskey">Game imported from your chesskey history.</string>
+    <string name="review_method_source_shah">Game you played in Shah against the engine. It doesn\'t count in your profile.</string>
+    <string name="review_method_source_file">Imported from the file %1$s.</string>
+    <string name="review_method_source_paste">Imported from pasted text.</string>
+    <string name="review_method_source_example">Example game (Paris, 1750). You play Black. It never counts in your profile.</string>
+    <string name="review_method_declared_own">You said these are your own games.</string>
+    <string name="review_method_declared_published">You said this is a published game, so it doesn\'t count in your profile.</string>
+    <string name="review_method_declared_permitted">You said this game was shared with permission, so it doesn\'t count in your profile.</string>
+    <string name="review_method_vs_computer">Played against a computer, so it doesn\'t count in your profile.</string>
+    <string name="review_method_labels_phone">Move labels: %1$s on this phone.</string>
+    <string name="review_method_labels_desktop">Move labels: %1$s on your computer (imported from chesskey).</string>
+    <string name="review_method_labels_chesskey">Move labels: %1$s (imported from chesskey).</string>
+    <string name="review_method_evals_from">Evaluations and best lines: %1$s on this phone.</string>
+    <string name="review_method_engine_generic">the engine</string>
+    <string name="review_method_none">Not reviewed yet. Every evaluation will come from the engine.</string>
+    <string name="review_method_how">Each move is compared with the engine\'s best move. How much your chances of winning drop decides its label, and accuracy is the average over your moves. A deeper review is never replaced by a quicker one. The coach only explains what the engine and the rules confirm.</string>
+    <string name="review_method_details">Details</string>
+    <string name="review_method_hide">Hide details</string>
+    <string name="review_diag_shah">Shah (this phone)</string>
+    <string name="review_diag_chesskey">chesskey (imported)</string>
+    <string name="review_diag_pending">Waiting for this game\'s moves from Chess.com.</string>
+    <string name="review_diag_rejected">Not used: it doesn\'t match this game (%1$s).</string>
+    <string name="review_diag_engine">Engine: %1$s</string>
+    <string name="review_diag_device_desktop">Machine: computer</string>
+    <string name="review_diag_device_phone">Machine: this phone</string>
+    <string name="review_diag_depth">Search depth: %1$d</string>
+    <string name="review_diag_pass">Review pass: %1$s</string>
+    <string name="review_diag_pass_quick">Quick</string>
+    <string name="review_diag_pass_standard">Standard</string>
+    <string name="review_diag_pass_deep">Deep</string>
+    <string name="review_diag_lines">Lines checked per position: %1$d</string>
+    <string name="review_diag_rules">Label rules: %1$s</string>
+    <string name="review_diag_level_full">Every move, with evaluations</string>
+    <string name="review_diag_level_labels">Your moves\' labels only</string>
+    <string name="review_diag_coverage">Moves reviewed: %1$d of %2$d</string>
+    <string name="review_diag_missing">Missing half-moves: %1$s</string>
+    <string name="review_diag_complete">No moves missing.</string>
+    <string name="review_diag_original">Original file kept (fingerprint %1$s)</string>
+    <string name="review_diag_nothing">No review stored for this game yet.</string>
+</resources>

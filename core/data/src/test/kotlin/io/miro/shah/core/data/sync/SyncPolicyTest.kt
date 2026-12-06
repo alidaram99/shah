@@ -50,6 +50,7 @@ class SyncPolicyTest {
         assertTrue(periodic.constraints.requiresBatteryNotLow())
         assertEquals(TimeUnit.MINUTES.toMillis(15), periodic.backoffDelayDuration)
         assertEquals(SyncWorker::class.java.name, periodic.workerClassName)
+        assertEquals(TimeUnit.HOURS.toMillis(1), periodic.initialDelay) // open + link already sync immediately
         val now = SyncScheduler.nowRequest().workSpec
         assertFalse(now.isPeriodic)
         assertEquals(NetworkType.CONNECTED, now.constraints.requiredNetworkType)

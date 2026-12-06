@@ -27,6 +27,14 @@ internal object ShellRoutes {
     val POSITION = pattern("position/{fen}", listOf("lineUci"))
     val PUZZLE = pattern("puzzle", puzzleArgs)
     val FILTERED_GAMES = pattern("games-filtered", gamesArgs)
+    /** Library hub ("Add games"), PGN import (mode: `file` opens the picker, `paste`, `shared` = A5) and the C9 board. */
+    const val LIBRARY = "library"
+    val PGN_IMPORT = pattern("library/import", listOf("mode"))
+    const val BOARD = "board/{fen}"
+
+    fun pgnImport(mode: String) = route("library/import", "mode" to mode)
+
+    fun board(fen: String) = "board/${encode(fen)}"
 
     fun review(gameId: String, ply: Int? = null) =
         route("review/${encode(gameId)}", "ply" to ply?.toString())
@@ -77,6 +85,8 @@ internal object ShellRoutes {
             "position", "coach" -> query["fen"]?.takeIf { it.length in 1..128 }?.let {
                 if (uri.host == "coach") coach(CoachAttachment(fen = it)) else position(it)
             }
+            // A5: a PGN opened or shared from another app waits in IncomingImports; the link only opens the screen.
+            "import" -> pgnImport("shared")
             else -> null
         }
     }

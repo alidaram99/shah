@@ -16,6 +16,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.core.designsystem.ShahBoardThemes
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.navigation.ShahNavigation
+import io.miro.shah.feature.library.IncomingImports
+import io.miro.shah.feature.library.IncomingPgn
+import io.miro.shah.feature.library.PgnIntents
+import kotlinx.coroutines.launch
 import io.miro.shah.settings.AppLocale
 import io.miro.shah.settings.SharedPrefsBackend
 import io.miro.shah.settings.SettingsStore
@@ -32,8 +36,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        link.value = if (savedInstanceState == null) intent.data?.toString() else savedInstanceState.getString("pendingLink")
         val container = AppContainer.from(this)
+        link.value = if (savedInstanceState == null) linkOf(intent) else savedInstanceState.getString("pendingLink")
         AppLocale.systemChoice(this)?.let { choice ->
             container.settings.update { it.copy(language = choice) }
         }
@@ -66,7 +70,24 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        link.value = intent.data?.toString()
+        link.value = linkOf(intent)
+    }
+
+    /**
+     * A5: a PGN file opened with Shah, or PGN text/file shared to Shah, is read now (while this activity holds the
+     * read permission) into [IncomingImports]; the shell then opens the import screen (after onboarding if needed).
+     * Other VIEW intents are `shah://` links.
+     */
+    private fun linkOf(intent: Intent?): String? {
+        if (intent == null) return null
+        if (PgnIntents.isImport(intent)) {
+            val read = Intent(intent)
+            AppContainer.from(this).appScope.launch {
+                IncomingImports.offer(PgnIntents.read(applicationContext, read) ?: IncomingPgn.Unreadable(tooLarge = false))
+            }
+            return PgnIntents.IMPORT_LINK
+        }
+        return intent.data?.toString()?.takeIf { it.startsWith("shah:") }
     }
 
     override fun onResume() {

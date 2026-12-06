@@ -88,7 +88,11 @@ fun outcomeWord(o: GameOutcome?): String? = o?.let {
 @Composable
 @ReadOnlyComposable
 fun sourceLabel(s: GameSourceKind): String = stringResource(
-    when (s) { GameSourceKind.CHESSCOM -> R.string.games_source_chesscom; GameSourceKind.CHESSKEY -> R.string.games_source_chesskey; GameSourceKind.SHAH -> R.string.games_source_shah },
+    when (s) {
+        GameSourceKind.CHESSCOM -> R.string.games_source_chesscom; GameSourceKind.CHESSKEY -> R.string.games_source_chesskey
+        GameSourceKind.SHAH -> R.string.games_source_shah; GameSourceKind.PGN -> R.string.games_source_pgn
+        GameSourceKind.EXAMPLE -> R.string.games_source_example
+    },
 )
 
 /** Opponent display name: engine games are localised, names are LTR-isolated. */

@@ -229,7 +229,7 @@ class ReviewViewModel(
         }
         if (firstLoad && game != null) {
             firstLoad = false
-            if (autoAnalyseShahGames && !game.shahAnalysed && game.header.source == GameSourceKind.SHAH &&
+            if (autoAnalyseShahGames && !game.shahAnalysed && game.header.source in AUTO_ANALYSED_SOURCES &&
                 detail.job?.status != JobStatus.RUNNING && detail.job?.status != JobStatus.SKIPPED
             ) analyseNow()
         }
@@ -454,6 +454,10 @@ class ReviewViewModel(
     }
 
     companion object {
+        /** Games analysed in the foreground as soon as they are opened: played in Shah, the example (C16) and
+         *  imported PGN files (the user declared where they come from on import, F18). */
+        val AUTO_ANALYSED_SOURCES = setOf(GameSourceKind.SHAH, GameSourceKind.EXAMPLE, GameSourceKind.PGN)
+
         /**
          * Factory for the shell: `viewModel(factory = ReviewViewModel.factory(gameId, ShahData.get(ctx),
          * Stockfish.engine(ctx), TemplateCoach(lang, dialect)))`.

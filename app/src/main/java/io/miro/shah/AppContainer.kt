@@ -14,6 +14,7 @@ import io.miro.shah.core.coach.security.AndroidKeystoreSecrets
 import io.miro.shah.core.coach.security.SecretStore
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.analysis.AnalysisScheduler
+import io.miro.shah.core.data.sync.SyncScheduler
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.android.Stockfish
 import io.miro.shah.core.sources.chesscom.ChessComClient
@@ -84,7 +85,25 @@ class AppContainer(context: Context) {
     /** O3/S1 consent: background analysis only with the user's OK (WorkManager: battery not low ⇒ charging or OK). */
     fun applyBackgroundAnalysis(enabled: Boolean) {
         if (enabled) AnalysisScheduler.schedulePeriodic(app) else AnalysisScheduler.cancelAll(app)
+        // Workers (sync → analysis of new games, E7) read the consent from the database.
+        appScope.launch { runCatching { data.account.setBackgroundAnalysisAllowed(enabled) } }
     }
+
+    /** D3: hourly Chess.com sync while an account is linked and automatic sync is on; cancelled otherwise. */
+    fun applySync() {
+        appScope.launch { runCatching { SyncScheduler.apply(app, data.db, data.account.autoSync()) } }
+    }
+
+    /** Links of the user's Chess.com Daily games still being played (fair play for imports); empty when unknown. */
+    suspend fun ongoingChessComLinks(): Set<String> =
+        ongoingChessCom()?.mapNotNull { it.url?.trim()?.lowercase() }?.toSet().orEmpty()
+
+    /** Positions (FEN) of the user's Chess.com Daily games still being played (fair play for the C9 board). */
+    suspend fun ongoingChessComFens(): List<String> = ongoingChessCom()?.mapNotNull { it.fen }.orEmpty()
+
+    private suspend fun ongoingChessCom() = runCatching {
+        data.account.username()?.let { chessComDaily.ongoing(it) }
+    }.getOrNull()
 
     /** S1 Data: whether Shah adds its own evals beside classification-only chesskey imports. */
     fun applyReanalyseImported(enabled: Boolean) {
@@ -96,6 +115,18 @@ class AppContainer(context: Context) {
         updater.onAppStart()
         if (settings.current.onboardingDone && settings.current.backgroundAnalysis) {
             appScope.launch { runCatching { applyBackgroundAnalysis(true) } }
+        } else {
+            appScope.launch { runCatching { data.account.setBackgroundAnalysisAllowed(false) } }
+        }
+        if (settings.current.onboardingDone) {
+            // D3: keep the hourly sync scheduled and sync on open (at most every 10 minutes).
+            appScope.launch {
+                runCatching {
+                    val auto = data.account.autoSync()
+                    SyncScheduler.apply(app, data.db, auto)
+                    SyncScheduler.onAppOpen(app, data.db, auto)
+                }
+            }
         }
     }
 

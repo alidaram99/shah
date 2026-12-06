@@ -73,6 +73,14 @@ data class GameDetail(
 class GameRepository internal constructor(private val db: ShahDatabase) {
     fun observeGames(): Flow<List<GameEntity>> = db.games().observeAll()
     fun observeCount(): Flow<Int> = db.games().observeCount()
+
+    /**
+     * Games that feed the profile, Me and Today ([StudyFilter]: no bot games, no example, no imported games the
+     * user declared as not theirs, only the Chess.com time classes being studied). All games stay in My games.
+     */
+    fun observeStudiedGames(): Flow<List<GameEntity>> = combine(
+        db.games().observeAll(), db.sync().observe(Keys.KV_TIME_CLASSES),
+    ) { games, classes -> StudyFilter(TimeClasses.parse(classes)).let { f -> games.filter(f::studied) } }
     suspend fun game(key: String): GameEntity? = db.games().get(key)
 
     fun observeGameList(): Flow<List<GameListItem>> = combine(
@@ -100,13 +108,8 @@ class ProfileRepository internal constructor(
     private val db: ShahDatabase,
     private val clock: () -> Long,
 ) {
-    /**
-     * Games that feed the profile and Today ([StudyFilter]: no bot games, no example, no imported games the user
-     * declared as not theirs, only the Chess.com time classes being studied). Their analyses and moves follow.
-     */
-    private fun observeStudiedGames(): Flow<List<GameEntity>> = combine(
-        db.games().observeAll(), db.sync().observe(Keys.KV_TIME_CLASSES),
-    ) { games, classes -> StudyFilter(TimeClasses.parse(classes)).let { f -> games.filter(f::studied) } }
+    /** Studied games only (see [GameRepository.observeStudiedGames]); their analyses and moves follow. */
+    private fun observeStudiedGames(): Flow<List<GameEntity>> = GameRepository(db).observeStudiedGames()
 
     fun observeSummary(): Flow<ProfileSummary> = combine(
         observeStudiedGames(), db.analyses().observeAll(), db.analyses().observeOwnerMoves(),

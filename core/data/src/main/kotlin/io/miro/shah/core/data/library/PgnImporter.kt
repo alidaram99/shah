@@ -86,29 +86,8 @@ class PgnImporter(
     private val originalsDir: () -> File?,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** Classifies [text]; [ongoingLinks]: URLs of the user's Chess.com games still being played (lower case). */
-    fun preview(text: String, ongoingLinks: Set<String> = emptySet()): PgnPreview {
-        if (text.length > PgnDecoder.MAX_BYTES) return PgnPreview(emptyList())
-        val records = Pgn.read(text, allowUnfinished = false)
-        return PgnPreview(records.map { r ->
-            when (r) {
-                is PgnReadResult.Ok -> {
-                    val link = linkOf(r.game)?.lowercase()?.trimEnd('/')
-                    if (link != null && ongoingLinks.any { it.trimEnd('/') == link }) PgnPreview.Entry(r.index, PgnEntryKind.IN_PROGRESS, r.raw, null, link)
-                    else PgnPreview.Entry(r.index, PgnEntryKind.GAME, r.raw, r.game, null)
-                }
-                is PgnReadResult.Failed -> PgnPreview.Entry(
-                    r.index,
-                    when (r.code) {
-                        PgnRejectCode.UNFINISHED -> PgnEntryKind.UNFINISHED
-                        PgnRejectCode.UNSUPPORTED_VARIANT -> PgnEntryKind.VARIANT
-                        else -> PgnEntryKind.UNREADABLE
-                    },
-                    r.raw, null, "${r.code}: ${r.detail}".take(300),
-                )
-            }
-        })
-    }
+    /** Classifies [text] (see [PgnClassifier]). */
+    fun preview(text: String, ongoingLinks: Set<String> = emptySet()): PgnPreview = PgnClassifier.preview(text, ongoingLinks)
 
     /**
      * Imports [text] (already decoded from [bytes] with [encoding]; for a paste, [bytes] is null and the UTF-8 of
@@ -271,5 +250,34 @@ class PgnImporter(
                 human = !bot, declaredSource = declared, sourceName = sourceName, importBatchId = batchId, originalSha = sha,
             )
         }
+    }
+}
+
+/**
+ * Pure classification of PGN text into games, unfinished/in-progress games (refused, fair play), variants and
+ * unreadable records. [ongoingLinks]: URLs of the user's Chess.com games still being played (lower case).
+ */
+object PgnClassifier {
+    fun preview(text: String, ongoingLinks: Set<String> = emptySet()): PgnPreview {
+        if (text.length > PgnDecoder.MAX_BYTES) return PgnPreview(emptyList())
+        val records = Pgn.read(text, allowUnfinished = false)
+        return PgnPreview(records.map { r ->
+            when (r) {
+                is PgnReadResult.Ok -> {
+                    val link = PgnImporter.linkOf(r.game)?.lowercase()?.trimEnd('/')
+                    if (link != null && ongoingLinks.any { it.trimEnd('/') == link }) PgnPreview.Entry(r.index, PgnEntryKind.IN_PROGRESS, r.raw, null, link)
+                    else PgnPreview.Entry(r.index, PgnEntryKind.GAME, r.raw, r.game, null)
+                }
+                is PgnReadResult.Failed -> PgnPreview.Entry(
+                    r.index,
+                    when (r.code) {
+                        PgnRejectCode.UNFINISHED -> PgnEntryKind.UNFINISHED
+                        PgnRejectCode.UNSUPPORTED_VARIANT -> PgnEntryKind.VARIANT
+                        else -> PgnEntryKind.UNREADABLE
+                    },
+                    r.raw, null, "${r.code}: ${r.detail}".take(300),
+                )
+            }
+        })
     }
 }
