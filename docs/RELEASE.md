@@ -1,12 +1,12 @@
 # Releasing Shah
 
-Distribution is **GitHub Releases on the public repo `player_019/shah`**: no store, no server we run.
+Distribution is **GitHub Releases on the public repo `alidaram99/shah`**: no store, no server we run.
 
 | | |
 |---|---|
-| First install (stable link) | https://github.com/player_019/shah/releases/latest/download/shah.apk |
-| In-app update manifest | https://github.com/player_019/shah/releases/latest/download/update.json |
-| Per-release APK (in the manifest) | `https://github.com/player_019/shah/releases/download/vX.Y.Z/shah.apk` |
+| First install (stable link) | https://github.com/alidaram99/shah/releases/latest/download/shah.apk |
+| In-app update manifest | https://github.com/alidaram99/shah/releases/latest/download/update.json |
+| Per-release APK (in the manifest) | `https://github.com/alidaram99/shah/releases/download/vX.Y.Z/shah.apk` |
 
 Every release has three assets: `shah.apk`, `update.json`, `SOURCE.txt` (GPL note: where this build's source is).
 
@@ -35,7 +35,7 @@ What it does, in order (any failure stops it with `REFUSED: …`):
 6. `aapt2 dump badging`: package `io.miro.shah`, versionCode/Name = `version.properties`, native code `arm64-v8a` only.
 7. Writes `dist/vX.Y.Z/` (gitignored): `shah.apk`, `update.json` (sha256, size, url, notes ar/en, signer), `SOURCE.txt`,
    `RELEASE-NOTES.md` (release body).
-8. `gh release create vX.Y.Z shah.apk update.json SOURCE.txt --repo player_019/shah --target <commit> --latest`, then
+8. `gh release create vX.Y.Z shah.apk update.json SOURCE.txt --repo alidaram99/shah --target <commit> --latest`, then
    reads `latest/download/update.json` back.
 
 Options: `-Repo`, `-SigningProperties <path>`, `-JavaHome <jdk>`, `-Online` (let Gradle download), `-NoNetwork`
@@ -45,7 +45,7 @@ Options: `-Repo`, `-SigningProperties <path>`, `-JavaHome <jdk>`, `-Online` (let
 
 1. Make sure a GPL `LICENSE`/`COPYING` file is at the repo root (not there as of wave 2) and `CHANGELOG.md` `## 0.1.0`
    says what 0.1.0 really contains.
-2. `gh repo create player_019/shah --public --source C:\projects\shah --push` (code only: `private/` is gitignored and the
+2. `gh repo create alidaram99/shah --public --source C:\projects\shah --push` (code only: `private/` is gitignored and the
    guard checks history). Check on github.com that no personal data is in the tree.
 3. `pwsh tools/release/publish.ps1 -DryRun`, read the output, then `pwsh tools/release/publish.ps1`.
 4. Open the stable link on the phone; install; Settings › Install unknown apps is asked once by Android.
@@ -88,13 +88,13 @@ The app reads `releases/latest/download/update.json`, a release asset, instead o
   "minSdk": 26,
   "publishedAt": "2026-12-12T10:00:00Z",
   "apk": {
-    "url": "https://github.com/player_019/shah/releases/download/v0.2.0/shah.apk",
+    "url": "https://github.com/alidaram99/shah/releases/download/v0.2.0/shah.apk",
     "size": 39209413,
     "sha256": "<64 lowercase hex>",
     "signerSha256": "<64 lowercase hex, certificate>"
   },
   "notes": { "ar": ["…"], "en": ["…"] },
-  "source": "https://github.com/player_019/shah/tree/v0.2.0"
+  "source": "https://github.com/alidaram99/shah/tree/v0.2.0"
 }
 ```
 
