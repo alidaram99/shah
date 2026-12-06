@@ -187,7 +187,6 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
     ).joinToString(" · ")
     var menu by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
-    val uri = LocalUriHandler.current
     ShahTopBar(title = vs, subtitle = sub.takeIf { showTopBarSubtitle(LocalDensity.current.fontScale) }, onBack = onBack, actions = {
         Box {
             ShahIconButton(ShahIcons.MoreVert, stringResource(DsR.string.action_more), onClick = { menu = true })
@@ -198,9 +197,6 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
                     state.board()?.let { b ->
                         DropdownMenuItem(text = { Text(stringResource(DsR.string.board_copy_fen)) }, onClick = { menu = false; clipboard.setText(AnnotatedString(b.fen)) })
                     }
-                }
-                header.url?.let { link ->
-                    DropdownMenuItem(text = { Text(stringResource(R.string.review_open_chesscom)) }, onClick = { menu = false; runCatching { uri.openUri(link) } })
                 }
             }
         }

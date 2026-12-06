@@ -162,7 +162,6 @@ internal fun NavGraphBuilder.sessionGraph(container: AppContainer, nav: NavHostC
             StepKind.PLAY.route -> PlayStepScreen(
                 viewModel(factory = SessionWiring.play(context, container.data)),
                 onClose = close,
-                onChessCom = { SessionWiring.openChessCom(context) },
                 onEngineGame = { nav.navigate(SessionRoutes.PLAY_PRESET) },
                 onLinkChessCom = { nav.navigate(SettingsPage.LINK.route) },
                 onOpenSettings = { nav.navigate(SettingsPage.SOURCES.route) },

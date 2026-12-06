@@ -56,16 +56,6 @@ object SessionWiring {
     /** S4 engine game preset: 10+5, random colour, takebacks off (hints don't exist in Play): "game conditions". */
     val ENGINE_PRESET = PlaySettings(time = TimeControl(600, 5), takebacks = false)
 
-    const val CHESS_COM_PLAY = "https://www.chess.com/play/online/new"
-
-    /** «العب على Chess.com»: a VIEW link; Android hands it to the Chess.com app when it handles the link, else the browser. */
-    fun openChessCom(context: Context): Boolean = try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CHESS_COM_PLAY)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
-
     private object NoPlanStore : TodayPlanStore {
         override suspend fun load(): TodayPlan? = null
         override suspend fun save(plan: TodayPlan) = Unit
