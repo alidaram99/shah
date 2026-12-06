@@ -13,6 +13,8 @@ import io.miro.shah.core.analysis.MissedThreatFact
 import io.miro.shah.core.analysis.Motif
 import io.miro.shah.core.analysis.OnlyMoveFact
 import io.miro.shah.core.analysis.PieceOn
+import io.miro.shah.core.analysis.PvCauseFact
+import io.miro.shah.core.analysis.PvWalker
 import io.miro.shah.core.analysis.Role
 import io.miro.shah.core.analysis.SacrificeFact
 import io.miro.shah.core.analysis.TacticFact
@@ -80,7 +82,9 @@ class MoveExplainer(private val coach: TemplateCoach) {
 
         if (verdict?.isError == true) {
             // ---------------------------------------------------------------- errors: cause first
-            val main = causes.firstOrNull()
+            // Older stored analyses can have a reply but no recorded cause.
+            val main = causes.firstOrNull() ?: engine?.reply?.takeIf { it.startFen == child.fen }
+                ?.let { PvWalker.refutationCause(parent, move, it.uci) }
             val why = ArrayList<Sentence>()
             var punishment: VerifiedLine? = null
             when (main) {
@@ -126,7 +130,28 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     keySquares += main.targets.map { it.square }
                     threatUci = main.line.uci.first()
                 } else missed(main, you, g, why, keySquares)
+                is PvCauseFact -> {
+                    val id = g.add("pvCause") {
+                        line(main.line)
+                        main.hit?.let { hit ->
+                            piece(hit.actor)
+                            pieces(hit.targets)
+                            motif(hit.motif.claimWord())
+                            line(hit.threat)
+                        }
+                        if (main.mateInLine != null) motif(MotifWord.MATE)
+                        main.materialGain?.let { number(it) }
+                    }
+                    why += main.sentences(coach).map { Sentence(it, listOf(id)) }
+                    keySquares += main.hit?.targets.orEmpty().map { it.square }
+                    if (main.role == Role.ALLOWED) {
+                        punishment = VerifiedLine.of(child, main.line.uci.drop(1))
+                        threatUci = punishment?.uci?.first()
+                    }
+                }
                 else -> {
+                    why += Sentence(t("The tactical cause is unverified.", "سبب الخطأ التكتيكي غير مؤكّد.",
+                        "سبب الغلط التكتيكي بعده مو مؤكّد."), listOf(played))
                     // No board-proven cause: walk the engine's punishment line and say what it costs, concretely.
                     if (reply != null) {
                         val walk = LineWalk.material(reply, mover)
@@ -516,12 +541,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
             val m = Move.parse(uci) ?: break
             val before = pos
             val after = before.play(m)
-            val cap = Board.captured(before, m)
+            val captureSquare = Board.captureSquare(before, m)
+            val cap = captureSquare?.let { PieceOn.at(before, it) }
             val caption = when {
                 after.isCheckmate -> t("checkmate", "كش مات", "كش مات")
                 before.legalMoves().size == 1 && i > 0 -> t("the only legal move", "النقلة الوحيدة الممكنة", "ماكو غيرها")
-                cap != null -> t("takes the ${cap.kind.name.lowercase()} on ${n(Squares.name(m.to))}", "يأخذ ال${kindAr(cap.kind)} على ${n(Squares.name(m.to))}",
-                    "ياخذ ال${kindAr(cap.kind)} على ${n(Squares.name(m.to))}")
+                cap != null -> t("takes the ${cap.kind.name.lowercase()} on ${n(cap.square)}", "يأخذ ال${kindAr(cap.kind)} على ${n(cap.square)}",
+                    "ياخذ ال${kindAr(cap.kind)} على ${n(cap.square)}")
                 m.promotion != null -> t("promotes", "يرقّي البيدق", "يرقّي البيدق")
                 after.inCheck -> t("check", "كش", "كش")
                 else -> null

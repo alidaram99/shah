@@ -63,7 +63,10 @@ data class MoveContext(
 }
 
 /** Words a sentence can claim about the board; each must be backed by a cited fact ([ClaimVerifier]). */
-enum class MotifWord { FORK, PIN, SKEWER, DISCOVERED, BACK_RANK, MATE, TRAPPED, FREE_PIECE, SACRIFICE, THREAT }
+enum class MotifWord { FORK, PIN, SKEWER, DISCOVERED, BACK_RANK, MATE, TRAPPED, FREE_PIECE, SACRIFICE, THREAT,
+    DOUBLE_CHECK, REMOVE_DEFENDER, ATTRACTION, DEFLECTION, INTERFERENCE, CLEARANCE, X_RAY,
+    INTERMEZZO, PROMOTION, EN_PASSANT, SMOTHERED_MATE, ATTACK_AND_CAPTURE,
+}
 
 /**
  * One fact the coach may cite, flattened to what a sentence can claim: squares, moves (bare SAN), pieces on squares,
@@ -96,7 +99,7 @@ internal class GroundBuilder(private val id: String) {
             sans += bare(line.san[i])
             pieces += PieceOn.of(mover, m.from)
             pieces += PieceOn(mover.side, m.promotion ?: mover.kind, io.miro.shah.core.chess.Squares.name(m.to))
-            Board.captured(pos, m)?.let { c -> pieces += PieceOn(c.side, c.kind, io.miro.shah.core.chess.Squares.name(m.to)) }
+            Board.captureSquare(pos, m)?.let { piece(PieceOn.at(pos, it)) }
             pos = pos.play(m)
         }
     }
