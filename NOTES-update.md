@@ -56,3 +56,13 @@ Full procedure and rationale: [`docs/RELEASE.md`](docs/RELEASE.md).
 - **Repo root has no `LICENSE`/`COPYING`** (GPL-3.0-or-later per ARCHITECTURE) — add before the repo goes public.
 - `CHANGELOG.md` 0.1.0 bullets are a draft — the CTO should edit them to match what 0.1.0 actually ships.
 - Release APK is ~37 MiB (ARCHITECTURE estimates ≈35 MiB).
+
+## Dry run (2026-12-06, commit 2c7e4ee, `pwsh tools/release/publish.ps1 -DryRun`) — DRY RUN OK
+
+- Secret guard OK (211 tracked files + history; a planted untracked `leak.p12` was refused in a separate check).
+- `testDebugUnitTest` (all modules): BUILD SUCCESSFUL. `:app:assembleRelease`: BUILD SUCCESSFUL.
+- apksigner: `Verifies`; v2 true, v3 true; 1 signer `CN=Shah, O=Miro`, RSA 4096,
+  cert SHA-256 `798662f530c3a5ed42bd1df9072c8b59162a552b248d63361a8c068087c771f3` = pinned.
+- aapt2: `io.miro.shah` versionCode 1 / 0.1.0, native-code `arm64-v8a` only.
+- `shah.apk` 39,209,361 bytes (37.4 MiB), SHA-256 `42f1b4e3a1246e27188e097519d1c60dc0af65db262c1bada7ab2fe8da548d42`.
+- Only warning: repo `alidaram99/shah` does not exist yet (expected). The `gh release create` call was printed, not run.
