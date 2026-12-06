@@ -81,4 +81,12 @@
     <string name="puzzle_error_body">حدث خطأ. حاول مرة أخرى.</string>
     <string name="puzzle_source">الألغاز من قاعدة بيانات Lichess (CC0).</string>
     <string name="puzzle_close">إغلاق</string>
+    <string name="puzzle_no_match">لا توجد ألغاز توافق هذه الفكرة ونطاق التقييم.</string>
+    <string name="puzzle_retry">حاول مرة أخرى</string>
+    <string name="puzzle_any_theme">كل الأفكار</string>
+    <string name="puzzle_save_error">تعذّر حفظ المحاولة</string>
+    <string name="puzzle_saving">جارٍ حفظ محاولتك…</string>
+    <string name="puzzle_found_after_retry">وجدت الحل بعد محاولة أخرى. يُحسب هذا اللغز ضمن الألغاز التي لم تحلّها من أول محاولة.</string>
+    <string name="puzzle_estimate">تقدير مستواك في التمرين %1$s</string>
+    <string name="puzzle_estimate_change">تقدير مستواك في التمرين ⁦%1$s → %2$s⁩</string>
 </resources>

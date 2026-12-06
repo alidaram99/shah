@@ -79,4 +79,12 @@
     <string name="puzzle_error_body">Something went wrong. Try again.</string>
     <string name="puzzle_source">Puzzles from the Lichess database (CC0).</string>
     <string name="puzzle_close">Close</string>
+    <string name="puzzle_no_match">No puzzles match this theme and rating range.</string>
+    <string name="puzzle_retry">Try again</string>
+    <string name="puzzle_any_theme">All themes</string>
+    <string name="puzzle_save_error">Couldn’t save this attempt</string>
+    <string name="puzzle_saving">Saving your attempt…</string>
+    <string name="puzzle_found_after_retry">You found the line after another try. This puzzle counts as missed.</string>
+    <string name="puzzle_estimate">Practice estimate %1$s</string>
+    <string name="puzzle_estimate_change">Practice estimate %1$s → %2$s</string>
 </resources>
