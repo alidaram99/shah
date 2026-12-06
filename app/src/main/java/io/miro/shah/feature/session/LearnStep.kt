@@ -151,6 +151,17 @@ class LearnStepViewModel(
         }
     }
 
+    /** «التالي: …» after the last puzzle: marks the step DONE first, then moves on (the screen closes after). */
+    fun finish(go: (NextTarget) -> Unit) {
+        val session = _state.value.session ?: return
+        viewModelScope.launch {
+            val updated = if (session.step(SessionStepKind.LEARN).status == StepStatus.DONE) session
+                else runCatching { port.setStatus(session.date, StepKind.LEARN, StepStatus.DONE) }.getOrDefault(session)
+            _state.update { it.copy(phase = LearnPhase.DONE, session = updated, next = StepFlow.next(updated, StepKind.LEARN)) }
+            go(StepFlow.next(updated, StepKind.LEARN))
+        }
+    }
+
     /** After the last puzzle («التالي: راجع»): the step is DONE (its pattern becomes "trained"). */
     fun complete() {
         val session = _state.value.session ?: return
@@ -257,9 +268,8 @@ private fun LearnPuzzles(
                 p.phase == PuzzlePhase.EMPTY || p.phase == PuzzlePhase.ERROR ->
                     ShahButton(tr(R.string.session_skip_to_next), { learn.skip(onNext) }, fullWidth = true)
                 result && !last -> StepActionRow(tr(R.string.session_next_puzzle), vm::next, tr(R.string.session_take_break), onClose)
-                result -> StepActionRow(nextLabel(StepFlow.next(s.session!!, StepKind.LEARN)), {
-                    learn.complete(); onNext(StepFlow.next(s.session, StepKind.LEARN))
-                }, tr(R.string.session_take_break), onClose)
+                result -> StepActionRow(nextLabel(StepFlow.next(s.session!!, StepKind.LEARN)), { learn.finish(onNext) },
+                    tr(R.string.session_take_break), onClose)
                 p.board.interactive -> StepActionRow(
                     primary = tr(R.string.session_show_answer), onPrimary = vm::reveal, primaryVariant = ButtonVariant.Ghost,
                     secondary = if (p.hintLevel < 2) tr(if (p.hintLevel == 0) R.string.session_hint else R.string.session_hint_more) else null,
@@ -337,17 +347,17 @@ private fun IdeaBoard(ex: IdeaExample, ar: Boolean) {
         BoardArrow(Squares.sq(it.from), Squares.sq(it.to), if (it.kind == "threat") ArrowKind.Threat else ArrowKind.Idea)
     }
     val caption = ex.caption.get(ar)
+    val a11y = tr(R.string.session_idea_example_a11y, caption)
     Column(Modifier.fillMaxWidth()) {
         ChessBoard(
             board, Modifier.widthIn(max = 280.dp).fillMaxWidth()
-                .semantics { contentDescription = "" }
+                .semantics { contentDescription = a11y }
                 .clickable { ply = (ply + 1) % positions.size },
             interaction = BoardInteraction.ReadOnly, decorations = BoardDecorations(arrows = arrows),
         )
         val kinds = arrows.map { it.kind }.distinct()
         if (kinds.size >= 2) ArrowLegend(kinds)
-        Text(caption, style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary,
-            modifier = Modifier.semantics { contentDescription = caption })
+        Text(caption, style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
         Text(tr(R.string.session_idea_tap), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
     }
 }

@@ -194,7 +194,8 @@ object SessionLogic {
         val s = input.session
         val p = input.progress
         val noGames = input.studiedGames == 0
-        val firstDay = input.totalCards == 0
+        // First day: no review position existed before today and nothing is due (H1 §1.2).
+        val firstDay = input.totalCards == 0 && status(s, StepKind.REVIEW) == StepStatus.EMPTY
         val next = nextUndone(s)
         val trainingDone = trainingDone(s)
         val started = s.steps.any { it.status == StepStatus.DONE || it.status == StepStatus.SKIPPED } || p.started.isNotEmpty()

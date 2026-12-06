@@ -91,7 +91,7 @@ data class HubActions(
 
 /**
  * H1 Today: title + date, greeting with the StreakChip, the session hero card (one filled button while something is
- * left), then the "Then" list. [debugOverride] replaces the state (debug builds: long-press the hero eyebrow).
+ * left), then the "Then" list. [debugOverride] replaces the state (debug builds: long-press the "Today" title).
  */
 @Composable
 fun TodayHubScreen(
@@ -112,20 +112,21 @@ fun TodayHubScreen(
     ) {
         item {
             Column {
-                Text(tr(R.string.today_title), style = ShahTheme.type.headline, color = c.textPrimary, modifier = Modifier.semantics { heading() })
+                val debug = if (onDebugMenu != null) Modifier.combinedClickable(onClick = {}, onLongClick = onDebugMenu) else Modifier
+                Text(tr(R.string.today_title), style = ShahTheme.type.headline, color = c.textPrimary, modifier = debug.semantics { heading() })
                 Text(longDate(nowMs), style = ShahTheme.type.bodySmall, color = c.textSecondary)
             }
         }
         item { Greeting(state, nowMs) { streakSheet = true } }
         if ((state as? HubUi.Ready)?.offline == true) item { OfflineBanner() }
         if (updateNotes != null) item { updateNotes() }
-        item { HeroCard(state, actions, onStep = { sheet = it.route }, onDebugMenu = onDebugMenu) }
+        item { HeroCard(state, actions, onStep = { sheet = it.route }) }
         item { SectionHeader(tr(R.string.today_then), Modifier.padding(top = ShahSpace.sm)) }
         actions.moreMoments?.let { more ->
             item { ShahListCard(tr(R.string.session_then_moments), more, leading = { LeadingIcon(ShahIcons.KeyMoment) }) }
         }
         item { ShahListCard(tr(R.string.today_practice_game), actions.practiceGame, leading = { LeadingIcon(ShahIcons.Engine) }) }
-        item { ShahListCard(tr(R.string.nav_puzzle), actions.browsePuzzles, leading = { LeadingIcon(ShahIcons.Hint) }) }
+        item { ShahListCard(tr(R.string.session_then_puzzles), actions.browsePuzzles, leading = { LeadingIcon(ShahIcons.Hint) }) }
     }
     val ready = state as? HubUi.Ready
     val open = sheet?.let(StepKind::of)
@@ -157,7 +158,7 @@ private fun Greeting(state: HubUi, nowMs: Long, onStreak: () -> Unit) {
 // ---- hero ----
 
 @Composable
-private fun HeroCard(state: HubUi, actions: HubActions, onStep: (StepKind) -> Unit, onDebugMenu: (() -> Unit)?) {
+private fun HeroCard(state: HubUi, actions: HubActions, onStep: (StepKind) -> Unit) {
     val c = ShahTheme.colors
     ShahCard(Modifier.fillMaxWidth(), style = CardStyle.Hero) {
         when (state) {
@@ -165,14 +166,13 @@ private fun HeroCard(state: HubUi, actions: HubActions, onStep: (StepKind) -> Un
             HubUi.Failed -> ErrorState(tr(R.string.session_error_title), tr(R.string.session_error_body), actions.retry)
             is HubUi.Ready -> {
                 val m = state.model
-                val eyebrowMod = if (onDebugMenu != null) Modifier.combinedClickable(onClick = {}, onLongClick = onDebugMenu) else Modifier
                 if (m.trainingDone) {
                     DoneHero(state, actions, onStep)
                     return@ShahCard
                 }
                 val eyebrow = if (m.started) tr(R.string.session_eyebrow_left, minutes(m.minutesLeft))
                 else tr(R.string.session_eyebrow, minutes(m.goalMinutes))
-                Text(eyebrow.uppercase(), style = ShahTheme.type.labelSmall, color = c.accentText, modifier = eyebrowMod)
+                Text(eyebrow.uppercase(), style = ShahTheme.type.labelSmall, color = c.accentText)
                 Spacer(Modifier.height(ShahSpace.xs))
                 if (m.kind == HubKind.PREPARING) {
                     Text(tr(R.string.session_preparing_title), style = ShahTheme.type.title, color = c.textPrimary,

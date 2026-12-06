@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 /**
  * Debug menu of the hub (P0-1 "every row of the H1 §1.2 table reachable"): synthetic states run through the real
- * [SessionLogic.hub]. Shown only in debug builds (long-press the hero eyebrow); nothing is written.
+ * [SessionLogic.hub]. Shown only in debug builds (long-press the "Today" title); nothing is written.
  */
 object SessionDebug {
     private fun session(date: LocalDate, fix: StepStatus, learn: StepStatus, review: StepStatus, play: StepStatus, learnPattern: String? = "FORK") =

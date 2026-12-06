@@ -36,6 +36,8 @@ import io.miro.shah.feature.session.PlayStepScreen
 import io.miro.shah.feature.session.RecapScreen
 import io.miro.shah.feature.session.ReviewStepScreen
 import io.miro.shah.feature.session.SessionDebug
+import io.miro.shah.feature.session.SessionDemoSeed
+import kotlinx.coroutines.launch
 import io.miro.shah.feature.session.SessionHubViewModel
 import io.miro.shah.feature.session.SessionLogic
 import io.miro.shah.feature.session.SessionWiring
@@ -104,6 +106,18 @@ internal fun TodaySessionRoute(container: AppContainer, nav: NavHostController, 
         AlertDialog(
             onDismissRequest = { debugMenu = false },
             confirmButton = { TextButton(onClick = { override = null; debugMenu = false }) { Text("Live") } },
+            dismissButton = {
+                TextButton(onClick = {
+                    debugMenu = false
+                    container.appScope.launch {
+                        val result = runCatching { SessionDemoSeed.seed(container.data) }.fold({ it }, { "seed failed: ${it.message}" })
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            android.widget.Toast.makeText(context, result, android.widget.Toast.LENGTH_LONG).show()
+                            hub.retry()
+                        }
+                    }
+                }) { Text("Seed demo data") }
+            },
             title = { Text("Hub state (debug)") },
             text = {
                 androidx.compose.foundation.lazy.LazyColumn {

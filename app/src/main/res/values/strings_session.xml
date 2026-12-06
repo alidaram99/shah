@@ -23,7 +23,7 @@
     <string name="session_cap_starts_tomorrow">Starts tomorrow</string>
     <string name="session_cap_nothing_today">Nothing today</string>
     <string name="session_cap_rapid">Rapid</string>
-    <string name="session_cap_needs_internet">Chess.com needs internet</string>
+    <string name="session_cap_needs_internet">Needs internet</string>
     <string name="session_cap_done">Done</string>
     <string name="session_cap_skipped">Skipped</string>
     <string name="session_start">Start</string>
@@ -45,6 +45,7 @@
     <string name="session_all_done">Today\'s session is done. See you tomorrow.</string>
     <string name="session_all_done_game">Your game %1$s will be reviewed and appear here.</string>
     <string name="session_see_recap">See today\'s recap</string>
+    <string name="session_then_puzzles">Puzzles</string>
     <string name="session_then_moments">More positions from your games</string>
 
     <!-- H1 §1.5 step sheet -->

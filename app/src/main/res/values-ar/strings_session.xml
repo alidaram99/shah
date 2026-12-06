@@ -26,7 +26,7 @@
     <string name="session_cap_starts_tomorrow">تبدأ غداً</string>
     <string name="session_cap_nothing_today">لا شيء اليوم</string>
     <string name="session_cap_rapid">سريع</string>
-    <string name="session_cap_needs_internet">يحتاج إنترنت لـChess.com</string>
+    <string name="session_cap_needs_internet">يحتاج إنترنت</string>
     <string name="session_cap_done">تمّت</string>
     <string name="session_cap_skipped">تخطّيتها</string>
     <string name="session_start">ابدأ</string>
@@ -48,6 +48,7 @@
     <string name="session_all_done">انتهت جلسة اليوم. أراك غداً.</string>
     <string name="session_all_done_game">مباراتك %1$s ستُراجَع وتظهر هنا.</string>
     <string name="session_see_recap">شاهد ملخّص اليوم</string>
+    <string name="session_then_puzzles">ألغاز</string>
     <string name="session_then_moments">مواقف أخرى من مبارياتك</string>
 
     <!-- H1 §1.5 -->
