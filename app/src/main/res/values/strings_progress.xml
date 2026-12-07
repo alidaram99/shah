@@ -8,7 +8,7 @@
     <string name="progress_strength">%1$s · Your strength (%2$d/100)</string>
     <string name="progress_practice">%1$s · Needs practice (%2$d/100)</string>
     <string name="progress_developing">%1$s · Developing (%2$d/100)</string>
-    <string name="progress_sample">%1$s: %2$d samples, %3$d full credit, %4$d zero credit</string>
+    <string name="progress_sample">%1$s · Samples %2$d, full credit %3$d, zero credit %4$d</string>
     <string name="progress_measure">The score combines your recorded performances. Hints, partial credit and mixed games can earn partial credit.</string>
     <string name="progress_chesscom">Chess.com games</string>
     <string name="progress_in_app">Shah practice games</string>

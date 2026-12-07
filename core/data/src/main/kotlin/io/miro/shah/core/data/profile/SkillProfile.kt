@@ -63,11 +63,12 @@ internal object SkillEvidence {
         "fork", "pin", "skewer", "discoveredAttack", "backRankMate", "hangingPiece", "trappedPiece",
         "defensiveMove", "mate", "mateIn1", "mateIn2", "mateIn3", "smotheredMate",
         "doubleCheck", "deflection", "attraction", "interference", "clearance", "sacrifice",
-        "promotion", "xRayAttack", "quietMove", "intermezzo", "short",
+        "promotion", "xRayAttack", "quietMove", "intermezzo",
     )
     private val positiveClasses = setOf("BRILLIANT", "GREAT", "BEST", "EXCELLENT", "GOOD")
 
-    private fun motif(key: String): String? = PatternKeys.puzzleTheme(ProfileAggregates.pattern(key)) ?: key.takeIf { it in puzzleThemes }
+    private fun motif(key: String): String? = PatternKeys.puzzleTheme(ProfileAggregates.pattern(key))
+        ?.takeUnless { it == "short" } ?: key.takeIf { it in puzzleThemes }
 
     private data class Observation(val key: SkillKey, val source: SkillSource, val item: String, val credit: Double)
 
@@ -109,7 +110,9 @@ internal object SkillEvidence {
                 val motifs = if (credit == 0.0 || "PLAYED_TACTIC" in tags)
                     tags.mapNotNull(::motif).toSet() else emptySet()
                 for (tag in motifs) add(Observation(theme(tag), source, game.key, credit))
-                if (motifs.isNotEmpty() || "PLAYED_TACTIC" in tags) add(Observation(track(TACTICS), source, game.key, credit))
+                if (motifs.isNotEmpty() || tags.any { it == "PLAYED_TACTIC" || it == "MISSED_TACTIC" }) {
+                    add(Observation(track(TACTICS), source, game.key, credit))
+                }
                 val phaseTrack = when (move.phase) {
                     "OPENING" -> OPENINGS
                     "ENDGAME" -> ENDGAMES
@@ -166,7 +169,9 @@ internal object SkillEvidence {
                 val tags = (listOfNotNull(card.patternKey) + metadata?.patterns.orEmpty()).mapNotNull(::motif).toSet()
                 val item = "${card.kind}:${card.refKey}"
                 for (tag in tags) add(Observation(theme(tag), SkillSource.DRILL, item, credit))
-                val trackId = metadata?.track ?: TACTICS.takeIf { tags.isNotEmpty() || card.kind == CardKind.PUZZLE.name }
+                val trackId = metadata?.track ?: TACTICS.takeIf {
+                    tags.isNotEmpty() || card.kind == CardKind.PUZZLE.name || card.patternKey == "MISSED_TACTIC"
+                }
                 if (trackId != null) add(Observation(track(trackId), SkillSource.DRILL, item, credit))
             }
         }
