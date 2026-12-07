@@ -195,7 +195,7 @@
           "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
           "orientation": "black",
           "prompt": {
-            "ar": "تدريب. استردّ الحصان في المركز. طوّر قطعة مع توجيه هجوم.",
+            "ar": "تدريب. استردّ خصمك في المركز بالحصان. طوّر قطعة مع توجيه هجوم.",
             "en": "Practice. The knight has recaptured in the centre. Develop a piece with an attack."
           },
           "solution": [
