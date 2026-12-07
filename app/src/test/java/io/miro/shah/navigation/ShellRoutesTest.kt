@@ -43,6 +43,32 @@ class ShellRoutesTest {
         assertFalse(" " in route || "/" in route.removePrefix("play-from/"))
     }
 
+    @Test fun gamesKeepTheTabTheyWereOpenedFrom() {
+        val filtered = ShellRoutes.FILTERED_GAMES
+        assertEquals(ShellRoutes.OPENINGS, ShellRoutes.tabOf(filtered, ShellRoutes.OPENINGS))
+        assertEquals(ShellRoutes.LEARN, ShellRoutes.tabOf(filtered, ShellRoutes.LEARN))
+        assertEquals(ShellRoutes.PLAY_HUB, ShellRoutes.tabOf(ShellRoutes.GAMES, ShellRoutes.PLAY_HUB))
+        // From Me (or with nothing below it) the games list stays under the home.
+        assertEquals(ShellRoutes.HOME, ShellRoutes.tabOf(filtered, ShellRoutes.ME))
+        assertEquals(ShellRoutes.HOME, ShellRoutes.tabOf(filtered, ShellRoutes.HOME))
+        assertEquals(ShellRoutes.HOME, ShellRoutes.tabOf(filtered, null))
+        // Other screens keep their old mapping.
+        assertEquals(ShellRoutes.HOME, ShellRoutes.tabOf(ShellRoutes.ME, ShellRoutes.OPENINGS))
+        assertEquals(ShellRoutes.LEARN, ShellRoutes.tabOf(ShellRoutes.MEMORY, ShellRoutes.HOME))
+        assertEquals(ShellRoutes.OPENINGS, ShellRoutes.tabOf(ShellRoutes.OPENINGS, ShellRoutes.HOME))
+    }
+
+    @Test fun playFromCarriesTheHubStrengthOnlyWhenGiven() {
+        val fen = "r1bq1rk1/pp3ppp/2n2n2/2b5/2B5/2N2N2/PPP2PPP/R1BQR1K1 w - - 0 10"
+        assertEquals(null, query(ShellRoutes.playFrom(fen))["level"])
+        assertEquals("6", query(ShellRoutes.playFrom(fen, 6))["level"])
+        assertEquals(6, ShellRoutes.engineLevel("6"))
+        assertEquals(null, ShellRoutes.engineLevel("0"))
+        assertEquals(null, ShellRoutes.engineLevel("11"))
+        assertEquals(null, ShellRoutes.engineLevel("x"))
+        assertEquals(null, ShellRoutes.engineLevel(null))
+    }
+
     @Test fun coachRoundTripsPositionAndContextOrPromptAlone() {
         val attachment = CoachAttachment(fen, gameId, 7, "move + idea? & 50%")
         val prompt = "What now? #1 + #2"

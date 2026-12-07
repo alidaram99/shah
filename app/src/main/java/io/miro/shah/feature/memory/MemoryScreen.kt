@@ -156,7 +156,7 @@ private fun MemoryContent(m: MemoryReady, vm: MemoryViewModel, actions: MemoryAc
 
 @Composable
 private fun Intro(m: MemoryReady) {
-    val text = if (m.fewGames) stringResource(R.string.mem_intro_few, m.patternGames.toString(), m.neededGames.toString())
+    val text = if (m.fewGames) stringResource(R.string.mem_intro_few, m.patternGames.toString(), io.miro.shah.core.designsystem.formatGameCount(m.neededGames))
     else pluralStringResource(R.plurals.mem_intro, m.studiedGames, m.studiedGames.toString())
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
         CoachMessage(AnnotatedString(text))
@@ -171,7 +171,7 @@ private fun Intro(m: MemoryReady) {
 
 @Composable
 private fun FewGames(m: MemoryReady) {
-    val a11y = stringResource(R.string.mem_few_progress_cd, m.patternGames.toString(), m.neededGames.toString())
+    val a11y = stringResource(R.string.mem_few_progress_cd, m.patternGames.toString(), io.miro.shah.core.designsystem.formatGameCount(m.neededGames))
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = a11y }, verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
         LinearProgressIndicator(
             progress = { (m.patternGames.toFloat() / m.neededGames).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp),
@@ -244,7 +244,7 @@ fun MemoryEntryCard(viewModel: MemoryViewModel, onOpen: () -> Unit, modifier: Mo
         Spacer(Modifier.height(ShahSpace.sm))
         val top = m.topWorking
         when {
-            m.fewGames -> Text(stringResource(R.string.mem_entry_few, m.patternGames.toString(), m.neededGames.toString()), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
+            m.fewGames -> Text(stringResource(R.string.mem_entry_few, m.patternGames.toString(), io.miro.shah.core.designsystem.formatGameCount(m.neededGames)), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
             top != null -> {
                 Text(stringResource(R.string.mem_entry_working, patternName(top.key)), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
                 Spacer(Modifier.height(ShahSpace.xs))

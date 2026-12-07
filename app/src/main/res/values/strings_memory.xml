@@ -20,9 +20,9 @@
         <item quantity="one">I\'ve studied your game. Here\'s what I\'ve noticed, and what we\'re working on.</item>
         <item quantity="other">I\'ve studied %s of your games. Here\'s what I\'ve noticed, and what we\'re working on.</item>
     </plurals>
-    <string name="mem_intro_few">I\'ve seen %1$s of the %2$s games I need to see what repeats.</string>
+    <string name="mem_intro_few">I\'ve seen %1$s of the %2$s I need to see what repeats.</string>
     <string name="mem_few_count">%1$s of %2$s</string>
-    <string name="mem_few_progress_cd">%1$s of %2$s games seen</string>
+    <string name="mem_few_progress_cd">%1$s of %2$s seen</string>
     <string name="mem_updated_after">Updated %1$s, after your game vs %2$s</string>
     <string name="mem_updated_at">Updated %1$s</string>
     <string name="mem_section_working">Working on</string>
@@ -53,7 +53,7 @@
     <string name="mem_review_now">Review now</string>
     <string name="mem_mastered_since">since %1$s</string>
     <string name="mem_mastered_since_chip">Mastered since %1$s</string>
-    <string name="mem_mastered_line">It hasn\'t repeated in the last %1$s games where it came up. I\'ll keep an eye on it.</string>
+    <string name="mem_mastered_line">It hasn\'t repeated in the last %1$s where it came up. I\'ll keep an eye on it.</string>
     <string name="mem_footer_local">This stays on your phone.</string>
     <string name="mem_footer_backup">Back it up ›</string>
     <string name="mem_empty_title">The coach remembers what it sees in your games</string>
@@ -64,7 +64,7 @@
 
     <!-- Me entry card (M0) -->
     <string name="mem_entry_working">Working on: %1$s</string>
-    <string name="mem_entry_few">I\'ve seen %1$s of %2$s games so far.</string>
+    <string name="mem_entry_few">I\'ve seen %1$s of %2$s so far.</string>
     <plurals name="mem_entry_due_week">
         <item quantity="one">%s position this week</item>
         <item quantity="other">%s positions this week</item>
@@ -128,8 +128,8 @@
     <string name="mem_example_caption_san">From your game vs %1$s, move %2$s: %3$s.</string>
     <string name="mem_example_unknown">an opponent</string>
     <string name="mem_open_game">Open the game</string>
-    <string name="mem_spark_caption">Per game, last %1$s games</string>
-    <string name="mem_spark_cd">How many times it came up in each game, over the last %1$s games: %2$s in total.</string>
+    <string name="mem_spark_caption">Per game, last %1$s</string>
+    <string name="mem_spark_cd">How many times it came up in each game, over the last %1$s: %2$s in total.</string>
     <string name="mem_repeat_none">No game has been checked for this pattern yet.</string>
     <string name="mem_tracking_started">We started tracking it here (%1$s)</string>
     <string name="mem_timeline_title">%1$s · vs %2$s</string>
@@ -143,7 +143,7 @@
     <string name="mem_repeat_sub">Checked against what we\'re working on.</string>
     <string name="mem_repeat_checking">Checking once the analysis finishes…</string>
     <string name="mem_repeat_error">Couldn\'t check this game.</string>
-    <string name="mem_repeat_need_more">After %2$s games I\'ll start checking each game against what repeats for you. (%1$s of %2$s)</string>
+    <string name="mem_repeat_need_more">After %2$s I\'ll start checking each game against what repeats for you. (%1$s of %2$s)</string>
     <string name="mem_repeat_followup">Repeated ones will come back in your reviews sooner.</string>
     <string name="mem_repeat_clean">A clean game for what we\'re working on.</string>
     <string name="mem_repeat_short">The game was too short to tell.</string>

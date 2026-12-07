@@ -76,6 +76,7 @@
     <string name="hub_learn_line_reading">I\'m still reading your games (%1$s of %2$s). Puzzles are ready meanwhile.</string>
     <string name="hub_learn_line_empty">Add a few of your games and I\'ll build your training from your own positions. Puzzles are open now.</string>
     <string name="hub_ask_learn_prompt">What should I work on first?</string>
+    <string name="hub_ask_open_prompt">How can I play %1$s %2$s better?</string>
     <string name="hub_section_from_games">From your games</string>
     <string name="hub_moment_kicker">Find the better move</string>
     <string name="hub_pattern_kicker">Keeps coming back</string>
@@ -106,6 +107,7 @@
     <string name="hub_open_line_most">You play %1$s most %2$s (%3$s). Tap it below to see those games.</string>
     <string name="hub_open_line_empty">When your games are in, I\'ll show which openings you play and how they go. The analysis board is open now.</string>
     <string name="hub_open_line_unnamed">Your games so far carry no opening names. Games synced from Chess.com, or PGNs with an Opening tag, do; then I\'ll show how each opening goes for you.</string>
+    <string name="hub_open_empty_sub">Link Chess.com or import a PGN. Your openings appear here.</string>
     <string name="hub_open_as_white">as White</string>
     <string name="hub_open_as_black">as Black</string>
     <string name="hub_open_section_white">As White</string>

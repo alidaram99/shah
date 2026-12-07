@@ -62,7 +62,7 @@ fun MeScreen(
                         is MeInsight.Pattern -> tr(R.string.me_insight_pattern, patternName(insight.name),
                             trPlural(R.plurals.me_times, insight.count, insight.count), formatGameCount(insight.games))
                         is MeInsight.Phase -> tr(R.string.me_insight_phase, insight.errors, phaseName(insight.phase))
-                        is MeInsight.Strength -> tr(R.string.me_insight_strength, colorName(insight.color), insight.wins, insight.games)
+                        is MeInsight.Strength -> tr(R.string.me_insight_strength, colorName(insight.color), insight.wins, formatGameCount(insight.games))
                         is MeInsight.Classification -> tr(R.string.me_insight_classification, errorName(insight.type), insight.errors)
                         is MeInsight.Accuracy -> tr(R.string.me_insight_accuracy, insight.accuracy.roundToInt())
                         MeInsight.AwaitingAnalysis -> tr(R.string.me_waiting_analysis)
@@ -107,24 +107,25 @@ fun MeScreen(
                 if (summary.errorsByPhase.isEmpty()) Text(tr(R.string.me_no_errors))
                 summary.errorsByPhase.entries.sortedByDescending { it.value.total }.forEach { (phase, errors) ->
                     ShahCard(Modifier.fillMaxWidth(), onClick = { onOpenGames(MeGameFilter(phase = phase)) }) {
-                        Text(tr(R.string.me_phase_count, phaseName(phase), errors.total))
+                        Text(tr(R.string.me_phase_count, phaseName(phase), formatMistakeCount(errors.total)))
                     }
                 }
                 if (memoryEntry == null) SectionHeader(tr(R.string.me_patterns))
                 if (memoryEntry == null && summary.patterns.isEmpty()) Text(tr(R.string.me_no_patterns))
                 if (memoryEntry == null) summary.patterns.take(5).forEach { pattern ->
                     ShahCard(Modifier.fillMaxWidth(), onClick = { onOpenGames(MeGameFilter(pattern = pattern.pattern)) }) {
-                        Text(tr(R.string.me_pattern_count, patternName(pattern.pattern), pattern.count))
+                        Text(tr(R.string.me_pattern_count, patternName(pattern.pattern), trPlural(R.plurals.me_times, pattern.count, pattern.count)))
                     }
                 }
                 SectionHeader(tr(R.string.me_strengths))
                 val strength = profile.strength
                 Text(if (strength == null) tr(R.string.me_no_strength) else tr(R.string.me_insight_strength,
-                    colorName(strength.color), strength.wins, strength.games))
+                    colorName(strength.color), strength.wins, formatGameCount(strength.games)))
                 OpeningResults("white", summary.openingsWhite, onOpenGames)
                 OpeningResults("black", summary.openingsBlack, onOpenGames)
-                Text(if (profile.importedGames == 0) tr(R.string.me_provenance_shah, profile.shahGames)
-                    else tr(R.string.me_provenance, profile.importedGames, profile.importedLabels, profile.shahGames),
+                Text(if (profile.importedGames == 0) tr(R.string.me_provenance_shah, formatGameCount(profile.shahGames))
+                    else tr(R.string.me_provenance, formatGameCount(profile.importedGames), trPlural(R.plurals.me_labels, profile.importedLabels, profile.importedLabels),
+                        formatGameCount(profile.shahGames)),
                     style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
             }
         }
@@ -168,7 +169,7 @@ private fun AccuracyChart(points: List<AccuracyPoint>) {
         coordinates.forEach { drawCircle(color, 3.dp.toPx(), it) }
     }
     points.forEach { point ->
-        Text(tr(R.string.me_accuracy_point, san(point.month), point.meanAccuracy.roundToInt(), point.games), style = ShahTheme.type.caption)
+        Text(tr(R.string.me_accuracy_point, san(point.month), point.meanAccuracy.roundToInt(), formatGameCount(point.games)), style = ShahTheme.type.caption)
     }
 }
 

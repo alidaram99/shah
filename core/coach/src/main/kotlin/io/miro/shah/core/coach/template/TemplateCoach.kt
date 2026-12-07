@@ -25,6 +25,7 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.config.Dialect
+import io.miro.shah.core.coach.ports.OpeningStat
 import io.miro.shah.core.coach.ports.PlayerProfile
 import kotlin.math.roundToInt
 
@@ -331,6 +332,94 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         io.miro.shah.core.coach.tools.Assessment.BLACK_SLIGHTLY_BETTER -> t("Black is a little better.", "الأسود أفضل قليلاً.", "الأسود أحسن شوية.")
         io.miro.shah.core.coach.tools.Assessment.BLACK_CLEARLY_BETTER -> t("Black is clearly better.", "الأسود أفضل بوضوح.", "الأسود أحسن بوضوح.")
         io.miro.shah.core.coach.tools.Assessment.BLACK_WINNING -> t("Black is winning.", "الأسود فائز.", "الأسود رابح.")
+    }
+
+    // ------------------------------------------------------------------ openings (his own record; no AI key needed)
+
+    /** What the games of one opening showed: how many were analysed and how many had a key mistake in the first 10 moves. */
+    data class OpeningEvidence(val analysed: Int, val earlyMistakes: Int)
+
+    private fun colourEn(color: String) = if (color == "white") "White" else "Black"
+    private fun colourAr(color: String) = if (color == "white") "بالأبيض" else "بالأسود"
+
+    private fun winsAr(n: Int) = arCount(n, "لا فوز", "فوز واحد", "فوزان", "$n انتصارات", "$n فوزاً")
+    private fun drawsAr(n: Int) = arCount(n, "لا تعادل", "تعادل واحد", "تعادلان", "$n تعادلات", "$n تعادلاً")
+    private fun lossesAr(n: Int) = arCount(n, "لا خسارة", "خسارة واحدة", "خسارتان", "$n خسائر", "$n خسارة")
+
+    /** Arabic plural: 0, 1, 2, 3–10, 11+ (the pieces are passed in so each noun reads naturally). */
+    private fun arCount(n: Int, zero: String, one: String, two: String, few: String, many: String) = when {
+        n == 0 -> zero
+        n == 1 -> one
+        n == 2 -> two
+        n in 3..10 -> few
+        else -> many
+    }
+
+    /** "in one of them / in two of them / in 5 of them" (Arabic). */
+    private fun inThem(n: Int) = arCount(n, "لم يقع", "في إحداها", "في اثنتين منها", "في $n منها", "في $n منها")
+
+    private fun recordEn(s: OpeningStat) =
+        "${s.wins} ${if (s.wins == 1) "win" else "wins"}, ${s.draws} ${if (s.draws == 1) "draw" else "draws"}, " +
+            "${s.losses} ${if (s.losses == 1) "loss" else "losses"}"
+
+    private fun pct(s: OpeningStat) = (s.score * 100).roundToInt()
+
+    /** Nadeem's answer about one opening, from his own games: the record, then where the analysed games went wrong. */
+    fun openingAnswer(s: OpeningStat, e: OpeningEvidence): String {
+        val name = n(s.name)
+        val head = t(
+            "$name as ${colourEn(s.color)}: ${gamesEn(s.games)} (${recordEn(s)}), a score of ${pct(s)}%.",
+            "$name ${colourAr(s.color)}: ${gamesAr(s.games)} (${winsAr(s.wins)}، ${drawsAr(s.draws)}، ${lossesAr(s.losses)})، والنتيجة ${pct(s)}٪.",
+            "$name ${colourAr(s.color)}: ${gamesAr(s.games)} (${winsAr(s.wins)}، ${drawsAr(s.draws)}، ${lossesAr(s.losses)})، والنتيجة ${pct(s)}٪.",
+        )
+        val body = when {
+            e.analysed == 0 -> t(
+                "I haven't analysed these games yet, so I can't say where it goes wrong.",
+                "لم أحلّل هذه المباريات بعد، فلا أستطيع القول أين يحدث الخطأ.",
+                "بعد ما حلّلت هالمباريات، فما أگدر أگول وين يصير الغلط.",
+            )
+            e.earlyMistakes > 0 -> t(
+                "In ${e.earlyMistakes} of ${gamesEn(e.analysed)} I analysed, a key mistake came in the first 10 moves. Open that game and we'll see it together.",
+                "حلّلت ${gamesAr(e.analysed)}، و${inThem(e.earlyMistakes)} وقع خطأ مهم في أول 10 نقلات. افتح تلك المباراة ونراها معاً.",
+                "حلّلت ${gamesAr(e.analysed)}، و${inThem(e.earlyMistakes)} صار غلط مهم بأول 10 نقلات. افتح هاي المباراة ونشوفها سوا.",
+            )
+            else -> t(
+                "In the ${gamesEn(e.analysed)} I analysed, no key mistake came in the first 10 moves, so look at the middlegame.",
+                "في ${gamesAr(e.analysed)} حلّلتها لم يقع خطأ مهم في أول 10 نقلات، فانظر إلى منتصف المباراة.",
+                "بـ${gamesAr(e.analysed)} حلّلتها ما صار غلط مهم بأول 10 نقلات، فشوف وسط المباراة.",
+            )
+        }
+        val note = if (s.games >= 3 && s.score < 0.5) t(
+            " It is your hardest kind of game, so it is worth the time.",
+            " هذه من أصعب مبارياتك عليك، فهي تستحق الوقت.",
+            " هاي من أصعب مبارياتك، تستاهل الوقت.",
+        ) else ""
+        return "$head $body$note"
+    }
+
+    /** About his openings in general: the one he plays most, the one that went worst, the one that went best. */
+    fun openingsOverview(all: List<OpeningStat>): String {
+        if (all.isEmpty()) return t(
+            "I don't have opening results for you yet. Add games that carry opening names, such as your Chess.com games, and I'll tell you which openings work for you.",
+            "ليس عندي نتائج افتتاحيات لك بعد. أضف مباريات تحمل أسماء الافتتاحيات، مثل مبارياتك من Chess.com، وسأخبرك أيّها ينفع معك.",
+            "بعد ما عندي نتائج افتتاحيات إلك. ضيف مباريات بيها أسماء الافتتاحيات، مثل مبارياتك من Chess.com، وأگولك أيهم يناسبك.",
+        )
+        fun label(s: OpeningStat) = t("${n(s.name)} as ${colourEn(s.color)}", "${n(s.name)} ${colourAr(s.color)}")
+        val most = all.maxByOrNull { it.games }!!
+        val rated = all.filter { it.games >= 3 }
+        val worst = rated.minByOrNull { it.score }?.takeIf { it.score < 0.5 }
+        val best = rated.maxByOrNull { it.score }?.takeIf { it.score > 0.5 && it != worst }
+        val parts = buildList {
+            add(t("You play ${label(most)} most: ${gamesEn(most.games)}.",
+                "تلعب ${label(most)} أكثر: ${gamesAr(most.games)}.", "تلعب ${label(most)} أكثر شي: ${gamesAr(most.games)}."))
+            if (worst != null) add(t("It has gone worst in ${label(worst)}: ${pct(worst)}% from ${gamesEn(worst.games)}.",
+                "الأسوأ كان ${label(worst)}: ${pct(worst)}٪ من ${gamesAr(worst.games)}.", "الأسوأ كان ${label(worst)}: ${pct(worst)}٪ من ${gamesAr(worst.games)}."))
+            if (best != null) add(t("It has gone best in ${label(best)}: ${pct(best)}% from ${gamesEn(best.games)}.",
+                "الأفضل كان ${label(best)}: ${pct(best)}٪ من ${gamesAr(best.games)}.", "الأحسن كان ${label(best)}: ${pct(best)}٪ من ${gamesAr(best.games)}."))
+            if (worst == null && best == null) add(t("Three games or more are needed in an opening before I compare them.",
+                "أحتاج ثلاث مباريات أو أكثر في الافتتاحية قبل أن أقارن بينها.", "أحتاج ثلاث مباريات أو أكثر بالافتتاحية قبل ما أگارن."))
+        }
+        return parts.joinToString(" ")
     }
 
     // ------------------------------------------------------------------ words

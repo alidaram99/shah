@@ -69,6 +69,13 @@ interface GameRepository {
 @Serializable
 data class ThemeCount(val theme: Theme, val games: Int, val lostGames: Int = 0)
 
+/** His own record in one opening with one colour (from his studied games; [color] is "white" or "black"). */
+@Serializable
+data class OpeningStat(val color: String, val name: String, val games: Int, val wins: Int, val draws: Int, val losses: Int) {
+    /** Win = 1, draw = ½. */
+    val score: Double get() = if (games == 0) 0.0 else (wins + 0.5 * draws) / games
+}
+
 /** What the coach knows about the player (FEATURE-PARITY M25 "student evidence"). */
 @Serializable
 data class PlayerProfile(
@@ -85,6 +92,8 @@ data class PlayerProfile(
     /** Most frequent problems first. */
     val themes: List<ThemeCount> = emptyList(),
     val favouriteOpenings: List<String> = emptyList(),
+    /** His record per opening and colour, most played first. */
+    val openings: List<OpeningStat> = emptyList(),
     val goals: List<String> = emptyList(),
 )
 

@@ -16,6 +16,7 @@ import io.miro.shah.core.coach.ports.CoachEngine
 import io.miro.shah.core.coach.ports.GameRef
 import io.miro.shah.core.coach.ports.GameRepository
 import io.miro.shah.core.coach.ports.LiveGameCheck
+import io.miro.shah.core.coach.ports.OpeningStat
 import io.miro.shah.core.coach.ports.PlayerProfile
 import io.miro.shah.core.coach.ports.PlayerProfileProvider
 import io.miro.shah.core.coach.ports.PuzzleFinder
@@ -84,7 +85,7 @@ class DataGameRepository(private val store: GameStore) : GameRepository {
     override suspend fun recent(limit: Int): List<GameRef> =
         store.games().filter { it.pgn != null && it.result in FINISHED }
             .sortedByDescending { it.endTimeMs ?: it.createdAt }
-            .take(limit.coerceIn(1, 50))
+            .take(limit.coerceIn(1, MAX_RECENT))
             .map { it.toRef(analysed = it.myAccuracy != null) }
 
     override suspend fun game(id: String): StoredGame? {
@@ -107,6 +108,8 @@ class DataGameRepository(private val store: GameStore) : GameRepository {
 
     private companion object {
         val FINISHED = setOf("1-0", "0-1", "1/2-1/2")
+        /** The AI tool asks for at most 20; the offline opening answer scans a few hundred for one opening. */
+        const val MAX_RECENT = 300
     }
 }
 
@@ -163,6 +166,8 @@ class DataProfileProvider(
             }.take(8),
             favouriteOpenings = (s?.openingsWhite.orEmpty() + s?.openingsBlack.orEmpty())
                 .sortedByDescending { it.games }.map { it.name }.distinct().take(5),
+            openings = (s?.openingsWhite.orEmpty() + s?.openingsBlack.orEmpty()).sortedByDescending { it.games }
+                .map { OpeningStat(it.color, it.name, it.games, it.wins, it.draws, it.losses) },
         )
     }
 }

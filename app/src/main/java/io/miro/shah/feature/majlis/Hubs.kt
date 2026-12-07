@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -61,6 +62,7 @@ import io.miro.shah.core.designsystem.components.ShahButton
 import io.miro.shah.core.designsystem.components.ShahCard
 import io.miro.shah.core.designsystem.components.ShahFilterChip
 import io.miro.shah.core.designsystem.components.ShahSuggestionChip
+import io.miro.shah.core.designsystem.components.SkeletonBlock
 import io.miro.shah.core.designsystem.components.SkeletonCard
 import io.miro.shah.core.designsystem.formatGameCount
 import io.miro.shah.core.designsystem.icons.ShahIcons
@@ -97,7 +99,8 @@ data class LearnActions(
 
 data class PlayActions(
     val playLevel: (Int) -> Unit,
-    val playFrom: (fen: String) -> Unit,
+    /** Play on from a position at the strength picked on the hub. */
+    val playFrom: (fen: String, level: Int) -> Unit,
     val puzzles: (theme: String?) -> Unit,
     val openGame: (String) -> Unit,
     val addGames: () -> Unit,
@@ -107,6 +110,7 @@ data class OpeningsActions(
     val openGames: (opening: String, color: String) -> Unit,
     val board: () -> Unit,
     val importGames: () -> Unit,
+    val ask: (prompt: String) -> Unit,
 )
 
 // ------------------------------------------------------------------------------------------------ frame
@@ -122,7 +126,12 @@ private fun HubFrame(title: String, vm: HubsViewModel, content: @Composable Colu
         Text(title, style = ShahTheme.type.headline, color = ShahTheme.colors.textPrimary,
             modifier = Modifier.padding(horizontal = ShahLayout.screenPadding).semantics { heading() })
         when (val s = state) {
+            // The shape of the page to come: Nadeem's bubble, then two cards.
             HubsUi.Loading -> Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.md), verticalAlignment = Alignment.Top) {
+                    SkeletonBlock(54.dp, 54.dp, shape = CircleShape)
+                    SkeletonCard(Modifier.weight(1f))
+                }
                 SkeletonCard(Modifier.fillMaxWidth()); SkeletonCard(Modifier.fillMaxWidth())
             }
             HubsUi.Failed -> ErrorState(tr(R.string.hub_error_title), tr(R.string.hub_error_body), vm::retry,
@@ -197,10 +206,9 @@ private fun HubCard(
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(title, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (meta != null) Text(meta, style = ShahTheme.type.bodySmall, color = c.textSecondary,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (subtitle != null) Text(subtitle, style = ShahTheme.type.bodySmall, color = c.textSecondary,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (meta != null) Text(meta, style = ShahTheme.type.bodySmall, color = c.textSecondary)
+                    // Hub copy is short; at large font sizes it wraps rather than being cut mid-sentence.
+                    if (subtitle != null) Text(subtitle, style = ShahTheme.type.bodySmall, color = c.textSecondary)
                     extra?.invoke()
                 }
                 Icon(ShahIcons.ChevronEnd, null, tint = c.textSecondary)
@@ -320,7 +328,12 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_
             }
         }
     }
-    ChipRow {
+    // Four chips wrap onto a second line at large font sizes instead of hiding one off the edge.
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.padding(horizontal = ShahLayout.screenPadding),
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
         HubsLogic.levelsAround(suggested).forEach { l ->
             val rating = PlaySettings(level = l).approximateRating
             val cd = tr(R.string.hub_play_level_cd, rating)
@@ -340,7 +353,7 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_
         HubsLogic.rematches(f).forEach { m ->
             HubCard(
                 title = m.opponent?.let { opponentLine(it, m.opponentRating) } ?: tr(R.string.majlis_tile_moment_title),
-                onClick = { actions.playFrom(m.fen) },
+                onClick = { actions.playFrom(m.fen, level) },
                 kicker = tr(R.string.hub_rematch_kicker, ltrIsolate(m.moveNumber.toString())),
                 subtitle = tr(R.string.hub_rematch_sub), board = remember(m.fen) { boardOf(m.fen) }, orientation = m.mySide,
             )
@@ -399,11 +412,12 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.str
         }
         OpeningsLine.Empty -> AnnotatedString(tr(if (f.hasGames) R.string.hub_open_line_unnamed else R.string.hub_open_line_empty))
     }
-    // No "Ask Nadeem" here yet: without an AI key the template coach cannot answer opening questions (wave 11 notes).
-    HubNadeem(text, tr(R.string.hub_open_kicker))
+    // The offline coach answers from his own record in the opening (and the analysed games); with a key the chat uses the AI.
+    val askPrompt = focus?.let { tr(R.string.hub_ask_open_prompt, ltrIsolate(it.name), asColor(it.color)) }
+    HubNadeem(text, tr(R.string.hub_open_kicker), onAsk = askPrompt?.let { p -> { actions.ask(p) } })
 
     if (line == OpeningsLine.Empty) {
-        HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_add_games_sub),
+        HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_open_empty_sub),
             icon = ShahIcons.Branch)
     } else {
         listOf("white" to f.openingsWhite, "black" to f.openingsBlack).forEach { (color, list) ->
@@ -417,7 +431,9 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.str
 
     HubSection(tr(R.string.hub_section_tools))
     HubCard(title = tr(R.string.majlis_board_cd), onClick = actions.board, subtitle = tr(R.string.hub_openings_board_sub), icon = ShahIcons.AnalysisBoard)
-    HubCard(title = tr(R.string.hub_openings_import), onClick = actions.importGames, subtitle = tr(R.string.hub_openings_import_sub), icon = ShahIcons.BookOpen)
+    // With no openings yet the card above already leads to the import.
+    if (line != OpeningsLine.Empty) HubCard(title = tr(R.string.hub_openings_import), onClick = actions.importGames,
+        subtitle = tr(R.string.hub_openings_import_sub), icon = ShahIcons.BookOpen)
 }
 
 @Composable

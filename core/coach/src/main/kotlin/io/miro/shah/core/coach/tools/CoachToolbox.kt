@@ -290,6 +290,15 @@ class CoachToolbox(
                 p.themes.take(6).forEach { t -> addJsonObject { put("theme", t.theme.name.lowercase()); put("games", t.games); put("lost_games", t.lostGames) } }
             }
             if (p.favouriteOpenings.isNotEmpty()) put("openings", JsonArray(p.favouriteOpenings.map(::JsonPrimitive)))
+            if (p.openings.isNotEmpty()) putJsonArray("opening_record") {
+                p.openings.take(8).forEach { o ->
+                    addJsonObject {
+                        put("opening", o.name); put("colour", o.color); put("games", o.games)
+                        put("wins", o.wins); put("draws", o.draws); put("losses", o.losses)
+                        (o.score * 100).let { ledger.addPercent(it); put("score_pct", it.roundToInt()) }
+                    }
+                }
+            }
             if (p.goals.isNotEmpty()) put("goals", JsonArray(p.goals.map(::JsonPrimitive)))
         }
     }

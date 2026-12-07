@@ -105,11 +105,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     }
     val destination = entry?.destination?.route
     // The tab a screen belongs to (for the selected pill); Me, games and memory live under the home.
-    val selectedTab = when (destination) {
-        ShellRoutes.ME, ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES -> ShellRoutes.HOME
-        ShellRoutes.MEMORY -> ShellRoutes.LEARN
-        else -> destination
-    }
+    val selectedTab = ShellRoutes.tabOf(destination, nav.previousBackStackEntry?.destination?.route)
     val atRoot = destination in NAV_VISIBLE
     val back: () -> Unit = { nav.popBackStack() }
     val openPlay: () -> Unit = { nav.navigate(ShellRoutes.PLAY) }
@@ -168,7 +164,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             composable(ShellRoutes.PLAY_HUB) {
                 PlayHub(viewModel(factory = HubsViewModel.factory(container.data)), PlayActions(
                     playLevel = { nav.navigate(ShellRoutes.playLevel(it)) },
-                    playFrom = { nav.navigate(ShellRoutes.playFrom(it)) },
+                    playFrom = { fen, level -> nav.navigate(ShellRoutes.playFrom(fen, level)) },
                     puzzles = { openPuzzles(it, null, null) },
                     openGame = { openReview(it, null) },
                     addGames = { nav.navigate(ShellRoutes.LIBRARY) },
@@ -187,6 +183,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openGames = { opening, color -> nav.navigate(ShellRoutes.games(io.miro.shah.feature.me.MeGameFilter(opening = opening, color = color))) },
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
                     importGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                    ask = { nav.navigate(ShellRoutes.coach(prompt = it)) },
                 ))
             }
             composable(ShellRoutes.PRACTICE) {
@@ -197,12 +194,14 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 )
             }
             composable(ShellRoutes.MOMENTS_NEXT) { NextMomentResolver(container, nav) }
-            composable(ShellRoutes.PLAY_FROM, arguments = fenArgument()) {
+            composable(ShellRoutes.PLAY_FROM, arguments = fenArgument() + optionalStrings(listOf("level"))) {
                 val fen = requireNotNull(it.arguments.text("fen"))
+                val level = ShellRoutes.engineLevel(it.arguments.text("level"))
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
                 LaunchedEffect(play, fen) {
                     val side = runCatching { io.miro.shah.core.chess.Position.fromFen(fen).sideToMove }.getOrNull()
-                    if (side != null) play.configure(PlaySettings(color = side, startFen = fen))
+                    if (side != null) play.configure(
+                        if (level != null) PlaySettings(color = side, startFen = fen, level = level) else PlaySettings(color = side, startFen = fen))
                 }
                 PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
                 PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)

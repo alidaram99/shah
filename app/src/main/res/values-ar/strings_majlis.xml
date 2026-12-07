@@ -76,6 +76,7 @@
     <string name="hub_learn_line_reading">ما زلت أقرأ مبارياتك (%1$s من %2$s). الألغاز جاهزة في الأثناء.</string>
     <string name="hub_learn_line_empty">أضف بعض مبارياتك وسأبني تدريبك من مواقفك أنت. الألغاز متاحة الآن.</string>
     <string name="hub_ask_learn_prompt">على ماذا أعمل أولاً؟</string>
+    <string name="hub_ask_open_prompt">كيف ألعب %1$s %2$s بشكل أفضل؟</string>
     <string name="hub_section_from_games">من مبارياتك</string>
     <string name="hub_moment_kicker">جد النقلة الأفضل</string>
     <string name="hub_pattern_kicker">يتكرّر في مبارياتك</string>
@@ -106,6 +107,7 @@
     <string name="hub_open_line_most">أكثر ما تلعبه %1$s %2$s (%3$s). اضغطها في الأسفل لترى مبارياتها.</string>
     <string name="hub_open_line_empty">عندما تصل مبارياتك سأريك أي افتتاحيات تلعب وكيف تسير معك. لوحة التحليل متاحة الآن.</string>
     <string name="hub_open_line_unnamed">مبارياتك حتى الآن بلا أسماء افتتاحيات. المباريات المزامنة من Chess.com، أو ملفات PGN التي فيها وسم Opening، تحملها؛ وعندها سأريك كيف تسير كل افتتاحية معك.</string>
+    <string name="hub_open_empty_sub">اربط Chess.com أو استورد ملف PGN. تظهر افتتاحياتك هنا.</string>
     <string name="hub_open_as_white">بالأبيض</string>
     <string name="hub_open_as_black">بالأسود</string>
     <string name="hub_open_section_white">بالأبيض</string>
