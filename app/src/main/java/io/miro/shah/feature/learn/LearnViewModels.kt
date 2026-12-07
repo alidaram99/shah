@@ -10,9 +10,14 @@ import io.miro.shah.core.data.db.CardKind
 import io.miro.shah.core.data.db.Rating
 import io.miro.shah.core.data.db.RecurrenceEventEntity
 import io.miro.shah.core.data.learning.LessonProgress
+import io.miro.shah.core.data.learning.PatternKeys
+import io.miro.shah.core.data.profile.ProfileAggregates
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.core.engine.Engine
+import io.miro.shah.feature.majlis.MajlisLogic
+import io.miro.shah.feature.review.MoveLabel
 import io.miro.shah.feature.today.EngineMoveJudge
+import io.miro.shah.feature.today.TrainingMoment
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -106,6 +112,36 @@ class ShahLessonPorts(private val data: ShahData, private val courses: CourseRep
 
     override suspend fun markTrained(pattern: String) {
         data.playerModel.markTrained(pattern)
+    }
+
+    override suspend fun ownPositions(): List<OwnPosition> {
+        val studied = data.games.observeStudiedGames().first().associateBy { it.key }
+        if (studied.isEmpty()) return emptyList()
+        val shown = data.games.observeGameList().first().mapNotNull { it.shownAnalysis?.id }.toSet()
+        return data.db.analyses().allMoments()
+            .filter { it.analysisId in shown }
+            .mapNotNull { row ->
+                val game = studied[row.gameKey] ?: return@mapNotNull null
+                if (row.side != null && game.myColor != null && row.side != game.myColor) return@mapNotNull null
+                val m = TrainingMoment.from(row, game) ?: return@mapNotNull null
+                if (m.position?.sideToMove != m.mySide) return@mapNotNull null
+                // Only clear mistakes, so "find a better move" is true.
+                if (MajlisLogic.label(m) !in CLEAR_MISTAKES) return@mapNotNull null
+                val played = m.playedSan ?: return@mapNotNull null
+                if (m.playedUci in m.solutions) return@mapNotNull null
+                val patterns = buildSet {
+                    m.pattern?.let(::add)
+                    m.themes.forEach { add(ProfileAggregates.pattern(it)) }
+                    if (m.moveNumber <= OPENING_MOVES) add(PatternKeys.OPENING_PHASE)
+                }
+                OwnPosition(m.key.gameKey, m.key.ply, m.fen, m.mySide, played, m.solutions, m.opponent, m.moveNumber, patterns, m.endTimeMs ?: 0L)
+            }
+            .distinctBy { it.gameKey to it.ply }
+    }
+
+    private companion object {
+        val CLEAR_MISTAKES = setOf(MoveLabel.BLUNDER, MoveLabel.MISTAKE, MoveLabel.MISS)
+        const val OPENING_MOVES = 10
     }
 }
 

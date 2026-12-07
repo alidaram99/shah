@@ -39,6 +39,8 @@ interface LessonPorts {
     suspend fun grade(ref: String, pattern: String?, rating: Rating)
     suspend fun allProgress(): Map<String, LessonProgress>
     suspend fun markTrained(pattern: String)
+    /** His own mistakes from analysed games (none without games). */
+    suspend fun ownPositions(): List<OwnPosition> = emptyList()
 }
 
 /** Records each step, resumes where he stopped, and never limits how often or when a lesson is played. */
@@ -105,7 +107,8 @@ class LessonViewModel(
                     return@launch
                 }
                 lesson = found
-                steps = expand(found)
+                val number = catalog.mapCourse(course.id)?.lessons?.indexOfFirst { it.id == lessonId }?.plus(1) ?: 1
+                steps = expand(found) + ownStep(found, number)
                 val saved = ports.progress(lessonId)
                 credits.clear(); skipped.clear()
                 val resume = saved?.step?.takeIf { it in 1 until steps.size } ?: 0
@@ -131,6 +134,20 @@ class LessonViewModel(
     private fun expand(l: Lesson): List<PlayStep> = l.steps.flatMap { s ->
         if (s.type != StepType.DRILL) listOf(PlayStep(s.id, "${l.id}/${s.id}", s))
         else s.fromSteps.mapNotNull { ref -> catalog.step(ref)?.let { (_, target) -> PlayStep("${s.id}:$ref", ref, target) } }
+    }
+
+    /** One position from his own games, after the lesson's own steps. The lesson works the same without it. */
+    private suspend fun ownStep(l: Lesson, number: Int): List<PlayStep> {
+        if (!OwnSteps.applies(l)) return emptyList()
+        val positions = try {
+            ports.ownPositions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+        val step = OwnSteps.pick(l, positions, number)?.let { OwnSteps.step(it, formatSan) } ?: return emptyList()
+        return listOf(PlayStep(step.id, "${l.id}/${step.id}", step))
     }
 
     private val current: Step get() = steps[index].step

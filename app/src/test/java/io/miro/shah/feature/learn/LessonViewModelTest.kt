@@ -24,7 +24,7 @@ import org.junit.Test
 class LessonViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
-    private class FakePorts(private val catalog: Catalog = BundledCourses.catalog) : LessonPorts {
+    private open class FakePorts(private val catalog: Catalog = BundledCourses.catalog) : LessonPorts {
         val saved = LinkedHashMap<String, LessonProgress>()
         val graded = ArrayList<Pair<String, Rating>>()
         val trained = ArrayList<String>()
@@ -60,7 +60,7 @@ class LessonViewModelTest {
 
     private fun LessonViewModel.step(): Step {
         val lesson = BundledCourses.catalog.lesson(ui.lessonId)!!
-        return lesson.steps.first { it.id == ui.stepKey }
+        return lesson.steps.firstOrNull { it.id == ui.stepKey } ?: OwnSteps.step(own("HANGING_PIECE", 9, 2)) { it }
     }
 
     /** Gives the right answer to whatever the current step asks. */
@@ -379,6 +379,32 @@ class LessonViewModelTest {
         vm.onMove("e2e4")
         advanceUntilIdle()
         assertEquals(StepStatus.DONE, vm.ui.status)
+    }
+
+    private fun own(pattern: String, ply: Int, end: Long) = OwnPosition(
+        "g$ply", ply, "r1bqkb1r/pppp1ppp/5n2/4n3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5", io.miro.shah.core.chess.Side.WHITE,
+        "Qe2", listOf("f3e5"), "Rival", 5, setOf(pattern), end,
+    )
+
+    @Test fun hisOwnMistakeEndsALessonThatTrainsItAndNeverATest() = runTest {
+        val catalog = BundledCourses.catalog
+        val lesson = catalog.lesson("S1.T1.L01")!!
+        val mine = listOf(own("HANGING_PIECE", 9, 2), own("HANGING_PIECE", 11, 1), own("FORK", 13, 3))
+        assertEquals("g9", OwnSteps.pick(lesson, mine, 1)!!.gameKey)
+        assertEquals("the next lesson gets the next one", "g11", OwnSteps.pick(lesson, mine, 2)!!.gameKey)
+        assertNull(OwnSteps.pick(lesson, listOf(own("FORK", 13, 3)), 1))
+        assertNull(OwnSteps.pick(catalog.lesson("S1.T1.L09")!!, mine, 9))
+        assertNull(OwnSteps.pick(catalog.lesson("S1.C1.L02")!!, listOf(own("MISSED_FREE_PIECE", 9, 1)), 2))
+
+        val ports = object : FakePorts() {
+            override suspend fun ownPositions() = mine
+        }
+        val vm = vm("S1.T1.L01", ports)
+        advanceUntilIdle()
+        assertEquals(lesson.steps.size + 1, vm.ui.stepCount)
+        playThrough(vm)
+        assertEquals(1.0, ports.saved["S1.T1.L01"]!!.credits.getValue("own:g9:9"), 0.0)
+        assertTrue("no duplicate review card for a game position", ports.graded.none { "own:" in it.first })
     }
 
     @Test fun unwrittenAndBrokenLessonsSayWhichTheyAre() = runTest {
