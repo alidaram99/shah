@@ -2,9 +2,13 @@ package io.miro.shah.feature.review
 
 import io.miro.shah.core.analysis.EngineFact
 import io.miro.shah.core.analysis.Fact
+import io.miro.shah.core.analysis.HangingPieceFact
+import io.miro.shah.core.analysis.PieceOn
+import io.miro.shah.core.analysis.Role
 import io.miro.shah.core.analysis.VerifiedLine
 import io.miro.shah.core.chess.Game
 import io.miro.shah.core.chess.GameResult
+import io.miro.shah.core.chess.PieceKind
 import io.miro.shah.core.chess.Pgn
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.coach.coachmode.DialogStep
@@ -201,6 +205,47 @@ class ReviewExploreTest {
         assertTrue(vm.state.value.board()!!.free)
         vm.onBoardMove("e7e5")
         assertTrue((vm.state.value.mode as ReviewMode.Explore).v.current!!.passed)
+    }
+
+    @Test fun whileTapThePieceWaitsATapStillAnswers() = withTapQuestion { vm ->
+        assertTrue("a drag is possible", vm.state.value.board()!!.free)
+        assertNull("no side is asked for a move", vm.state.value.board()!!.movable)
+        vm.onSquareTap("a2")                                                          // wrong square: the question stays
+        assertEquals(DialogStep.ASK, vm.state.value.dialog?.step)
+        vm.onSquareTap("e4")
+        assertEquals(DialogStep.TRY, vm.state.value.dialog?.step)
+        assertTrue(vm.state.value.mode is ReviewMode.Dialog)
+    }
+
+    @Test fun whileTapThePieceWaitsDraggingEitherColourOpensAFreeTry() {
+        for ((uci, passed) in listOf("g8f6" to false, "g1f3" to true)) withTapQuestion { vm ->  // Black is to move
+            val asked = vm.state.value.dialog!!.fen
+            vm.onBoardMove(uci)
+            val v = (vm.state.value.mode as ReviewMode.Explore).v
+            assertNull(vm.state.value.dialog)
+            assertEquals(asked, v.startFen)
+            assertEquals(listOf(uci), v.moves.map { it.uci })
+            assertEquals(uci, passed, v.current!!.passed)
+            assertNotNull("class badge", v.current!!.label)
+            assertNotNull("eval bar", vm.state.value.exploreEvaluation())
+            assertEquals("the line leaves after the asked move", 1, vm.state.value.game!!.branchIndex(v))
+            vm.backToGame()
+            assertEquals(ReviewMode.Browse, vm.state.value.mode)
+            assertEquals(1, vm.state.value.index)
+        }
+    }
+
+    /** The key moment 1. e4 with a fact that makes the coach ask "which piece is in danger? tap it" first. */
+    private fun withTapQuestion(test: (ReviewViewModel) -> Unit) {
+        val capture = VerifiedLine.of(Position.START.playSan("e4"), listOf("d7d5"))!!
+        val facts: List<Fact> = listOf(
+            HangingPieceFact(Role.ALLOWED, PieceOn(ChessSide.WHITE, PieceKind.PAWN, "e4"), emptyList(), emptyList(), capture, 1, true),
+        )
+        withReview(factsOfFirstMove = Json.encodeToString(ListSerializer(Fact.serializer()), facts)) { vm ->
+            vm.openAt(1)
+            assertEquals(DialogStep.ASK, vm.state.value.dialog?.step)
+            test(vm)
+        }
     }
 
     // ------------------------------------------------------------------ R17: the opponent's arrows on the game line

@@ -487,6 +487,8 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             hint = view.hint?.let { io.miro.shah.core.chess.Squares.parse(it) },
         )
         val selecting = state.mode is ReviewMode.Dialog && state.dialog?.expect == io.miro.shah.core.coach.coachmode.Expect.SELECT
+        // A piece picked before the question opened must not stay lit while a tap means "this square".
+        LaunchedEffect(selecting) { if (selecting) boardState.clearSelection() }
         // The design system draws the arrow legend under the board (and leaves out the played move's arrow).
         val exploring = state.mode is ReviewMode.Explore
         BoardWithEvalBar(
@@ -503,13 +505,14 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
                 ChessBoard(
                     state = boardState, modifier = Modifier.fillMaxWidth(), legalMoves = legal,
                     onMove = { vm.onBoardMove(it.uci) },
-                    // R15: free board = a piece of either colour, also while a question waits for one side's move.
-                    interaction = if (view.free && !selecting) BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowArrowDrawing = true)
+                    // R15: free board = a piece of either colour, also while a question waits for a move or a tap.
+                    interaction = if (view.free) BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowArrowDrawing = !selecting)
                         else view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
                             ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
                     decorations = decorations,
+                    // A "tap the piece" question: a tap answers, a drag plays on.
+                    onSquareTap = if (selecting) { sq -> vm.onSquareTap(io.miro.shah.core.chess.Squares.name(sq)) } else null,
                 )
-                if (selecting) SquareTapLayer(state.flipped, vm::onSquareTap, Modifier.matchParentSize())
             }
         }
         StripFor(game, bottomSide, me, captured)

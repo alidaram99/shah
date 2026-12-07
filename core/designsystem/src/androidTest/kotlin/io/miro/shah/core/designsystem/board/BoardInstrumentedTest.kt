@@ -63,6 +63,41 @@ class BoardInstrumentedTest {
         assertEquals("$dir", listOf(Move.parse("a2a4")), moves)
     }
 
+    /** While the board asks for a square: a tap (quick or held) reports it, a drag still moves, either layout. */
+    @Test fun askingForASquareATapAnswersAndADragMoves() {
+        val state = ChessBoardState(BoardPosition.Start)
+        val moves = mutableListOf<Move>()
+        val taps = mutableListOf<Int>()
+        val p = Position.START
+        rule.setContent {
+            ShahTheme(darkTheme = false) {
+                ChessBoard(
+                    state, Modifier.size(320.dp).testTag("board"),
+                    legalMoves = legalMovesOf(p), interaction = BoardInteraction(),
+                    onMove = { moves += it }, onSquareTap = { taps += it },
+                )
+            }
+        }
+        val board = rule.onNodeWithTag("board")
+        board.performTouchInput { click(center(0, 6, width.toFloat())) } // a2, a quick tap
+        board.performTouchInput { down(center(6, 7, width.toFloat())); advanceEventTime(600); up() } // g1, held
+        board.performTouchInput { // d2, wiggled past the slop and put back on its own square
+            val s = width.toFloat()
+            down(center(3, 6, s) - Offset(s / 20f, 0f)); moveTo(center(3, 6, s) + Offset(s / 20f, 0f)); up()
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(sq("a2"), sq("g1"), sq("d2")), taps)
+        assertEquals(null, state.selected)
+        assertEquals(emptyList<Move>(), moves)
+        board.performTouchInput {
+            val s = width.toFloat()
+            down(center(6, 7, s)); moveTo(center(6, 6, s)); moveTo(center(5, 5, s)); up() // g1 → f3
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(Move.parse("g1f3")), moves)
+        assertEquals("a drag is not a tap", 3, taps.size)
+    }
+
     @Test fun dragAndDropMakesAMove() {
         val state = ChessBoardState(BoardPosition.Start)
         val moves = mutableListOf<Move>()

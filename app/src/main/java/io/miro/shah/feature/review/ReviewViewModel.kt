@@ -251,9 +251,9 @@ data class ReviewUiState(
                         hint = t.marks.firstOrNull { it.kind == MarkKind.PIECE }?.square)
                     t.step == DialogStep.ASK -> {
                         val shown = t.shownMove
-                        // A tap question: the board answers by taps (the tap layer); "reveal" is one tap away.
+                        // A tap question: a tap answers it; R15: dragging a piece of either colour is a free try.
                         BoardView(t.fen, shown?.let(Move::parse), emptyList(),
-                            badge = if (shown == p.uci) p.label?.let { p.move.to to it } else null, movable = null)
+                            badge = if (shown == p.uci) p.label?.let { p.move.to to it } else null, movable = null, free = true)
                     }
                     else -> {
                         // Explain / follow-up / transfer: the found (or revealed) move on the board with its badge.
@@ -762,7 +762,8 @@ class ReviewViewModel(
             // "What is your opponent's strongest answer?": a move on the board is an answer too.
             t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP && t.chips.any { it.id == uci } -> onDialogChip(uci)
             t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP -> moment?.let { d -> onTurn(d.chip(uci)) }
-            t.step == DialogStep.ASK -> Unit
+            // "Tap the piece" is answered by a tap ([onSquareTap]); a move on the board is a free try.
+            t.step == DialogStep.ASK -> exploreFrom(t.fen, emptyList(), uci)
             else -> exploreFrom(p.fenBefore, listOf(t.shownMove ?: p.uci), uci)
         }
     }

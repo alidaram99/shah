@@ -127,6 +127,9 @@ import kotlin.math.roundToInt
  * @param inset inset style (thumbnails, coach mini-board): radius `sm`, 1dp outline, clipped.
  * @param onRequestMoveInput opens the accessible "Enter move" sheet ([MoveInputSheet]); exposed as a
  *   TalkBack custom action on every square.
+ * @param onSquareTap set while the board asks for a square ("tap the piece"): a tap (also a hold, a drag put
+ *   back where it started, the keyboard or TalkBack) reports the square instead of selecting a piece. Dragging a
+ *   piece to a legal square still moves it.
  */
 @Composable
 fun ChessBoard(
@@ -140,6 +143,7 @@ fun ChessBoard(
     theme: BoardTheme = ShahTheme.board,
     inset: Boolean = false,
     onRequestMoveInput: (() -> Unit)? = null,
+    onSquareTap: ((Int) -> Unit)? = null,
 ) {
     val reduceMotion = ShahTheme.reduceMotion
     val colors = ShahTheme.colors
@@ -169,6 +173,7 @@ fun ChessBoard(
             val currentInteraction by rememberUpdatedState(interaction)
             val currentOnMove by rememberUpdatedState(onMove)
             val currentGeometry by rememberUpdatedState(geometry)
+            val currentSquareTap by rememberUpdatedState(onSquareTap)
 
             val handle: (BoardTapOutcome) -> Unit = remember(state, haptics) {
                 { outcome -> handleOutcome(outcome, haptics) { currentOnMove(it) } }
@@ -298,6 +303,7 @@ fun ChessBoard(
                             interaction = { currentInteraction },
                             legal = { currentLegal },
                             haptics = haptics,
+                            squareTap = { currentSquareTap },
                             onOutcome = handle,
                         )
                     }
@@ -313,7 +319,7 @@ fun ChessBoard(
                             Key.DirectionUp -> geometry.squareAtCell(col, (row - 1).coerceAtLeast(0))
                             Key.DirectionDown -> geometry.squareAtCell(col, (row + 1).coerceAtMost(7))
                             Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
-                                handle(state.tap(cur, interaction, legalMoves)); cur
+                                currentSquareTap?.invoke(cur) ?: handle(state.tap(cur, interaction, legalMoves)); cur
                             }
                             Key.Escape -> { state.clearSelection(); cur }
                             else -> return@onPreviewKeyEvent false
@@ -330,7 +336,7 @@ fun ChessBoard(
                 targets = targets,
                 legalMoves = legalMoves,
                 interaction = interaction,
-                onActivate = { sq -> handle(state.tap(sq, interaction, legalMoves)) },
+                onActivate = { sq -> currentSquareTap?.invoke(sq) ?: handle(state.tap(sq, interaction, legalMoves)) },
                 onRequestMoveInput = onRequestMoveInput,
             )
 
@@ -381,6 +387,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.boardGes
     interaction: () -> BoardInteraction,
     legal: () -> LegalMoveProvider,
     haptics: ShahHaptics,
+    squareTap: () -> ((Int) -> Unit)?,
     onOutcome: (BoardTapOutcome) -> Unit,
 ) {
     val slop = ShahMotion.dragStartSlopDp.dp.toPx()
@@ -392,8 +399,10 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.boardGes
         val sq = g.squareAt(down.position)
         val canDrag = sq != null && state.canPickUp(sq, inter, legal())
         val arrowsAllowed = inter.allowArrowDrawing && sq != null
-        // In Review (arrows allowed) a still hold means "draw an arrow", so drag starts on movement only.
-        val holdToDrag = canDrag && !arrowsAllowed
+        val ask = squareTap()
+        // In Review (arrows allowed) a still hold means "draw an arrow", so drag starts on movement only. While the
+        // board asks for a square a still hold is a slow tap.
+        val holdToDrag = canDrag && !arrowsAllowed && ask == null
         var dragging = false
         var arrowMode = false
         val start = down.uptimeMillis
@@ -426,6 +435,14 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.boardGes
             if (change.changedToUp()) {
                 val up = change.position
                 when {
+                    // Asked for a square: a piece put back where it was is a tap on it.
+                    ask != null && sq != null && g.squareAt(up) == sq -> {
+                        change.consume()
+                        state.cancelDrag()
+                        state.clearSelection()
+                        dragging = false
+                        ask(sq)
+                    }
                     dragging -> {
                         change.consume()
                         val lifted = up - Offset(0f, ShahMotion.dragLiftOffsetSquares * g.squarePx)
@@ -439,7 +456,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.boardGes
                         state.arrowDraftTo = null
                         if (from != null && to != null) state.toggleUserArrow(from, to)
                     }
-                    sq != null -> {
+                    sq != null && ask == null -> {
                         change.consume()
                         if (inter.allowArrowDrawing && (state.userArrows.isNotEmpty() || state.userCircles.isNotEmpty())) state.clearUserArrows()
                         onOutcome(state.tap(sq, inter, legal()))
@@ -454,7 +471,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.boardGes
                 if (canDrag && state.startDrag(sq!!, inter, legal(), last)) {
                     dragging = true
                     haptics.perform(ShahHaptic.PickUp)
-                } else if (!arrowsAllowed || (change.uptimeMillis - start) < ShahMotion.longPressArrowMs) {
+                } else if (ask == null && (!arrowsAllowed || (change.uptimeMillis - start) < ShahMotion.longPressArrowMs)) {
                     // A swipe that isn't a drag: let scrollers have it.
                     break
                 }

@@ -3,9 +3,7 @@ package io.miro.shah.feature.review
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
@@ -35,7 +31,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.miro.shah.R
-import io.miro.shah.core.chess.Squares
 import io.miro.shah.core.coach.coachmode.CoachRow
 import io.miro.shah.core.coach.coachmode.CoachTurn
 import io.miro.shah.core.coach.coachmode.DialogStep
@@ -253,28 +248,6 @@ internal fun LineCard(m: ReviewMode.Line) {
         Text(stringResource(R.string.cm_line_step, play.index, play.line.steps.size), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
         if (play.atEnd) play.line.result?.let { Text(it.text, style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary) }
     }
-}
-
-/**
- * SELECT input for the dialog: a transparent tap layer over the board that reports the tapped square
- * (orientation-aware; the board itself is always laid out left-to-right).
- */
-@Composable
-internal fun SquareTapLayer(flipped: Boolean, onSquare: (String) -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.cm_tap_board)
-    Box(
-        modifier
-            .semantics { contentDescription = label }
-            .pointerInput(flipped) {
-                detectTapGestures { o ->
-                    val col = (o.x / size.width * 8).toInt().coerceIn(0, 7)
-                    val row = (o.y / size.height * 8).toInt().coerceIn(0, 7)
-                    val file = if (flipped) 7 - col else col
-                    val rank = if (flipped) row else 7 - row
-                    onSquare(Squares.name(Squares.of(file, rank)))
-                }
-            },
-    )
 }
 
 @Suppress("unused")
