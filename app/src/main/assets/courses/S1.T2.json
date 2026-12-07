@@ -1,0 +1,3777 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.T2",
+ "stage": "S1",
+ "track": "tactics",
+ "title": {
+  "ar": "التكتيك الأساسي 1",
+  "en": "Basic tactics I"
+ },
+ "prerequisites": [
+  "S1.T1"
+ ],
+ "patterns": [
+  "FORK",
+  "MISSED_TACTIC"
+ ],
+ "summary": {
+  "ar": "الشوكة والتثبيت والاختراق: الأنماط الثلاثة التي تكسب أو تخسر أغلب المادة في مستواك.",
+  "en": "Forks, pins and skewers: the three patterns that win or lose most material at your level."
+ },
+ "lessons": [
+  {
+   "id": "S1.T2.L01",
+   "minutes": 9,
+   "title": {
+    "ar": "شوكة الحصان",
+    "en": "Knight forks"
+   },
+   "goal": {
+    "ar": "تجد المربع الذي يهاجم منه حصانك هدفين كبيرين معاً.",
+    "en": "You find the square from which your knight attacks two big things at once."
+   },
+   "patterns": [
+    "FORK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الشوكة قطعة واحدة تهاجم هدفين. للخصم حركة واحدة فلا ينقذ إلا أحدهما. والحصان أبرع من يصنعها: حركته لا تشبه حركة أي قطعة أخرى، فمن يهاجمه الحصان لا يستطيع غالباً الرد عليه.",
+      "en": "A fork is one piece attacking two targets. The opponent has one move, so they can save only one. The knight is the best forker: it attacks without being attacked back by the king, queen's lines or rooks the same way."
+     },
+     "fen": "r3k3/8/8/3N4/8/8/6P1/4K3 w q - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "d5",
+       "to": "c7",
+       "kind": "idea"
+      }
+     ],
+     "highlights": [
+      {
+       "square": "a8",
+       "kind": "mark"
+      },
+      {
+       "square": "e8",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r3k3/8/8/3N4/8/8/6P1/4K3 w q - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "اصنع شوكة على الملك والرخ.",
+      "en": "Fork the king and the rook."
+     },
+     "solution": [
+      "d5c7"
+     ],
+     "accept": {
+      "moves": [
+       "d5c7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "ابحث عن مربع واحد يلمس e8 وa8 معاً.",
+        "en": "Look for one square that touches both e8 and a8."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d5"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً وتهاجم رخ a8. الكش يجب الرد عليه فيسقط الرخ.",
+      "en": "{sol0} checks the king and attacks the rook on a8. The check must be answered, so the rook falls."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r2q1rk1/pp2ppbp/3p1npB/4n3/2B1P3/2N2P2/PPPQ1P1P/R3K2R w KQ - 1 12",
+     "orientation": "black",
+     "setup_move": "h6g7",
+     "prompt": {
+      "ar": "أنت بالأسود. اصنع شوكة على الملك والوزير.",
+      "en": "You are Black. Fork king and queen."
+     },
+     "solution": [
+      "e5f3",
+      "e1e2",
+      "f3d2"
+     ],
+     "accept": {
+      "moves": [
+       "e5f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "الملك والوزير الأبيضان متقاربان.",
+        "en": "The white king and queen are close together."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "e5"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} كش، ومن f3 يضرب الحصان الوزير على d2 أيضاً. وبعد تحرك الملك تأخذ {sol2} الوزير.",
+      "en": "{sol0} is check, and from f3 the knight also hits the queen on d2. After the king moves, {sol2} takes the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "tM9uj",
+      "rating": 892,
+      "themes": [
+       "crushing",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/KYI8sbEN#23",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bqk2r/pppp1ppp/8/4pP2/4Pn2/2NPQ3/PPP3PP/R3K1NR w KQkq - 1 10",
+     "orientation": "black",
+     "setup_move": "g2g3",
+     "prompt": {
+      "ar": "حصانك قريب من معسكرهم. جد الشوكة.",
+      "en": "A knight deep in their camp. Find the fork."
+     },
+     "solution": [
+      "f4g2",
+      "e1d2",
+      "g2e3"
+     ],
+     "accept": {
+      "moves": [
+       "f4g2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم الملك على e1 والوزير على e3 من مربع لا يغطيه شيء.",
+      "en": "{sol0} attacks the king on e1 and the queen on e3 from a square nothing covers."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "dXR5i",
+      "rating": 806,
+      "themes": [
+       "crushing",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/OJBJ9AkM#19",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r4rk1/1pp1bppp/1q6/p2Np3/PnP2n2/BP1P1N1b/4BPP1/R2Q1RK1 b - - 1 16",
+     "orientation": "white",
+     "setup_move": "b6g6",
+     "prompt": {
+      "ar": "هناك كش يضرب الوزير أيضاً.",
+      "en": "There is a check that also hits the queen."
+     },
+     "solution": [
+      "d5e7",
+      "g8h8",
+      "e7g6"
+     ],
+     "accept": {
+      "moves": [
+       "d5e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تأخذ فيلاً وتصنع شوكة: الملك على g8 والوزير على g6 كلاهما على مربعات الحصان.",
+      "en": "{sol0} takes a bishop and forks: the king on g8 and the queen on g6 are both on the knight's squares."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "w8biZ",
+      "rating": 802,
+      "themes": [
+       "crushing",
+       "fork",
+       "hangingPiece",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/bl8xNhVi/black#32",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "r2r4/4kpbp/3pp3/6p1/Bp1NP3/3R1PP1/1P4KP/3R4 b - - 0 26",
+     "orientation": "white",
+     "setup_move": "a8a4",
+     "prompt": {
+      "ar": "في النهاية أيضاً تحسم الشوكة. اكسب الرخ.",
+      "en": "In the endgame forks still decide. Win the rook."
+     },
+     "solution": [
+      "d4c6",
+      "e7e8",
+      "c6d8"
+     ],
+     "accept": {
+      "moves": [
+       "d4c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً للملك على e7 وتهاجم رخ d8.",
+      "en": "{sol0} checks the king on e7 and attacks the rook on d8."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "jf1yR",
+      "rating": 876,
+      "themes": [
+       "advantage",
+       "endgame",
+       "fork",
+       "master",
+       "short"
+      ],
+      "game": "https://lichess.org/game/XzsH15zq/black#52",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L02",
+   "minutes": 9,
+   "title": {
+    "ar": "شوكة البيدق",
+    "en": "Pawn forks"
+   },
+   "goal": {
+    "ar": "تستعمل أصغر قطعة لتهاجم قطعتين أكبر.",
+    "en": "You use the smallest piece to attack two bigger ones."
+   },
+   "patterns": [
+    "FORK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "البيدق أرخص القطع فكل ما يهاجمه عليه أن يهرب. وحين يتقدم ويهاجم قطعتين قطرياً تصير إحداهما لك.",
+      "en": "A pawn is worth the least, so whatever it attacks must move. When it steps forward and attacks two pieces diagonally, one of them is yours."
+     },
+     "fen": "6k1/5ppp/2n1b3/8/3PP3/5N2/5PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "d4",
+       "to": "d5",
+       "kind": "idea"
+      }
+     ],
+     "highlights": [
+      {
+       "square": "c6",
+       "kind": "mark"
+      },
+      {
+       "square": "e6",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "6k1/5ppp/2n1b3/8/3PP3/5N2/5PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "اصنع شوكة على الحصان والفيل.",
+      "en": "Fork the knight and the bishop."
+     },
+     "solution": [
+      "d4d5"
+     ],
+     "accept": {
+      "moves": [
+       "d4d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم c6 وe6، وبيدق e4 يحميها. لا يستطيع الأسود إنقاذ القطعتين، فتذهب إحداهما مقابل بيدق.",
+      "en": "{sol0} attacks c6 and e6, and the pawn on e4 protects it. Black cannot save both pieces, so one of them goes for a pawn."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkb1r/pppp1ppp/2n5/4p3/2B1N3/5N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. دفعت حصاناً مقابل بيدق e4: استعده الآن.",
+      "en": "You are Black. You gave a knight for e4: now get it back."
+     },
+     "solution": [
+      "d7d5"
+     ],
+     "accept": {
+      "moves": [
+       "d7d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "قطعتان صغيرتان بيضاوان بينهما مربع واحد.",
+        "en": "Two white minor pieces stand two squares apart."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d7"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} شوكة على فيل c4 وحصان e4. تستعيد قطعة وتسيطر على المركز. تسمى «خدعة الشوكة».",
+      "en": "{sol0} forks the bishop on c4 and the knight on e4. You get a piece back and own the centre. This is called the fork trick."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "4r1k1/6pp/8/p1p5/2P1p3/P4P2/3R2PP/6K1 w - - 0 30",
+     "orientation": "black",
+     "setup_move": "g1f2",
+     "prompt": {
+      "ar": "ادفع مع كش.",
+      "en": "Push with check."
+     },
+     "solution": [
+      "e4e3",
+      "f2e2",
+      "e3d2"
+     ],
+     "accept": {
+      "moves": [
+       "e4e3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً وتهاجم رخ d2، ورخك على e8 يسند البيدق. ثم تكسب {sol2} الرخ.",
+      "en": "{sol0} checks the king and attacks the rook on d2; your rook on e8 supports the pawn. Then {sol2} wins the rook."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "ZwEX4",
+      "rating": 886,
+      "themes": [
+       "advancedPawn",
+       "crushing",
+       "discoveredAttack",
+       "discoveredCheck",
+       "endgame",
+       "fork",
+       "rookEndgame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/pAPEmdb2#59",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "8/8/8/p6p/2N1Rpk1/3P4/6KP/r7 w - - 0 42",
+     "orientation": "black",
+     "setup_move": "e4e2",
+     "prompt": {
+      "ar": "الفكرة نفسها قرب الملك.",
+      "en": "The same idea, close to the king."
+     },
+     "solution": [
+      "f4f3",
+      "g2f2",
+      "f3e2"
+     ],
+     "accept": {
+      "moves": [
+       "f4f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم الملك على g2 والرخ على e2.",
+      "en": "{sol0} attacks the king on g2 and the rook on e2."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "f1Jfq",
+      "rating": 872,
+      "themes": [
+       "advancedPawn",
+       "crushing",
+       "endgame",
+       "fork",
+       "short"
+      ],
+      "game": "https://lichess.org/game/kcQF2igR#83",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "2r1kr2/pp2p3/6pp/5p2/2bP4/2P1R1B1/PP3PPP/R5K1 w - - 0 22",
+     "orientation": "black",
+     "setup_move": "f2f3",
+     "prompt": {
+      "ar": "هذه المرة بلا كش. اصنع شوكة على قطعتين.",
+      "en": "No check this time. Fork two pieces."
+     },
+     "solution": [
+      "f5f4",
+      "g3f4",
+      "f8f4"
+     ],
+     "accept": {
+      "moves": [
+       "f5f4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي بيدق أسود يستطيع أن يتقدم بينهما؟",
+        "en": "Which black pawn can step between them?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f5"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تضرب رخ e3 وفيل g3 معاً. مهما فعل الأبيض تكسب مادة.",
+      "en": "{sol0} hits the rook on e3 and the bishop on g3 together. Whatever White does, you win material."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "SCxiH",
+      "rating": 892,
+      "themes": [
+       "advantage",
+       "endgame",
+       "fork",
+       "short"
+      ],
+      "game": "https://lichess.org/game/pTjRkiT1#43",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L03",
+   "minutes": 9,
+   "title": {
+    "ar": "هجوم الوزير المزدوج",
+    "en": "Queen double attacks"
+   },
+   "goal": {
+    "ar": "ترى القطع السائبة التي يضربها وزيرك وهو يعطي كشاً.",
+    "en": "You spot loose pieces your queen can hit while giving check."
+   },
+   "patterns": [
+    "FORK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الوزير يهاجم في ثمانية اتجاهات فيصنع الشوكة كثيراً. ولا تنجح إلا إذا كان الهدف الثاني سائباً والمربع الذي يحط فيه آمناً.",
+      "en": "The queen attacks in eight directions, so it forks often. It only works when the second target is loose and the square the queen lands on is safe."
+     },
+     "fen": "r1bqk1nr/pp3p1p/2n1p1p1/1B1pP3/3P2Q1/5N2/P1P2PPP/R1B1K2R b KQkq - 2 9",
+     "orientation": "black"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqk1nr/pp3p1p/2n1p1p1/3pP3/3P2Q1/5N2/P1P2PPP/R1B1KB1R w KQkq - 1 9",
+     "orientation": "black",
+     "setup_move": "f1b5",
+     "prompt": {
+      "ar": "أنت بالأسود. أعطِ كشاً وهاجم الفيل السائب.",
+      "en": "You are Black. Check and attack the loose bishop."
+     },
+     "solution": [
+      "d8a5",
+      "f3d2",
+      "a5b5"
+     ],
+     "accept": {
+      "moves": [
+       "d8a5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "فيل b5 بلا صديق يحميه.",
+        "en": "The bishop on b5 has no friend."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d8"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً على قطر وتضرب فيل b5 على الصف. وبعد السد تأخذه {sol2}.",
+      "en": "{sol0} checks along one diagonal and hits the bishop on b5 along the rank. After the block, {sol2} takes it."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "AfsIB",
+      "rating": 882,
+      "themes": [
+       "advantage",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/UQsjx06g#17",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r3kbnr/1pq1pppp/p1n5/1B6/3PP3/N4Q1P/P4PP1/R1B1K2R w KQkq - 0 12",
+     "orientation": "black",
+     "setup_move": "b5a4",
+     "prompt": {
+      "ar": "جد القطعة السائبة ثم الكش.",
+      "en": "Find the loose piece, then the check."
+     },
+     "solution": [
+      "c7a5",
+      "e1f1",
+      "a5a4"
+     ],
+     "accept": {
+      "moves": [
+       "c7a5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً وتهاجم فيل a4 في الوقت نفسه. ثم تكسبه {sol2}.",
+      "en": "{sol0} checks the king and attacks the bishop on a4 at the same time. Then {sol2} wins it."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "HHxoT",
+      "rating": 823,
+      "themes": [
+       "advantage",
+       "fork",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/vpabiSq2#23",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "6k1/4rpp1/pQp4p/P2p4/8/2P4P/1P2qPP1/R5K1 b - - 2 28",
+     "orientation": "white",
+     "setup_move": "e2b5",
+     "prompt": {
+      "ar": "كش على الصف الأخير واكسب رخاً.",
+      "en": "Check on the back row and win a rook."
+     },
+     "solution": [
+      "b6d8",
+      "g8h7",
+      "d8e7"
+     ],
+     "accept": {
+      "moves": [
+       "b6d8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً للملك على g8 وتهاجم رخ e7.",
+      "en": "{sol0} checks the king on g8 and attacks the rook on e7."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "6lW1M",
+      "rating": 851,
+      "themes": [
+       "crushing",
+       "endgame",
+       "fork",
+       "short"
+      ],
+      "game": "https://lichess.org/game/NTpXR5BD/black#56",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "rnb1k1r1/ppq1np1Q/4p3/3pP3/3p4/P1P5/2P2PPP/R1B1KBNR w KQq - 1 10",
+     "orientation": "black",
+     "setup_move": "g1f3",
+     "prompt": {
+      "ar": "رخ الزاوية ينتظر.",
+      "en": "The rook in the corner is waiting."
+     },
+     "solution": [
+      "c7c3",
+      "e1d1",
+      "c3a1"
+     ],
+     "accept": {
+      "moves": [
+       "c7c3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً وتضرب رخ a1 على القطر الطويل. ثم {sol2}.",
+      "en": "{sol0} checks and also hits the rook on a1 down the long diagonal. {sol2} follows."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "e11p3",
+      "rating": 889,
+      "themes": [
+       "crushing",
+       "fork",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/XGn8NDZ8#19",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q1",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+     "orientation": "black",
+     "items": [
+      {
+       "candidate": "g8f6",
+       "answer": "safe",
+       "text": {
+        "ar": "تطوّر وتهاجم e4 ولا تترك شيئاً سائباً.",
+        "en": "Develops and attacks e4. Nothing is left loose."
+       }
+      },
+      {
+       "candidate": "f8c5",
+       "answer": "safe",
+       "text": {
+        "ar": "تطوّر وتهاجم حصان d4 وللأبيض ردود هادئة. فيلك لا يحميه شيء، فأبقِ عينك عليه.",
+        "en": "Develops and attacks the knight on d4, which White can meet calmly. Your bishop is protected by nothing, so keep an eye on it."
+       }
+      },
+      {
+       "candidate": "d8g5",
+       "answer": "unsafe",
+       "text": {
+        "ar": "فيل c1 يرى g5 عبر d2 وe3: يؤخذ الوزير ببساطة.",
+        "en": "The bishop on c1 sees g5 through d2 and e3: the queen is simply taken."
+       },
+       "refutation": [
+        "d8g5",
+        "c1g5"
+       ]
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L04",
+   "minutes": 9,
+   "title": {
+    "ar": "شوكة مع كش",
+    "en": "Fork with check"
+   },
+   "goal": {
+    "ar": "تعدّد كل الكشوف أولاً، ثم تختار الكش الذي يهاجم شيئاً آخر.",
+    "en": "You list every check first, and keep the one that also attacks something."
+   },
+   "patterns": [
+    "FORK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الشوكة مع الكش أقوى الأنواع: يجب التعامل مع الملك فلا وقت لإنقاذ القطعة الأخرى. اجعل النظر في كل كش عادة.",
+      "en": "A fork with check is the strongest kind: the king must be dealt with, so there is no time to save the other piece. Make it a habit to look at every check."
+     },
+     "fen": "2kr4/2q2p2/p2bn2p/1pp4Q/4P3/P1NP4/1P3PKP/R4R2 b - - 1 22",
+     "orientation": "black"
+    },
+    {
+     "type": "select_moves",
+     "id": "q1",
+     "fen": "2kr4/2q2p2/p2bn2p/1pp4Q/4P3/P1NP4/1P3PKP/R4R2 b - - 1 22",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. العب كل كش متاح لك، واحداً تلو الآخر.",
+      "en": "You are Black. Play every check you have, one by one."
+     },
+     "answer": {
+      "rule": "all_checks",
+      "moves": [
+       "d8g8",
+       "e6f4"
+      ]
+     },
+     "judge": "exact_set",
+     "explain": {
+      "ar": "والآن اسأل عن كل واحد: ماذا يهاجم أيضاً؟",
+      "en": "Now ask of each: what else does it attack?"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "2kr4/2q2p2/p2bn2p/1pp4Q/4P3/P2P4/1P3PKP/RN3R2 w - - 0 22",
+     "orientation": "black",
+     "setup_move": "b1c3",
+     "prompt": {
+      "ar": "أي كش منها يكسب الوزير؟",
+      "en": "Which of those checks wins the queen?"
+     },
+     "solution": [
+      "e6f4",
+      "g2f3",
+      "f4h5"
+     ],
+     "accept": {
+      "moves": [
+       "e6f4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً للملك على g2 وتهاجم الوزير على h5. ثم {sol2}.",
+      "en": "{sol0} checks the king on g2 and attacks the queen on h5. Then {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "So4Yi",
+      "rating": 886,
+      "themes": [
+       "crushing",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/XzT35hyJ#43",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "3R4/8/8/pp2B1p1/2kp3p/P2r4/1P1K4/8 w - - 4 45",
+     "orientation": "black",
+     "setup_move": "d2e2",
+     "prompt": {
+      "ar": "الرخ يصنع الشوكة أيضاً.",
+      "en": "Rooks fork too."
+     },
+     "solution": [
+      "d3e3",
+      "e2d2",
+      "e3e5"
+     ],
+     "accept": {
+      "moves": [
+       "d3e3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d3"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً للملك على e2 وتهاجم فيل e5 على العمود نفسه، وبيدق d4 يحمي رخك. وبعد تحرك الملك: {sol2}.",
+      "en": "{sol0} checks the king on e2 and, up the same file, attacks the bishop on e5. Your d4 pawn protects the rook. Once the king moves: {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "EyJqL",
+      "rating": 898,
+      "themes": [
+       "crushing",
+       "endgame",
+       "fork",
+       "short"
+      ],
+      "game": "https://lichess.org/game/bj33yqTK#89",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "4K3/5P1q/8/3pBk2/3P4/2P5/8/8 b - - 2 61",
+     "orientation": "white",
+     "setup_move": "f5e6",
+     "prompt": {
+      "ar": "بيدقك على وشك الترقية. الوزير ليس الخيار الوحيد.",
+      "en": "Your pawn is about to promote. A queen is not the only choice."
+     },
+     "solution": [
+      "f7f8n",
+      "e6f5",
+      "f8h7"
+     ],
+     "accept": {
+      "moves": [
+       "f7f8n"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي ترقية تعطي كشاً فوراً؟",
+        "en": "Which promotion gives check at once?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f7"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! الحصان الجديد يعطي كشاً ويهاجم وزير h7. وزير جديد لا يستطيع الأمرين.",
+      "en": "{sol0}! A new knight checks the king and attacks the queen on h7. A new queen could not do both."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "TSrBE",
+      "rating": 885,
+      "themes": [
+       "advancedPawn",
+       "crushing",
+       "endgame",
+       "fork",
+       "promotion",
+       "short",
+       "underPromotion"
+      ],
+      "game": "https://lichess.org/game/8hamUiik/black#122",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L05",
+   "minutes": 10,
+   "title": {
+    "ar": "التحضير للشوكة بحركة",
+    "en": "Setting up a fork"
+   },
+   "goal": {
+    "ar": "حين لا تكون الشوكة جاهزة، تجبر الهدف أولاً على المربع.",
+    "en": "When the fork is not there yet, you force a target onto the square first."
+   },
+   "patterns": [
+    "FORK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "أحياناً لا يكون الهدفان في موضعهما. كش أو أخذ يستطيع إجبار الملك على المربع الذي سيصنع فيه حصانك الشوكة. انظر في الحركات القسرية أولاً.",
+      "en": "Sometimes the two targets are not lined up. A check or a capture can force the king to the square where your knight will fork it. Look at forcing moves first."
+     },
+     "fen": "6k1/p4p1p/5rp1/2p5/3n3P/3R1P2/P4P2/1K4R1 b - - 1 32",
+     "orientation": "black"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "6k1/p4p1p/5rp1/2p5/3n3P/3R1P2/P4P2/1K1R4 w - - 0 32",
+     "orientation": "black",
+     "setup_move": "d1g1",
+     "prompt": {
+      "ar": "أنت بالأسود. كش أولاً ثم الشوكة.",
+      "en": "You are Black. A check first, then the fork."
+     },
+     "solution": [
+      "f6b6",
+      "b1c1",
+      "d4e2",
+      "c1c2",
+      "e2g1"
+     ],
+     "accept": {
+      "moves": [
+       "f6b6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "حرك الملك الأبيض مربعاً واحداً فيجد حصانك الشوكة.",
+        "en": "Move the white king one square and your knight has a fork."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f6"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تدفع الملك إلى c1، والآن {sol2} تعطيه كشاً وتهاجم رخ g1.",
+      "en": "{sol0} pushes the king to c1, and now {sol2} checks it while attacking the rook on g1."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "nsELJ",
+      "rating": 1282,
+      "themes": [
+       "crushing",
+       "endgame",
+       "fork",
+       "long"
+      ],
+      "game": "https://lichess.org/game/fABEAxFa#63",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rr1q2k1/6p1/4p2R/1pppN1P1/p2P4/P1P5/1P2QP2/1K6 b - - 0 26",
+     "orientation": "white",
+     "setup_move": "d8g5",
+     "prompt": {
+      "ar": "ضحِّ بشيء لتجلب الملك إلى المربع المناسب.",
+      "en": "Give something up to bring the king to the right square."
+     },
+     "solution": [
+      "h6h8",
+      "g8h8",
+      "e5f7",
+      "h8h7",
+      "f7g5"
+     ],
+     "accept": {
+      "moves": [
+       "h6h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "حصانك يريد النزول على f7 والملك الأسود على h8.",
+        "en": "Your knight wants to land on f7 with the black king on h8."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "h6"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! تعطي الرخ عمداً: بعد أن يأخذه الملك تصنع {sol2} شوكة على الملك والوزير، وتحصد {sol4} الوزير.",
+      "en": "{sol0}! The rook is lost on purpose: after the king takes, {sol2} forks king and queen, and {sol4} collects the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "x198C",
+      "rating": 1288,
+      "themes": [
+       "attraction",
+       "crushing",
+       "endgame",
+       "fork",
+       "long",
+       "sacrifice"
+      ],
+      "game": "https://lichess.org/game/TM2I71Dn/black#52",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r4n2/p2b1qk1/1p2p1p1/3pP3/P2P4/1PRBKN2/8/7R b - - 0 25",
+     "orientation": "white",
+     "setup_move": "f8h7",
+     "prompt": {
+      "ar": "أصعب قليلاً: اسحب الملك ثم اصنع الشوكة.",
+      "en": "A harder one: drag the king, then fork."
+     },
+     "solution": [
+      "h1h7",
+      "g7h7",
+      "f3g5",
+      "h7g8",
+      "g5f7"
+     ],
+     "accept": {
+      "moves": [
+       "h1h7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تسحب الملك إلى h7. ثم {sol2} تعطي كشاً، وبعد تراجع الملك: {sol4} تأخذ الوزير على f7.",
+      "en": "{sol0} drags the king to h7. Then {sol2} gives check and attacks the queen on f7 once the king steps back: {sol4}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "UZTSl",
+      "rating": 1298,
+      "themes": [
+       "attraction",
+       "crushing",
+       "fork",
+       "long",
+       "middlegame",
+       "sacrifice"
+      ],
+      "game": "https://lichess.org/game/bboGlk0a/black#50",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "بأي ترتيب تبحث عن تحضير كهذا؟",
+      "en": "In what order should you search for a setup like this?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "الكشوف، ثم الأخذ، ثم التهديدات",
+        "en": "Checks, then captures, then threats"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "الحركات الهادئة أولاً والكشوف أخيراً",
+        "en": "Quiet moves first, checks last"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "فقط الحركات التي لا يمكن الرد عليها بأخذ",
+        "en": "Only moves that cannot be answered by a capture"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الحركات القسرية تقلل الردود، فهي أسهل في الحساب وأقرب إلى النجاح.",
+      "en": "Forcing moves limit the replies, so they are the easiest to calculate and the most likely to work."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L06",
+   "minutes": 9,
+   "title": {
+    "ar": "التثبيت المطلق",
+    "en": "Absolute pin"
+   },
+   "goal": {
+    "ar": "ترى متى تكون القطعة ممنوعة من الحركة، وتستغل ذلك.",
+    "en": "You see when a piece is not allowed to move, and use it."
+   },
+   "patterns": [
+    "MISSED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "التثبيت: فيلك أو رخك أو وزيرك يهاجم قطعة، وخلفها ما هو أهم. وإن كان خلفها الملك فالقطعة المثبّتة ممنوعة قانوناً من الحركة.",
+      "en": "A pin: your bishop, rook or queen attacks a piece, and behind it stands something more important. If behind it is the king, the pinned piece may not legally move."
+     },
+     "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 3 4",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "b4",
+       "to": "c3",
+       "kind": "idea"
+      },
+      {
+       "from": "c3",
+       "to": "e1",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 3 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس القطعة البيضاء الممنوعة من الحركة.",
+      "en": "Tap the white piece that is not allowed to move."
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "c3"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "حصان c3 يقف بين فيل b4 والملك على e1.",
+      "en": "The knight on c3 stands between the bishop on b4 and the king on e1."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "2r5/5pk1/4b1p1/4P2p/3Q4/6KP/6P1/8 w - - 8 49",
+     "orientation": "black",
+     "setup_move": "g3h4",
+     "prompt": {
+      "ar": "أنت بالأسود. وزيرهم وملكهم على صف واحد.",
+      "en": "You are Black. Their queen and king share a rank."
+     },
+     "solution": [
+      "c8c4",
+      "d4c4",
+      "e6c4"
+     ],
+     "accept": {
+      "moves": [
+       "c8c4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "ضع رخاً محمياً على صف الوزير والملك.",
+        "en": "Put a protected rook on the rank of the queen and king."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "c8"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! الرخ يثبّت الوزير أمام الملك على h4 وفيلك يحميه. وزير مقابل رخ.",
+      "en": "{sol0}! The rook pins the queen to the king on h4 and is defended by your bishop. Queen for rook."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "K4a5u",
+      "rating": 974,
+      "themes": [
+       "crushing",
+       "endgame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/cMcX0zWu#97",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "5bk1/5p2/4p1p1/1p5p/1P3Q2/3q3P/5PPK/1R6 w - - 10 44",
+     "orientation": "black",
+     "setup_move": "b1b2",
+     "prompt": {
+      "ar": "هذه المرة على قطر.",
+      "en": "A diagonal this time."
+     },
+     "solution": [
+      "f8d6",
+      "f4d6",
+      "d3d6"
+     ],
+     "accept": {
+      "moves": [
+       "f8d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تثبّت وزير f4 أمام الملك على h2، ووزيرك على d3 يحمي الفيل.",
+      "en": "{sol0} pins the queen on f4 against the king on h2; your queen on d3 protects the bishop."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "OCrHV",
+      "rating": 962,
+      "themes": [
+       "crushing",
+       "endgame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/TfG6wZPJ#87",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "1k1b4/2q2p1p/6pP/r1Np4/8/1p2Q3/1Bb2PP1/5RK1 b - - 12 34",
+     "orientation": "white",
+     "setup_move": "a5c5",
+     "prompt": {
+      "ar": "ثبّت الوزير أمام الملك.",
+      "en": "Pin the queen to the king."
+     },
+     "solution": [
+      "b2e5",
+      "c7e5",
+      "e3e5"
+     ],
+     "accept": {
+      "moves": [
+       "b2e5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "انظر إلى القطر المنتهي في b8.",
+        "en": "Look at the diagonal that ends on b8."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "b2"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الملك على b8 خلف وزير c7، ووزيرك على e3 يسند الفيل.",
+      "en": "{sol0}: the king on b8 is behind the queen on c7, and your queen on e3 supports the bishop."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "FxkaK",
+      "rating": 1045,
+      "themes": [
+       "advantage",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/frBoiubC/black#68",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L07",
+   "minutes": 9,
+   "title": {
+    "ar": "التثبيت النسبي",
+    "en": "Relative pin"
+   },
+   "goal": {
+    "ar": "تضغط على قطعة تحريكها مكلف، وتتذكر أنها تستطيع الحركة مع ذلك.",
+    "en": "You press a piece that cannot move cheaply, and remember that it can still move."
+   },
+   "patterns": [
+    "MISSED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "في التثبيت النسبي ما خلف القطعة ليس الملك بل الوزير أو الرخ غالباً. القطعة المثبّتة تستطيع الحركة لكن بثمن. مهمتك أن تهاجمها مرة أخرى قبل أن يفكوا العقدة.",
+      "en": "In a relative pin the thing behind is not the king, usually the queen or a rook. The pinned piece may move, but it costs. Your job is to attack it again before they untangle."
+     },
+     "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p1B1/2B1P3/2NP1N2/PPP2PPP/R2Q1RK1 w - - 0 8",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "g5",
+       "to": "f6",
+       "kind": "idea"
+      },
+      {
+       "from": "f6",
+       "to": "d8",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p1B1/2B1P3/2NP1N2/PPP2PPP/R2Q1RK1 w - - 0 8",
+     "orientation": "white",
+     "prompt": {
+      "ar": "حصان f6 مثبّت أمام الوزير. هاجمه مرة أخرى.",
+      "en": "The f6 knight is pinned to the queen. Attack it again."
+     },
+     "solution": [
+      "c3d5"
+     ],
+     "accept": {
+      "moves": [
+       "c3d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 4
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي حصان يستطيع الوصول إلى مربع يضرب f6؟",
+        "en": "Which knight can reach a square that hits f6?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "c3"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تضيف مهاجماً ثانياً على f6. وإذا بُدّل الحصان هناك تتحطم البيادق أمام الملك.",
+      "en": "{sol0} adds a second attacker to f6. If Black's knight is exchanged there, the pawns in front of the king are broken."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. حصانك على f6 يبدو مثبّتاً. فهل هو كذلك؟",
+      "en": "You are Black. Your f6 knight looks pinned. Is it really?"
+     },
+     "solution": [
+      "f6d5",
+      "g5d8",
+      "f8b4",
+      "d1d2",
+      "b4d2"
+     ],
+     "accept": {
+      "moves": [
+       "f6d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي كش عندك بعد أن يأخذ الفيل وزيرك؟",
+        "en": "What check do you have after the bishop takes your queen?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f6"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! تعطي الوزير، لكن {sol2} كش فيضطر الأبيض لإعادة وزيره على d2. وينتهي الأسود متقدماً بقطعة. التثبيت النسبي ليس قانوناً.",
+      "en": "{sol0}! It gives up the queen, but {sol2} is check and White must give the queen back on d2. Black ends a piece ahead. A relative pin is not a law."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "ما الفرق بين التثبيت المطلق والنسبي؟",
+      "en": "What is the difference between an absolute and a relative pin?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "المطلق: الحركة غير قانونية. النسبي: قانونية لكنها مكلفة",
+        "en": "Absolute: moving is illegal. Relative: moving is legal but costly"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "المطلق لا يصنعه إلا الوزير",
+        "en": "Absolute pins are made only by the queen"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "التثبيت النسبي لا يكسب مادة",
+        "en": "A relative pin cannot win material"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "حين يكون الملك خلفها تمنع القواعد الحركة. وحين يكون غيره عليك أن تفحص ماذا يكسبون إن تحركوا.",
+      "en": "With the king behind, the rules forbid the move. With anything else behind, you must still check what they get if they move."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L08",
+   "minutes": 8,
+   "title": {
+    "ar": "اكسب القطعة المثبّتة: هاجمها مرة أخرى",
+    "en": "Win a pinned piece: attack it again"
+   },
+   "goal": {
+    "ar": "تجلب مهاجماً ثانياً إلى القطعة المثبّتة، والأفضل أن يكون بيدقاً.",
+    "en": "You bring a second attacker, preferably a pawn, to a pinned piece."
+   },
+   "patterns": [
+    "MISSED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "القطعة المثبّتة لا تستطيع الهرب. فلا تستعجل أخذها بالقطعة المثبِّتة: هاجمها أولاً بشيء رخيص.",
+      "en": "A pinned piece cannot run. So do not hurry to take it with the pinner: first attack it again with something cheap."
+     },
+     "fen": "4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "b5",
+       "to": "c6",
+       "kind": "idea"
+      },
+      {
+       "from": "d4",
+       "to": "d5",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "اكسب الحصان بأقل ثمن.",
+      "en": "Win the knight for the least price."
+     },
+     "solution": [
+      "d4d5"
+     ],
+     "accept": {
+      "moves": [
+       "d4d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      },
+      "ok_not_idea": [
+       "b5c6"
+      ]
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم الحصان المثبّت ببيدق. لا يستطيع الحركة فتكسب حصاناً وتحتفظ بفيلك.",
+      "en": "{sol0} attacks the pinned knight with a pawn. It cannot move, so you win a knight and keep your bishop."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r2q1rk1/2p2pBp/p2p1b2/1p1P1P2/3P2Q1/8/Pn2N1PP/R4RK1 b - - 0 19",
+     "orientation": "white",
+     "setup_move": "f6g7",
+     "prompt": {
+      "ar": "فيلهم على g7 مثبّت بوزيرك. اضربه.",
+      "en": "Their bishop on g7 is pinned by your queen. Hit it."
+     },
+     "solution": [
+      "f5f6",
+      "d8f6",
+      "f1f6"
+     ],
+     "accept": {
+      "moves": [
+       "f5f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي بيدق يستطيع مهاجمة g7؟",
+        "en": "Which pawn can attack g7?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f5"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم الفيل المثبّت: وزيرك على g4 يمنعه من مغادرة العمود g. وعلى الأسود أن يدفع أكثر بكثير من بيدق.",
+      "en": "{sol0} attacks the pinned bishop: your queen on g4 keeps it from moving off the g-file. Black has to give up far more than a pawn."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "WCYmt",
+      "rating": 988,
+      "themes": [
+       "crushing",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/ftLzS0O5/black#38",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r4rk1/ppp3pp/2n5/2N3q1/3P1p2/2P2B2/PP3Pb1/R2Q1RK1 w - - 0 17",
+     "orientation": "black",
+     "setup_move": "f3g2",
+     "prompt": {
+      "ar": "الشيء نفسه بالأسود.",
+      "en": "The same with Black."
+     },
+     "solution": [
+      "f4f3",
+      "d1f3",
+      "f8f3"
+     ],
+     "accept": {
+      "moves": [
+       "f4f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم فيل g2 الذي يثبّته وزيرك أمام الملك.",
+      "en": "{sol0} attacks the bishop on g2 that your queen pins to the king."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "DP3L8",
+      "rating": 1001,
+      "themes": [
+       "crushing",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/YR78HDml#33",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "فيلك يثبّت حصاناً أمام ملكهم. تستطيع أخذه الآن أو دفع بيدق نحوه. أيهما أفضل عادة؟",
+      "en": "Your bishop pins a knight to their king. You can take it now or push a pawn at it. Which is usually better?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "دفع البيدق: يكسب الحصان مقابل بيدق",
+        "en": "Push the pawn: it wins the knight for a pawn"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "الأخذ فوراً: لا تنتظر",
+        "en": "Take at once: never wait"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الأخذ فوراً مجرد تبديل فيل بحصان. التثبيت باقٍ، فاستفد من الوقت.",
+      "en": "Taking at once only trades a bishop for a knight. The pin is not going anywhere; use that time."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L09",
+   "minutes": 8,
+   "title": {
+    "ar": "فكّ التثبيت",
+    "en": "Breaking a pin"
+   },
+   "goal": {
+    "ar": "حين تكون أنت المثبَّت، تعرف طرق الخروج.",
+    "en": "When you are the one pinned, you know your ways out."
+   },
+   "patterns": [
+    "MISSED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "حصانك على e3 مثبّت وبيدق أسود يستطيع التقدم إلى d4 لمهاجمته. أمامك ثلاثة مخارج: أبعد القطعة التي خلفه، أو ضع شيئاً بينهما، أو اطرد المثبِّت أو خذه.",
+      "en": "Your knight on e3 is pinned and a black pawn can come to d4 to attack it. There are three ways out: move the piece behind, put something in between, or chase or take the pinner."
+     },
+     "fen": "4r1k1/5ppp/8/3p4/8/4N3/5PPP/4K2R w K - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "e8",
+       "to": "e1",
+       "kind": "idea"
+      },
+      {
+       "from": "d5",
+       "to": "d4",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "4r1k1/5ppp/8/3p4/8/4N3/5PPP/4K2R w K - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "فكّ تثبيت الحصان قبل وصول البيدق.",
+      "en": "Unpin the knight before the pawn arrives."
+     },
+     "solution": [
+      "e1g1"
+     ],
+     "accept": {
+      "moves": [
+       "e1g1",
+       "e1d2",
+       "e1d1"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تُبعد الملك عن العمود e فيتحرر الحصان، ويدخل الرخ اللعب. وخطوة الملك إلى d2 أو d1 تنفع أيضاً.",
+      "en": "{sol0} takes the king off the e-file, so the knight is free to move again, and the rook comes into play. Stepping the king to d2 or d1 also works."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r2qkb1r/ppp2ppp/2np1n2/4p3/2B1P1b1/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الفيل على g4 يثبّت حصانك أمام الوزير. اطرح عليه سؤالاً.",
+      "en": "The bishop on g4 pins your knight to the queen. Ask it a question."
+     },
+     "solution": [
+      "h2h3"
+     ],
+     "accept": {
+      "moves": [
+       "h2h3",
+       "a2a4",
+       "c2c3"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تجبر الفيل على القرار: يأخذ الحصان أو يتراجع. وفي الحالتين تعرف أين تقف.",
+      "en": "{sol0} makes the bishop decide: take the knight, or step back. Either way you know where you stand."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "حصانك c3 مثبّت أمام الملك. ادعمه بهدوء.",
+      "en": "Your c3 knight is pinned to the king. Support it calmly."
+     },
+     "solution": [
+      "d1c2"
+     ],
+     "accept": {
+      "moves": [
+       "d1c2",
+       "e2e3",
+       "g1f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تحمي c3 بالوزير، فلو أخذوا هناك لا تتضاعف بيادقك. ليس كل تثبيت يجب كسره فوراً.",
+      "en": "{sol0} defends c3 with the queen, so a capture there will not double your pawns. Not every pin has to be broken at once."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "أي مما يلي ليس مخرجاً من التثبيت؟",
+      "en": "Which is NOT a way out of a pin?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "تتجاهله وتحرك القطعة المثبّتة",
+        "en": "Pretend it is not there and move the pinned piece"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "تضع قطعة بين المهاجم وما خلف",
+        "en": "Put a piece between the attacker and the one behind"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "تحرك القطعة التي في الخلف",
+        "en": "Move the piece that stands behind"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "تحريك القطعة المثبّتة بلا سبب ملموس يهدي ما خلفها.",
+      "en": "Moving the pinned piece without a concrete reason gives away what is behind it."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L10",
+   "minutes": 9,
+   "title": {
+    "ar": "اختراق الملك (السيخ)",
+    "en": "Skewer the king"
+   },
+   "goal": {
+    "ar": "تعطي كشاً للملك فتسقط القطعة التي خلفه.",
+    "en": "You check the king so that the piece behind it falls."
+   },
+   "patterns": [
+    "MISSED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "السيخ تثبيت معكوس: القطعة الثمينة في الأمام. تهاجم الملك فيضطر للابتعاد، وتأخذ ما كان خلفه.",
+      "en": "A skewer is a pin turned round: the valuable piece is in front. You attack the king, it must step aside, and you take what stood behind it."
+     },
+     "fen": "2r2k2/7R/p7/5p2/8/KPBb4/P4PPP/1r6 w - - 3 37",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "3r1k2/7R/p7/5p2/8/KPBb4/P4PPP/1r6 b - - 2 36",
+     "orientation": "white",
+     "setup_move": "d8c8",
+     "prompt": {
+      "ar": "أعطِ كشاً على الصف الأخير.",
+      "en": "Check along the back row."
+     },
+     "solution": [
+      "h7h8",
+      "f8f7",
+      "h8c8"
+     ],
+     "accept": {
+      "moves": [
+       "h7h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} كش، وخلف الملك على f8 يقف الرخ على c8: {sol2}.",
+      "en": "{sol0} checks, and behind the king on f8 stands the rook on c8: {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "0e597",
+      "rating": 916,
+      "themes": [
+       "advantage",
+       "endgame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/sVR2FWeE/black#72",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "8/p1b3k1/1p2B1pp/5p2/P2p1P2/1P1P3r/8/R1B2K2 w - - 0 37",
+     "orientation": "black",
+     "setup_move": "c1a3",
+     "prompt": {
+      "ar": "أنت بالأسود. الملك والرخ على الصف الأول.",
+      "en": "You are Black. King and rook share the first rank."
+     },
+     "solution": [
+      "h3h1",
+      "f1f2",
+      "h1a1"
+     ],
+     "accept": {
+      "moves": [
+       "h3h1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h3"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تطرد الملك وتكسب رخ a1.",
+      "en": "{sol0} pushes the king off and wins the rook on a1."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "9kBgg",
+      "rating": 939,
+      "themes": [
+       "crushing",
+       "endgame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/sJuYLx1s#73",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "1Q6/7p/8/8/6K1/6P1/3k3P/7q b - - 2 50",
+     "orientation": "white",
+     "setup_move": "h1h2",
+     "prompt": {
+      "ar": "نهايات الوزير مليئة بالاختراق. جد اختراقك.",
+      "en": "Queen endgames are full of skewers. Find yours."
+     },
+     "solution": [
+      "b8b2",
+      "d2e3",
+      "b2h2"
+     ],
+     "accept": {
+      "moves": [
+       "b8b2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "ملكهم ووزيرهم على صف واحد.",
+        "en": "Their king and queen are on the same rank."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "b8"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً على الصف الثاني، ووزير h2 خلف الملك.",
+      "en": "{sol0} checks along the second rank; the queen on h2 is behind the king."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "26o1l",
+      "rating": 1032,
+      "themes": [
+       "crushing",
+       "endgame",
+       "master",
+       "queenEndgame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/2sx0oZ0N/black#100",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "Q7/1N4qp/8/8/8/1P1P3k/1K6/8 w - - 2 38",
+     "orientation": "black",
+     "setup_move": "b2a3",
+     "prompt": {
+      "ar": "وزير بعيد على a8. اوصل إليه عبر الملك.",
+      "en": "A queen is far away on a8. Reach it through the king."
+     },
+     "solution": [
+      "g7a1",
+      "a3b4",
+      "a1a8"
+     ],
+     "accept": {
+      "moves": [
+       "g7a1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تعطي كشاً على العمود a؛ وحين يغادر الملك الخط تأخذ {sol2} الوزير.",
+      "en": "{sol0} checks down the a-file; when the king leaves the line, {sol2} takes the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "DGzNc",
+      "rating": 946,
+      "themes": [
+       "crushing",
+       "endgame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/Tam9Jfab#75",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L11",
+   "minutes": 9,
+   "title": {
+    "ar": "اختراق الوزير والرخ",
+    "en": "Skewer queen and rook"
+   },
+   "goal": {
+    "ar": "تصطف على الوزير لتكسب ما يختبئ خلفه.",
+    "en": "You line up on the queen to win what hides behind it."
+   },
+   "patterns": [
+    "MISSED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الفكرة نفسها بلا كش: هاجم الوزير بقطعة أرخص محمية. يضطر الوزير للهرب فيبقى لك الرخ الذي خلفه.",
+      "en": "The same idea without check: attack the queen with a cheaper, defended piece. The queen must move, and the rook behind it is left to you."
+     },
+     "fen": "r1b2rk1/5p1p/p1qbpPp1/1pp5/5P2/N2P4/PPPBQ2P/2KR1B2 w - - 2 16",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1b2rk1/5p1p/p2bpPp1/1pp5/5P2/N2P4/PPPBQ2P/2KR1B1q b - - 1 15",
+     "orientation": "white",
+     "setup_move": "h1c6",
+     "prompt": {
+      "ar": "وزيرهم ورخهم على قطر واحد.",
+      "en": "Their queen and rook share a diagonal."
+     },
+     "solution": [
+      "f1g2",
+      "c6d7",
+      "g2a8"
+     ],
+     "accept": {
+      "moves": [
+       "f1g2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم الوزير والرخ على a8 خلفه. وبعد ابتعاد الوزير: {sol2}.",
+      "en": "{sol0} attacks the queen; the rook on a8 is behind it. After the queen steps away, {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "SEYgF",
+      "rating": 1184,
+      "themes": [
+       "advantage",
+       "middlegame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/FyQLjKv7/black#30",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "4r1k1/1p3pb1/4p2p/pq1p3P/1n1P4/Q3B1P1/3R1P2/3B2K1 b - - 1 30",
+     "orientation": "white",
+     "setup_move": "b7b6",
+     "prompt": {
+      "ar": "مرة أخرى: جد الخط المار بالوزير.",
+      "en": "Again: find the line through the queen."
+     },
+     "solution": [
+      "d1a4",
+      "b5c4",
+      "a4e8"
+     ],
+     "accept": {
+      "moves": [
+       "d1a4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "فيلك يستطيع الوصول إلى a4.",
+        "en": "Your bishop can reach a4."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d1"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تضرب وزير b5 وخلفه رخ e8.",
+      "en": "{sol0} hits the queen on b5 with the rook on e8 behind it."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "fX9Xf",
+      "rating": 1147,
+      "themes": [
+       "crushing",
+       "master",
+       "middlegame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/4JXz6HLw/black#60",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "4rrk1/Q3pp1p/6p1/1p1q4/P1n5/2P4P/5PP1/R1B2RK1 w - - 0 21",
+     "orientation": "black",
+     "setup_move": "a4b5",
+     "prompt": {
+      "ar": "أنت بالأسود. استعمل العمود a.",
+      "en": "You are Black. Use the a-file."
+     },
+     "solution": [
+      "e8a8",
+      "a7e7",
+      "a8a1"
+     ],
+     "accept": {
+      "moves": [
+       "e8a8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! الرخ يهاجم الوزير ورخ a1 الأبيض يقف خلفه.",
+      "en": "{sol0}! The rook attacks the queen, and the white rook on a1 stands behind it."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "swoqF",
+      "rating": 1190,
+      "themes": [
+       "advantage",
+       "middlegame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/UWGc6yad#41",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r2qkr2/pp1n1pQp/4pb1B/3p4/3P4/2P4P/PP3PP1/RN3RK1 w q - 3 15",
+     "orientation": "black",
+     "setup_move": "g7h7",
+     "prompt": {
+      "ar": "الوزير توغل في معسكرك. اخترقه.",
+      "en": "The queen went deep into your camp. Skewer it."
+     },
+     "solution": [
+      "f8h8",
+      "h7d3",
+      "h8h6"
+     ],
+     "accept": {
+      "moves": [
+       "f8h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم الوزير على العمود h، وفيل h6 خلفه يسقط بعد ابتعاده.",
+      "en": "{sol0} attacks the queen along the h-file, and the bishop on h6 behind it falls after the queen moves."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "SucY9",
+      "rating": 910,
+      "themes": [
+       "advantage",
+       "middlegame",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/lnuVWG1H#29",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T2.L12",
+   "minutes": 15,
+   "title": {
+    "ar": "اختبار التكتيك 1 (12 موقفاً مختلطاً)",
+    "en": "Tactics I test (12 mixed)"
+   },
+   "goal": {
+    "ar": "تجد الشوكة والتثبيت والاختراق دون أن يخبرك أحد أيها.",
+    "en": "You find forks, pins and skewers when nobody tells you which one it is."
+   },
+   "kind": "test",
+   "patterns": [
+    "FORK",
+    "MISSED_TACTIC"
+   ],
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "t1",
+     "fen": "r5k1/pp3p1p/6p1/q3N3/6Q1/bPn1P1P1/P4P1P/1R1R2K1 w - - 1 26",
+     "orientation": "black",
+     "setup_move": "g4f4",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "c3e2",
+      "g1g2",
+      "e2f4"
+     ],
+     "accept": {
+      "moves": [
+       "c3e2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c3"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "7gkHr",
+      "rating": 778,
+      "themes": [
+       "crushing",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/QAvbI1u5#51",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t2",
+     "fen": "1rk4r/2p1p2p/2p1qpNR/Q1Pp4/5P2/2P1P3/P3K1P1/R7 b - - 0 28",
+     "orientation": "white",
+     "setup_move": "h7g6",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "h6h8",
+      "c8d7",
+      "h8b8"
+     ],
+     "accept": {
+      "moves": [
+       "h6h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "KNH1u",
+      "rating": 911,
+      "themes": [
+       "crushing",
+       "endgame",
+       "hangingPiece",
+       "master",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/ZWRTq8gU/black#56",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t3",
+     "fen": "r3kb1r/pp2p1pp/2nq1n2/3pNb2/3P4/5N2/PP3PPP/R1BQKB1R w KQkq - 3 10",
+     "orientation": "black",
+     "setup_move": "f1b5",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "d6b4",
+      "c1d2",
+      "b4b5"
+     ],
+     "accept": {
+      "moves": [
+       "d6b4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "xCjst",
+      "rating": 891,
+      "themes": [
+       "advantage",
+       "fork",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/LUmBDzg2#19",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t4",
+     "fen": "2kr3r/pp2Np2/4bp2/8/2B4P/5P2/2n2K2/1R5R b - - 2 22",
+     "orientation": "white",
+     "setup_move": "c8b8",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "e7c6",
+      "b8a8",
+      "c6d8"
+     ],
+     "accept": {
+      "moves": [
+       "e7c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "dDkRI",
+      "rating": 933,
+      "themes": [
+       "advantage",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/kr8xdgyx/black#44",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t5",
+     "fen": "3r1r2/pp3p1k/5P1q/3pPn2/3P3b/1B6/PPP3QP/R5RK w - - 1 24",
+     "orientation": "black",
+     "setup_move": "c2c3",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "f5g3",
+      "g2g3",
+      "h4g3"
+     ],
+     "accept": {
+      "moves": [
+       "f5g3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "FWPaT",
+      "rating": 989,
+      "themes": [
+       "crushing",
+       "kingsideAttack",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/5XnMaLvN#47",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t6",
+     "fen": "2r1nrk1/1p2qp1p/p2p2p1/2n5/2PN4/B1P5/P5QP/1R3R1K b - - 3 23",
+     "orientation": "white",
+     "setup_move": "g8g7",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "d4f5",
+      "g7h8",
+      "f5e7"
+     ],
+     "accept": {
+      "moves": [
+       "d4f5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "JEpH7",
+      "rating": 966,
+      "themes": [
+       "crushing",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/2xIaHCRJ/black#46",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t7",
+     "fen": "r1q1kb1r/ppp2ppp/4bn2/4p3/2B1P3/2P2Q2/PP3PPP/RNBR2K1 w kq - 4 10",
+     "orientation": "black",
+     "setup_move": "b1d2",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "e6g4",
+      "f3g3",
+      "g4d1"
+     ],
+     "accept": {
+      "moves": [
+       "e6g4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "sT4vh",
+      "rating": 1276,
+      "themes": [
+       "advantage",
+       "opening",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/NaIrAj2w#19",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t8",
+     "fen": "2krq1r1/1pp1bp1p/p3b2p/3pP3/N2P4/P4N2/1PQ2PPP/2R2R1K b - - 3 16",
+     "orientation": "white",
+     "setup_move": "e8d7",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "a4b6",
+      "c8b8",
+      "b6d7"
+     ],
+     "accept": {
+      "moves": [
+       "a4b6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "a4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "Onax0",
+      "rating": 1034,
+      "themes": [
+       "crushing",
+       "middlegame",
+       "pin",
+       "queensideAttack",
+       "short"
+      ],
+      "game": "https://lichess.org/game/dxn4UNo9/black#32",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t9",
+     "fen": "rnb1k2r/pp3ppp/2p1pB2/q3P3/2BP4/2b5/PP3PPP/R2QK1NR w KQkq - 0 9",
+     "orientation": "black",
+     "setup_move": "b2c3",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "a5c3",
+      "e1f1",
+      "c3c4"
+     ],
+     "accept": {
+      "moves": [
+       "a5c3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "a5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "jTzSv",
+      "rating": 886,
+      "themes": [
+       "advantage",
+       "fork",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/BWL9tRsx#17",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t10",
+     "fen": "3q1rk1/1b3pNp/p4b2/1p2pP2/n2pP1Q1/P2P3P/BPr3PN/1R3RK1 b - - 0 21",
+     "orientation": "white",
+     "setup_move": "f6g7",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "f5f6",
+      "d8f6",
+      "f1f6"
+     ],
+     "accept": {
+      "moves": [
+       "f5f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "B6Evu",
+      "rating": 1078,
+      "themes": [
+       "crushing",
+       "middlegame",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/oQEcoddn/black#42",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t11",
+     "fen": "rnb1k2r/pp1p1ppp/1B6/3ppN1q/2B1P1n1/3P2P1/PPP2P1P/R2Q1RK1 b kq - 1 13",
+     "orientation": "white",
+     "setup_move": "a7b6",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "f5g7",
+      "e8d8",
+      "g7h5"
+     ],
+     "accept": {
+      "moves": [
+       "f5g7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "foWwM",
+      "rating": 872,
+      "themes": [
+       "crushing",
+       "fork",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/zAEaA0Iu/black#26",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t12",
+     "fen": "8/5p2/5rpk/7p/7P/6R1/6PK/8 b - - 3 58",
+     "orientation": "white",
+     "setup_move": "g6g5",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "h4g5",
+      "h6g7",
+      "g5f6"
+     ],
+     "accept": {
+      "moves": [
+       "h4g5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "GBRII",
+      "rating": 888,
+      "themes": [
+       "crushing",
+       "discoveredCheck",
+       "doubleCheck",
+       "endgame",
+       "fork",
+       "master",
+       "rookEndgame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/STpLDXdx/black#116",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  }
+ ]
+}
