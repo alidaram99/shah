@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -61,6 +62,7 @@ import io.miro.shah.core.designsystem.components.ShahButton
 import io.miro.shah.core.designsystem.components.ShahCard
 import io.miro.shah.core.designsystem.components.ShahFilterChip
 import io.miro.shah.core.designsystem.components.ShahSuggestionChip
+import io.miro.shah.core.designsystem.components.SkeletonBlock
 import io.miro.shah.core.designsystem.components.SkeletonCard
 import io.miro.shah.core.designsystem.formatGameCount
 import io.miro.shah.core.designsystem.icons.ShahIcons
@@ -124,7 +126,12 @@ private fun HubFrame(title: String, vm: HubsViewModel, content: @Composable Colu
         Text(title, style = ShahTheme.type.headline, color = ShahTheme.colors.textPrimary,
             modifier = Modifier.padding(horizontal = ShahLayout.screenPadding).semantics { heading() })
         when (val s = state) {
+            // The shape of the page to come: Nadeem's bubble, then two cards.
             HubsUi.Loading -> Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.md), verticalAlignment = Alignment.Top) {
+                    SkeletonBlock(54.dp, 54.dp, shape = CircleShape)
+                    SkeletonCard(Modifier.weight(1f))
+                }
                 SkeletonCard(Modifier.fillMaxWidth()); SkeletonCard(Modifier.fillMaxWidth())
             }
             HubsUi.Failed -> ErrorState(tr(R.string.hub_error_title), tr(R.string.hub_error_body), vm::retry,
@@ -199,10 +206,9 @@ private fun HubCard(
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(title, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (meta != null) Text(meta, style = ShahTheme.type.bodySmall, color = c.textSecondary,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (subtitle != null) Text(subtitle, style = ShahTheme.type.bodySmall, color = c.textSecondary,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (meta != null) Text(meta, style = ShahTheme.type.bodySmall, color = c.textSecondary)
+                    // Hub copy is short; at large font sizes it wraps rather than being cut mid-sentence.
+                    if (subtitle != null) Text(subtitle, style = ShahTheme.type.bodySmall, color = c.textSecondary)
                     extra?.invoke()
                 }
                 Icon(ShahIcons.ChevronEnd, null, tint = c.textSecondary)
@@ -322,7 +328,12 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_
             }
         }
     }
-    ChipRow {
+    // Four chips wrap onto a second line at large font sizes instead of hiding one off the edge.
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.padding(horizontal = ShahLayout.screenPadding),
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
         HubsLogic.levelsAround(suggested).forEach { l ->
             val rating = PlaySettings(level = l).approximateRating
             val cd = tr(R.string.hub_play_level_cd, rating)
