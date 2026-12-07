@@ -1,5 +1,7 @@
 package io.miro.shah.feature.me
 
+import io.miro.shah.feature.today.trPlural
+import io.miro.shah.core.designsystem.formatGameCount
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.DropdownMenu
@@ -57,7 +59,8 @@ fun MeScreen(
                 val summary = profile.summary
                 profile.insights.forEach { insight ->
                     val text = when (insight) {
-                        is MeInsight.Pattern -> tr(R.string.me_insight_pattern, patternName(insight.name), insight.count, insight.games)
+                        is MeInsight.Pattern -> tr(R.string.me_insight_pattern, patternName(insight.name),
+                            trPlural(R.plurals.me_times, insight.count, insight.count), formatGameCount(insight.games))
                         is MeInsight.Phase -> tr(R.string.me_insight_phase, insight.errors, phaseName(insight.phase))
                         is MeInsight.Strength -> tr(R.string.me_insight_strength, colorName(insight.color), insight.wins, insight.games)
                         is MeInsight.Classification -> tr(R.string.me_insight_classification, errorName(insight.type), insight.errors)

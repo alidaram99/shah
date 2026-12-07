@@ -247,6 +247,26 @@ class PlayerModelRepository internal constructor(
         return snapshot()
     }
 
+    /**
+     * Rebuilds the model when its stored game counts no longer match the studied games (wave 11, D9). The model is
+     * otherwise rebuilt only after a newly analysed game, so games analysed before the v3 tables existed, a changed
+     * time-class choice or a restore could leave Me / memory saying "seen 0 of 5 games" next to real patterns.
+     * Returns true when it rebuilt. Cheap when nothing changed (two counts).
+     */
+    suspend fun rebuildIfStale(): Boolean {
+        val (studied, patternGames) = withContext(Dispatchers.Default) {
+            val filter = StudyFilter(TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES)))
+            val games = db.games().all().filter(filter::studied)
+            val keys = games.mapTo(HashSet()) { it.key }
+            games.size to PlayerModelBuilder.patternGames(games, db.analyses().all().filter { it.gameKey in keys }).size
+        }
+        val facts = dao.facts().associateBy { it.key }
+        val stale = facts[FactKeys.STUDIED_GAMES]?.value?.toIntOrNull() != studied ||
+            facts[FactKeys.PATTERN_GAMES]?.value?.toIntOrNull() != patternGames
+        if (stale) rebuild()
+        return stale
+    }
+
     /** The user trained [pattern] (Learn/Fix done, or a card of it answered): starts "did it repeat?" for it. */
     suspend fun markTrained(pattern: String, now: Long = clock()): PlayerPatternEntity =
         db.transaction { markTrainedLocked(db, pattern, now) }

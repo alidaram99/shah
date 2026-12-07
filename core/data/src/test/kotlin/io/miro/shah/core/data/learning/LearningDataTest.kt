@@ -181,6 +181,19 @@ class LearningDataTest {
         assertEquals(LearningUpdate.Status.NOT_FOUND, data.learningLoop.onGameAnalysed("nope").status)
     }
 
+    @Test fun staleModelIsRebuiltOnlyWhenTheCountsMoved() = runBlocking {
+        // No facts yet (a database from before v3, or never rebuilt): stale.
+        assertTrue(data.playerModel.rebuildIfStale())
+        assertEquals("0", db.learning().fact(FactKeys.STUDIED_GAMES)!!.value)
+        assertFalse(data.playerModel.rebuildIfStale())
+        // A game arrives without the analysis hook running: the counts moved, so it rebuilds once.
+        scholar("chesscom:s1", now - Times.DAY_MS)
+        assertTrue(data.playerModel.rebuildIfStale())
+        assertEquals("1", db.learning().fact(FactKeys.STUDIED_GAMES)!!.value)
+        assertEquals("0", db.learning().fact(FactKeys.PATTERN_GAMES)!!.value)
+        assertFalse(data.playerModel.rebuildIfStale())
+    }
+
     @Test fun factsKeepSelfReportedOverMeasured() = runBlocking {
         data.playerModel.putFact("goal", "1000 rapid")
         data.playerModel.putFact(FactKeys.RAPID_RATING, "900", FactProvenance.SELF_REPORTED)

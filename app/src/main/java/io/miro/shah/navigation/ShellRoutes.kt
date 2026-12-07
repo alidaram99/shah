@@ -29,6 +29,9 @@ internal object ShellRoutes {
     const val ME = "me"
     const val REVIEW = "review/{gameId}?ply={ply}"
     const val PLAY = "play"
+    /** An engine game with the strength picked on the Play hub (colour and clock still chosen on the setup screen). */
+    const val PLAY_LEVEL = "play-level/{level}"
+    fun playLevel(level: Int) = "play-level/$level"
     /** v0.2 "What the coach remembers" (M1) and its pattern detail (M2). */
     const val MEMORY = "memory"
     const val MEMORY_PATTERN = "memory/pattern/{key}"

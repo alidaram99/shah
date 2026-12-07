@@ -48,6 +48,10 @@ import io.miro.shah.core.designsystem.components.ShahBottomNav
 import io.miro.shah.feature.majlis.LearnHub
 import io.miro.shah.feature.majlis.OpeningsHub
 import io.miro.shah.feature.majlis.PlayHub
+import io.miro.shah.feature.majlis.HubsViewModel
+import io.miro.shah.feature.majlis.LearnActions
+import io.miro.shah.feature.majlis.OpeningsActions
+import io.miro.shah.feature.majlis.PlayActions
 import io.miro.shah.feature.play.PlaySettings
 import io.miro.shah.feature.practice.CardReviewScreen
 import io.miro.shah.feature.practice.CardReviewViewModel
@@ -162,25 +166,28 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 MajlisRoute(container, nav, openReview, openPuzzles, updateNotes) { homeContext = it }
             }
             composable(ShellRoutes.PLAY_HUB) {
-                val scope = rememberCoroutineScope()
-                PlayHub(onEngine = openPlay, onPuzzles = { nav.navigate(ShellRoutes.puzzles()) }, onThemes = {
-                    scope.launch {
-                        val theme = runCatching { container.data.profile.observePuzzleRecommendation().first().theme }.getOrNull()
-                        nav.navigate(ShellRoutes.puzzles(theme))
-                    }
-                })
+                PlayHub(viewModel(factory = HubsViewModel.factory(container.data)), PlayActions(
+                    playLevel = { nav.navigate(ShellRoutes.playLevel(it)) },
+                    playFrom = { nav.navigate(ShellRoutes.playFrom(it)) },
+                    puzzles = { openPuzzles(it, null, null) },
+                    openGame = { openReview(it, null) },
+                    addGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                ))
             }
             composable(ShellRoutes.LEARN) {
-                LearnHub(
-                    onMoments = { nav.navigate(ShellRoutes.MOMENTS_NEXT) }, onReview = { nav.navigate(ShellRoutes.PRACTICE) },
-                    onMemory = { nav.navigate(ShellRoutes.MEMORY) }, onPuzzles = { nav.navigate(ShellRoutes.puzzles()) },
-                )
+                LearnHub(viewModel(factory = HubsViewModel.factory(container.data)), LearnActions(
+                    openMoment = openMoment, review = { nav.navigate(ShellRoutes.PRACTICE) },
+                    pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
+                    memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                    ask = { nav.navigate(ShellRoutes.coach(prompt = it)) },
+                ))
             }
             composable(ShellRoutes.OPENINGS) {
-                OpeningsHub(
-                    onBoard = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
-                    onRecord = { nav.navigate(ShellRoutes.ME) }, onImport = { nav.navigate(ShellRoutes.LIBRARY) },
-                )
+                OpeningsHub(viewModel(factory = HubsViewModel.factory(container.data)), OpeningsActions(
+                    openGames = { opening, color -> nav.navigate(ShellRoutes.games(io.miro.shah.feature.me.MeGameFilter(opening = opening, color = color))) },
+                    board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
+                    importGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                ))
             }
             composable(ShellRoutes.PRACTICE) {
                 CardReviewScreen(
@@ -314,6 +321,15 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                         nav.navigate(ShellRoutes.coach(CoachAttachment(fen, id, vm.state.value.index, label)))
                     },
                 )
+            }
+            composable(ShellRoutes.PLAY_LEVEL, arguments = listOf(navArgument("level") { type = NavType.IntType })) {
+                val level = (it.arguments?.getInt("level") ?: PlaySettings().level).coerceIn(1, 10)
+                val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
+                // Once per entry: a later change on the setup screen survives rotation.
+                var applied by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(play) { if (!applied) { play.configure(play.state.value.settings.copy(level = level)); applied = true } }
+                PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
+                PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)
             }
             composable(ShellRoutes.PLAY) {
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
