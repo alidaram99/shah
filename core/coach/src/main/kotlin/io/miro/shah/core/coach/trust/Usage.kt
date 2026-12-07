@@ -139,14 +139,14 @@ class UsageGuard(
         }
     }
 
-    fun reserve(provider: Provider, model: String, request: LlmRequest, enforceDailyCost: Boolean = true): Reservation = synchronized(this) {
+    fun reserve(provider: Provider, model: String, request: LlmRequest): Reservation = synchronized(this) {
         val l = limits()
         if (l.paused) throw LlmException(LlmError.LimitReached(LimitKind.PAUSED, 0.0))
         val input = estimateInputTokens(request)
         val output = (request.maxOutputTokens ?: request.settings.maxOutputTokens).toLong()
         val worst = CoachPrices.estimate(provider, model, input, output).micros
         val today = ledger.todayTotals().costMicros + reservedMicros + worst
-        if (enforceDailyCost && today > l.dailyMicros) throw LlmException(LlmError.LimitReached(LimitKind.DAILY_COST, l.dailyUsd))
+        if (today > l.dailyMicros) throw LlmException(LlmError.LimitReached(LimitKind.DAILY_COST, l.dailyUsd))
         val month = ledger.monthTotals().costMicros + reservedMicros + worst
         if (month > l.monthlyMicros) throw LlmException(LlmError.LimitReached(LimitKind.MONTHLY_COST, l.monthlyUsd))
         reservedMicros += worst

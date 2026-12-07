@@ -31,9 +31,9 @@ class LlmClientFactory(
 
     fun create(settings: CoachSettings): LlmClient? = create(settings, http)
 
-    fun createForCourse(settings: CoachSettings): LlmClient? = create(settings, courseHttp, enforceDailyCost = false)
+    fun createForCourse(settings: CoachSettings): LlmClient? = create(settings, courseHttp)
 
-    private fun create(settings: CoachSettings, http: OkHttpClient, enforceDailyCost: Boolean = true): LlmClient? {
+    private fun create(settings: CoachSettings, http: OkHttpClient): LlmClient? {
         if (endpointProblem(settings) != null) return null
         val base = EndpointValidator.normalisedOrNull(settings.baseUrl)
         val raw = when (settings.provider) {
@@ -41,7 +41,7 @@ class LlmClientFactory(
             Provider.OPENAI -> OpenAiClient({ secrets.get(Provider.OPENAI) }, http, base)
             Provider.NONE -> null
         } ?: return null
-        return MeteredLlmClient(raw, settings, guard, diagnostics, enforceDailyCost = enforceDailyCost)
+        return MeteredLlmClient(raw, settings, guard, diagnostics)
     }
 
     /** Null when the endpoint is the official one or a valid custom URL. */

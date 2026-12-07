@@ -34,7 +34,7 @@
     <string name="personal_course_ai_truncated">The AI answer was cut off.</string>
     <string name="personal_course_ai_rejected">The AI answer didn’t pass the course checks.</string>
     <string name="personal_course_ai_provider">Couldn’t get a design. Check your AI provider settings and try again.</string>
-    <string name="personal_course_ai_spending">Check whether AI spending is paused or your monthly cap was reached.</string>
+    <string name="personal_course_ai_spending">AI spending is paused or reached your daily or monthly cap. You can change it in Nadeem settings.</string>
     <string name="personal_course_ai_key_note">Add an AI key and allow your profile to be shared so Nadeem can design this course for you.</string>
     <string name="personal_course_ai_settings">Open Nadeem settings</string>
     <string name="personal_course_ai_cost">Estimated budget: %1$s for one request, %2$s total if a repair is needed.</string>
