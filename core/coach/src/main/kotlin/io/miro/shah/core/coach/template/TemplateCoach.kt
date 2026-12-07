@@ -17,12 +17,14 @@ import io.miro.shah.core.analysis.PvCauseFact
 import io.miro.shah.core.analysis.TacticFact
 import io.miro.shah.core.coach.coachmode.sentences
 import io.miro.shah.core.analysis.Theme
+import io.miro.shah.core.analysis.Understanding
 import io.miro.shah.core.analysis.Thresholds
 import io.miro.shah.core.analysis.VerifiedLine
 import io.miro.shah.core.chess.Notation
 import io.miro.shah.core.chess.PieceKind
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
+import io.miro.shah.core.chess.Squares
 import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.config.Dialect
 import io.miro.shah.core.coach.ports.OpeningStat
@@ -293,8 +295,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     fun notAnalysed(): String = t("I haven't analysed this game yet. It will be ready in a moment.",
         "لم أحلّل هذه المباراة بعد. ستكون جاهزة بعد قليل.", "بعد ما حلّلت هالمباراة. شوية وتصير جاهزة.")
 
-    fun attachHint(): String = t("Attach the position (＋) or open the move in your game, and I'll explain it.",
-        "أرفق الموقف (＋) أو افتح النقلة في مباراتك وسأشرحها.", "ارفق الموقف (＋) أو افتح النقلة بمباراتك وأشرحهالك.")
+    fun attachHint(): String = t("Open a move from one of your games, or a position on the board, and ask me again. I'll explain it.",
+        "افتح نقلة من إحدى مبارياتك أو وضعية على الرقعة واسألني مرة أخرى وسأشرحها.",
+        "افتح نقلة من وحدة من مبارياتك أو وضعية على الرقعة واسألني مرة ثانية وأشرحهالك.")
 
     fun studyLine(theme: Theme, games: Int): String = t(
         "Work on ${themeName(theme).lowercase()}: it showed up in ${gamesEn(games)}. Here are puzzles for it.",
@@ -332,6 +335,33 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         io.miro.shah.core.coach.tools.Assessment.BLACK_SLIGHTLY_BETTER -> t("Black is a little better.", "الأسود أفضل قليلاً.", "الأسود أحسن شوية.")
         io.miro.shah.core.coach.tools.Assessment.BLACK_CLEARLY_BETTER -> t("Black is clearly better.", "الأسود أفضل بوضوح.", "الأسود أحسن بوضوح.")
         io.miro.shah.core.coach.tools.Assessment.BLACK_WINNING -> t("Black is winning.", "الأسود فائز.", "الأسود رابح.")
+    }
+
+    /** The no-key answer to "explain this position": verdict, best move, a likely line, what can be taken now. */
+    fun positionAnswer(a: io.miro.shah.core.coach.tools.PositionAnalysis): String {
+        val mover = a.position.sideToMove
+        a.terminal?.let { end ->
+            return if (end == "checkmate") t("This is checkmate: ${sideEn(mover)} has been mated.", "هذا كش مات: تم مات ${sideAr(mover)}.", "هذا كش مات: ${sideAr(mover)} انمات.")
+            else t("This is stalemate: ${sideEn(mover)} has no legal move but is not in check, so it is a draw.",
+                "هذا تعادل بالجمود: لا نقلة قانونية لـ${sideAr(mover)} وهو ليس في كش.", "هذا تعادل بالجمود: ما عند ${sideAr(mover)} نقلة قانونية وما مكشوش.")
+        }
+        val parts = ArrayList<String>()
+        a.assessment?.let { parts += assessment(it) }
+        a.lines.firstOrNull()?.let { l ->
+            val first = n(Notation.numbered(a.position, l.line.san.take(1)))
+            parts += t("The engine's best move for ${sideEn(mover)} is $first.", "أفضل نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.",
+                "أحسن نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.")
+            if (l.line.san.size > 1) parts += t("A likely continuation: ${n(l.line.text)}.", "استمرار محتمل: ${n(l.line.text)}.")
+        }
+        val hanging = Side.entries.associateWith { side ->
+            Understanding.features(a.position)[side].hanging.mapNotNull { sq -> a.position[sq]?.let { p -> p.kind to Squares.name(sq) } }
+        }.filterValues { it.isNotEmpty() }
+        if (hanging.isNotEmpty()) {
+            val en = hanging.entries.joinToString("; ") { (side, list) -> "${sideEn(side)}'s " + list.joinToString(", ") { (k, sq) -> "${pieceWordEn(k)} on $sq" } }
+            val ar = hanging.entries.joinToString("؛ ") { (side, list) -> "${sideAr(side)}: " + list.joinToString("، ") { (k, sq) -> "${pieceWordAr(k)} على $sq" } }
+            parts += t("Pieces that can be taken right now: $en.", "قطع يمكن أخذها الآن: $ar.")
+        }
+        return parts.joinToString(" ")
     }
 
     // ------------------------------------------------------------------ openings (his own record; no AI key needed)

@@ -194,7 +194,7 @@ private fun SheetHeader(contextLine: String?, busy: Boolean, onNewChat: () -> Un
         Column(Modifier.weight(1f)) {
             Text(tr(R.string.coach_title), style = ShahTheme.type.title, color = c.textPrimary, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-            if (contextLine != null) Text(contextLine, style = ShahTheme.type.bodySmall, color = c.textSecondary, maxLines = 2,
+            if (contextLine != null) Text(contextLine, style = ShahTheme.type.bodySmall, color = c.textSecondary, maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         ShahButton(tr(R.string.coach_new), onNewChat, variant = ButtonVariant.Ghost, size = ButtonSize.Small)

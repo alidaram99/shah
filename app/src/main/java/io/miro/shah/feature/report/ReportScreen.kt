@@ -284,7 +284,7 @@ private fun ClassTable(r: ReportModel, game: ReviewGame, openReview: (Int) -> Un
 
 @Composable
 private fun ColumnHead(text: String) {
-    Text(text, Modifier.width(COUNT_WIDTH), style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, Modifier.width(COUNT_WIDTH), style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable

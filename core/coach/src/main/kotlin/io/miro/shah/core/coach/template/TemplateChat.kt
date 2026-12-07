@@ -9,6 +9,7 @@ import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.agent.CoachMode
 import io.miro.shah.core.coach.agent.CoachReply
 import io.miro.shah.core.coach.agent.LiveGameGuard
+import io.miro.shah.core.coach.grounding.CheckedLine
 import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.ports.OpeningStat
 import io.miro.shah.core.coach.tools.ChessFacts
@@ -17,7 +18,7 @@ import io.miro.shah.core.coach.tools.CoachToolbox
 import kotlinx.coroutines.CancellationException
 
 /** What the basic coach understood the question to be. */
-enum class Intent { LIVE_GAME, GREETING, LAST_GAME, STUDY, WHY_MOVE, OPENING, OTHER }
+enum class Intent { LIVE_GAME, GREETING, LAST_GAME, STUDY, WHY_MOVE, OPENING, POSITION, OTHER }
 
 object IntentDetector {
     private val GREETING = listOf("hi", "hello", "hey", "مرحبا", "اهلا", "هلا", "السلام", "صباح", "مساء")
@@ -25,6 +26,9 @@ object IntentDetector {
     private val STUDY = listOf("study", "practice", "practise", "improve", "train", "what should i", "puzzle", "ادرس", "اتمرن",
         "اتحسن", "تمرين", "تمارين", "شنو اسوي", "ماذا افعل", "ماذا ادرس", "شنو ادرس", "اشتغل على")
     private val OPENING = listOf("opening", "openings", "repertoire", "افتتاح", "افتتاحيه", "افتتاحيات", "افتتاحياتي", "افتتاحتي")
+    // "Explain this position" (the sheet's chip) and its Arabic wording; checked before "explain my game".
+    private val POSITION = listOf("this position", "the position", "position", "what is going on", "whats going on",
+        "هذا الموقف", "هذه الوضعيه", "الموقف", "الوضعيه", "وضعيه", "شنو الوضع")
     private val WHY = listOf("why", "bad", "mistake", "blunder", "wrong", "ليش", "لماذا", "ليه", "غلط", "خطا")
 
     fun detect(text: String): Intent {
@@ -36,6 +40,7 @@ object IntentDetector {
             has(OPENING) -> Intent.OPENING
             has(WHY) -> Intent.WHY_MOVE
             has(STUDY) -> Intent.STUDY
+            has(POSITION) -> Intent.POSITION
             has(LAST_GAME) -> Intent.LAST_GAME
             has(GREETING) -> Intent.GREETING
             else -> Intent.OTHER
@@ -63,6 +68,7 @@ class TemplateChat(
             Intent.WHY_MOVE -> whyMove(question, attachment)
             // "Why was this opening move bad?" with a move attached is still about that move.
             Intent.OPENING -> if (pointsAtMove(attachment)) whyMove(question, attachment) else opening(question)
+            Intent.POSITION -> position(attachment)
             Intent.OTHER -> offer()
         }
     } catch (e: CancellationException) {
@@ -77,6 +83,23 @@ class TemplateChat(
     private suspend fun offer(): CoachReply {
         val known = coach.intro(ports.profile?.profile())
         return basic(coach.keyOffer() + " " + known, listOf(CoachAction.SetUpKey))
+    }
+
+    /**
+     * "Explain this position" with a position attached, no key: the engine's verdict, its best move and a verified line
+     * (shown on a mini board), and the pieces that can be taken right now. Every number comes from the engine / board.
+     */
+    private suspend fun position(a: CoachAttachment?): CoachReply {
+        val fen = a?.fen ?: return basic(coach.attachHint())
+        val analysis = try {
+            // A quicker search than the 18 used for stored analysis: a chat answer should arrive in seconds.
+            ChessFacts(ports.engine, POSITION_DEPTH).analyse(fen, 2)
+        } catch (x: ChessFactsException) {
+            return basic(coach.keyOffer() + " " + coach.attachHint(), listOf(CoachAction.SetUpKey))
+        }
+        val best = analysis.lines.firstOrNull()?.line
+        val lines = listOfNotNull(best?.let { CheckedLine(it.text, it, engineBacked = true) })
+        return CoachReply(coach.positionAnswer(analysis), CoachMode.TEMPLATE, lines = lines)
     }
 
     private suspend fun lastGame(gameId: String?): CoachReply {
@@ -167,6 +190,7 @@ class TemplateChat(
 
     private companion object {
         const val RECENT_GAMES = 300
+        const val POSITION_DEPTH = 14
         const val MIN_STEM = 5
         val GENERIC_END = Regex("\\s+(Defen[sc]e|Game|Opening|Attack|System|Variation|Gambit)$", RegexOption.IGNORE_CASE)
         /** Analysed games read per opening (each is one database read). */
