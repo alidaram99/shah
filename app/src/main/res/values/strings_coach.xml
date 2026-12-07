@@ -9,7 +9,7 @@
     <string name="coach_prompt_position">Explain this position</string>
     <string name="coach_prompt_phase">Why do I struggle in this phase: %1$s?</string>
     <string name="coach_prompt_opening">Prepare me for %1$s</string>
-    <string name="coach_error">The coach couldn’t finish that reply.</string>
+    <string name="coach_error">Nadeem couldn’t finish that reply.</string>
     <string name="coach_settings">AI settings</string>
     <string name="coach_open_game">Open game</string>
     <string name="coach_open_puzzles">Practise with puzzles</string>

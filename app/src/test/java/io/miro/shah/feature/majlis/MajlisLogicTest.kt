@@ -6,6 +6,7 @@ import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.data.GameListItem
 import io.miro.shah.core.data.db.GameEntity
 import io.miro.shah.feature.MainDispatcherRule
+import io.miro.shah.feature.review.ReviewBuilder
 import io.miro.shah.feature.today.MomentKey
 import io.miro.shah.feature.today.TrainingMoment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,6 +35,31 @@ class MajlisLogicTest {
         val c = moment("g", 8, loss = 31.0)
         assertEquals(c.key, MajlisLogic.decisive(listOf(a, b, c))?.key)
         assertNull(MajlisLogic.decisive(emptyList()))
+    }
+
+    @Test fun opponentMatchesReviewHeaderForWhiteBlackAndUnknownColor() {
+        fun make(color: String?) = GameListItem(
+            GameEntity(
+                key = "g-$color", origin = "PGN_IMPORT",
+                white = "WhitePlayer", black = "BlackPlayer",
+                whiteRating = 1100, blackRating = 1200,
+                myColor = color, endTimeMs = 100, createdAt = 100, updatedAt = 100,
+            ),
+            shownAnalysis = null, errors = emptyMap(), job = null, pendingImport = false,
+        )
+        for (color in listOf("white", "black", null)) {
+            val row = make(color)
+            val home = MajlisLogic.game(row)
+            val review = ReviewBuilder.header(row.game)
+            assertEquals("opponent for myColor=$color", review.opponent, home.opponent)
+            assertEquals("opponentRating for myColor=$color", review.opponentRating, home.opponentRating)
+        }
+        val unknown = MajlisLogic.game(make(null))
+        assertEquals("BlackPlayer", unknown.opponent)
+        assertEquals(1200, unknown.opponentRating)
+        val asBlack = MajlisLogic.game(make("black"))
+        assertEquals("WhitePlayer", asBlack.opponent)
+        assertEquals(1100, asBlack.opponentRating)
     }
 
     @Test fun latestStudiedGameIsNewestAndIgnoresUnstudiedOnes() {

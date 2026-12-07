@@ -263,8 +263,8 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val name = p?.name?.takeIf { it.isNotBlank() }
         val top = p?.themes?.firstOrNull()
         if (p == null || p.gamesAnalysed == 0 || top == null) {
-            return t("Hi! I'm your coach. I can explain your games and exercises.", "أهلاً! أنا مدرّبك. أستطيع شرح مبارياتك وتمارينك.",
-                "هلا! آني مدرّبك. أگدر أشرحلك مبارياتك وتمارينك.")
+            return t("Hi! I'm Nadeem, your coach. I can explain your games and exercises.", "أهلاً! أنا نديم، مدرّبك. أستطيع شرح مبارياتك وتمارينك.",
+                "هلا! آني نديم، مدرّبك. أگدر أشرحلك مبارياتك وتمارينك.")
         }
         val g = p.gamesAnalysed
         return t(

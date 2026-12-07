@@ -20,9 +20,15 @@
         <item quantity="one">I\'ve studied your game. Here\'s what I\'ve noticed, and what we\'re working on.</item>
         <item quantity="other">I\'ve studied %s of your games. Here\'s what I\'ve noticed, and what we\'re working on.</item>
     </plurals>
-    <string name="mem_intro_few">I\'ve seen %1$s of the %2$s I need to see what repeats.</string>
+    <plurals name="mem_intro_few">
+        <item quantity="one">1 game analysed so far — I need %2$s to spot what repeats.</item>
+        <item quantity="other">%1$s games analysed so far — I need %2$s to spot what repeats.</item>
+    </plurals>
     <string name="mem_few_count">%1$s of %2$s</string>
-    <string name="mem_few_progress_cd">%1$s of %2$s seen</string>
+    <plurals name="mem_few_progress_cd">
+        <item quantity="one">1 game analysed, %2$s needed</item>
+        <item quantity="other">%1$s games analysed, %2$s needed</item>
+    </plurals>
     <string name="mem_updated_after">Updated %1$s, after your game vs %2$s</string>
     <string name="mem_updated_at">Updated %1$s</string>
     <string name="mem_section_working">Working on</string>
@@ -56,15 +62,18 @@
     <string name="mem_mastered_line">It hasn\'t repeated in the last %1$s where it came up. I\'ll keep an eye on it.</string>
     <string name="mem_footer_local">This stays on your phone.</string>
     <string name="mem_footer_backup">Back it up ›</string>
-    <string name="mem_empty_title">The coach remembers what it sees in your games</string>
+    <string name="mem_empty_title">Nadeem remembers what he sees in your games</string>
     <string name="mem_empty_body">Add your games and I\'ll start noticing what repeats.</string>
     <string name="mem_empty_action">Add my games</string>
-    <string name="mem_error_title">Couldn\'t open the coach\'s memory</string>
+    <string name="mem_error_title">Couldn\'t open Nadeem\'s memory</string>
     <string name="mem_error_body">Your data is safe. Try again.</string>
 
     <!-- Me entry card (M0) -->
     <string name="mem_entry_working">Working on: %1$s</string>
-    <string name="mem_entry_few">I\'ve seen %1$s of %2$s so far.</string>
+    <plurals name="mem_entry_few">
+        <item quantity="one">1 game analysed — %2$s needed to spot patterns.</item>
+        <item quantity="other">%1$s games analysed — %2$s needed to spot patterns.</item>
+    </plurals>
     <plurals name="mem_entry_due_week">
         <item quantity="one">%s position this week</item>
         <item quantity="other">%s positions this week</item>
@@ -122,7 +131,7 @@
     <string name="mem_sec_repeat">Did it repeat?</string>
     <string name="mem_sec_memory">In your memory</string>
     <string name="mem_detail_hidden">This pattern is hidden. Its positions are paused.</string>
-    <string name="mem_detail_gone_title">This pattern isn\'t in the coach\'s memory any more</string>
+    <string name="mem_detail_gone_title">This pattern isn\'t in Nadeem\'s memory any more</string>
     <string name="mem_detail_gone_body">It may have been removed with the games it came from.</string>
     <string name="mem_example_caption">From your game vs %1$s, move %2$s.</string>
     <string name="mem_example_caption_san">From your game vs %1$s, move %2$s: %3$s.</string>
@@ -199,12 +208,12 @@
 
     <!-- ===================== B1 Learning backup ===================== -->
     <string name="mem_bk_title">Learning backup</string>
-    <string name="mem_bk_info">Save what the coach remembers to a file: your review positions and patterns. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
+    <string name="mem_bk_info">Save what Nadeem remembers to a file: your review positions and patterns. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
     <string name="mem_bk_included_link">What\'s included?</string>
     <string name="mem_bk_included_title">What\'s in the file?</string>
     <string name="mem_bk_in_head">Saved</string>
     <string name="mem_bk_in_1">Your review positions, with their next review dates</string>
-    <string name="mem_bk_in_2">What the coach has checked, and the patterns you hid</string>
+    <string name="mem_bk_in_2">What Nadeem has checked, and the patterns you hid</string>
     <string name="mem_bk_in_3">Your earlier training history</string>
     <string name="mem_bk_in_4">Your review answers</string>
     <string name="mem_bk_out_head">Never saved</string>
@@ -274,7 +283,7 @@
     <string name="mem_bk_done_title">Restored</string>
     <string name="mem_bk_done_merge">%1$s · %2$s</string>
     <string name="mem_bk_done_replace">%1$s</string>
-    <string name="mem_bk_done_open">See what the coach remembers</string>
+    <string name="mem_bk_done_open">See what Nadeem remembers</string>
     <string name="mem_bk_undo">Undo restore</string>
     <string name="mem_bk_undone">Restore undone</string>
     <string name="mem_bk_undone_body">Your learning record is back as it was before the restore.</string>

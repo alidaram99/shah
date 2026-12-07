@@ -103,6 +103,17 @@ internal object ShellRoutes {
         CoachAttachment(it, arg("gameId"), ply(arg("ply")), arg("context"))
     }
 
+    /**
+     * External `shah://coach?fen=…` link parsed directly into a [CoachAttachment] so the shell can open Nadeem's sheet
+     * immediately without bouncing through a blank NavHost trampoline route and `popBackStack()` while the sheet opens.
+     */
+    fun externalCoach(link: String): CoachAttachment? {
+        val uri = runCatching { URI(link) }.getOrNull() ?: return null
+        if (uri.scheme != "shah" || uri.host != "coach") return null
+        val fen = queryArguments(uri.rawQuery)["fen"]?.takeIf { it.length in 1..128 } ?: return null
+        return CoachAttachment(fen = fen)
+    }
+
     fun externalRoute(link: String): String? {
         val uri = runCatching { URI(link) }.getOrNull() ?: return null
         if (uri.scheme != "shah") return null

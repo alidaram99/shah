@@ -185,7 +185,7 @@
     <string name="review_method_evals_from">Evaluations and best lines: %1$s on this phone.</string>
     <string name="review_method_engine_generic">the engine</string>
     <string name="review_method_none">Not reviewed yet. Every evaluation will come from the engine.</string>
-    <string name="review_method_how">Each move is compared with the engine\'s best move. How much your chances of winning drop decides its label, and accuracy is the average over your moves. A deeper review is never replaced by a quicker one. The coach only explains what the engine and the rules confirm.</string>
+    <string name="review_method_how">Each move is compared with the engine\'s best move. How much your chances of winning drop decides its label, and accuracy is the average over your moves. A deeper review is never replaced by a quicker one. Nadeem only explains what the engine and the rules confirm.</string>
     <string name="review_method_details">Details</string>
     <string name="review_method_hide">Hide details</string>
     <string name="review_diag_shah">Shah (this phone)</string>

@@ -23,9 +23,23 @@
         <item quantity="many">درستُ %s من مبارياتك. هذا ما لاحظته، وما نعمل عليه.</item>
         <item quantity="other">درستُ %s من مبارياتك. هذا ما لاحظته، وما نعمل عليه.</item>
     </plurals>
-    <string name="mem_intro_few">رأيت %1$s من %2$s أحتاجها لأرى ما يتكرّر.</string>
+    <plurals name="mem_intro_few">
+        <item quantity="zero">لم تُحلَّل أي مباراة بعد — أحتاج %2$s لألاحظ ما يتكرّر.</item>
+        <item quantity="one">مباراة واحدة محلّلة حتى الآن — أحتاج %2$s لألاحظ ما يتكرّر.</item>
+        <item quantity="two">مباراتان محلّلتان حتى الآن — أحتاج %2$s لألاحظ ما يتكرّر.</item>
+        <item quantity="few">%1$s مباريات محلّلة حتى الآن — أحتاج %2$s لألاحظ ما يتكرّر.</item>
+        <item quantity="many">%1$s مباراة محلّلة حتى الآن — أحتاج %2$s لألاحظ ما يتكرّر.</item>
+        <item quantity="other">%1$s مباراة محلّلة حتى الآن — أحتاج %2$s لألاحظ ما يتكرّر.</item>
+    </plurals>
     <string name="mem_few_count">%1$s من %2$s</string>
-    <string name="mem_few_progress_cd">رأيت %1$s من %2$s</string>
+    <plurals name="mem_few_progress_cd">
+        <item quantity="zero">لم تُحلَّل أي مباراة بعد، نحتاج %2$s</item>
+        <item quantity="one">مباراة واحدة محلّلة، نحتاج %2$s</item>
+        <item quantity="two">مباراتان محلّلتان، نحتاج %2$s</item>
+        <item quantity="few">%1$s مباريات محلّلة، نحتاج %2$s</item>
+        <item quantity="many">%1$s مباراة محلّلة، نحتاج %2$s</item>
+        <item quantity="other">%1$s مباراة محلّلة، نحتاج %2$s</item>
+    </plurals>
     <string name="mem_updated_after">حُدِّثت %1$s بعد مباراتك ضد %2$s</string>
     <string name="mem_updated_at">حُدِّثت %1$s</string>
     <string name="mem_section_working">نعمل عليه</string>
@@ -59,15 +73,22 @@
     <string name="mem_mastered_line">لم يتكرّر في آخر %1$s ظهر فيها. سأبقى أراقبه.</string>
     <string name="mem_footer_local">تبقى هذه الذاكرة على هاتفك.</string>
     <string name="mem_footer_backup">احفظ نسخة احتياطية ›</string>
-    <string name="mem_empty_title">المدرّب يتذكّر ما يراه في مبارياتك</string>
+    <string name="mem_empty_title">نديم يتذكّر ما يراه في مبارياتك</string>
     <string name="mem_empty_body">أضف مبارياتك وسأبدأ بملاحظة ما يتكرّر.</string>
     <string name="mem_empty_action">أضف مبارياتي</string>
-    <string name="mem_error_title">تعذّر فتح ذاكرة المدرّب</string>
+    <string name="mem_error_title">تعذّر فتح ذاكرة نديم</string>
     <string name="mem_error_body">بياناتك محفوظة. حاول مرة أخرى.</string>
 
     <!-- بطاقة «أنا» (M0) -->
     <string name="mem_entry_working">نعمل على: %1$s</string>
-    <string name="mem_entry_few">رأيت %1$s من %2$s حتى الآن.</string>
+    <plurals name="mem_entry_few">
+        <item quantity="zero">لم تُحلَّل أي مباراة بعد — نحتاج %2$s لملاحظة الأنماط.</item>
+        <item quantity="one">مباراة واحدة محلّلة — نحتاج %2$s لملاحظة الأنماط.</item>
+        <item quantity="two">مباراتان محلّلتان — نحتاج %2$s لملاحظة الأنماط.</item>
+        <item quantity="few">%1$s مباريات محلّلة — نحتاج %2$s لملاحظة الأنماط.</item>
+        <item quantity="many">%1$s مباراة محلّلة — نحتاج %2$s لملاحظة الأنماط.</item>
+        <item quantity="other">%1$s مباراة محلّلة — نحتاج %2$s لملاحظة الأنماط.</item>
+    </plurals>
     <plurals name="mem_entry_due_week">
         <item quantity="zero">%s موقف هذا الأسبوع</item>
         <item quantity="one">موقف واحد هذا الأسبوع</item>
@@ -129,7 +150,7 @@
     <string name="mem_sec_repeat">هل تكرّر؟</string>
     <string name="mem_sec_memory">في ذاكرتك</string>
     <string name="mem_detail_hidden">هذا النمط مخفي. مواقفه متوقفة.</string>
-    <string name="mem_detail_gone_title">لم يعد هذا النمط في ذاكرة المدرّب</string>
+    <string name="mem_detail_gone_title">لم يعد هذا النمط في ذاكرة نديم</string>
     <string name="mem_detail_gone_body">ربما أُزيل مع المباريات التي جاء منها.</string>
     <string name="mem_example_caption">من مباراتك ضد %1$s، النقلة %2$s.</string>
     <string name="mem_example_caption_san">من مباراتك ضد %1$s، النقلة %2$s: %3$s.</string>
@@ -218,12 +239,12 @@
 
     <!-- ===================== B1 نسخة احتياطية للتعلّم ===================== -->
     <string name="mem_bk_title">نسخة احتياطية للتعلّم</string>
-    <string name="mem_bk_info">احفظ ما يتذكّره المدرّب في ملف: مواقف المراجعة والأنماط. احفظه في Drive أو على حاسوبك. مبارياتك ليست فيه: تعود عندما تربط Chess.com.</string>
+    <string name="mem_bk_info">احفظ ما يتذكّره نديم في ملف: مواقف المراجعة والأنماط. احفظه في Drive أو على حاسوبك. مبارياتك ليست فيه: تعود عندما تربط Chess.com.</string>
     <string name="mem_bk_included_link">ما الذي يُحفظ؟</string>
     <string name="mem_bk_included_title">ما الذي في الملف؟</string>
     <string name="mem_bk_in_head">يُحفظ</string>
     <string name="mem_bk_in_1">مواقف المراجعة ومواعيد مراجعتها التالية</string>
-    <string name="mem_bk_in_2">ما قارنه المدرّب بمبارياتك، والأنماط التي أخفيتها</string>
+    <string name="mem_bk_in_2">ما قارنه نديم بمبارياتك، والأنماط التي أخفيتها</string>
     <string name="mem_bk_in_3">سجل تدريبك السابق</string>
     <string name="mem_bk_in_4">إجاباتك في المراجعة</string>
     <string name="mem_bk_out_head">لا يُحفظ أبداً</string>
@@ -321,7 +342,7 @@
     <string name="mem_bk_done_title">تمّ الاسترجاع</string>
     <string name="mem_bk_done_merge">%1$s · %2$s</string>
     <string name="mem_bk_done_replace">%1$s</string>
-    <string name="mem_bk_done_open">شاهد ما يتذكّره المدرّب</string>
+    <string name="mem_bk_done_open">شاهد ما يتذكّره نديم</string>
     <string name="mem_bk_undo">تراجع عن الاسترجاع</string>
     <string name="mem_bk_undone">أُلغي الاسترجاع</string>
     <string name="mem_bk_undone_body">عاد سجل التعلّم كما كان قبل الاسترجاع.</string>
