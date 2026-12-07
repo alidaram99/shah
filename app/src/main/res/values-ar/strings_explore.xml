@@ -17,6 +17,9 @@
     <string name="review_explore_turn_opp">دور خصمك: يمكنك أن تلعب عنه</string>
     <string name="review_explore_game_over">ينتهي الخط هنا.</string>
     <string name="review_explore_cd_strip">نقلات خطك</string>
+    <string name="review_explore_pending">يفحص</string>
+    <string name="review_explore_passed_yours_short">تخطّينا دورك</string>
+    <string name="review_explore_passed_theirs_short">تخطّينا دور خصمك</string>
     <string name="review_arrows_opponent_hide">إخفاء أسهم خصمك</string>
     <string name="review_arrows_opponent_show">إظهار أسهم خصمك</string>
     <string name="review_reason_your_opponent">خصمك</string>

@@ -61,6 +61,80 @@ data class MoveItem(val ply: Int, val san: String, val quality: MoveQuality? = n
     val moveNumber: Int get() = (ply + 1) / 2
 }
 
+/** One node projected into the shared branch-aware move list. */
+@Immutable
+data class VariationMoveItem(
+    val id: Int,
+    val ply: Int,
+    val san: String,
+    val quality: MoveQuality? = null,
+    /** White's point of view, formatted by the caller (for example "+1.2" or "M3"). */
+    val evaluation: String? = null,
+    val pending: Boolean = false,
+    val passed: Boolean = false,
+    val depth: Int = 0,
+    val branch: Boolean = false,
+    val current: Boolean = false,
+    val pendingLabel: String = "…",
+    val passedLabel: String = "↷",
+)
+
+/**
+ * Shared move-list rendering for Review and lesson exploration. Rows are indented by tree depth, so sibling
+ * alternatives stay visible below the same parent. SAN is isolated for RTL, while the status badge and evaluation
+ * remain attached to the exact move that produced them.
+ */
+@Composable
+fun VariationMoveList(
+    moves: List<VariationMoveItem>,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = ShahTheme.colors
+    Column(modifier.fillMaxWidth().background(c.surfaceSunken)) {
+        for (m in moves) {
+            val qualityName = m.quality?.label()
+            val moveNumber = (m.ply + 1) / 2
+            val movePrefix = if (m.ply % 2 == 1) "$moveNumber." else "$moveNumber…"
+            val bg by animateColorAsState(
+                if (m.current) c.primaryContainer else Color.Transparent,
+                tween(ShahDuration.short),
+                label = "variationMove",
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .padding(start = (ShahSpace.sm.value * m.depth).dp, end = ShahSpace.xs)
+                    .clip(ShahShape.moveChip)
+                    .background(bg)
+                    .clickable(role = Role.Button) { onSelect(m.id) }
+                    .semantics(mergeDescendants = true) {
+                        selected = m.current
+                        contentDescription = buildString {
+                            append(movePrefix); append(" "); append(m.san)
+                            qualityName?.let { append(", "); append(it) }
+                            m.evaluation?.let { append(", "); append(it) }
+                            if (m.pending) append(", "); if (m.pending) append(m.pendingLabel)
+                            if (m.passed) append(", "); if (m.passed) append(m.passedLabel)
+                        }
+                    }
+                    .padding(horizontal = ShahSpace.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs),
+            ) {
+                Text(if (m.branch) "↳" else "", style = ShahTheme.type.caption, color = c.textSecondary)
+                Text(ltrIsolate(movePrefix), style = ShahTheme.type.caption, color = c.textSecondary, maxLines = 1)
+                Text(ltrIsolate(m.san), style = ShahTheme.type.notation, color = if (m.current) c.onPrimaryContainer else c.textPrimary, maxLines = 1)
+                m.quality?.let { MoveQualityBadge(it, size = BadgeTokens.miniSize) }
+                m.evaluation?.let { Text(ltrIsolate(it), style = ShahTheme.type.caption, color = c.textSecondary, maxLines = 1) }
+                if (m.pending) Text(m.pendingLabel, style = ShahTheme.type.caption, color = c.textSecondary)
+                if (m.passed) Text(m.passedLabel, style = ShahTheme.type.caption, color = c.warning)
+            }
+        }
+    }
+}
+
 /**
  * Computes the `LazyRow` scroll offset (in pixels) that centres an item of [itemWidthPx] inside a
  * viewport of [viewportWidthPx] (respecting [beforeContentPaddingPx]). Works identically in LTR

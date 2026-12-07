@@ -838,7 +838,14 @@ class ReviewViewModel(
     /** A move of the variation strip was tapped ([ply] = its index in the variation, 1-based; 0 = the start). */
     fun exploreGoTo(cursor: Int) {
         val m = state.value.mode as? ReviewMode.Explore ?: return
-        _state.update { it.copy(mode = ReviewMode.Explore(m.v.copy(cursor = cursor.coerceIn(0, m.v.moves.size)))) }
+        _state.update { it.copy(mode = ReviewMode.Explore(m.v.selectCursor(cursor))) }
+        refreshExplore()
+    }
+
+    /** Selects a concrete node in the branch tree; siblings remain intact. */
+    fun exploreGoToNode(nodeId: Int) {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        _state.update { it.copy(mode = ReviewMode.Explore(m.v.selectNode(nodeId))) }
         refreshExplore()
     }
 
@@ -860,8 +867,9 @@ class ReviewViewModel(
         exploreJob?.cancel()
         val v = m.v
         // A passed move is judged from its own position (the turn passed), which no earlier move leads to.
+        val allMoves = v.rows().mapNotNull { it.node.move }
         val order = (listOfNotNull(v.fen, v.current?.fenBefore) + listOf(v.startFen) +
-            v.moves.flatMap { listOfNotNull(it.fenBefore.takeIf { _ -> it.passed }, it.fenAfter) }).distinct()
+            allMoves.flatMap { listOfNotNull(it.fenBefore.takeIf { _ -> it.passed }, it.fenAfter) }).distinct()
         _state.update { it.copy(evals = evalCache.toMap(), exploreThinking = order.any { f -> f !in evalCache }) }
         if (order.none { it !in evalCache }) { judgeVariation(me); return }
         exploreJob = viewModelScope.launch {
@@ -882,9 +890,8 @@ class ReviewViewModel(
             val judged = withContext(compute) { VariationJudge.judge(m.v, evals, me, coachExplainer) }
             _state.update { s ->
                 val cur = s.mode as? ReviewMode.Explore ?: return@update s
-                // Keep the student's cursor and any moves played meanwhile; take the judgements of the shared moves.
-                val merged = cur.v.moves.mapIndexed { i, mv -> judged.moves.getOrNull(i)?.takeIf { it.uci == mv.uci && it.fenBefore == mv.fenBefore } ?: mv }
-                s.copy(mode = ReviewMode.Explore(cur.v.copy(moves = merged)), exploreThinking = false)
+                // Keep the student's cursor and any moves played meanwhile; judged is keyed by tree node.
+                s.copy(mode = ReviewMode.Explore(judged), exploreThinking = false)
             }
         }
     }

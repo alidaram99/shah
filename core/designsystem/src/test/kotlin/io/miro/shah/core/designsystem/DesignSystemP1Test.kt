@@ -19,6 +19,7 @@ import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.components.formatVariationLine
 import io.miro.shah.core.designsystem.components.resolveFieldTextStyle
 import io.miro.shah.core.designsystem.components.variationTokens
+import io.miro.shah.core.designsystem.components.VariationMoveItem
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +30,20 @@ import org.junit.Test
 import java.io.File
 
 class DesignSystemP1Test {
+
+    @Test fun variationMoveListProjectionKeepsBranchBadgeEvalAndPendingOnTheSameNode() {
+        val rows = listOf(
+            VariationMoveItem(1, 1, "e4", MoveQuality.Good, "+0.2", depth = 0),
+            VariationMoveItem(2, 2, "c5", null, null, pending = true, passed = true, depth = 1, branch = true),
+        )
+        assertEquals(2, rows[1].id)
+        assertEquals(1, rows[1].depth)
+        assertTrue(rows[1].branch)
+        assertTrue(rows[1].pending)
+        assertTrue(rows[1].passed)
+        assertEquals(null, rows[1].quality)
+        assertEquals("+0.2", rows[0].evaluation)
+    }
 
     // ---- P1-3: Mini badge 16/18dp + Inter Bold sizing + tracking ----
 

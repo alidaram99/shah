@@ -10,6 +10,7 @@ import io.miro.shah.feature.anyColourMove
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BoardMotion
+import io.miro.shah.feature.variation.VariationTree
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -53,13 +54,15 @@ data class ExploreUi(
     val bestHidden: Boolean = false,
     /** The engine answers his moves by itself. */
     val autoReply: Boolean = true,
+    val tree: VariationTree<ExploreMove>? = null,
 ) {
-    val fen: String get() = if (cursor == 0) startFen else moves[cursor - 1].fenAfter
-    val current: ExploreMove? get() = moves.getOrNull(cursor - 1)
+    val model: VariationTree<ExploreMove> get() = tree ?: VariationTree.fromLine(moves, cursor)
+    val fen: String get() = model.current.move?.fenAfter ?: startFen
+    val current: ExploreMove? get() = model.current.move
     val lastMoveUci: String? get() = current?.uci
 
     /** The latest move he played, still the one to talk about after the engine's answer. */
-    val tried: ExploreMove? get() = current?.takeUnless { it.byEngine } ?: moves.getOrNull(cursor - 2)?.takeUnless { it.byEngine }
+    val tried: ExploreMove? get() = current?.takeUnless { it.byEngine } ?: model.pathNodes().dropLast(1).lastOrNull()?.move?.takeUnless { it.byEngine }
 
     /** The class badge of [tried], while that piece is still on its square. */
     val badge: Pair<Int, MoveQuality>? get() {
@@ -70,13 +73,26 @@ data class ExploreUi(
         return to to quality
     }
 
-    /** The same move as the next one steps into the line; a different one starts a new branch. Null when illegal. */
+    fun rows() = model.rows()
+
+    fun selectNode(id: Int): ExploreUi = withModel(model.select(id), BoardMotion.STEP)
+
+    fun withModel(next: VariationTree<ExploreMove>, motion: BoardMotion = BoardMotion.NONE): ExploreUi = copy(
+        moves = next.continuationNodeIds().mapNotNull { next.nodes.getValue(it).move },
+        cursor = next.currentDepth, tree = next, motion = motion,
+    )
+
+    fun updateCurrentPathMove(index: Int, transform: (ExploreMove) -> ExploreMove): ExploreUi {
+        val id = model.pathNodeIds().getOrNull(index) ?: return this
+        val next = model.mapNodeMove(id, transform)
+        return withModel(next)
+    }
+
+    /** The same move as the next one steps into the line; a different one adds a sibling branch. Null when illegal. */
     fun play(uci: String, byEngine: Boolean = false): ExploreUi? {
         val (from, _, passed) = anyColourMove(Position.fromFen(fen), uci) ?: return null
-        val next = moves.getOrNull(cursor)
-        if (next != null && next.uci == uci && next.passed == passed) return copy(cursor = cursor + 1)
         val played = ExploreMove(uci, from.uciToSan(uci), from.fen, from.play(uci).fen, passed, byEngine)
-        return copy(moves = moves.take(cursor) + played, cursor = cursor + 1)
+        return withModel(model.play(played) { a, b -> a.uci == b.uci && a.passed == b.passed })
     }
 }
 
@@ -120,12 +136,15 @@ class LessonExplorer(
 
     fun back() = step(-1)
     fun forward() = step(1)
-    fun toStart() { get()?.let { show(it.copy(cursor = 0), BoardMotion.UNDO) } }
+    fun selectNode(nodeId: Int) {
+        get()?.let { show(it.selectNode(nodeId), BoardMotion.STEP) }
+    }
+    fun toStart() { get()?.let { show(it.withModel(it.model.selectDepth(0), BoardMotion.UNDO), BoardMotion.UNDO) } }
 
     private fun step(delta: Int) {
         val x = get() ?: return
-        val cursor = (x.cursor + delta).coerceIn(0, x.moves.size)
-        if (cursor != x.cursor) show(x.copy(cursor = cursor), if (delta < 0) BoardMotion.UNDO else BoardMotion.STEP)
+        val next = x.withModel(x.model.step(delta))
+        if (next.cursor != x.cursor) show(next, if (delta < 0) BoardMotion.UNDO else BoardMotion.STEP)
     }
 
     /** Plays the engine's move for whoever is to move. */
@@ -183,7 +202,7 @@ class LessonExplorer(
         val r = LessonJudge.judge(move.fenBefore, move.uci, before, after, you())
         val x = get() ?: return
         if (x.moves.getOrNull(i)?.fenAfter != move.fenAfter) return
-        set(x.copy(moves = x.moves.toMutableList().also { it[i] = it[i].copy(quality = r.quality, context = r.context, evaluation = r.evaluation, judged = true) }))
+        set(x.updateCurrentPathMove(i) { it.copy(quality = r.quality, context = r.context, evaluation = r.evaluation, judged = true) })
     }
 
     private suspend fun read(fen: String, threat: Boolean = true): LabEval? = try {
