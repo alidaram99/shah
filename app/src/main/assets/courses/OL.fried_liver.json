@@ -138,8 +138,8 @@
             }
           ],
           "explain": {
-            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. ما زال بيدق d5 يسدّ طريق الفيل إلى f7، ففقدت التضحية السابقة دعمها. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
-            "en": "{sol0} saves your bishop with tempo. The pawn on d5 still blocks the route to f7, so the old sacrifice has lost its support. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
+            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. ما زال بيدق d5 يسدّ طريق الفيل إلى f7، ففقدت فكرة التضحية على f7 دعمها. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
+            "en": "{sol0} saves your bishop with tempo. The pawn on d5 still blocks the route to f7, so the f7 sacrifice no longer has its support. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
           },
           "setup_move": "c6a5"
         },
@@ -149,7 +149,7 @@
           "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
           "orientation": "white",
           "prompt": {
-            "ar": "تدريب. استردّ الحصان على d5. نفّذ الشوكة على f7، ثم أدخل وزيرك بكش.",
+            "ar": "تدريب. استردّ خصمك على d5 بالحصان. نفّذ الشوكة على f7، ثم أدخل وزيرك بكش.",
             "en": "Practice. The knight recaptured on d5. Find the f7 fork, then bring your queen in with check."
           },
           "solution": [
@@ -180,7 +180,7 @@
             }
           ],
           "explain": {
-            "ar": "تهاجم بـ{sol0} الوزير والرخ معاً. بعد {sol1}، تكشف بـ{sol2} الملك بكش وتهاجم d5 على قطر f3–d5. يستطيع خصمك التوجّه بملكه نحو e6 للدفاع عن d5. احسب النقلات الإجبارية قبل التضحية بمزيد من القطع.",
+            "ar": "تهاجم بـ{sol0} الوزير والرخ معاً. بعد {sol1}، تعطي بـ{sol2} كشاً للملك المكشوف وتهاجم d5 على قطر f3–d5. يستطيع خصمك التوجّه بملكه نحو e6 للدفاع عن d5. احسب النقلات الإجبارية قبل التضحية بمزيد من القطع.",
             "en": "{sol0} forks the queen and rook. After {sol1}, {sol2} checks the exposed king and attacks d5 along the f3–d5 diagonal. Your opponent can bring the king towards e6 to defend d5. Keep calculating forcing moves before committing more material."
           },
           "drill": {
