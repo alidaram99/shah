@@ -50,6 +50,10 @@ import io.miro.shah.feature.majlis.OpeningsHub
 import io.miro.shah.feature.majlis.PlayHub
 import io.miro.shah.feature.majlis.HubsViewModel
 import io.miro.shah.feature.majlis.LearnActions
+import io.miro.shah.feature.learn.LearnLadder
+import io.miro.shah.feature.learn.LearnViewModel
+import io.miro.shah.feature.learn.LessonScreen
+import io.miro.shah.feature.learn.lessonViewModelFactory
 import io.miro.shah.feature.majlis.OpeningsActions
 import io.miro.shah.feature.majlis.PlayActions
 import io.miro.shah.feature.play.PlaySettings
@@ -188,7 +192,22 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
                     memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
                     ask = { openCoach(null, it) },
-                ))
+                )) {
+                    LearnLadder(
+                        viewModel(factory = LearnViewModel.factory(container.data, container.courses)),
+                        openLesson = { nav.navigate(ShellRoutes.lesson(it)) },
+                        openGame = openReview,
+                    )
+                }
+            }
+            composable(ShellRoutes.LESSON, arguments = listOf(navArgument("lessonId") { type = NavType.StringType })) {
+                val id = requireNotNull(it.arguments.text("lessonId"))
+                LessonScreen(
+                    viewModel(key = "lesson-$id", factory = lessonViewModelFactory(id, container.data, container.courses, container.engine)),
+                    onBack = back,
+                    // The next lesson takes this one's place, so back always returns to the path.
+                    openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
+                )
             }
             composable(ShellRoutes.OPENINGS) {
                 OpeningsHub(viewModel(factory = HubsViewModel.factory(container.data)), OpeningsActions(
@@ -200,7 +219,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             }
             composable(ShellRoutes.PRACTICE) {
                 CardReviewScreen(
-                    viewModel(factory = CardReviewViewModel.factory(container.data, container.engine)), onBack = back,
+                    viewModel(factory = CardReviewViewModel.factory(container.data, container.engine, container.courses)), onBack = back,
                     onTrainMoments = { nav.navigate(ShellRoutes.MOMENTS_NEXT) { popUpTo(ShellRoutes.PRACTICE) { inclusive = true } } },
                     onPuzzles = { nav.navigate(ShellRoutes.puzzles()) },
                 )

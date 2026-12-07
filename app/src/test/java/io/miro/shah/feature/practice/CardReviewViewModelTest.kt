@@ -78,6 +78,18 @@ class CardReviewViewModelTest {
         assertFalse(vm.state.value.canReviewAhead)
     }
 
+    @Test fun aLessonCardIsServedFromTheCourseAndALostOneIsLeftOut() = runTest {
+        val lesson = ReviewCardEntity(id = 7, kind = CardKind.LESSON.name, refKey = "S1.T1.L01/m1", due = now - 2, createdAt = 0, updatedAt = 0)
+        val gone = ReviewCardEntity(id = 6, kind = CardKind.LESSON.name, refKey = "S1.T1.L01/removed", due = now - 3, createdAt = 0, updatedAt = 0)
+        val port = FakePort(listOf(gone, lesson))
+        val vm = CardReviewViewModel(port, judge = null, undoDelayMs = 0, replyDelayMs = 0, snackMs = 1)
+        advanceUntilIdle()
+        assertEquals(7L, vm.state.value.task?.card?.id)
+        vm.onMove("e2e4"); advanceUntilIdle()
+        assertEquals(CardReviewPhase.FOUND, vm.state.value.phase)
+        assertTrue("the removed one got no grade", port.reviewed.none { it.first == 6L })
+    }
+
     private fun card(id: Long, due: Long) = ReviewCardEntity(id = id, kind = CardKind.MOMENT.name, refKey = "g$id@1", gameKey = "g$id",
         ply = 1, due = due, createdAt = 0, updatedAt = 0)
 
@@ -101,6 +113,8 @@ class CardReviewViewModelTest {
         override suspend fun moment(key: MomentKey) = TrainingMoment(key, "synthetic", Position.START.fen, "d2d4", "e2e4",
             listOf("e2e4"), listOf("e2e4"), "MISTAKE", "MISTAKE", 20.0, emptyList(), emptyList(), "Example", 900, "rapid", 100, Side.WHITE)
         override suspend fun puzzle(id: String): PuzzleEntity? = null
+        override suspend fun lesson(ref: String): LessonPosition? =
+            if (ref == "S1.T1.L01/m1") LessonPosition(Position.START.fen, Side.WHITE, listOf("e2e4"), emptyList()) else null
         override suspend fun puzzleForPattern(pattern: String, exclude: Set<String>): PuzzleEntity? = null
         override suspend fun due(exclude: Set<Long>, batch: Int) =
             cards.values.filter { it.due <= now && it.id !in exclude }.sortedBy { it.due }.take(batch)

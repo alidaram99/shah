@@ -1,0 +1,139 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.C1",
+ "stage": "S1",
+ "track": "thinking",
+ "title": {
+  "ar": "رؤية الرقعة",
+  "en": "Board vision"
+ },
+ "prerequisites": [],
+ "patterns": [
+  "MISSED_FREE_PIECE"
+ ],
+ "lessons": [
+  {
+   "id": "S1.C1.L07",
+   "minutes": 5,
+   "title": {
+    "ar": "لمحة ثم جواب: احفظ الموقف في رأسك",
+    "en": "Flash positions: look, then answer"
+   },
+   "goal": {
+    "ar": "تحرّك القطع في ذهنك وترى ما يهاجم ما.",
+    "en": "You move the pieces in your head and see what attacks what."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "orientation": "white",
+     "text": {
+      "ar": "سترى الموقف للحظات، ثم تختفي القطع وتقرأ الحركات. العبها في رأسك وأجب. تقدر تعيد النظر متى ما تريد.",
+      "en": "You see the position for a moment, then the pieces hide and you read the moves. Play them in your head and answer. You can look again whenever you like."
+     }
+    },
+    {
+     "type": "visualise",
+     "id": "v1",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "orientation": "white",
+     "show_ms": 5000,
+     "then_hide": "pieces",
+     "moves_spoken": [
+      "f1c4",
+      "g8f6",
+      "f3g5"
+     ],
+     "question": {
+      "type": "tap_squares",
+      "prompt": {
+       "ar": "المس البيدق الأسود الذي تهاجمه قطعتان بيضاوان.",
+       "en": "Tap the black pawn that two white pieces attack."
+      },
+      "answer": {
+       "rule": "attacked_twice",
+       "color": "black",
+       "squares": [
+        "f7"
+       ]
+      }
+     },
+     "explain": {
+      "ar": "الحصان والفيل يهاجمان f7 معاً، ولا يحميه إلا الملك.",
+      "en": "The knight and the bishop both attack f7, and only the king defends it."
+     }
+    },
+    {
+     "type": "visualise",
+     "id": "v2",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "show_ms": 3000,
+     "then_hide": "pieces",
+     "moves_spoken": [
+      "e2e4",
+      "e7e5",
+      "d1h5"
+     ],
+     "question": {
+      "type": "tap_squares",
+      "prompt": {
+       "ar": "المس القطعة السوداء التي صار الوزير يهاجمها ولا يحميها شيء.",
+       "en": "Tap the black piece the queen now attacks that nothing defends."
+      },
+      "answer": {
+       "rule": "attacked_and_undefended",
+       "color": "black",
+       "squares": [
+        "e5"
+       ]
+      }
+     },
+     "explain": {
+      "ar": "الوزير يهاجم e5 وh7 وf7. فقط e5 بلا حماية.",
+      "en": "The queen attacks e5, h7 and f7. Only e5 has no defender."
+     }
+    },
+    {
+     "type": "visualise",
+     "id": "v3",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "orientation": "white",
+     "show_ms": 5000,
+     "then_hide": "pieces",
+     "moves_spoken": [
+      "c6d4",
+      "f3e5",
+      "d8g5"
+     ],
+     "question": {
+      "type": "tap_squares",
+      "prompt": {
+       "ar": "المس كل قطعة أو بيدق أبيض يهاجمه الوزير الأسود الآن.",
+       "en": "Tap every white piece or pawn the black queen attacks now."
+      },
+      "answer": {
+       "rule": "attacked_by_square",
+       "color": "white",
+       "from": "g5",
+       "squares": [
+        "d2",
+        "e5",
+        "g2"
+       ]
+      }
+     },
+     "explain": {
+      "ar": "من g5 يرى الوزير الحصان على e5 والبيدقين d2 وg2.",
+      "en": "From g5 the queen sees the knight on e5 and the pawns on d2 and g2."
+     }
+    }
+   ]
+  }
+ ]
+}

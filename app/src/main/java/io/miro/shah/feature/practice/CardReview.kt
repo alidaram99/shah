@@ -18,6 +18,9 @@ import io.miro.shah.core.data.db.ReviewLogEntity
 import io.miro.shah.core.data.learning.LearningDay
 import io.miro.shah.core.data.learning.ScheduleResult
 import io.miro.shah.core.engine.Engine
+import io.miro.shah.feature.learn.CourseRepository
+import io.miro.shah.feature.learn.CourseRules
+import io.miro.shah.feature.learn.StepType
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BadgeType
@@ -110,6 +113,9 @@ data class CardReviewUi(
     val hintUsed: Boolean get() = usedHint || hintLevel > 0
 }
 
+/** A lesson step as a review position: [line] is the solution from [fen]; [accepted] the other right first moves. */
+data class LessonPosition(val fen: String, val side: Side, val line: List<String>, val accepted: List<String>)
+
 /** What the review needs from `:core:data` (fakes in JVM tests). */
 interface CardReviewPort {
     val zone: ZoneId
@@ -121,6 +127,8 @@ interface CardReviewPort {
     suspend fun lastTime(card: ReviewCardEntity): LastTime?
     suspend fun moment(key: MomentKey): TrainingMoment?
     suspend fun puzzle(id: String): PuzzleEntity?
+    /** The find-the-move step of a LESSON card (`<lesson>/<step>`), or null when the content no longer has it. */
+    suspend fun lesson(ref: String): LessonPosition? = null
     /** A themed puzzle for a PATTERN card (its pattern's puzzle theme), never solved, at his level. */
     suspend fun puzzleForPattern(pattern: String, exclude: Set<String>): PuzzleEntity?
     /** Due positions (by the end of the learning day) not in [exclude], most overdue first; [batch] per fetch. */
@@ -219,8 +227,16 @@ class CardReviewViewModel(
             }
             CardKind.PUZZLE.name -> port.puzzle(card.refKey)?.let { puzzleTask(card, it, last) }
             CardKind.PATTERN.name -> port.puzzleForPattern(card.refKey, emptySet())?.let { puzzleTask(card, it, last)?.copy(puzzleId = it.id) }
+            CardKind.LESSON.name -> port.lesson(card.refKey)?.let { lessonTask(card, it, last) }
             else -> null
         }
+    }
+
+    /** A one-move lesson position is judged like a moment (listed moves, else the engine); a longer one like a puzzle. */
+    private fun lessonTask(card: ReviewCardEntity, p: LessonPosition, last: LastTime?): ReviewTask? {
+        val first = p.line.firstOrNull() ?: return null
+        return if (p.line.size == 1) ReviewTask(card, p.fen, p.side, (listOf(first) + p.accepted).distinct(), p.line, false, lastTime = last)
+        else ReviewTask(card, p.fen, p.side, listOf(first), p.line, true, lastTime = last)
     }
 
     private fun puzzleTask(card: ReviewCardEntity, p: PuzzleEntity, last: LastTime?): ReviewTask? {
@@ -475,8 +491,8 @@ class CardReviewViewModel(
         /** Positions fetched at a time (a page size: more are fetched when it runs out). */
         const val BATCH = 20
 
-        fun factory(data: ShahData, engine: Engine): ViewModelProvider.Factory = viewModelFactory {
-            initializer { CardReviewViewModel(ShahCardReviewRepository(data), EngineMoveJudge(engine)) }
+        fun factory(data: ShahData, engine: Engine, courses: CourseRepository? = null): ViewModelProvider.Factory = viewModelFactory {
+            initializer { CardReviewViewModel(ShahCardReviewRepository(data, courses = courses), EngineMoveJudge(engine)) }
         }
     }
 }
@@ -486,6 +502,7 @@ class ShahCardReviewRepository(
     private val data: ShahData,
     private val clock: () -> Long = System::currentTimeMillis,
     override val zone: ZoneId = ZoneId.systemDefault(),
+    private val courses: CourseRepository? = null,
 ) : CardReviewPort {
     private val training by lazy { ShahTrainingRepository(data) }
 
@@ -514,6 +531,12 @@ class ShahCardReviewRepository(
 
     override suspend fun moment(key: MomentKey): TrainingMoment? = training.observeMoments(listOf(key)).first().firstOrNull()
     override suspend fun puzzle(id: String): PuzzleEntity? = data.puzzles.get(id)
+
+    override suspend fun lesson(ref: String): LessonPosition? {
+        val step = courses?.catalog()?.step(ref)?.second?.takeIf { it.type == StepType.FIND_MOVE } ?: return null
+        val start = runCatching { CourseRules.start(step) }.getOrNull() ?: return null
+        return LessonPosition(start.fen, start.sideToMove, step.solution, step.accept?.moves.orEmpty())
+    }
 
     override suspend fun puzzleForPattern(pattern: String, exclude: Set<String>): PuzzleEntity? {
         val theme = io.miro.shah.core.data.learning.PatternKeys.puzzleTheme(pattern) ?: return null

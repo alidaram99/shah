@@ -58,6 +58,8 @@ class ShahData(
     val learningBackup: io.miro.shah.core.data.learning.LearningBackup by lazy { io.miro.shah.core.data.learning.LearningBackup(db, clock) }
     /** Hide / show a pattern (M3) and the thresholds the memory UI must share ([io.miro.shah.core.data.learning.MemoryRules]). */
     val memory: io.miro.shah.core.data.learning.MemoryControls by lazy { io.miro.shah.core.data.learning.MemoryControls(db, clock) }
+    /** Course lessons: where he is and what he finished (travels in the learning backup). */
+    val lessons: io.miro.shah.core.data.learning.LessonProgressRepository by lazy { io.miro.shah.core.data.learning.LessonProgressRepository(db, clock) }
     /** "Did it repeat?" after each analysed game (called by the analysis pipeline). */
     val learningLoop: io.miro.shah.core.data.learning.LearningLoop by lazy {
         io.miro.shah.core.data.learning.LearningLoop(db, clock, reviews, playerModel)

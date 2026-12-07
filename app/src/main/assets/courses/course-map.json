@@ -1,0 +1,4483 @@
+{
+ "schema": "shah.coursemap/1",
+ "tracks": [
+  {
+   "id": "calculation & thinking",
+   "title": {
+    "ar": "الحساب والتفكير",
+    "en": "Calculation & thinking"
+   }
+  },
+  {
+   "id": "tactics",
+   "title": {
+    "ar": "التكتيك",
+    "en": "Tactics"
+   }
+  },
+  {
+   "id": "endgames",
+   "title": {
+    "ar": "النهايات",
+    "en": "Endgames"
+   }
+  },
+  {
+   "id": "openings",
+   "title": {
+    "ar": "الافتتاحيات",
+    "en": "Openings"
+   }
+  },
+  {
+   "id": "practical (clock, psychology, routine)",
+   "title": {
+    "ar": "اللعب العملي",
+    "en": "Practical play"
+   }
+  },
+  {
+   "id": "model games",
+   "title": {
+    "ar": "مباريات نموذجية",
+    "en": "Model games"
+   }
+  },
+  {
+   "id": "strategy",
+   "title": {
+    "ar": "الاستراتيجية",
+    "en": "Strategy"
+   }
+  }
+ ],
+ "stages": [
+  {
+   "id": "S1",
+   "band": "600–900",
+   "title": {
+    "ar": "الأساس",
+    "en": "Foundation"
+   },
+   "courses": [
+    {
+     "id": "S1.C1",
+     "track": "calculation & thinking",
+     "title": {
+      "ar": "رؤية الرقعة",
+      "en": "Board vision"
+     },
+     "prerequisites": [],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الإحداثيات والأسماء",
+        "en": "Coordinates and names"
+       },
+       "lessons": [
+        {
+         "id": "S1.C1.L01",
+         "title": {
+          "en": "Name that square (timer optional, chosen files)",
+          "ar": "سمِّ المربع (بلا وقت إلا إن أردت)"
+         }
+        },
+        {
+         "id": "S1.C1.L02",
+         "title": {
+          "en": "Read and play a move in notation",
+          "ar": "اقرأ الحركة المكتوبة والعبها"
+         }
+        },
+        {
+         "id": "S1.C1.L03",
+         "title": {
+          "en": "How each piece moves and attacks — attack maps",
+          "ar": "كيف تتحرك كل قطعة وماذا تهاجم"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "رؤية التهديد",
+        "en": "Seeing attacks"
+       },
+       "lessons": [
+        {
+         "id": "S1.C1.L04",
+         "title": {
+          "en": "Which squares does this piece attack?",
+          "ar": "أي المربعات تهاجمها هذه القطعة؟"
+         }
+        },
+        {
+         "id": "S1.C1.L05",
+         "title": {
+          "en": "Tap every attacked piece",
+          "ar": "المس كل قطعة مهاجَمة"
+         }
+        },
+        {
+         "id": "S1.C1.L06",
+         "title": {
+          "en": "Defended or not? (one-glance counting)",
+          "ar": "محمية أم لا؟ العدّ بنظرة"
+         }
+        },
+        {
+         "id": "S1.C1.L07",
+         "title": {
+          "en": "Flash positions: 3 seconds, then answer",
+          "ar": "لمحة ثم جواب: احفظ الموقف في رأسك"
+         }
+        },
+        {
+         "id": "S1.C1.L08",
+         "title": {
+          "en": "Mini-test",
+          "ar": "اختبار قصير"
+         }
+        }
+       ]
+      }
+     ],
+     "proof_pattern": "MISSED_FREE_PIECE"
+    },
+    {
+     "id": "S1.T1",
+     "track": "tactics",
+     "title": {
+      "ar": "آمنة أم لا؟",
+      "en": "Is it safe? — the safety check"
+     },
+     "prerequisites": [],
+     "chapters": [
+      {
+       "title": {
+        "ar": "العدّ",
+        "en": "Counting"
+       },
+       "lessons": [
+        {
+         "id": "S1.T1.L01",
+         "title": {
+          "en": "Loose pieces",
+          "ar": "القطعة السائبة"
+         }
+        },
+        {
+         "id": "S1.T1.L02",
+         "title": {
+          "en": "Count attackers and defenders",
+          "ar": "عُدّ المهاجمين والمدافعين"
+         }
+        },
+        {
+         "id": "S1.T1.L03",
+         "title": {
+          "en": "What pieces are worth",
+          "ar": "قيمة القطع والتبادل"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "حركته، فكرته",
+        "en": "Their move, their idea"
+       },
+       "lessons": [
+        {
+         "id": "S1.T1.L04",
+         "title": {
+          "en": "What does their move want?",
+          "ar": "ماذا تريد حركته؟"
+         }
+        },
+        {
+         "id": "S1.T1.L05",
+         "title": {
+          "en": "Four answers to a threat",
+          "ar": "أربع إجابات للتهديد"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "حركتي، آمنة؟",
+        "en": "My move, safe?"
+       },
+       "lessons": [
+        {
+         "id": "S1.T1.L06",
+         "title": {
+          "en": "Checks, captures, threats",
+          "ar": "كش، أكل، تهديد"
+         }
+        },
+        {
+         "id": "S1.T1.L07",
+         "title": {
+          "en": "The blunder check",
+          "ar": "فحص الخطأ قبل الحركة"
+         }
+        },
+        {
+         "id": "S1.T1.L08",
+         "title": {
+          "en": "Safe squares",
+          "ar": "المربعات الآمنة"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار ونقل",
+        "en": "Test and transfer"
+       },
+       "lessons": [
+        {
+         "id": "S1.T1.L09",
+         "title": {
+          "en": "Safety test",
+          "ar": "اختبار الأمان"
+         }
+        },
+        {
+         "id": "S1.T1.L10",
+         "title": {
+          "en": "Play it safe (play-out)",
+          "ar": "العب بأمان"
+         }
+        }
+       ]
+      }
+     ],
+     "proof_pattern": "HANGING_PIECE"
+    },
+    {
+     "id": "S1.T2",
+     "track": "tactics",
+     "title": {
+      "ar": "التكتيك الأساسي 1",
+      "en": "Basic tactics I"
+     },
+     "prerequisites": [
+      "S1.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الشوكة",
+        "en": "Forks"
+       },
+       "lessons": [
+        {
+         "id": "S1.T2.L01",
+         "title": {
+          "en": "Knight forks",
+          "ar": "شوكة الحصان"
+         }
+        },
+        {
+         "id": "S1.T2.L02",
+         "title": {
+          "en": "Pawn forks",
+          "ar": "شوكة البيدق"
+         }
+        },
+        {
+         "id": "S1.T2.L03",
+         "title": {
+          "en": "Queen double attacks",
+          "ar": "هجوم الوزير المزدوج"
+         }
+        },
+        {
+         "id": "S1.T2.L04",
+         "title": {
+          "en": "Fork with check",
+          "ar": "شوكة مع كش"
+         }
+        },
+        {
+         "id": "S1.T2.L05",
+         "title": {
+          "en": "Setting up a fork (1 preparatory move)",
+          "ar": "التحضير للشوكة بحركة"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التثبيت",
+        "en": "Pins"
+       },
+       "lessons": [
+        {
+         "id": "S1.T2.L06",
+         "title": {
+          "en": "Absolute pin",
+          "ar": "التثبيت المطلق"
+         }
+        },
+        {
+         "id": "S1.T2.L07",
+         "title": {
+          "en": "Relative pin",
+          "ar": "التثبيت النسبي"
+         }
+        },
+        {
+         "id": "S1.T2.L08",
+         "title": {
+          "en": "Win a pinned piece (attack it again)",
+          "ar": "اكسب القطعة المثبّتة (هاجمها مرة أخرى)"
+         }
+        },
+        {
+         "id": "S1.T2.L09",
+         "title": {
+          "en": "Breaking a pin",
+          "ar": "فكّ التثبيت"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "السيخ",
+        "en": "Skewers"
+       },
+       "lessons": [
+        {
+         "id": "S1.T2.L10",
+         "title": {
+          "en": "Skewer the king",
+          "ar": "اختراق الملك"
+         }
+        },
+        {
+         "id": "S1.T2.L11",
+         "title": {
+          "en": "Skewer queen and rook",
+          "ar": "اختراق الوزير والرخ"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S1.T2.L12",
+         "title": {
+          "en": "Tactics I test (12 mixed)",
+          "ar": "اختبار التكتيك 1 (12 موقفاً مختلطاً)"
+         }
+        }
+       ]
+      }
+     ],
+     "proof_pattern": "FORK"
+    },
+    {
+     "id": "S1.T3",
+     "track": "tactics",
+     "title": {
+      "ar": "أنماط الكش مات 1",
+      "en": "Mate patterns I"
+     },
+     "prerequisites": [
+      "S1.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الصف الأخير",
+        "en": "Back rank"
+       },
+       "lessons": [
+        {
+         "id": "S1.T3.L01",
+         "title": {
+          "en": "Back-rank mate",
+          "ar": "مات الصف الأخير"
+         }
+        },
+        {
+         "id": "S1.T3.L02",
+         "title": {
+          "en": "Luft: when and which pawn",
+          "ar": "فتحة للملك: متى وأي بيدق"
+         }
+        },
+        {
+         "id": "S1.T3.L03",
+         "title": {
+          "en": "Back-rank defence by counting",
+          "ar": "الدفاع عن الصف الأخير بالعدّ"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "مات بالوزير",
+        "en": "Queen mates"
+       },
+       "lessons": [
+        {
+         "id": "S1.T3.L04",
+         "title": {
+          "en": "Supported queen mate",
+          "ar": "مات الوزير المسنود"
+         }
+        },
+        {
+         "id": "S1.T3.L05",
+         "title": {
+          "en": "Kiss of death",
+          "ar": "قبلة الموت"
+         }
+        },
+        {
+         "id": "S1.T3.L06",
+         "title": {
+          "en": "Scholar's mate: play it and stop it",
+          "ar": "مات الراعي: العبه وأوقفه"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "أنماط أخرى",
+        "en": "Other patterns"
+       },
+       "lessons": [
+        {
+         "id": "S1.T3.L07",
+         "title": {
+          "en": "Smothered mate intro",
+          "ar": "مدخل إلى المات المخنوق"
+         }
+        },
+        {
+         "id": "S1.T3.L08",
+         "title": {
+          "en": "Mate with rook and king on the edge",
+          "ar": "مات الرخ والملك على الحافة"
+         }
+        },
+        {
+         "id": "S1.T3.L09",
+         "title": {
+          "en": "Mate in 2: checks first",
+          "ar": "مات في حركتين: الكشوف أولاً"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S1.T3.L10",
+         "title": {
+          "en": "Mate patterns test",
+          "ar": "اختبار أنماط المات"
+         }
+        }
+       ]
+      }
+     ],
+     "proof_pattern": "BACK_RANK"
+    },
+    {
+     "id": "S1.E1",
+     "track": "endgames",
+     "title": {
+      "ar": "كش مات الأساسي والملك والبيدق",
+      "en": "Basic mates and king-and-pawn"
+     },
+     "prerequisites": [],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الكش مات الأساسي",
+        "en": "Basic mates"
+       },
+       "lessons": [
+        {
+         "id": "S1.E1.L01",
+         "title": {
+          "en": "Two-rook ladder",
+          "ar": "سلّم الرخّين"
+         }
+        },
+        {
+         "id": "S1.E1.L02",
+         "title": {
+          "en": "Queen mate without stalemate",
+          "ar": "كش مات بالوزير، بلا «بات»"
+         }
+        },
+        {
+         "id": "S1.E1.L03",
+         "title": {
+          "en": "Rook mate",
+          "ar": "كش مات بالرخ"
+         }
+        },
+        {
+         "id": "S1.E1.L04",
+         "title": {
+          "en": "The stalemate trap",
+          "ar": "فخ «البات»"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الملك والبيدق",
+        "en": "King and pawn"
+       },
+       "lessons": [
+        {
+         "id": "S1.E1.L05",
+         "title": {
+          "en": "Square of the pawn",
+          "ar": "مربع البيدق"
+         }
+        },
+        {
+         "id": "S1.E1.L06",
+         "title": {
+          "en": "Key squares",
+          "ar": "المربعات المفتاحية"
+         }
+        },
+        {
+         "id": "S1.E1.L07",
+         "title": {
+          "en": "The opposition",
+          "ar": "المعارضة"
+         }
+        },
+        {
+         "id": "S1.E1.L08",
+         "title": {
+          "en": "The rook pawn",
+          "ar": "بيدق الحافة"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S1.E1.L09",
+         "title": {
+          "en": "Basic endings test (play-outs vs tablebase)",
+          "ar": "اختبار النهايات الأساسية"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S1.O1",
+     "track": "openings",
+     "title": {
+      "ar": "مبادئ الافتتاح",
+      "en": "Opening principles"
+     },
+     "prerequisites": [
+      "S1.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "المبادئ",
+        "en": "Principles"
+       },
+       "lessons": [
+        {
+         "id": "S1.O1.L01",
+         "title": {
+          "en": "Centre with pawns",
+          "ar": "المركز بالبيادق"
+         }
+        },
+        {
+         "id": "S1.O1.L02",
+         "title": {
+          "en": "Develop knights before bishops (mostly)",
+          "ar": "طوّر الأحصنة قبل الأفيال (غالباً)"
+         }
+        },
+        {
+         "id": "S1.O1.L03",
+         "title": {
+          "en": "Castle early",
+          "ar": "بيّت مبكراً"
+         }
+        },
+        {
+         "id": "S1.O1.L04",
+         "title": {
+          "en": "Don't move one piece twice",
+          "ar": "لا تحرك القطعة مرتين"
+         }
+        },
+        {
+         "id": "S1.O1.L05",
+         "title": {
+          "en": "Early queen: when it is punished",
+          "ar": "الوزير المبكر: متى يُعاقَب"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الفخاخ والعقاب",
+        "en": "Traps and punishment"
+       },
+       "lessons": [
+        {
+         "id": "S1.O1.L06",
+         "title": {
+          "en": "Punish an early queen",
+          "ar": "عاقب الوزير المبكر"
+         }
+        },
+        {
+         "id": "S1.O1.L07",
+         "title": {
+          "en": "f7/f2: the weak square",
+          "ar": "f7 وf2: المربع الضعيف"
+         }
+        },
+        {
+         "id": "S1.O1.L08",
+         "title": {
+          "en": "Légal-type traps: don't take the queen bait",
+          "ar": "فخاخ من نوع ليغال: لا تأخذ الطُعم"
+         }
+        },
+        {
+         "id": "S1.O1.L09",
+         "title": {
+          "en": "Gambits: take or decline?",
+          "ar": "الغامبيت: تأخذ أم ترفض؟"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "بعد الافتتاح",
+        "en": "After the opening"
+       },
+       "lessons": [
+        {
+         "id": "S1.O1.L10",
+         "title": {
+          "en": "My first 10 moves checklist (from my games)",
+          "ar": "قائمة حركاتي العشر الأولى (من مبارياتي)"
+         }
+        }
+       ]
+      }
+     ],
+     "proof_pattern": "OPENING_PHASE"
+    },
+    {
+     "id": "S1.P1",
+     "track": "practical (clock, psychology, routine)",
+     "title": {
+      "ar": "كيف تلعب مباراة",
+      "en": "How to play a game"
+     },
+     "prerequisites": [],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الروتين",
+        "en": "Routine"
+       },
+       "lessons": [
+        {
+         "id": "S1.P1.L01",
+         "title": {
+          "en": "Pick a time control you can think in (rapid 15|10)",
+          "ar": "اختر وقتاً تقدر تفكر فيه (سريع 15|10)"
+         }
+        },
+        {
+         "id": "S1.P1.L02",
+         "title": {
+          "en": "The 3-question routine every move",
+          "ar": "روتين الأسئلة الثلاثة في كل حركة"
+         }
+        },
+        {
+         "id": "S1.P1.L03",
+         "title": {
+          "en": "Use your clock: think on the critical moves",
+          "ar": "استعمل ساعتك: فكّر في الحركات الحرجة"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الذهن",
+        "en": "Mind"
+       },
+       "lessons": [
+        {
+         "id": "S1.P1.L04",
+         "title": {
+          "en": "Stop after two losses (tilt rule)",
+          "ar": "توقف بعد خسارتين (قاعدة التوتر)"
+         }
+        },
+        {
+         "id": "S1.P1.L05",
+         "title": {
+          "en": "Review before you play again",
+          "ar": "راجع قبل أن تلعب مرة أخرى"
+         }
+        },
+        {
+         "id": "S1.P1.L06",
+         "title": {
+          "en": "Resign, draw, play on — when",
+          "ar": "تستسلم أم تتعادل أم تكمل — ومتى"
+         }
+        }
+       ]
+      }
+     ],
+     "proof_pattern": "TIME_PRESSURE"
+    },
+    {
+     "id": "S1.M1",
+     "track": "model games",
+     "title": {
+      "ar": "مباريات نموذجية 1",
+      "en": "Model games I"
+     },
+     "prerequisites": [
+      "S1.O1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التطوير والهجوم",
+        "en": "Development and attack"
+       },
+       "lessons": [
+        {
+         "id": "S1.M1.L01",
+         "title": {
+          "en": "Morphy vs Duke & Count, Paris 1858",
+          "ar": "مورفي ضد الدوق والكونت، باريس 1858"
+         }
+        },
+        {
+         "id": "S1.M1.L02",
+         "title": {
+          "en": "Légal's trap game (18th c.)",
+          "ar": "مباراة فخ ليغال (القرن الثامن عشر)"
+         }
+        },
+        {
+         "id": "S1.M1.L03",
+         "title": {
+          "en": "Anderssen vs Kieseritzky, London 1851",
+          "ar": "أندرسن ضد كيزيرتسكي، لندن 1851"
+         }
+        },
+        {
+         "id": "S1.M1.L04",
+         "title": {
+          "en": "Réti vs Tartakower, Vienna 1910",
+          "ar": "ريتي ضد تارتاكوفر، فيينا 1910"
+         }
+        },
+        {
+         "id": "S1.M1.L05",
+         "title": {
+          "en": "Ed. Lasker vs Thomas, London 1912",
+          "ar": "إدوارد لاسكر ضد توماس، لندن 1912"
+         }
+        },
+        {
+         "id": "S1.M1.L06",
+         "title": {
+          "en": "Your best win, replayed with Nadeem",
+          "ar": "أفضل انتصار لك، تعيده مع نديم"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "band": "900–1200",
+   "title": {
+    "ar": "التكتيكي",
+    "en": "Tactician"
+   },
+   "courses": [
+    {
+     "id": "S2.T1",
+     "track": "tactics",
+     "title": {
+      "ar": "التكتيك 2",
+      "en": "Tactics II"
+     },
+     "prerequisites": [
+      "S1.T2",
+      "S1.T3"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الهجوم المكشوف",
+        "en": "Discoveries"
+       },
+       "lessons": [
+        {
+         "id": "S2.T1.L01",
+         "title": {
+          "en": "Discovered attack"
+         }
+        },
+        {
+         "id": "S2.T1.L02",
+         "title": {
+          "en": "Discovered check"
+         }
+        },
+        {
+         "id": "S2.T1.L03",
+         "title": {
+          "en": "Double check"
+         }
+        },
+        {
+         "id": "S2.T1.L04",
+         "title": {
+          "en": "Windmill (intro)"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "المدافع",
+        "en": "The defender"
+       },
+       "lessons": [
+        {
+         "id": "S2.T1.L05",
+         "title": {
+          "en": "Remove the defender"
+         }
+        },
+        {
+         "id": "S2.T1.L06",
+         "title": {
+          "en": "Deflection"
+         }
+        },
+        {
+         "id": "S2.T1.L07",
+         "title": {
+          "en": "Decoy / attraction"
+         }
+        },
+        {
+         "id": "S2.T1.L08",
+         "title": {
+          "en": "Overloading"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الخطوط",
+        "en": "Lines"
+       },
+       "lessons": [
+        {
+         "id": "S2.T1.L09",
+         "title": {
+          "en": "X-ray"
+         }
+        },
+        {
+         "id": "S2.T1.L10",
+         "title": {
+          "en": "Interference"
+         }
+        },
+        {
+         "id": "S2.T1.L11",
+         "title": {
+          "en": "Clearance"
+         }
+        },
+        {
+         "id": "S2.T1.L12",
+         "title": {
+          "en": "Trapped pieces"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التوقيت",
+        "en": "Timing"
+       },
+       "lessons": [
+        {
+         "id": "S2.T1.L13",
+         "title": {
+          "en": "In-between move (zwischenzug)"
+         }
+        },
+        {
+         "id": "S2.T1.L14",
+         "title": {
+          "en": "Desperado"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S2.T1.L15",
+         "title": {
+          "en": "Tactics II test (16 mixed)"
+         }
+        },
+        {
+         "id": "S2.T1.L16",
+         "title": {
+          "en": "Tactics play-out: win from +3"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.T2",
+     "track": "tactics",
+     "title": {
+      "ar": "التركيبات وأنماط الكش 2",
+      "en": "Combinations and mate patterns II"
+     },
+     "prerequisites": [
+      "S2.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "أنماط",
+        "en": "Patterns"
+       },
+       "lessons": [
+        {
+         "id": "S2.T2.L01",
+         "title": {
+          "en": "Anastasia's mate"
+         }
+        },
+        {
+         "id": "S2.T2.L02",
+         "title": {
+          "en": "Arabian mate"
+         }
+        },
+        {
+         "id": "S2.T2.L03",
+         "title": {
+          "en": "Boden's mate"
+         }
+        },
+        {
+         "id": "S2.T2.L04",
+         "title": {
+          "en": "Damiano / Greco"
+         }
+        },
+        {
+         "id": "S2.T2.L05",
+         "title": {
+          "en": "Hook and Opera mates"
+         }
+        },
+        {
+         "id": "S2.T2.L06",
+         "title": {
+          "en": "Pillsbury and epaulette"
+         }
+        },
+        {
+         "id": "S2.T2.L07",
+         "title": {
+          "en": "Dovetail and swallow's tail"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "تضحيات",
+        "en": "Sacrifices"
+       },
+       "lessons": [
+        {
+         "id": "S2.T2.L08",
+         "title": {
+          "en": "Sacrifice on f7/f2"
+         }
+        },
+        {
+         "id": "S2.T2.L09",
+         "title": {
+          "en": "Greek gift basics (Bxh7+)"
+         }
+        },
+        {
+         "id": "S2.T2.L10",
+         "title": {
+          "en": "Sacrifice to open the king"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "تركيبات",
+        "en": "Combinations"
+       },
+       "lessons": [
+        {
+         "id": "S2.T2.L11",
+         "title": {
+          "en": "Two-motif combinations"
+         }
+        },
+        {
+         "id": "S2.T2.L12",
+         "title": {
+          "en": "Three-move combinations"
+         }
+        },
+        {
+         "id": "S2.T2.L13",
+         "title": {
+          "en": "Combination test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.C1",
+     "track": "calculation & thinking",
+     "title": {
+      "ar": "طريقة التفكير",
+      "en": "Thinking process"
+     },
+     "prerequisites": [
+      "S1.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "ماذا يريد؟",
+        "en": "What does he want?"
+       },
+       "lessons": [
+        {
+         "id": "S2.C1.L01",
+         "title": {
+          "en": "The null-move question: if I pass, what does he do?"
+         }
+        },
+        {
+         "id": "S2.C1.L02",
+         "title": {
+          "en": "Threat detection drill (his last move)"
+         }
+        },
+        {
+         "id": "S2.C1.L03",
+         "title": {
+          "en": "Prophylaxis for beginners"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "مرشحون",
+        "en": "Candidates"
+       },
+       "lessons": [
+        {
+         "id": "S2.C1.L04",
+         "title": {
+          "en": "Three candidate moves"
+         }
+        },
+        {
+         "id": "S2.C1.L05",
+         "title": {
+          "en": "Forcing moves first"
+         }
+        },
+        {
+         "id": "S2.C1.L06",
+         "title": {
+          "en": "Compare end positions, not first moves"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الانضباط",
+        "en": "Discipline"
+       },
+       "lessons": [
+        {
+         "id": "S2.C1.L07",
+         "title": {
+          "en": "Blunder check of the final position"
+         }
+        },
+        {
+         "id": "S2.C1.L08",
+         "title": {
+          "en": "When to stop calculating"
+         }
+        },
+        {
+         "id": "S2.C1.L09",
+         "title": {
+          "en": "Same mistake twice: your own patterns"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S2.C1.L10",
+         "title": {
+          "en": "Thinking test (positions from your games)"
+         }
+        },
+        {
+         "id": "S2.C1.L11",
+         "title": {
+          "en": "Play-out with move-by-move self-check"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.C2",
+     "track": "calculation & thinking",
+     "title": {
+      "ar": "الحساب والتصور 1",
+      "en": "Calculation and visualisation I"
+     },
+     "prerequisites": [
+      "S1.C1",
+      "S2.C1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التصور",
+        "en": "Visualisation"
+       },
+       "lessons": [
+        {
+         "id": "S2.C2.L01",
+         "title": {
+          "en": "Move pieces in your head (2 plies)"
+         }
+        },
+        {
+         "id": "S2.C2.L02",
+         "title": {
+          "en": "Blindfold flash: where is the knight now?"
+         }
+        },
+        {
+         "id": "S2.C2.L03",
+         "title": {
+          "en": "Calculate captures to the end"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الحساب",
+        "en": "Calculation"
+       },
+       "lessons": [
+        {
+         "id": "S2.C2.L04",
+         "title": {
+          "en": "2–3 ply forcing lines"
+         }
+        },
+        {
+         "id": "S2.C2.L05",
+         "title": {
+          "en": "Count the exchange sequence"
+         }
+        },
+        {
+         "id": "S2.C2.L06",
+         "title": {
+          "en": "Spot the defender's best reply"
+         }
+        },
+        {
+         "id": "S2.C2.L07",
+         "title": {
+          "en": "Calculation test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.E1",
+     "track": "endgames",
+     "title": {
+      "ar": "نهايات البيادق 1",
+      "en": "Pawn endgames I"
+     },
+     "prerequisites": [
+      "S1.E1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "المعارضة",
+        "en": "Opposition"
+       },
+       "lessons": [
+        {
+         "id": "S2.E1.L01",
+         "title": {
+          "en": "Distant opposition"
+         }
+        },
+        {
+         "id": "S2.E1.L02",
+         "title": {
+          "en": "Outflanking"
+         }
+        },
+        {
+         "id": "S2.E1.L03",
+         "title": {
+          "en": "Triangulation (intro)"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "البيدق الحر",
+        "en": "Passed pawns"
+       },
+       "lessons": [
+        {
+         "id": "S2.E1.L04",
+         "title": {
+          "en": "Outside passed pawn"
+         }
+        },
+        {
+         "id": "S2.E1.L05",
+         "title": {
+          "en": "Protected passed pawn"
+         }
+        },
+        {
+         "id": "S2.E1.L06",
+         "title": {
+          "en": "Pawn breakthrough (3 v 3)"
+         }
+        },
+        {
+         "id": "S2.E1.L07",
+         "title": {
+          "en": "Races with check / promotion with check"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S2.E1.L08",
+         "title": {
+          "en": "Pawn endgame play-outs vs tablebase"
+         }
+        },
+        {
+         "id": "S2.E1.L09",
+         "title": {
+          "en": "Pawn endgame test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.E2",
+     "track": "endgames",
+     "title": {
+      "ar": "نهايات الرخ 1",
+      "en": "Rook endgames I"
+     },
+     "prerequisites": [
+      "S1.E1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "المبادئ",
+        "en": "Principles"
+       },
+       "lessons": [
+        {
+         "id": "S2.E2.L01",
+         "title": {
+          "en": "Rook behind the passed pawn"
+         }
+        },
+        {
+         "id": "S2.E2.L02",
+         "title": {
+          "en": "Cut the king off"
+         }
+        },
+        {
+         "id": "S2.E2.L03",
+         "title": {
+          "en": "Active rook beats passive rook"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "المواقف الأساسية",
+        "en": "Must-know positions"
+       },
+       "lessons": [
+        {
+         "id": "S2.E2.L04",
+         "title": {
+          "en": "Lucena: building the bridge"
+         }
+        },
+        {
+         "id": "S2.E2.L05",
+         "title": {
+          "en": "Philidor: third-rank defence"
+         }
+        },
+        {
+         "id": "S2.E2.L06",
+         "title": {
+          "en": "Back-rank defence: when it fails"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S2.E2.L07",
+         "title": {
+          "en": "Win the Lucena vs tablebase"
+         }
+        },
+        {
+         "id": "S2.E2.L08",
+         "title": {
+          "en": "Hold the Philidor vs tablebase"
+         }
+        },
+        {
+         "id": "S2.E2.L09",
+         "title": {
+          "en": "Rook endgame test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.O1",
+     "track": "openings",
+     "title": {
+      "ar": "مخزونك الأول من الافتتاحات",
+      "en": "Your first repertoire"
+     },
+     "prerequisites": [
+      "S1.O1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "بالأبيض",
+        "en": "As White"
+       },
+       "lessons": [
+        {
+         "id": "S2.O1.L01",
+         "title": {
+          "en": "Your main line (chosen from your games)"
+         }
+        },
+        {
+         "id": "S2.O1.L02",
+         "title": {
+          "en": "Typical replies and plans"
+         }
+        },
+        {
+         "id": "S2.O1.L03",
+         "title": {
+          "en": "Traps in your line"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "بالأسود ضد e4",
+        "en": "As Black vs 1.e4"
+       },
+       "lessons": [
+        {
+         "id": "S2.O1.L04",
+         "title": {
+          "en": "Your defence: main line"
+         }
+        },
+        {
+         "id": "S2.O1.L05",
+         "title": {
+          "en": "Plans after move 10"
+         }
+        },
+        {
+         "id": "S2.O1.L06",
+         "title": {
+          "en": "Traps"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "بالأسود ضد d4 وغيره",
+        "en": "As Black vs 1.d4 and others"
+       },
+       "lessons": [
+        {
+         "id": "S2.O1.L07",
+         "title": {
+          "en": "Your defence vs 1.d4"
+         }
+        },
+        {
+         "id": "S2.O1.L08",
+         "title": {
+          "en": "A simple setup vs 1.c4/1.Nf3/others"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التثبيت",
+        "en": "Retention"
+       },
+       "lessons": [
+        {
+         "id": "S2.O1.L09",
+         "title": {
+          "en": "Repertoire drill (spaced repetition)"
+         }
+        },
+        {
+         "id": "S2.O1.L10",
+         "title": {
+          "en": "Where your games left your repertoire"
+         }
+        },
+        {
+         "id": "S2.O1.L11",
+         "title": {
+          "en": "Opening test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.S1",
+     "track": "strategy",
+     "title": {
+      "ar": "أساسيات الاستراتيجية",
+      "en": "Strategy basics"
+     },
+     "prerequisites": [
+      "S2.C1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "القطع",
+        "en": "Pieces"
+       },
+       "lessons": [
+        {
+         "id": "S2.S1.L01",
+         "title": {
+          "en": "Activity: count squares"
+         }
+        },
+        {
+         "id": "S2.S1.L02",
+         "title": {
+          "en": "Good trades and bad trades"
+         }
+        },
+        {
+         "id": "S2.S1.L03",
+         "title": {
+          "en": "Space advantage"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "البيادق",
+        "en": "Pawns"
+       },
+       "lessons": [
+        {
+         "id": "S2.S1.L04",
+         "title": {
+          "en": "Doubled, isolated, passed"
+         }
+        },
+        {
+         "id": "S2.S1.L05",
+         "title": {
+          "en": "Pawn islands"
+         }
+        },
+        {
+         "id": "S2.S1.L06",
+         "title": {
+          "en": "Don't push pawns in front of your king"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الخطة",
+        "en": "Plans"
+       },
+       "lessons": [
+        {
+         "id": "S2.S1.L07",
+         "title": {
+          "en": "Attack on the side your pawns point to"
+         }
+        },
+        {
+         "id": "S2.S1.L08",
+         "title": {
+          "en": "Opposite-side castling: race"
+         }
+        },
+        {
+         "id": "S2.S1.L09",
+         "title": {
+          "en": "What to do when nothing happens"
+         }
+        },
+        {
+         "id": "S2.S1.L10",
+         "title": {
+          "en": "Strategy test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.P1",
+     "track": "practical (clock, psychology, routine)",
+     "title": {
+      "ar": "عملي 2",
+      "en": "Practical II"
+     },
+     "prerequisites": [
+      "S1.P1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الوقت",
+        "en": "Clock"
+       },
+       "lessons": [
+        {
+         "id": "S2.P1.L01",
+         "title": {
+          "en": "Increment habits"
+         }
+        },
+        {
+         "id": "S2.P1.L02",
+         "title": {
+          "en": "Critical moment detection: spend time here"
+         }
+        },
+        {
+         "id": "S2.P1.L03",
+         "title": {
+          "en": "Premove only when forced"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "المراجعة",
+        "en": "Review"
+       },
+       "lessons": [
+        {
+         "id": "S2.P1.L04",
+         "title": {
+          "en": "Post-game review routine in Shah"
+         }
+        },
+        {
+         "id": "S2.P1.L05",
+         "title": {
+          "en": "Did it repeat? reading your trends"
+         }
+        },
+        {
+         "id": "S2.P1.L06",
+         "title": {
+          "en": "Tilt: the two-loss rule revisited"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S2.M1",
+     "track": "model games",
+     "title": {
+      "ar": "مباريات نموذجية 2",
+      "en": "Model games II"
+     },
+     "prerequisites": [
+      "S2.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "هجوم وتركيبات",
+        "en": "Attack and combinations"
+       },
+       "lessons": [
+        {
+         "id": "S2.M1.L01",
+         "title": {
+          "en": "Anderssen vs Dufresne, Berlin 1852"
+         }
+        },
+        {
+         "id": "S2.M1.L02",
+         "title": {
+          "en": "Morphy games (selection, 1857–59)"
+         }
+        },
+        {
+         "id": "S2.M1.L03",
+         "title": {
+          "en": "Steinitz attacking games"
+         }
+        },
+        {
+         "id": "S2.M1.L04",
+         "title": {
+          "en": "Marshall's swindles (pre-1930)"
+         }
+        },
+        {
+         "id": "S2.M1.L05",
+         "title": {
+          "en": "A Lichess amateur game at your level (CC0) — what went wrong"
+         }
+        },
+        {
+         "id": "S2.M1.L06",
+         "title": {
+          "en": "Your own game vs a 1200 — annotated"
+         }
+        },
+        {
+         "id": "S2.M1.L07",
+         "title": {
+          "en": "Guess-the-move: a classic miniature"
+         }
+        },
+        {
+         "id": "S2.M1.L08",
+         "title": {
+          "en": "Guess-the-move: a classic attack"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "band": "1200–1500",
+   "title": {
+    "ar": "اللاعب",
+    "en": "Player"
+   },
+   "courses": [
+    {
+     "id": "S3.T1",
+     "track": "tactics",
+     "title": {
+      "ar": "التكتيك 3 والدفاع",
+      "en": "Tactics III and defence"
+     },
+     "prerequisites": [
+      "S2.T2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "هادئة",
+        "en": "Quiet moves"
+       },
+       "lessons": [
+        {
+         "id": "S3.T1.L01",
+         "title": {
+          "en": "Quiet move in a combination"
+         }
+        },
+        {
+         "id": "S3.T1.L02",
+         "title": {
+          "en": "Zwischenzug in defence"
+         }
+        },
+        {
+         "id": "S3.T1.L03",
+         "title": {
+          "en": "Counter-attack instead of defence"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الدفاع",
+        "en": "Defence"
+       },
+       "lessons": [
+        {
+         "id": "S3.T1.L04",
+         "title": {
+          "en": "Perpetual check"
+         }
+        },
+        {
+         "id": "S3.T1.L05",
+         "title": {
+          "en": "Stalemate tricks for the defender"
+         }
+        },
+        {
+         "id": "S3.T1.L06",
+         "title": {
+          "en": "Fortress ideas"
+         }
+        },
+        {
+         "id": "S3.T1.L07",
+         "title": {
+          "en": "Desperado defence"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "تركيبات أطول",
+        "en": "Longer combinations"
+       },
+       "lessons": [
+        {
+         "id": "S3.T1.L08",
+         "title": {
+          "en": "4–5 move combinations"
+         }
+        },
+        {
+         "id": "S3.T1.L09",
+         "title": {
+          "en": "Combinations against the castled king"
+         }
+        },
+        {
+         "id": "S3.T1.L10",
+         "title": {
+          "en": "Tactics III test"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "حوّل",
+        "en": "Convert"
+       },
+       "lessons": [
+        {
+         "id": "S3.T1.L11",
+         "title": {
+          "en": "Win the won position: simplify"
+         }
+        },
+        {
+         "id": "S3.T1.L12",
+         "title": {
+          "en": "Avoid counterplay after winning material"
+         }
+        },
+        {
+         "id": "S3.T1.L13",
+         "title": {
+          "en": "Play-out: convert +3"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.C1",
+     "track": "calculation & thinking",
+     "title": {
+      "ar": "الحساب 2",
+      "en": "Calculation II"
+     },
+     "prerequisites": [
+      "S2.C2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الشجرة",
+        "en": "The tree"
+       },
+       "lessons": [
+        {
+         "id": "S3.C1.L01",
+         "title": {
+          "en": "Candidate tree (3 x 2)"
+         }
+        },
+        {
+         "id": "S3.C1.L02",
+         "title": {
+          "en": "Elimination: cut lines early"
+         }
+        },
+        {
+         "id": "S3.C1.L03",
+         "title": {
+          "en": "Checks for the opponent too"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "العمق",
+        "en": "Depth"
+       },
+       "lessons": [
+        {
+         "id": "S3.C1.L04",
+         "title": {
+          "en": "4–5 ply forcing lines"
+         }
+        },
+        {
+         "id": "S3.C1.L05",
+         "title": {
+          "en": "Visualise 5 plies blind"
+         }
+        },
+        {
+         "id": "S3.C1.L06",
+         "title": {
+          "en": "Evaluate the end: material, king, activity"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الأخطاء",
+        "en": "Errors"
+       },
+       "lessons": [
+        {
+         "id": "S3.C1.L07",
+         "title": {
+          "en": "The 'retained image' error"
+         }
+        },
+        {
+         "id": "S3.C1.L08",
+         "title": {
+          "en": "Missing the backward move"
+         }
+        },
+        {
+         "id": "S3.C1.L09",
+         "title": {
+          "en": "Calculation test"
+         }
+        },
+        {
+         "id": "S3.C1.L10",
+         "title": {
+          "en": "Calculate-then-play play-out"
+         }
+        },
+        {
+         "id": "S3.C1.L11",
+         "title": {
+          "en": "Timed calculation drill"
+         }
+        },
+        {
+         "id": "S3.C1.L12",
+         "title": {
+          "en": "Your own missed lines"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.S1",
+     "track": "strategy",
+     "title": {
+      "ar": "تراكيب البيادق 1",
+      "en": "Pawn structures I"
+     },
+     "prerequisites": [
+      "S2.S1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "البيدق المعزول",
+        "en": "Isolated queen pawn"
+       },
+       "lessons": [
+        {
+         "id": "S3.S1.L01",
+         "title": {
+          "en": "Playing with the IQP"
+         }
+        },
+        {
+         "id": "S3.S1.L02",
+         "title": {
+          "en": "Playing against the IQP"
+         }
+        },
+        {
+         "id": "S3.S1.L03",
+         "title": {
+          "en": "IQP model game"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "أخرى",
+        "en": "Other structures"
+       },
+       "lessons": [
+        {
+         "id": "S3.S1.L04",
+         "title": {
+          "en": "Hanging pawns"
+         }
+        },
+        {
+         "id": "S3.S1.L05",
+         "title": {
+          "en": "Backward pawn and the square in front"
+         }
+        },
+        {
+         "id": "S3.S1.L06",
+         "title": {
+          "en": "Doubled pawns: weak or strong?"
+         }
+        },
+        {
+         "id": "S3.S1.L07",
+         "title": {
+          "en": "Pawn majorities"
+         }
+        },
+        {
+         "id": "S3.S1.L08",
+         "title": {
+          "en": "Passed pawn in the middlegame"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الضربات",
+        "en": "Pawn breaks"
+       },
+       "lessons": [
+        {
+         "id": "S3.S1.L09",
+         "title": {
+          "en": "Finding the right pawn break"
+         }
+        },
+        {
+         "id": "S3.S1.L10",
+         "title": {
+          "en": "Timing the break"
+         }
+        },
+        {
+         "id": "S3.S1.L11",
+         "title": {
+          "en": "Structure quiz"
+         }
+        },
+        {
+         "id": "S3.S1.L12",
+         "title": {
+          "en": "Structure play-out"
+         }
+        },
+        {
+         "id": "S3.S1.L13",
+         "title": {
+          "en": "Structure test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.S2",
+     "track": "strategy",
+     "title": {
+      "ar": "قطع نشيطة",
+      "en": "Active pieces"
+     },
+     "prerequisites": [
+      "S2.T2",
+      "S2.C1",
+      "S3.C1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الرخ",
+        "en": "Rooks"
+       },
+       "lessons": [
+        {
+         "id": "S3.S2.L01",
+         "title": {
+          "en": "Rooks belong on open files"
+         }
+        },
+        {
+         "id": "S3.S2.L02",
+         "title": {
+          "en": "The 7th rank"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الحصان والفيل",
+        "en": "Knights and bishops"
+       },
+       "lessons": [
+        {
+         "id": "S3.S2.L03",
+         "title": {
+          "en": "Outposts"
+         }
+        },
+        {
+         "id": "S3.S2.L04",
+         "title": {
+          "en": "Good bishop, bad bishop"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الخطة",
+        "en": "Plan"
+       },
+       "lessons": [
+        {
+         "id": "S3.S2.L05",
+         "title": {
+          "en": "Improve your worst piece"
+         }
+        },
+        {
+         "id": "S3.S2.L06",
+         "title": {
+          "en": "Turn activity into a win (play-out)"
+         }
+        },
+        {
+         "id": "S3.S2.L07",
+         "title": {
+          "en": "Active pieces test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.S3",
+     "track": "strategy",
+     "title": {
+      "ar": "أمان الملك والهجوم",
+      "en": "King safety and attack"
+     },
+     "prerequisites": [
+      "S2.T2",
+      "S2.S1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الأمان",
+        "en": "Safety"
+       },
+       "lessons": [
+        {
+         "id": "S3.S3.L01",
+         "title": {
+          "en": "Which side to castle"
+         }
+        },
+        {
+         "id": "S3.S3.L02",
+         "title": {
+          "en": "Pawn shield: don't touch"
+         }
+        },
+        {
+         "id": "S3.S3.L03",
+         "title": {
+          "en": "Recognise a king under attack"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الهجوم",
+        "en": "Attack"
+       },
+       "lessons": [
+        {
+         "id": "S3.S3.L04",
+         "title": {
+          "en": "Bring pieces before pawns"
+         }
+        },
+        {
+         "id": "S3.S3.L05",
+         "title": {
+          "en": "Opposite-side castling attacks"
+         }
+        },
+        {
+         "id": "S3.S3.L06",
+         "title": {
+          "en": "Pawn storm"
+         }
+        },
+        {
+         "id": "S3.S3.L07",
+         "title": {
+          "en": "Open the h-file"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الدفاع",
+        "en": "Defence"
+       },
+       "lessons": [
+        {
+         "id": "S3.S3.L08",
+         "title": {
+          "en": "Defend with minimal concessions"
+         }
+        },
+        {
+         "id": "S3.S3.L09",
+         "title": {
+          "en": "Counter-attack in the centre"
+         }
+        },
+        {
+         "id": "S3.S3.L10",
+         "title": {
+          "en": "King safety test"
+         }
+        },
+        {
+         "id": "S3.S3.L11",
+         "title": {
+          "en": "Attack play-out vs engine"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.E1",
+     "track": "endgames",
+     "title": {
+      "ar": "نهايات الرخ 2",
+      "en": "Rook endgames II"
+     },
+     "prerequisites": [
+      "S2.E2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الدفاع",
+        "en": "Defence"
+       },
+       "lessons": [
+        {
+         "id": "S3.E1.L01",
+         "title": {
+          "en": "Short-side / long-side defence"
+         }
+        },
+        {
+         "id": "S3.E1.L02",
+         "title": {
+          "en": "Checking distance"
+         }
+        },
+        {
+         "id": "S3.E1.L03",
+         "title": {
+          "en": "Rook vs pawn(s)"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الأغلب",
+        "en": "Most common"
+       },
+       "lessons": [
+        {
+         "id": "S3.E1.L04",
+         "title": {
+          "en": "4 v 3 on one side"
+         }
+        },
+        {
+         "id": "S3.E1.L05",
+         "title": {
+          "en": "Rook + passed a-pawn"
+         }
+        },
+        {
+         "id": "S3.E1.L06",
+         "title": {
+          "en": "Activate king or rook first?"
+         }
+        },
+        {
+         "id": "S3.E1.L07",
+         "title": {
+          "en": "Cut-off by file vs by rank"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "اختبار",
+        "en": "Test"
+       },
+       "lessons": [
+        {
+         "id": "S3.E1.L08",
+         "title": {
+          "en": "Rook endgame play-outs vs tablebase"
+         }
+        },
+        {
+         "id": "S3.E1.L09",
+         "title": {
+          "en": "Rook endgame test"
+         }
+        },
+        {
+         "id": "S3.E1.L10",
+         "title": {
+          "en": "Your own rook endgames"
+         }
+        },
+        {
+         "id": "S3.E1.L11",
+         "title": {
+          "en": "Practical rook endgame drill"
+         }
+        },
+        {
+         "id": "S3.E1.L12",
+         "title": {
+          "en": "Lucena/Philidor speed drill"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.E2",
+     "track": "endgames",
+     "title": {
+      "ar": "نهايات القطع الخفيفة",
+      "en": "Minor-piece endgames"
+     },
+     "prerequisites": [
+      "S2.E1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الفيل والحصان",
+        "en": "Bishop and knight"
+       },
+       "lessons": [
+        {
+         "id": "S3.E2.L01",
+         "title": {
+          "en": "Bishop vs knight: open or closed"
+         }
+        },
+        {
+         "id": "S3.E2.L02",
+         "title": {
+          "en": "Same-coloured bishops"
+         }
+        },
+        {
+         "id": "S3.E2.L03",
+         "title": {
+          "en": "Wrong bishop + rook pawn"
+         }
+        },
+        {
+         "id": "S3.E2.L04",
+         "title": {
+          "en": "Opposite-coloured bishops: drawing tool"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "ضد البيادق",
+        "en": "Against pawns"
+       },
+       "lessons": [
+        {
+         "id": "S3.E2.L05",
+         "title": {
+          "en": "Knight vs pawns"
+         }
+        },
+        {
+         "id": "S3.E2.L06",
+         "title": {
+          "en": "Bishop vs pawns"
+         }
+        },
+        {
+         "id": "S3.E2.L07",
+         "title": {
+          "en": "Minor-piece play-outs"
+         }
+        },
+        {
+         "id": "S3.E2.L08",
+         "title": {
+          "en": "Minor-piece test"
+         }
+        },
+        {
+         "id": "S3.E2.L09",
+         "title": {
+          "en": "Your own minor-piece endgames"
+         }
+        },
+        {
+         "id": "S3.E2.L10",
+         "title": {
+          "en": "Speed drill"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.O1",
+     "track": "openings",
+     "title": {
+      "ar": "المخزون 2 وخطط وسط اللعب",
+      "en": "Repertoire II and middlegame plans"
+     },
+     "prerequisites": [
+      "S2.O1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الخطط",
+        "en": "Plans from your openings"
+       },
+       "lessons": [
+        {
+         "id": "S3.O1.L01",
+         "title": {
+          "en": "Typical plan A in your White opening"
+         }
+        },
+        {
+         "id": "S3.O1.L02",
+         "title": {
+          "en": "Typical plan B"
+         }
+        },
+        {
+         "id": "S3.O1.L03",
+         "title": {
+          "en": "Typical plan vs 1.e4 as Black"
+         }
+        },
+        {
+         "id": "S3.O1.L04",
+         "title": {
+          "en": "Typical plan vs 1.d4 as Black"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "العمق",
+        "en": "Depth"
+       },
+       "lessons": [
+        {
+         "id": "S3.O1.L05",
+         "title": {
+          "en": "Second-choice lines your opponents play (from your games)"
+         }
+        },
+        {
+         "id": "S3.O1.L06",
+         "title": {
+          "en": "Move-order traps"
+         }
+        },
+        {
+         "id": "S3.O1.L07",
+         "title": {
+          "en": "Transpositions you must know"
+         }
+        },
+        {
+         "id": "S3.O1.L08",
+         "title": {
+          "en": "Repertoire drill II"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التطبيق",
+        "en": "Practice"
+       },
+       "lessons": [
+        {
+         "id": "S3.O1.L09",
+         "title": {
+          "en": "Play your opening vs engine (from move 1)"
+         }
+        },
+        {
+         "id": "S3.O1.L10",
+         "title": {
+          "en": "Opening review of your last 20 games"
+         }
+        },
+        {
+         "id": "S3.O1.L11",
+         "title": {
+          "en": "Opening test"
+         }
+        },
+        {
+         "id": "S3.O1.L12",
+         "title": {
+          "en": "Plans quiz"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.P1",
+     "track": "practical (clock, psychology, routine)",
+     "title": {
+      "ar": "عملي 3",
+      "en": "Practical III"
+     },
+     "prerequisites": [
+      "S2.P1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الوقت",
+        "en": "Clock"
+       },
+       "lessons": [
+        {
+         "id": "S3.P1.L01",
+         "title": {
+          "en": "Time-trouble protocol"
+         }
+        },
+        {
+         "id": "S3.P1.L02",
+         "title": {
+          "en": "Simple moves under 1 minute"
+         }
+        },
+        {
+         "id": "S3.P1.L03",
+         "title": {
+          "en": "Using opponent's time"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "النتيجة",
+        "en": "Results"
+       },
+       "lessons": [
+        {
+         "id": "S3.P1.L04",
+         "title": {
+          "en": "Converting a winning position"
+         }
+        },
+        {
+         "id": "S3.P1.L05",
+         "title": {
+          "en": "Defending a worse position (make it hard)"
+         }
+        },
+        {
+         "id": "S3.P1.L06",
+         "title": {
+          "en": "Draw offers and claims"
+         }
+        },
+        {
+         "id": "S3.P1.L07",
+         "title": {
+          "en": "Practical test (play-outs with clock)"
+         }
+        },
+        {
+         "id": "S3.P1.L08",
+         "title": {
+          "en": "Your clock profile"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S3.M1",
+     "track": "model games",
+     "title": {
+      "ar": "مباريات نموذجية 3",
+      "en": "Model games III"
+     },
+     "prerequisites": [
+      "S3.S1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الكلاسيكيات",
+        "en": "Classics (public domain)"
+       },
+       "lessons": [
+        {
+         "id": "S3.M1.L01",
+         "title": {
+          "en": "Capablanca: simple endgame technique"
+         }
+        },
+        {
+         "id": "S3.M1.L02",
+         "title": {
+          "en": "Rubinstein: rook endgames"
+         }
+        },
+        {
+         "id": "S3.M1.L03",
+         "title": {
+          "en": "Nimzowitsch: blockade"
+         }
+        },
+        {
+         "id": "S3.M1.L04",
+         "title": {
+          "en": "Lasker: practical defence"
+         }
+        },
+        {
+         "id": "S3.M1.L05",
+         "title": {
+          "en": "Tarrasch: space and open files"
+         }
+        },
+        {
+         "id": "S3.M1.L06",
+         "title": {
+          "en": "Capablanca: IQP"
+         }
+        },
+        {
+         "id": "S3.M1.L07",
+         "title": {
+          "en": "Alekhine (pre-1946): attack"
+         }
+        },
+        {
+         "id": "S3.M1.L08",
+         "title": {
+          "en": "Rubinstein: minority play"
+         }
+        },
+        {
+         "id": "S3.M1.L09",
+         "title": {
+          "en": "Modern broadcast game (CC BY-SA)"
+         }
+        },
+        {
+         "id": "S3.M1.L10",
+         "title": {
+          "en": "Your own best positional game"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "band": "1500–1800",
+   "title": {
+    "ar": "الاستراتيجي",
+    "en": "Strategist"
+   },
+   "courses": [
+    {
+     "id": "S4.S1",
+     "track": "strategy",
+     "title": {
+      "ar": "تراكيب البيادق 2 وخططها",
+      "en": "Pawn structures II — plans"
+     },
+     "prerequisites": [
+      "S3.S1",
+      "S3.S2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التراكيب",
+        "en": "Structures"
+       },
+       "lessons": [
+        {
+         "id": "S4.S1.L01",
+         "title": {
+          "en": "Carlsbad: minority attack"
+         }
+        },
+        {
+         "id": "S4.S1.L02",
+         "title": {
+          "en": "French chain"
+         }
+        },
+        {
+         "id": "S4.S1.L03",
+         "title": {
+          "en": "King's Indian chain"
+         }
+        },
+        {
+         "id": "S4.S1.L04",
+         "title": {
+          "en": "Maroczy bind"
+         }
+        },
+        {
+         "id": "S4.S1.L05",
+         "title": {
+          "en": "Hedgehog"
+         }
+        },
+        {
+         "id": "S4.S1.L06",
+         "title": {
+          "en": "Benoni"
+         }
+        },
+        {
+         "id": "S4.S1.L07",
+         "title": {
+          "en": "Stonewall"
+         }
+        },
+        {
+         "id": "S4.S1.L08",
+         "title": {
+          "en": "Slav / Caro-Kann structures"
+         }
+        },
+        {
+         "id": "S4.S1.L09",
+         "title": {
+          "en": "Sicilian Scheveningen / Najdorf structures"
+         }
+        },
+        {
+         "id": "S4.S1.L10",
+         "title": {
+          "en": "Closed centre: attack on the wings"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التدريب",
+        "en": "Practice"
+       },
+       "lessons": [
+        {
+         "id": "S4.S1.L11",
+         "title": {
+          "en": "Structure → plan quiz"
+         }
+        },
+        {
+         "id": "S4.S1.L12",
+         "title": {
+          "en": "Structure play-out (1)"
+         }
+        },
+        {
+         "id": "S4.S1.L13",
+         "title": {
+          "en": "Structure play-out (2)"
+         }
+        },
+        {
+         "id": "S4.S1.L14",
+         "title": {
+          "en": "Your structures (from your games)"
+         }
+        },
+        {
+         "id": "S4.S1.L15",
+         "title": {
+          "en": "Structures test"
+         }
+        },
+        {
+         "id": "S4.S1.L16",
+         "title": {
+          "en": "Model game per structure"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.S2",
+     "track": "strategy",
+     "title": {
+      "ar": "المربعات الضعيفة والوقاية",
+      "en": "Weak squares and prophylaxis"
+     },
+     "prerequisites": [
+      "S3.S2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "المربعات",
+        "en": "Squares"
+       },
+       "lessons": [
+        {
+         "id": "S4.S2.L01",
+         "title": {
+          "en": "Colour complexes"
+         }
+        },
+        {
+         "id": "S4.S2.L02",
+         "title": {
+          "en": "Creating a weakness"
+         }
+        },
+        {
+         "id": "S4.S2.L03",
+         "title": {
+          "en": "Exploiting a hole"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الوقاية",
+        "en": "Prophylaxis"
+       },
+       "lessons": [
+        {
+         "id": "S4.S2.L04",
+         "title": {
+          "en": "What does he want? (deep)"
+         }
+        },
+        {
+         "id": "S4.S2.L05",
+         "title": {
+          "en": "Restricting a piece"
+         }
+        },
+        {
+         "id": "S4.S2.L06",
+         "title": {
+          "en": "Prophylactic king move"
+         }
+        },
+        {
+         "id": "S4.S2.L07",
+         "title": {
+          "en": "Overprotection"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التبادلات",
+        "en": "Exchanges"
+       },
+       "lessons": [
+        {
+         "id": "S4.S2.L08",
+         "title": {
+          "en": "Which piece to trade"
+         }
+        },
+        {
+         "id": "S4.S2.L09",
+         "title": {
+          "en": "Trading into a won endgame"
+         }
+        },
+        {
+         "id": "S4.S2.L10",
+         "title": {
+          "en": "Prophylaxis test"
+         }
+        },
+        {
+         "id": "S4.S2.L11",
+         "title": {
+          "en": "Plan play-out"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.S3",
+     "track": "strategy",
+     "title": {
+      "ar": "عدم التوازن",
+      "en": "Imbalances"
+     },
+     "prerequisites": [
+      "S4.S2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "المادة",
+        "en": "Material"
+       },
+       "lessons": [
+        {
+         "id": "S4.S3.L01",
+         "title": {
+          "en": "Bishop pair"
+         }
+        },
+        {
+         "id": "S4.S3.L02",
+         "title": {
+          "en": "Rook vs two minors"
+         }
+        },
+        {
+         "id": "S4.S3.L03",
+         "title": {
+          "en": "Queen vs rook + minor"
+         }
+        },
+        {
+         "id": "S4.S3.L04",
+         "title": {
+          "en": "Exchange sacrifice"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الديناميكية",
+        "en": "Dynamics"
+       },
+       "lessons": [
+        {
+         "id": "S4.S3.L05",
+         "title": {
+          "en": "Development vs material"
+         }
+        },
+        {
+         "id": "S4.S3.L06",
+         "title": {
+          "en": "Initiative"
+         }
+        },
+        {
+         "id": "S4.S3.L07",
+         "title": {
+          "en": "Imbalance quiz"
+         }
+        },
+        {
+         "id": "S4.S3.L08",
+         "title": {
+          "en": "Imbalance play-out"
+         }
+        },
+        {
+         "id": "S4.S3.L09",
+         "title": {
+          "en": "Imbalance test"
+         }
+        },
+        {
+         "id": "S4.S3.L10",
+         "title": {
+          "en": "Model games"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.C1",
+     "track": "calculation & thinking",
+     "title": {
+      "ar": "الحساب 3",
+      "en": "Calculation III"
+     },
+     "prerequisites": [
+      "S3.C1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "العمق",
+        "en": "Depth"
+       },
+       "lessons": [
+        {
+         "id": "S4.C1.L01",
+         "title": {
+          "en": "6–8 ply forcing lines"
+         }
+        },
+        {
+         "id": "S4.C1.L02",
+         "title": {
+          "en": "Blind visualisation 6 plies"
+         }
+        },
+        {
+         "id": "S4.C1.L03",
+         "title": {
+          "en": "Comparing quiet alternatives"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الحكم",
+        "en": "Judgement"
+       },
+       "lessons": [
+        {
+         "id": "S4.C1.L04",
+         "title": {
+          "en": "Trust and verify: when the engine disagrees"
+         }
+        },
+        {
+         "id": "S4.C1.L05",
+         "title": {
+          "en": "Calculate the defence"
+         }
+        },
+        {
+         "id": "S4.C1.L06",
+         "title": {
+          "en": "Critical positions in your games"
+         }
+        },
+        {
+         "id": "S4.C1.L07",
+         "title": {
+          "en": "Long-think drill"
+         }
+        },
+        {
+         "id": "S4.C1.L08",
+         "title": {
+          "en": "Calculation test"
+         }
+        },
+        {
+         "id": "S4.C1.L09",
+         "title": {
+          "en": "Studies for calculation (PD)"
+         }
+        },
+        {
+         "id": "S4.C1.L10",
+         "title": {
+          "en": "Calculation play-out"
+         }
+        },
+        {
+         "id": "S4.C1.L11",
+         "title": {
+          "en": "Timed drill"
+         }
+        },
+        {
+         "id": "S4.C1.L12",
+         "title": {
+          "en": "Your missed lines"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.T1",
+     "track": "tactics",
+     "title": {
+      "ar": "شطرنج الهجوم",
+      "en": "Attacking chess"
+     },
+     "prerequisites": [
+      "S3.S3"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التضحيات",
+        "en": "Sacrifices"
+       },
+       "lessons": [
+        {
+         "id": "S4.T1.L01",
+         "title": {
+          "en": "Greek gift: full conditions"
+         }
+        },
+        {
+         "id": "S4.T1.L02",
+         "title": {
+          "en": "Sacrifice on e6/f5"
+         }
+        },
+        {
+         "id": "S4.T1.L03",
+         "title": {
+          "en": "Sacrifice on g7/h6"
+         }
+        },
+        {
+         "id": "S4.T1.L04",
+         "title": {
+          "en": "Exchange sacrifice for attack"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الهجوم",
+        "en": "Attack"
+       },
+       "lessons": [
+        {
+         "id": "S4.T1.L05",
+         "title": {
+          "en": "Attack with opposite castling (deep)"
+         }
+        },
+        {
+         "id": "S4.T1.L06",
+         "title": {
+          "en": "Attacking the uncastled king"
+         }
+        },
+        {
+         "id": "S4.T1.L07",
+         "title": {
+          "en": "Defensive resources: know them to beat them"
+         }
+        },
+        {
+         "id": "S4.T1.L08",
+         "title": {
+          "en": "Attack test"
+         }
+        },
+        {
+         "id": "S4.T1.L09",
+         "title": {
+          "en": "Attack play-out"
+         }
+        },
+        {
+         "id": "S4.T1.L10",
+         "title": {
+          "en": "Model attacks (PD)"
+         }
+        },
+        {
+         "id": "S4.T1.L11",
+         "title": {
+          "en": "Your attacking games"
+         }
+        },
+        {
+         "id": "S4.T1.L12",
+         "title": {
+          "en": "Mixed test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.E1",
+     "track": "endgames",
+     "title": {
+      "ar": "النهايات النظرية 1",
+      "en": "Theoretical endgames I"
+     },
+     "prerequisites": [
+      "S3.E1",
+      "S3.E2"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الرخ",
+        "en": "Rook"
+       },
+       "lessons": [
+        {
+         "id": "S4.E1.L01",
+         "title": {
+          "en": "Vancura position"
+         }
+        },
+        {
+         "id": "S4.E1.L02",
+         "title": {
+          "en": "Philidor (complete)"
+         }
+        },
+        {
+         "id": "S4.E1.L03",
+         "title": {
+          "en": "Lucena variants"
+         }
+        },
+        {
+         "id": "S4.E1.L04",
+         "title": {
+          "en": "Long-side defence (deep)"
+         }
+        },
+        {
+         "id": "S4.E1.L05",
+         "title": {
+          "en": "R+P vs R with the pawn on the 7th"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "الوزير",
+        "en": "Queen"
+       },
+       "lessons": [
+        {
+         "id": "S4.E1.L06",
+         "title": {
+          "en": "Queen vs pawn on the 7th (win)"
+         }
+        },
+        {
+         "id": "S4.E1.L07",
+         "title": {
+          "en": "Queen vs rook/bishop pawn (draws)"
+         }
+        },
+        {
+         "id": "S4.E1.L08",
+         "title": {
+          "en": "Queen endgames: centralise and check"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "البيادق",
+        "en": "Pawns"
+       },
+       "lessons": [
+        {
+         "id": "S4.E1.L09",
+         "title": {
+          "en": "Triangulation"
+         }
+        },
+        {
+         "id": "S4.E1.L10",
+         "title": {
+          "en": "Corresponding squares"
+         }
+        },
+        {
+         "id": "S4.E1.L11",
+         "title": {
+          "en": "Réti manoeuvre (1921 study, PD)"
+         }
+        },
+        {
+         "id": "S4.E1.L12",
+         "title": {
+          "en": "Shouldering"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "أخرى",
+        "en": "Others"
+       },
+       "lessons": [
+        {
+         "id": "S4.E1.L13",
+         "title": {
+          "en": "Rook vs minor piece"
+         }
+        },
+        {
+         "id": "S4.E1.L14",
+         "title": {
+          "en": "Endgame play-outs vs tablebase"
+         }
+        },
+        {
+         "id": "S4.E1.L15",
+         "title": {
+          "en": "Theoretical test"
+         }
+        },
+        {
+         "id": "S4.E1.L16",
+         "title": {
+          "en": "Your endgames"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.O1",
+     "track": "openings",
+     "title": {
+      "ar": "المخزون 3",
+      "en": "Repertoire III"
+     },
+     "prerequisites": [
+      "S3.O1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "العمق",
+        "en": "Depth"
+       },
+       "lessons": [
+        {
+         "id": "S4.O1.L01",
+         "title": {
+          "en": "Main-line depth to move 15"
+         }
+        },
+        {
+         "id": "S4.O1.L02",
+         "title": {
+          "en": "Sidelines your opponents choose"
+         }
+        },
+        {
+         "id": "S4.O1.L03",
+         "title": {
+          "en": "Move-order weapons"
+         }
+        },
+        {
+         "id": "S4.O1.L04",
+         "title": {
+          "en": "Avoiding opponent preparation"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+       },
+       "lessons": [
+        {
+         "id": "S4.O1.L05",
+         "title": {
+          "en": "Preparing for a Chess.com opponent (archive)"
+         }
+        },
+        {
+         "id": "S4.O1.L06",
+         "title": {
+          "en": "What the explorer says vs what humans play"
+         }
+        },
+        {
+         "id": "S4.O1.L07",
+         "title": {
+          "en": "Repertoire drill III"
+         }
+        },
+        {
+         "id": "S4.O1.L08",
+         "title": {
+          "en": "Repertoire review of 50 games"
+         }
+        },
+        {
+         "id": "S4.O1.L09",
+         "title": {
+          "en": "Opening test"
+         }
+        },
+        {
+         "id": "S4.O1.L10",
+         "title": {
+          "en": "Your repertoire file"
+         }
+        },
+        {
+         "id": "S4.O1.L11",
+         "title": {
+          "en": "Opening play-outs"
+         }
+        },
+        {
+         "id": "S4.O1.L12",
+         "title": {
+          "en": "Novelty hunt (engine-checked)"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.P1",
+     "track": "practical (clock, psychology, routine)",
+     "title": {
+      "ar": "علم النفس",
+      "en": "Psychology"
+     },
+     "prerequisites": [
+      "S3.P1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الذهن",
+        "en": "Mind"
+       },
+       "lessons": [
+        {
+         "id": "S4.P1.L01",
+         "title": {
+          "en": "Tilt: detect and stop"
+         }
+        },
+        {
+         "id": "S4.P1.L02",
+         "title": {
+          "en": "Playing for a win vs securing a draw"
+         }
+        },
+        {
+         "id": "S4.P1.L03",
+         "title": {
+          "en": "Fear of stronger opponents"
+         }
+        },
+        {
+         "id": "S4.P1.L04",
+         "title": {
+          "en": "Decision fatigue"
+         }
+        },
+        {
+         "id": "S4.P1.L05",
+         "title": {
+          "en": "Routines before games"
+         }
+        },
+        {
+         "id": "S4.P1.L06",
+         "title": {
+          "en": "Psychology review of your streaks"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S4.M1",
+     "track": "model games",
+     "title": {
+      "ar": "مباريات نموذجية 4",
+      "en": "Model games IV"
+     },
+     "prerequisites": [
+      "S4.S1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "مختارة",
+        "en": "Selected"
+       },
+       "lessons": [
+        {
+         "id": "S4.M1.L01",
+         "title": {
+          "en": "Capablanca vs Tartakower, New York 1924 (rook endgame)"
+         }
+        },
+        {
+         "id": "S4.M1.L02",
+         "title": {
+          "en": "Rubinstein classics"
+         }
+        },
+        {
+         "id": "S4.M1.L03",
+         "title": {
+          "en": "Nimzowitsch prophylaxis"
+         }
+        },
+        {
+         "id": "S4.M1.L04",
+         "title": {
+          "en": "Lasker vs Capablanca, St Petersburg 1914"
+         }
+        },
+        {
+         "id": "S4.M1.L05",
+         "title": {
+          "en": "Alekhine attacks"
+         }
+        },
+        {
+         "id": "S4.M1.L06",
+         "title": {
+          "en": "Botvinnik pre-1950"
+         }
+        },
+        {
+         "id": "S4.M1.L07",
+         "title": {
+          "en": "Modern broadcast games (CC BY-SA) x4"
+         }
+        },
+        {
+         "id": "S4.M1.L08",
+         "title": {
+          "en": "Your best game of the stage"
+         }
+        },
+        {
+         "id": "S4.M1.L09",
+         "title": {
+          "en": "Guess-the-move marathon"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "band": "1800–2000+",
+   "title": {
+    "ar": "المتقدم",
+    "en": "Advanced"
+   },
+   "courses": [
+    {
+     "id": "S5.C1",
+     "track": "calculation & thinking",
+     "title": {
+      "ar": "إتقان الحساب",
+      "en": "Calculation mastery"
+     },
+     "prerequisites": [
+      "S4.C1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الشجرة",
+        "en": "Tree"
+       },
+       "lessons": [
+        {
+         "id": "S5.C1.L01",
+         "title": {
+          "en": "Pruning"
+         }
+        },
+        {
+         "id": "S5.C1.L02",
+         "title": {
+          "en": "Quiet moves inside lines"
+         }
+        },
+        {
+         "id": "S5.C1.L03",
+         "title": {
+          "en": "Defensive calculation"
+         }
+        },
+        {
+         "id": "S5.C1.L04",
+         "title": {
+          "en": "Intuition first, calculation second"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "العمق",
+        "en": "Depth"
+       },
+       "lessons": [
+        {
+         "id": "S5.C1.L05",
+         "title": {
+          "en": "10-ply blind lines"
+         }
+        },
+        {
+         "id": "S5.C1.L06",
+         "title": {
+          "en": "Complex sacrifices: evaluate the end"
+         }
+        },
+        {
+         "id": "S5.C1.L07",
+         "title": {
+          "en": "Endgame calculation"
+         }
+        },
+        {
+         "id": "S5.C1.L08",
+         "title": {
+          "en": "Calculation marathon"
+         }
+        },
+        {
+         "id": "S5.C1.L09",
+         "title": {
+          "en": "Mastery test"
+         }
+        },
+        {
+         "id": "S5.C1.L10",
+         "title": {
+          "en": "Your critical moments"
+         }
+        },
+        {
+         "id": "S5.C1.L11",
+         "title": {
+          "en": "Studies (PD)"
+         }
+        },
+        {
+         "id": "S5.C1.L12",
+         "title": {
+          "en": "Timed blitz-calculation"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.S1",
+     "track": "strategy",
+     "title": {
+      "ar": "استراتيجية متقدمة",
+      "en": "Advanced strategy"
+     },
+     "prerequisites": [
+      "S4.S1",
+      "S4.S2",
+      "S4.S3"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التحول",
+        "en": "Transformation"
+       },
+       "lessons": [
+        {
+         "id": "S5.S1.L01",
+         "title": {
+          "en": "Static vs dynamic advantages"
+         }
+        },
+        {
+         "id": "S5.S1.L02",
+         "title": {
+          "en": "Transforming an advantage"
+         }
+        },
+        {
+         "id": "S5.S1.L03",
+         "title": {
+          "en": "Principle of two weaknesses"
+         }
+        },
+        {
+         "id": "S5.S1.L04",
+         "title": {
+          "en": "Restriction"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التضحيات الموضعية",
+        "en": "Positional sacrifices"
+       },
+       "lessons": [
+        {
+         "id": "S5.S1.L05",
+         "title": {
+          "en": "Pawn sacrifice for activity"
+         }
+        },
+        {
+         "id": "S5.S1.L06",
+         "title": {
+          "en": "Exchange sacrifice for structure"
+         }
+        },
+        {
+         "id": "S5.S1.L07",
+         "title": {
+          "en": "Piece for initiative"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "التطبيق",
+        "en": "Practice"
+       },
+       "lessons": [
+        {
+         "id": "S5.S1.L08",
+         "title": {
+          "en": "Plans in complex positions"
+         }
+        },
+        {
+         "id": "S5.S1.L09",
+         "title": {
+          "en": "Strategy play-outs (x3)"
+         }
+        },
+        {
+         "id": "S5.S1.L10",
+         "title": {
+          "en": "Strategy test"
+         }
+        },
+        {
+         "id": "S5.S1.L11",
+         "title": {
+          "en": "Model games"
+         }
+        },
+        {
+         "id": "S5.S1.L12",
+         "title": {
+          "en": "Your games: missed plans"
+         }
+        },
+        {
+         "id": "S5.S1.L13",
+         "title": {
+          "en": "Mixed strategy marathon"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.E1",
+     "track": "endgames",
+     "title": {
+      "ar": "النهايات النظرية 2",
+      "en": "Theoretical endgames II"
+     },
+     "prerequisites": [
+      "S4.E1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الرخ",
+        "en": "Rook"
+       },
+       "lessons": [
+        {
+         "id": "S5.E1.L01",
+         "title": {
+          "en": "R+2P vs R"
+         }
+        },
+        {
+         "id": "S5.E1.L02",
+         "title": {
+          "en": "Rook endgames with pawns on both wings"
+         }
+        },
+        {
+         "id": "S5.E1.L03",
+         "title": {
+          "en": "Rook + bishop vs rook (Philidor/Cochrane defence)"
+         }
+        }
+       ]
+      },
+      {
+       "title": {
+        "ar": "أخرى",
+        "en": "Others"
+       },
+       "lessons": [
+        {
+         "id": "S5.E1.L04",
+         "title": {
+          "en": "Bishop + knight mate"
+         }
+        },
+        {
+         "id": "S5.E1.L05",
+         "title": {
+          "en": "Queen vs rook"
+         }
+        },
+        {
+         "id": "S5.E1.L06",
+         "title": {
+          "en": "Minor-piece fortresses"
+         }
+        },
+        {
+         "id": "S5.E1.L07",
+         "title": {
+          "en": "Opposite bishops with rooks"
+         }
+        },
+        {
+         "id": "S5.E1.L08",
+         "title": {
+          "en": "Grigoriev pawn studies (pre-1938, check status)"
+         }
+        },
+        {
+         "id": "S5.E1.L09",
+         "title": {
+          "en": "Two bishops vs knight"
+         }
+        },
+        {
+         "id": "S5.E1.L10",
+         "title": {
+          "en": "Knight endgames: outside passers"
+         }
+        },
+        {
+         "id": "S5.E1.L11",
+         "title": {
+          "en": "Bishop endgames: zugzwang"
+         }
+        },
+        {
+         "id": "S5.E1.L12",
+         "title": {
+          "en": "Endgame play-outs vs tablebase"
+         }
+        },
+        {
+         "id": "S5.E1.L13",
+         "title": {
+          "en": "Theoretical test II"
+         }
+        },
+        {
+         "id": "S5.E1.L14",
+         "title": {
+          "en": "Your endgames II"
+         }
+        },
+        {
+         "id": "S5.E1.L15",
+         "title": {
+          "en": "Endgame marathon"
+         }
+        },
+        {
+         "id": "S5.E1.L16",
+         "title": {
+          "en": "Speed drill II"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.E2",
+     "track": "endgames",
+     "title": {
+      "ar": "الدراسات",
+      "en": "Studies"
+     },
+     "prerequisites": [
+      "S5.C1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الدراسات الكلاسيكية",
+        "en": "Classic studies (public domain)"
+       },
+       "lessons": [
+        {
+         "id": "S5.E2.L01",
+         "title": {
+          "en": "Saavedra (1895)"
+         }
+        },
+        {
+         "id": "S5.E2.L02",
+         "title": {
+          "en": "Réti (1921)"
+         }
+        },
+        {
+         "id": "S5.E2.L03",
+         "title": {
+          "en": "Troitzky studies (pre-1930)"
+         }
+        },
+        {
+         "id": "S5.E2.L04",
+         "title": {
+          "en": "Study solving method"
+         }
+        },
+        {
+         "id": "S5.E2.L05",
+         "title": {
+          "en": "Studies set 1"
+         }
+        },
+        {
+         "id": "S5.E2.L06",
+         "title": {
+          "en": "Studies set 2"
+         }
+        },
+        {
+         "id": "S5.E2.L07",
+         "title": {
+          "en": "Study test"
+         }
+        },
+        {
+         "id": "S5.E2.L08",
+         "title": {
+          "en": "Compose: find the only move"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.O1",
+     "track": "openings",
+     "title": {
+      "ar": "إتقان المخزون",
+      "en": "Repertoire mastery"
+     },
+     "prerequisites": [
+      "S4.O1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "الكامل",
+        "en": "Complete"
+       },
+       "lessons": [
+        {
+         "id": "S5.O1.L01",
+         "title": {
+          "en": "Complete White file"
+         }
+        },
+        {
+         "id": "S5.O1.L02",
+         "title": {
+          "en": "Complete Black file vs 1.e4"
+         }
+        },
+        {
+         "id": "S5.O1.L03",
+         "title": {
+          "en": "Complete Black file vs 1.d4/others"
+         }
+        },
+        {
+         "id": "S5.O1.L04",
+         "title": {
+          "en": "Sidelines and anti-systems"
+         }
+        },
+        {
+         "id": "S5.O1.L05",
+         "title": {
+          "en": "Repertoire maintenance (new games)"
+         }
+        },
+        {
+         "id": "S5.O1.L06",
+         "title": {
+          "en": "Opponent-specific prep"
+         }
+        },
+        {
+         "id": "S5.O1.L07",
+         "title": {
+          "en": "Theory vs understanding: which to memorise"
+         }
+        },
+        {
+         "id": "S5.O1.L08",
+         "title": {
+          "en": "Opening play-outs from critical positions"
+         }
+        },
+        {
+         "id": "S5.O1.L09",
+         "title": {
+          "en": "Mastery drill"
+         }
+        },
+        {
+         "id": "S5.O1.L10",
+         "title": {
+          "en": "Opening test"
+         }
+        },
+        {
+         "id": "S5.O1.L11",
+         "title": {
+          "en": "Your repertoire report"
+         }
+        },
+        {
+         "id": "S5.O1.L12",
+         "title": {
+          "en": "Novelty hunt II"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.T1",
+     "track": "tactics",
+     "title": {
+      "ar": "تركيبات متقدمة ودفاع",
+      "en": "Advanced combinations and defence"
+     },
+     "prerequisites": [
+      "S4.T1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التركيبات",
+        "en": "Combinations"
+       },
+       "lessons": [
+        {
+         "id": "S5.T1.L01",
+         "title": {
+          "en": "Multi-motif combinations"
+         }
+        },
+        {
+         "id": "S5.T1.L02",
+         "title": {
+          "en": "Long forcing lines"
+         }
+        },
+        {
+         "id": "S5.T1.L03",
+         "title": {
+          "en": "Combinations in the endgame"
+         }
+        },
+        {
+         "id": "S5.T1.L04",
+         "title": {
+          "en": "Defence: only moves"
+         }
+        },
+        {
+         "id": "S5.T1.L05",
+         "title": {
+          "en": "Swindles and practical chances"
+         }
+        },
+        {
+         "id": "S5.T1.L06",
+         "title": {
+          "en": "Tactics marathon"
+         }
+        },
+        {
+         "id": "S5.T1.L07",
+         "title": {
+          "en": "Mixed test"
+         }
+        },
+        {
+         "id": "S5.T1.L08",
+         "title": {
+          "en": "Your missed tactics (1800 level)"
+         }
+        },
+        {
+         "id": "S5.T1.L09",
+         "title": {
+          "en": "Blindfold tactics"
+         }
+        },
+        {
+         "id": "S5.T1.L10",
+         "title": {
+          "en": "Defensive play-outs"
+         }
+        },
+        {
+         "id": "S5.T1.L11",
+         "title": {
+          "en": "Attack play-outs"
+         }
+        },
+        {
+         "id": "S5.T1.L12",
+         "title": {
+          "en": "Final tactics test"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.P1",
+     "track": "practical (clock, psychology, routine)",
+     "title": {
+      "ar": "المنافسة",
+      "en": "Competition"
+     },
+     "prerequisites": [
+      "S4.P1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+       },
+       "lessons": [
+        {
+         "id": "S5.P1.L01",
+         "title": {
+          "en": "Tournament routine"
+         }
+        },
+        {
+         "id": "S5.P1.L02",
+         "title": {
+          "en": "Self-analysis method (no engine first)"
+         }
+        },
+        {
+         "id": "S5.P1.L03",
+         "title": {
+          "en": "Building your training plan"
+         }
+        },
+        {
+         "id": "S5.P1.L04",
+         "title": {
+          "en": "Rating plateaus"
+         }
+        },
+        {
+         "id": "S5.P1.L05",
+         "title": {
+          "en": "Energy and time management"
+         }
+        },
+        {
+         "id": "S5.P1.L06",
+         "title": {
+          "en": "Season review"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "S5.M1",
+     "track": "model games",
+     "title": {
+      "ar": "مباريات نموذجية 5",
+      "en": "Model games V"
+     },
+     "prerequisites": [
+      "S5.S1"
+     ],
+     "chapters": [
+      {
+       "title": {
+        "ar": "أبطال العالم",
+        "en": "World champions (public domain games)"
+       },
+       "lessons": [
+        {
+         "id": "S5.M1.L01",
+         "title": {
+          "en": "Steinitz"
+         }
+        },
+        {
+         "id": "S5.M1.L02",
+         "title": {
+          "en": "Lasker"
+         }
+        },
+        {
+         "id": "S5.M1.L03",
+         "title": {
+          "en": "Capablanca"
+         }
+        },
+        {
+         "id": "S5.M1.L04",
+         "title": {
+          "en": "Alekhine (pre-1946)"
+         }
+        },
+        {
+         "id": "S5.M1.L05",
+         "title": {
+          "en": "Euwe (pre-1950)"
+         }
+        },
+        {
+         "id": "S5.M1.L06",
+         "title": {
+          "en": "Botvinnik (pre-1950)"
+         }
+        },
+        {
+         "id": "S5.M1.L07",
+         "title": {
+          "en": "Modern elite broadcast games (CC BY-SA) x6"
+         }
+        },
+        {
+         "id": "S5.M1.L08",
+         "title": {
+          "en": "Guess-the-move marathon"
+         }
+        },
+        {
+         "id": "S5.M1.L09",
+         "title": {
+          "en": "Your own model game"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -19,6 +19,9 @@ internal object ShellRoutes {
     const val OPENINGS = "openings"
     /** «راجع مواضعك»: spaced review, continuous (no daily set). */
     const val PRACTICE = "practice"
+    /** A course lesson, full screen. */
+    const val LESSON = "lesson/{lessonId}"
+    fun lesson(lessonId: String) = "lesson/${encode(lessonId)}"
     /** The moment trainer on the selector's next untried moment. */
     const val MOMENTS_NEXT = "moments/next"
     /** «العب من هنا»: an engine game from a position. */

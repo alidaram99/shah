@@ -241,7 +241,9 @@ class PlayerModelRepository internal constructor(
                 dao.putPatterns(rows)
                 val protectedKeys = dao.facts().filter { it.provenance != FactProvenance.MEASURED.name }.map { it.key }.toSet()
                 dao.deleteMeasuredFacts()
-                dao.putFacts(PlayerModelBuilder.facts(games, analyses, moves, rows, rapid, now).filter { it.key !in protectedKeys })
+                val lessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values
+                dao.putFacts((PlayerModelBuilder.facts(games, analyses, moves, rows, rapid, now) + LessonFacts.from(lessons, now))
+                    .filter { it.key !in protectedKeys })
             }
         }
         return snapshot()

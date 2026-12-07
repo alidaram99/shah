@@ -1,0 +1,838 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.E1",
+ "stage": "S1",
+ "track": "endgame",
+ "title": {
+  "ar": "كش مات الأساسي والملك والبيدق",
+  "en": "Basic mates and king-and-pawn"
+ },
+ "summary": {
+  "ar": "النهايات التي تقرر مبارياتك الآن: إنهاء الفوز بلا «بات»، وترقية بيدق بالملك.",
+  "en": "The endings that decide your games now: finish a won game without stalemate, and promote a pawn with your king."
+ },
+ "prerequisites": [],
+ "patterns": [
+  "MISSED_MATE",
+  "STALEMATE_BLUNDER*",
+  "LOST_WON_ENDGAME*"
+ ],
+ "pattern_note": "* proposed new pattern keys — see CURRICULUM.md §3.3.",
+ "mastery_gate": {
+  "playouts": {
+   "KQvK": {
+    "mate_within_moves": 15,
+    "times": 3
+   },
+   "KRvK": {
+    "mate_within_moves": 30,
+    "times": 2
+   },
+   "KPvK_win": {
+    "times": 2
+   },
+   "KPvK_draw_defence": {
+    "times": 2
+   }
+  },
+  "course_test": {
+   "lesson": "S1.E1.L09",
+   "min_first_try": 0.8
+  },
+  "games": {
+   "pattern": "STALEMATE_BLUNDER*",
+   "max": 0,
+   "window_games": 30
+  }
+ },
+ "lessons": [
+  {
+   "id": "S1.E1.L01",
+   "minutes": 6,
+   "title": {
+    "ar": "سلّم الرخّين",
+    "en": "The two-rook ladder"
+   },
+   "goal": {
+    "ar": "تميت الملك بالرخّين: واحد يقطع، والآخر يكش.",
+    "en": "You mate with two rooks: one cuts off, the other checks."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "k7/7R/8/8/8/8/8/6RK w - - 0 1",
+     "orientation": "white",
+     "highlights": [
+      {
+       "rank": 7,
+       "kind": "cut"
+      }
+     ],
+     "text": {
+      "ar": "الرخ h7 يمنع الملك من الصف السابع. الرخ الآخر يكش على الصف الثامن.",
+      "en": "The h7 rook keeps the king off the 7th rank. The other rook checks on the 8th."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "k7/7R/8/8/8/8/8/6RK w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "كش مات في حركة.",
+      "en": "Mate in one."
+     },
+     "solution": [
+      "g1g8"
+     ],
+     "accept": {
+      "moves": [
+       "g1g8"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: الكش على الصف الثامن، والصف السابع مقطوع.",
+      "en": "{sol0}: check on the 8th rank while the 7th is cut off."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "8/8/8/3k4/8/8/8/R3K2R w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "mate",
+      "max_moves": 10
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     },
+     "coach": {
+      "on_stalemate_risk": "warn_before_move",
+      "on_rook_hung": "pause_and_explain"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L02",
+   "minutes": 8,
+   "title": {
+    "ar": "كش مات بالوزير، بلا «بات»",
+    "en": "Queen mate — without stalemate"
+   },
+   "goal": {
+    "ar": "تحصر الملك في صندوق يصغر، ثم تحضر ملكك.",
+    "en": "You squeeze the king into a shrinking box, then bring your king."
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "k7/8/1K6/8/8/8/8/2Q5 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "كش مات في حركة. انتبه!",
+      "en": "Mate in one. Careful!"
+     },
+     "solution": [
+      "c1c8"
+     ],
+     "accept": {
+      "moves": [
+       "c1c8"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "refutations": [
+      {
+       "move": "c1c7",
+       "line": [
+        "c1c7"
+       ],
+       "text": {
+        "ar": "{ref.0}؟؟ ليس كشاً، والملك الأسود لا يملك أي حركة: «بات» — تعادل!",
+        "en": "{ref.0}?? is not check and Black's king has no move: stalemate — a draw!"
+       },
+       "claim": {
+        "kind": "stalemate"
+       }
+      },
+      {
+       "move": "c1f4",
+       "line": [
+        "c1f4"
+       ],
+       "text": {
+        "ar": "{ref.0}؟؟ أيضاً «بات».",
+        "en": "{ref.0}?? is stalemate too."
+       },
+       "claim": {
+        "kind": "stalemate"
+       }
+      }
+     ],
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: كش على الصف الثامن، وملكك يغطي a7 و b7.",
+      "en": "{sol0}: check on the 8th rank, and your king covers a7 and b7."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "mate",
+      "max_moves": 15
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     },
+     "coach": {
+      "on_stalemate_risk": "warn_before_move",
+      "tip": {
+       "ar": "ضع الوزير على بعد «قفزة حصان» من الملك ليصغر الصندوق.",
+       "en": "Keep the queen a knight's jump from the king to shrink the box."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L03",
+   "minutes": 10,
+   "title": {
+    "ar": "كش مات بالرخ",
+    "en": "Rook mate"
+   },
+   "goal": {
+    "ar": "تستعمل الملكين وجهاً لوجه ثم كش الرخ.",
+    "en": "You use the kings face to face, then the rook check."
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "4k3/8/4K3/8/8/8/8/R7 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "كش مات في حركة.",
+      "en": "Mate in one."
+     },
+     "solution": [
+      "a1a8"
+     ],
+     "accept": {
+      "moves": [
+       "a1a8"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: ملكك يغطي d7 و e7 و f7، والرخ يكش على الصف الثامن.",
+      "en": "{sol0}: your king covers d7, e7 and f7; the rook checks along the 8th rank."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "mate",
+      "max_moves": 30
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     },
+     "coach": {
+      "on_stalemate_risk": "warn_before_move",
+      "on_rook_hung": "pause_and_explain"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L04",
+   "minutes": 5,
+   "title": {
+    "ar": "فخ «البات»",
+    "en": "The stalemate trap"
+   },
+   "goal": {
+    "ar": "قبل كل حركة في نهاية رابحة: «هل لدى ملكه حركة بعد حركتي؟»",
+    "en": "Before every move in a won ending: 'will his king still have a move?'"
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أنهِ المباراة.",
+      "en": "Finish the game."
+     },
+     "solution": [
+      "f7g7"
+     ],
+     "accept": {
+      "moves": [
+       "f7g7",
+       "f7f8",
+       "f7e8",
+       "f7h7"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "refutations": [
+      {
+       "move": "f7e6",
+       "line": [
+        "f7e6"
+       ],
+       "text": {
+        "ar": "{ref.0}؟؟ «بات».",
+        "en": "{ref.0}?? stalemate."
+       },
+       "claim": {
+        "kind": "stalemate"
+       }
+      },
+      {
+       "move": "g6h6",
+       "line": [
+        "g6h6"
+       ],
+       "text": {
+        "ar": "{ref.0}؟؟ «بات».",
+        "en": "{ref.0}?? stalemate."
+       },
+       "claim": {
+        "kind": "stalemate"
+       }
+      }
+     ],
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "أربع حركات تميت هنا. أي حركة هادئة تقريباً تعطي «بات».",
+      "en": "Four moves mate here. Almost any quiet move stalemates."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L05",
+   "minutes": 7,
+   "title": {
+    "ar": "مربع البيدق",
+    "en": "The square of the pawn"
+   },
+   "goal": {
+    "ar": "تعرف بنظرة واحدة إن كان الملك يلحق بالبيدق.",
+    "en": "You know at a glance whether the king catches the pawn."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "8/8/8/5k2/P7/8/8/7K b - - 0 1",
+     "orientation": "black",
+     "highlights": [
+      {
+       "box": [
+        "a4",
+        "e8"
+       ],
+       "kind": "pawn_square"
+      }
+     ],
+     "text": {
+      "ar": "ارسم مربعاً من البيدق إلى صف الترقية. إذا دخله الملك، يلحق بالبيدق.",
+      "en": "Draw a square from the pawn to its promotion rank. If the king can step into it, it catches the pawn."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "8/8/8/5k2/P7/8/8/7K b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "ادخل المربع.",
+      "en": "Step into the square."
+     },
+     "solution": [
+      "f5e5"
+     ],
+     "accept": {
+      "moves": [
+       "f5e5",
+       "f5e4",
+       "f5e6"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "refutations": [
+      {
+       "move": "f5g5",
+       "line": [
+        "f5g5"
+       ],
+       "text": {
+        "ar": "{ref.0} يبتعد: البيدق يصل إلى a8.",
+        "en": "{ref.0} walks away: the pawn reaches a8."
+       },
+       "claim": {
+        "kind": "tb_wdl_after",
+        "value": "loss"
+       }
+      }
+     ],
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "بعد {sol0} أنت داخل المربع: البيدق لن يترقّى.",
+      "en": "After {sol0} you are inside the square: the pawn will not promote."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "8/8/8/5k2/P7/8/8/7K w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "نفس الموقف لكن الدور لك بالأبيض.",
+      "en": "Same position, but it's your move as White."
+     },
+     "solution": [
+      "a4a5"
+     ],
+     "accept": {
+      "moves": [
+       "a4a5"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: المربع صار أصغر (a5–d8) والملك الأسود خارجه.",
+      "en": "{sol0}: the square shrinks to a5–d8 and Black's king is outside it."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L06",
+   "minutes": 7,
+   "title": {
+    "ar": "المربعات المفتاحية",
+    "en": "Key squares"
+   },
+   "goal": {
+    "ar": "الملك قبل البيدق: إذا وصل ملكك إلى مربع مفتاحي، تفوز.",
+    "en": "King before pawn: if your king reaches a key square, you win."
+   },
+   "steps": [
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "8/4k3/8/8/4K3/4P3/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس المربعات المفتاحية لبيدق e3.",
+      "en": "Tap the key squares of the e3 pawn."
+     },
+     "answer": {
+      "rule": "key_squares",
+      "pawn": "e3",
+      "squares": [
+       "d5",
+       "e5",
+       "f5"
+      ]
+     },
+     "judge": "exact_set",
+     "explain": {
+      "ar": "لبيدق في صفه الثاني إلى الرابع: المربعات المفتاحية هي الثلاثة أمامه بصفين.",
+      "en": "For a pawn on its 2nd–4th rank, the key squares are the three squares two ranks in front of it."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "8/4k3/8/8/4K3/4P3/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "خطوة واحدة تكفي.",
+      "en": "One step is enough."
+     },
+     "solution": [
+      "e4e5"
+     ],
+     "accept": {
+      "moves": [
+       "e4d5",
+       "e4e5",
+       "e4f5"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "refutations": [
+      {
+       "move": "e4d4",
+       "line": [
+        "e4d4"
+       ],
+       "text": {
+        "ar": "{ref.0} لا يدخل مربعاً مفتاحياً: الأسود يتعادل.",
+        "en": "{ref.0} does not reach a key square: Black draws."
+       },
+       "claim": {
+        "kind": "tb_wdl_after",
+        "value": "draw"
+       }
+      }
+     ],
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: ملكك على مربع مفتاحي، والفوز مضمون مهما لعب الأسود.",
+      "en": "{sol0}: your king stands on a key square; the win is certain whatever Black does."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L07",
+   "minutes": 8,
+   "title": {
+    "ar": "المعارضة",
+    "en": "The opposition"
+   },
+   "goal": {
+    "ar": "تضع ملكك مقابل ملكه بمربع بينهما، ليُجبَر هو على التنحّي.",
+    "en": "You put your king opposite his with one square between, so he must step aside."
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "8/8/4k3/8/8/3KP3/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "حركة واحدة فقط تفوز.",
+      "en": "Only one move wins."
+     },
+     "solution": [
+      "d3e4"
+     ],
+     "accept": {
+      "moves": [
+       "d3e4"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "refutations": [
+      {
+       "move": "e3e4",
+       "line": [
+        "e3e4"
+       ],
+       "text": {
+        "ar": "{ref.0}؟ البيدق قبل الملك: الأسود يأخذ المعارضة ويتعادل.",
+        "en": "{ref.0}? Pawn before king: Black takes the opposition and draws."
+       },
+       "claim": {
+        "kind": "tb_wdl_after",
+        "value": "draw"
+       }
+      }
+     ],
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: ملكك أمام البيدق وفي مقابلة الملك الأسود، والدور له: عليه أن يتنحّى.",
+      "en": "{sol0}: your king is in front of the pawn and opposite Black's king, with Black to move: he must give way."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "8/4k3/8/8/4K3/4P3/8/8 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت المدافع. حركة واحدة فقط تتعادل.",
+      "en": "You defend. Only one move draws."
+     },
+     "solution": [
+      "e7e6"
+     ],
+     "accept": {
+      "moves": [
+       "e7e6"
+      ],
+      "rule": {
+       "judge": "tablebase",
+       "accept": "all_moves_preserving_wdl"
+      }
+     },
+     "refutations": [
+      {
+       "move": "e7d7",
+       "line": [
+        "e7d7"
+       ],
+       "text": {
+        "ar": "{ref.0}؟ يترك المعارضة: الملك الأبيض يدخل مربعاً مفتاحياً.",
+        "en": "{ref.0}? gives up the opposition: White's king reaches a key square."
+       },
+       "claim": {
+        "kind": "tb_wdl_after",
+        "value": "loss"
+       }
+      }
+     ],
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "explain": {
+      "ar": "{sol0}: تأخذ المعارضة، فلا يستطيع الملك الأبيض التقدم.",
+      "en": "{sol0}: you take the opposition, and White's king cannot advance."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L08",
+   "minutes": 5,
+   "title": {
+    "ar": "بيدق الحافة",
+    "en": "The rook pawn"
+   },
+   "goal": {
+    "ar": "تعرف أن بيدق a أو h مع الملك وحده غالباً تعادل إذا وصل الملك المدافع إلى الزاوية.",
+    "en": "You know that an a- or h-pawn alone is usually a draw once the defending king reaches the corner."
+   },
+   "steps": [
+    {
+     "type": "choose",
+     "id": "q1",
+     "fen": "7k/8/6K1/7P/8/8/8/8 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "فوز للأبيض أم تعادل؟",
+      "en": "White wins or draw?"
+     },
+     "options": [
+      {
+       "id": "win",
+       "text": {
+        "ar": "فوز",
+        "en": "Win"
+       },
+       "correct": false
+      },
+      {
+       "id": "draw",
+       "text": {
+        "ar": "تعادل",
+        "en": "Draw"
+       },
+       "correct": true
+      }
+     ],
+     "claim": {
+      "kind": "tb_wdl",
+      "value": "draw"
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "7k/8/6K1/7P/8/8/8/8 b - - 0 1",
+     "orientation": "black",
+     "opponent": {
+      "tablebase": "best"
+     },
+     "goal": {
+      "type": "draw"
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.E1.L09",
+   "minutes": 15,
+   "kind": "test",
+   "title": {
+    "ar": "اختبار النهايات الأساسية",
+    "en": "Basic endings test"
+   },
+   "goal": {
+    "ar": "ثلاث مباريات قصيرة ضد قاعدة النهايات.",
+    "en": "Three short games against the tablebase."
+   },
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "steps": [
+    {
+     "type": "playout",
+     "id": "t1",
+     "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "mate",
+      "max_moves": 15
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     }
+    },
+    {
+     "type": "playout",
+     "id": "t2",
+     "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "mate",
+      "max_moves": 30
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     }
+    },
+    {
+     "type": "playout",
+     "id": "t3",
+     "fen": "8/8/4k3/8/8/3KP3/8/8 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "promote_keep_win",
+      "max_moves": 20
+     },
+     "judge": {
+      "judge": "tablebase",
+      "accept": "all_moves_preserving_wdl"
+     }
+    }
+   ]
+  }
+ ]
+}
