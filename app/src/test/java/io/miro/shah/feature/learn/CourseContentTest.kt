@@ -83,6 +83,15 @@ class CourseContentTest {
         assertTrue(CourseRules.problems(course, lesson.copy(steps = listOf(Step(StepType.DRILL, "d1", fromSteps = listOf("S1.T1.L01/c1"))))).isNotEmpty())
     }
 
+    /** `tr()` passes numbers as strings, so a `%d` in these files crashes on the device (no JVM test renders them). */
+    @Test fun noNumberFormatInStringsReadThroughTr() {
+        val res = File(listOf("src/main/res", "app/src/main/res").first { File(it).isDirectory })
+        for (dir in listOf("values", "values-ar")) for (name in listOf("strings_learn.xml", "strings_majlis.xml")) {
+            val bad = File(res, "$dir/$name").readLines().filter { "<string " in it && Regex("%[0-9][$]d").containsMatchIn(it) }
+            assertEquals("$dir/$name", emptyList<String>(), bad)
+        }
+    }
+
     @Test fun learnStringsHaveParity() {
         val res = File(listOf("src/main/res", "app/src/main/res").first { File(it).isDirectory })
         fun parse(dir: String): Pair<Map<String, String>, Map<String, Set<String>>> {

@@ -45,7 +45,7 @@
     <string name="majlis_rail_title">Nadeem suggests next</string>
     <string name="majlis_tile_course">Your course</string>
     <string name="majlis_tile_course_resume">Continue your lesson</string>
-    <string name="majlis_tile_course_sub">%1$s · %2$d of %3$d</string>
+    <string name="majlis_tile_course_sub">%1$s · %2$s of %3$s</string>
     <string name="majlis_tile_pattern">Your recurring opponent</string>
     <string name="majlis_tile_pattern_sub">Came up in %1$s</string>
     <string name="majlis_tile_moment">Another moment</string>
