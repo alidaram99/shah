@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 
 /** Board instructions for the screen (kept free of Compose types so the ViewModel is testable on the JVM). */
 enum class BoardMotion { USER, OPPONENT, UNDO, STEP, NONE }
-enum class ArrowType { BEST, THREAT, PLAYED }
+enum class ArrowType { BEST, THREAT, PLAYED, OPPONENT }
 data class ArrowUi(val from: Int, val to: Int, val type: ArrowType)
 enum class BadgeType { BEST, EXCELLENT, MISTAKE }
 

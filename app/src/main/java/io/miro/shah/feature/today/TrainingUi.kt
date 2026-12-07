@@ -127,7 +127,7 @@ fun hookText(hook: MomentHook): String = when (hook) {
 }
 
 fun BoardUi.decorations(): BoardDecorations = BoardDecorations(
-    arrows = arrows.map { BoardArrow(it.from, it.to, when (it.type) { ArrowType.BEST -> ArrowKind.Best; ArrowType.THREAT -> ArrowKind.Threat; ArrowType.PLAYED -> ArrowKind.Played }) },
+    arrows = arrows.map { BoardArrow(it.from, it.to, when (it.type) { ArrowType.BEST -> ArrowKind.Best; ArrowType.THREAT -> ArrowKind.Threat; ArrowType.PLAYED -> ArrowKind.Played; ArrowType.OPPONENT -> ArrowKind.OpponentBest }) },
     hint = hintSquare,
     badge = badge?.let { (sq, b) -> BoardBadge(sq, when (b) { BadgeType.BEST -> MoveQuality.Best; BadgeType.EXCELLENT -> MoveQuality.Excellent; BadgeType.MISTAKE -> MoveQuality.Mistake }) },
 )

@@ -40,6 +40,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -54,12 +58,21 @@ import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahShape
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.designsystem.MoveQuality
+import io.miro.shah.core.designsystem.board.ArrowLegend
+import io.miro.shah.core.designsystem.board.BoardBadge
+import io.miro.shah.core.designsystem.board.LegalMoveProvider
+import io.miro.shah.core.designsystem.components.BoardWithEvalBar
+import io.miro.shah.core.designsystem.components.Evaluation
+import io.miro.shah.core.designsystem.components.shortLabel
+import io.miro.shah.core.designsystem.label
+import io.miro.shah.core.designsystem.nameRes
 import io.miro.shah.core.designsystem.board.BoardCircle
 import io.miro.shah.core.designsystem.board.BoardInteraction
 import io.miro.shah.core.designsystem.board.BoardPosition
 import io.miro.shah.core.designsystem.board.ChessBoard
 import io.miro.shah.core.designsystem.board.MoveInputSheet
-import io.miro.shah.core.designsystem.board.legalMovesOf
 import io.miro.shah.core.designsystem.board.rememberChessBoardState
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
@@ -73,11 +86,13 @@ import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.core.designsystem.rememberShahHaptics
 import io.miro.shah.core.designsystem.squareLabel
+import io.miro.shah.feature.today.BoardUi
 import io.miro.shah.feature.today.SyncBoard
 import io.miro.shah.feature.today.decorations
 import io.miro.shah.feature.today.isArabicUi
 import io.miro.shah.feature.today.tr
 import io.miro.shah.feature.today.trPlural
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Full-screen lesson (design-majlis lesson-*): the board is the exercise, Nadeem's card under it. */
@@ -131,7 +146,11 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
     Progress(s)
-    if (s.hasBoard) key(s.stepKey) { LessonBoard(s, vm::onMove, vm::onTap) }
+    if (s.hasBoard) key(s.stepKey, s.explore != null) { LessonBoard(s, vm::onMove, vm::onTap) }
+    s.explore?.let {
+        ExplorePanel(s, it, vm, arabic, onAsk)
+        return
+    }
 
     Column(
         pad.fillMaxWidth().clip(ShahShape.card).background(c.coachSurface).border(1.dp, c.coachEdge, ShahShape.card).padding(ShahLayout.cardPadding),
@@ -143,8 +162,7 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk
                 Text(tr(phaseName(s)), style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary)
                 if (s.input == BoardInput.MOVE) {
                     val side = runCatching { Position.fromFen(s.board.fen).sideToMove }.getOrNull()
-                    if (side != null) Text(tr(if (side == Side.WHITE) R.string.lesson_white_moves else R.string.lesson_black_moves),
-                        style = ShahTheme.type.bodySmall, color = c.textSecondary)
+                    if (side != null) Text(turnText(side, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
                 }
             }
             ShahButton(tr(R.string.lesson_ask_nadeem), onAsk, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
@@ -159,7 +177,112 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk
                 }
             }
         }
+        s.tried?.let { Tried(it, s.orientation, arabic) }
+        if (s.noThreat) Text(tr(R.string.lesson_no_threat), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         Controls(s, vm, arabic)
+    }
+}
+
+/** "Your move (White)": his colour is "you", the other one is the opponent. */
+@Composable
+private fun turnText(toMove: Side, you: Side): String =
+    tr(if (toMove == you) R.string.lesson_your_move else R.string.lesson_opp_move, stringResource(toMove.nameRes))
+
+/** The class and evaluation of the move he tried, and why it fails when the course file does not say. */
+@Composable
+private fun Tried(t: TriedUi, you: Side, arabic: Boolean) {
+    val quality = t.quality ?: return
+    MoveVerdictLine(t.san, quality, t.evaluation, t.context?.let { Position.fromFen(it.fenBefore).play(t.uci).isCheckmate } == true, you)
+    if (t.wrong && !t.authored) Why(t.context, arabic)
+}
+
+@Composable
+private fun MoveVerdictLine(san: String, quality: MoveQuality, evaluation: Evaluation?, mate: Boolean, you: Side) {
+    val parts = listOfNotNull(san, quality.label(), evaluation?.let { evalText(it, mate, you) })
+    Text(parts.joinToString(" · "), style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = ShahTheme.colors.textPrimary)
+}
+
+/** The evaluation from his side of the board. */
+@Composable
+private fun evalText(e: Evaluation, mate: Boolean, you: Side): String {
+    if (mate) return tr(R.string.lesson_eval_checkmate)
+    val sign = if (you == Side.WHITE) 1 else -1
+    return when (e) {
+        is Evaluation.Cp -> tr(R.string.lesson_eval_you, ltrIsolate(Evaluation.Cp(e.centipawns * sign).shortLabel()))
+        is Evaluation.Mate -> tr(if (e.moves * sign > 0) R.string.lesson_eval_mate_you else R.string.lesson_eval_mate_opp, abs(e.moves))
+    }
+}
+
+@Composable
+private fun Why(context: MoveContext?, arabic: Boolean) {
+    if (context == null) return
+    val why = remember(context, arabic) { LessonWhy.sentences(context, arabic) }
+    if (why.isNotEmpty()) Text(why.joinToString(" "), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+}
+
+/** The free board's card: what happened, where he is in the line, and the way back to the lesson. */
+@Composable
+private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic: Boolean, onAsk: () -> Unit) {
+    val c = ShahTheme.colors
+    val position = remember(x.fen) { Position.fromFen(x.fen) }
+    Column(
+        Modifier.padding(horizontal = ShahLayout.screenPadding).fillMaxWidth().clip(ShahShape.card).background(c.coachSurface)
+            .border(1.dp, c.coachEdge, ShahShape.card).padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            NadeemAvatar(contentDescription = null)
+            Column(Modifier.weight(1f)) {
+                Text(tr(R.string.lesson_explore_title), style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
+                    modifier = Modifier.semantics { heading() })
+                Text(
+                    if (position.isCheckmate) tr(R.string.lesson_eval_checkmate) else turnText(position.sideToMove, s.orientation),
+                    style = ShahTheme.type.bodySmall, color = c.textSecondary,
+                )
+            }
+            ShahButton(tr(R.string.lesson_ask_nadeem), onAsk, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+        }
+        if (x.cursor == 0) Text(tr(R.string.lesson_explore_body), style = ShahTheme.type.body, color = c.textPrimary)
+        x.tried?.let { t ->
+            val quality = t.quality
+            val mine = Position.fromFen(t.fenBefore).sideToMove == s.orientation
+            val san = tr(if (mine) R.string.lesson_x_you else R.string.lesson_x_opp, ltrIsolate(t.san))
+            if (quality != null) MoveVerdictLine(san, quality, t.evaluation, Position.fromFen(t.fenAfter).isCheckmate, s.orientation)
+            else Text(san, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary)
+            if (t.passed) Text(tr(R.string.lesson_x_passed), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+            Why(t.context, arabic)
+        }
+        x.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != s.orientation }?.let {
+            Text(tr(R.string.lesson_their_reply, ltrIsolate(it.san)), style = ShahTheme.type.body, color = c.textPrimary)
+        }
+        if (x.current?.byEngine != false && x.evaluation != null) {
+            Text(evalText(x.evaluation, position.isCheckmate, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+        }
+        if (x.moves.isNotEmpty()) Text(
+            buildAnnotatedString {
+                x.moves.forEachIndexed { i, m ->
+                    if (i > 0) append("  ")
+                    if (i == x.cursor - 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.primary)) { append(ltrIsolate(m.san)) }
+                    else append(ltrIsolate(m.san))
+                }
+            },
+            style = ShahTheme.type.bodySmall, color = c.textSecondary,
+        )
+        if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+        if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
+        Buttons {
+            ShahButton(tr(R.string.lesson_back_lesson), vm::backToLesson)
+            ShahButton(tr(R.string.lesson_x_prev), vm::exploreBack, variant = ButtonVariant.Secondary, enabled = x.cursor > 0)
+            ShahButton(tr(R.string.lesson_x_next), vm::exploreForward, variant = ButtonVariant.Secondary, enabled = x.cursor < x.moves.size)
+            if (x.cursor > 1) ShahButton(tr(R.string.lesson_x_start), vm::exploreStart, variant = ButtonVariant.Ghost)
+            val mine = position.sideToMove == s.orientation
+            if (!x.noEngine && position.legalMoves().isNotEmpty()) {
+                if (mine && x.bestHidden) ShahButton(tr(R.string.lesson_x_show_best), vm::showMyBest, variant = ButtonVariant.Secondary)
+                else ShahButton(tr(if (mine) R.string.lesson_x_my_best else R.string.lesson_x_their_best), vm::explorePlayBest, variant = ButtonVariant.Secondary)
+            }
+            ShahButton(tr(if (x.autoReply) R.string.lesson_x_auto_on else R.string.lesson_x_auto_off), vm::toggleAutoReply, variant = ButtonVariant.Ghost)
+        }
     }
 }
 
@@ -250,7 +373,7 @@ private fun noteText(m: LessonMessage.Note): String {
         NoteKind.ALSO_GOOD -> tr(R.string.lesson_also_good, m.san)
         NoteKind.NOT_IDEA -> tr(R.string.lesson_not_idea, m.san)
         NoteKind.WRONG -> tr(R.string.lesson_wrong, m.san)
-        NoteKind.WRONG_REPLY -> tr(R.string.lesson_wrong_reply, m.san)
+        NoteKind.WRONG_REPLY -> tr(R.string.lesson_wrong_reply, m.san.substringBefore('|'), m.san.substringAfter('|'))
         NoteKind.ANSWER_WAS -> tr(R.string.lesson_answer_was, m.san)
         NoteKind.ANSWER_SQUARES -> tr(R.string.lesson_answer_squares, m.san)
         NoteKind.TAP_MISSED -> tr(R.string.lesson_tap_missed, m.count)
@@ -262,6 +385,7 @@ private fun noteText(m: LessonMessage.Note): String {
         NoteKind.KEEP_GOING -> tr(R.string.lesson_keep_going)
         NoteKind.PLAN_PLAY -> tr(R.string.lesson_plan_play)
         NoteKind.PLAN_WRONG -> tr(R.string.lesson_plan_wrong)
+        NoteKind.PLAN_OTHER_MOVE -> tr(R.string.lesson_plan_other_move, m.san)
         NoteKind.CHOICE_WRONG -> tr(R.string.lesson_choice_wrong)
         NoteKind.SAFE_RIGHT -> tr(R.string.lesson_safe_right, m.san)
         NoteKind.SAFE_WRONG -> tr(R.string.lesson_safe_wrong, m.san)
@@ -303,6 +427,7 @@ private fun Controls(s: LessonUi, vm: LessonViewModel, arabic: Boolean) {
     }
     if (done) {
         ShahButton(tr(if (s.stepIndex + 1 >= s.stepCount) R.string.lesson_finish else R.string.lesson_continue), vm::next, fullWidth = true)
+        if (s.hasBoard) Buttons { BoardButtons(s, vm) }
         return
     }
     Buttons {
@@ -329,8 +454,16 @@ private fun Controls(s: LessonUi, vm: LessonViewModel, arabic: Boolean) {
             ShahButton(tr(R.string.lesson_hint_n, s.hintsUsed + 1, s.hintsTotal), vm::hint, variant = ButtonVariant.Secondary,
                 icon = ShahIcons.Hint, enabled = !busy)
         }
+        if (s.hasBoard && !s.looking) BoardButtons(s, vm)
         if (s.canReveal && !s.looking) ShahButton(tr(R.string.lesson_show_answer), vm::reveal, variant = ButtonVariant.Ghost, enabled = !busy)
     }
+}
+
+/** The free board and the opponent's arrows: always there when the step has a board. */
+@Composable
+private fun BoardButtons(s: LessonUi, vm: LessonViewModel) {
+    ShahButton(tr(R.string.lesson_try_moves), vm::explore, variant = ButtonVariant.Secondary)
+    if (!s.hidden) ShahButton(tr(if (s.threatOn) R.string.lesson_their_arrows_off else R.string.lesson_their_arrows), vm::toggleThreat, variant = ButtonVariant.Ghost)
 }
 
 @Composable
@@ -348,33 +481,50 @@ private fun Option(text: String, chosen: Boolean, correct: Boolean, enabled: Boo
 }
 
 /**
- * The lesson's board: moves (tap or drag, plus typed entry), square tapping for quizzes, arrows and marked squares,
- * and the hidden-pieces view of the visualisation steps. It never mirrors in Arabic.
+ * The lesson's board: moves of either colour (tap or drag, plus typed entry), square tapping for quizzes, arrows and
+ * marked squares, the hidden-pieces view of the visualisation steps, and the free board with its evaluation bar.
+ * It never mirrors in Arabic.
  */
 @Composable
 private fun LessonBoard(s: LessonUi, onMove: (String) -> Unit, onTap: (Int) -> Unit) {
-    val position = remember(s.board.fen) { Position.fromFen(s.board.fen) }
-    val legal = remember(position) { legalMovesOf(position) }
+    val x = s.explore
+    val board = if (x == null) s.board else BoardUi(x.fen, x.lastMoveUci, x.motion, x.version, arrows = x.arrows)
+    val hidden = x == null && s.hidden
+    val position = remember(board.fen) { Position.fromFen(board.fen) }
+    val legal = remember(position) {
+        val byFrom = anyColourMoves(position).groupBy { it.from }
+        val provider: LegalMoveProvider = { from -> byFrom[from].orEmpty() }
+        provider
+    }
     val state = rememberChessBoardState(BoardPosition.fromPosition(position), s.orientation)
     var typing by remember { mutableStateOf(false) }
-    if (!s.hidden) SyncBoard(state, s.board)
-    LaunchedEffect(s.hidden, s.board.version) { if (s.hidden) state.setPosition(BoardPosition.Empty) }
-    val moving = s.input == BoardInput.MOVE && s.board.interactive
-    val circles = s.marked.map { BoardCircle(it, ArrowKind.Best) } + s.selected.map { BoardCircle(it, ArrowKind.User) }
-    val side = position.sideToMove
-    Box(Modifier.fillMaxWidth()) {
-        ChessBoard(
-            state, Modifier.fillMaxWidth(), legal, { onMove(it.uci) },
-            interaction = if (moving) BoardInteraction.play(side, true) else BoardInteraction.ReadOnly,
-            decorations = s.board.decorations().copy(circles = circles),
-            onRequestMoveInput = if (moving) ({ typing = true }) else null,
-        )
-        if (s.input == BoardInput.TAP) TapLayer(s, Modifier.matchParentSize(), onTap)
+    if (!hidden) SyncBoard(state, board)
+    LaunchedEffect(hidden, board.version) { if (hidden) state.setPosition(BoardPosition.Empty) }
+    // Typed entry follows the side to move: the step's answer, or either side on the free board.
+    val typed = x != null || (s.input == BoardInput.MOVE && s.board.interactive)
+    val badge = if (x != null) x.badge else s.badge
+    val circles = if (x != null) emptyList() else s.marked.map { BoardCircle(it, ArrowKind.Best) } + s.selected.map { BoardCircle(it, ArrowKind.User) }
+    val shown = if (x != null) board else board.copy(arrows = (board.arrows + s.opponent).distinct())
+    val base = shown.decorations()
+    val decorations = base.copy(circles = circles, badge = badge?.let { BoardBadge(it.first, it.second) } ?: base.badge)
+    BoardWithEvalBar(x?.evaluation, s.orientation == Side.WHITE, showEvalBar = x != null) { slot ->
+        Box(slot) {
+            ChessBoard(
+                state, Modifier.fillMaxWidth(), legal, { onMove(it.uci) },
+                interaction = if (hidden) BoardInteraction.ReadOnly else BoardInteraction(),
+                decorations = decorations,
+                onRequestMoveInput = if (typed) ({ typing = true }) else null,
+            )
+            if (x == null && s.input == BoardInput.TAP) TapLayer(s, Modifier.matchParentSize(), onTap)
+        }
     }
-    if (moving) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
+    // Named whenever the opponent has an arrow, so his best move and theirs are never confused.
+    val kinds = decorations.arrows.map { it.kind }.distinct()
+    if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) ArrowLegend(kinds, minItems = 1)
+    if (typed) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
         ShahButton(tr(R.string.lesson_enter_move), { typing = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
     }
-    if (typing && moving) MoveInputSheet(position, { typing = false; onMove(it.uci) }, { typing = false })
+    if (typing && typed) MoveInputSheet(position, { typing = false; onMove(it.uci) }, { typing = false })
 }
 
 /** 64 buttons over the board, each announcing its square and piece. */

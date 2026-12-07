@@ -1,6 +1,10 @@
 package io.miro.shah.feature.learn
 
 import io.miro.shah.core.chess.Side
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.designsystem.MoveQuality
+import io.miro.shah.core.designsystem.components.Evaluation
+import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BoardUi
 
 /** Where the lesson screen is. */
@@ -34,7 +38,7 @@ enum class NoteKind {
     CORRECT, ALSO_GOOD, NOT_IDEA, WRONG, WRONG_REPLY, ANSWER_WAS, ANSWER_SQUARES,
     TAP_MISSED, TAP_EXTRA, FOUND_SOME, NOT_IN_SET, ALREADY,
     NO_ENGINE, KEEP_GOING,
-    PLAN_PLAY, PLAN_WRONG, CHOICE_WRONG,
+    PLAN_PLAY, PLAN_WRONG, PLAN_OTHER_MOVE, CHOICE_WRONG,
     SAFE_RIGHT, SAFE_WRONG,
     GUESS_GAME_MOVE, GUESS_AS_GOOD, GUESS_CLOSE, GUESS_OTHER,
     PLAY_MATE, PLAY_DRAW, PLAY_PROMOTED, PLAY_HELD, PLAY_CLEAN,
@@ -50,6 +54,20 @@ sealed interface LessonMessage {
 
     data class Note(val kind: NoteKind, override val tone: Tone, val san: String = "", val count: Int = 0, val total: Int = 0) : LessonMessage
 }
+
+/** The engine's view of the last move he tried on the lesson board. One at a time: a new try replaces it. */
+data class TriedUi(
+    val uci: String,
+    val san: String,
+    val quality: MoveQuality? = null,
+    /** After the move, White's point of view. */
+    val evaluation: Evaluation? = null,
+    val context: MoveContext? = null,
+    /** Not what the step asked for. */
+    val wrong: Boolean = true,
+    /** The course file already says why: the engine's words are not added to it. */
+    val authored: Boolean = false,
+)
 
 data class PlayoutUi(
     /** Learner moves made. */
@@ -119,4 +137,14 @@ data class LessonUi(
     val engineError: Boolean = false,
     val saveError: Boolean = false,
     val summary: LessonSummary? = null,
+    val tried: TriedUi? = null,
+    /** The class badge of [tried] on the lesson board. */
+    val badge: Pair<Int, MoveQuality>? = null,
+    /** The opponent's expected reply or threat on the lesson board. Never his own best move. */
+    val opponent: List<ArrowUi> = emptyList(),
+    /** He asked to keep the opponent's arrows on for this step. */
+    val threatOn: Boolean = false,
+    val noThreat: Boolean = false,
+    /** The free board, when it is open. The lesson underneath stays as it was. */
+    val explore: ExploreUi? = null,
 )

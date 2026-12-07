@@ -147,6 +147,6 @@ class ShahLessonPorts(private val data: ShahData, private val courses: CourseRep
 
 fun lessonViewModelFactory(lessonId: String, data: ShahData, courses: CourseRepository, engine: Engine): ViewModelProvider.Factory = viewModelFactory {
     initializer {
-        LessonViewModel(lessonId, ShahLessonPorts(data, courses), EngineMoveJudge(engine), StockfishPlayoutEngine(engine), formatSan = ::ltrIsolate)
+        LessonViewModel(lessonId, ShahLessonPorts(data, courses), EngineMoveJudge(engine), StockfishPlayoutEngine(engine), formatSan = ::ltrIsolate, lab = EngineLessonLab(engine))
     }
 }

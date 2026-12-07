@@ -10,6 +10,7 @@ import io.miro.shah.core.chess.Squares
 import io.miro.shah.core.data.db.Rating
 import io.miro.shah.core.data.learning.LessonProgress
 import io.miro.shah.core.data.learning.Ratings
+import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BadgeType
@@ -52,6 +53,7 @@ class LessonViewModel(
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     private val replyDelayMs: Long = 450,
     private val formatSan: (String) -> String = { it },
+    private val lab: LessonLab? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LessonUi(lessonId = lessonId))
     val state: StateFlow<LessonUi> = _state.asStateFlow()
@@ -80,8 +82,23 @@ class LessonViewModel(
     private var playout: Playout? = null
     private var planChosen = false
     private var job: Job? = null
-    /** He asked Nadeem about this position before solving it: that is help, like a hint. */
+    /** He asked Nadeem about this position, or asked to see the best move, before solving it: that is help, like a hint. */
     private var askedCoach = false
+
+    // ---- what the board shows beyond the answer ----
+    /** The moves on the lesson board since the last jump, so the free board can step back through them. */
+    private var trailStart: Position = Position.START
+    private var trailEnd: Position = Position.START
+    private val trail = ArrayList<String>()
+    private var attempt = 0
+    private var tryJob: Job? = null
+    private var opponentJob: Job? = null
+    private var bestShown = false
+    private val explorer = LessonExplorer(
+        viewModelScope, lab,
+        get = { _state.value.explore }, set = { x -> _state.update { it.copy(explore = x) } },
+        you = { _state.value.orientation }, hideMine = ::givesAway, replyDelayMs = replyDelayMs,
+    )
 
     /** A step as played: drills are expanded into the find_move steps they repeat. */
     private data class PlayStep(val key: String, val ref: String, val step: Step)
@@ -159,6 +176,7 @@ class LessonViewModel(
         index = i
         ply = 0; wrongTries = 0; partial = false; revealed = false; replays = 0; hintsUsed = 0; askedCoach = false
         found.clear(); safeRight = 0; guessScores.clear(); playout = null; planChosen = false
+        explorer.close(); tryJob?.cancel(); opponentJob?.cancel(); attempt++; bestShown = false; trail.clear()
         val s = current
         val side = if (s.orientation == "black") Side.BLACK else Side.WHITE
         val keep = _state.value
@@ -197,9 +215,15 @@ class LessonViewModel(
     }
 
     private fun show(p: Position, last: String?, motion: BoardMotion, input: BoardInput = _state.value.input, arrows: List<ArrowUi> = emptyList(), badge: Pair<Int, BadgeType>? = null) {
+        if (last != null && trailEnd.isLegal(last) && trailEnd.play(last).fen == p.fen) trail += last
+        else { trailStart = p; trail.clear() }
+        trailEnd = p
+        opponentJob?.cancel()
         _state.update {
-            it.copy(input = input, board = BoardUi(p.fen, last, motion, it.board.version + 1, interactive = input == BoardInput.MOVE, arrows = arrows, badge = badge))
+            it.copy(input = input, board = BoardUi(p.fen, last, motion, it.board.version + 1, interactive = input == BoardInput.MOVE, arrows = arrows, badge = badge),
+                opponent = emptyList(), noThreat = false, badge = badgeFor(it.tried))
         }
+        if (_state.value.threatOn) refreshOpponent()
     }
 
     private fun setInput(input: BoardInput) =
@@ -223,10 +247,24 @@ class LessonViewModel(
 
     // ------------------------------------------------------------------------------------------------ moves
 
+    /** A move on the board: the answer when the step asks for it, otherwise it opens the free board. */
     fun onMove(uci: String) {
         val s = _state.value
-        if (s.phase != LessonPhase.STEP || s.input != BoardInput.MOVE || s.status == StepStatus.BUSY || s.status == StepStatus.DONE) return
-        if (!position.isLegal(uci)) return
+        if (s.phase != LessonPhase.STEP || !s.hasBoard) return
+        if (s.explore != null) {
+            explorer.play(uci)
+            return
+        }
+        if (s.status == StepStatus.BUSY) return
+        if (s.input != BoardInput.MOVE || s.status == StepStatus.DONE || !position.isLegal(uci)) {
+            if (Move.parse(uci)?.let { it in anyColourMoves(Position.fromFen(s.board.fen)) } == true) {
+                explore()
+                explorer.play(uci)
+            }
+            return
+        }
+        _state.update { it.copy(tried = null, badge = null) }
+        attempt++
         when (current.type) {
             StepType.FIND_MOVE -> findMove(uci)
             StepType.SELECT_MOVES -> selectMove(uci)
@@ -248,9 +286,10 @@ class LessonViewModel(
         when {
             uci == expected -> continueLine(child, uci)
             child.isCheckmate -> solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san))
-            ply == 0 && uci in accept?.moves.orEmpty() -> solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san))
+            ply == 0 && uci in accept?.moves.orEmpty() -> { solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san)); assess(before, uci, wrong = false) }
             ply == 0 && uci in accept?.okNotIdea.orEmpty() -> {
                 partial = true
+                assess(before, uci, wrong = false)
                 missed(before, note(NoteKind.NOT_IDEA, Tone.PLAIN, san))
             }
             ply == 0 && s.refutations.any { it.move == uci } -> refute(before, s.refutations.first { it.move == uci })
@@ -284,14 +323,16 @@ class LessonViewModel(
         val rule = current.accept?.rule
         // "Play the move that is written": no other move is accepted, however good.
         if (rule?.judge == "exact") {
+            assess(before, uci)
             missed(before, note(NoteKind.WRONG, Tone.BAD, san))
             return
         }
         if (rule?.judge == "tablebase") {
             val keeps = withContext(compute) { Tablebase.keeps(before, Move.parse(uci)!!) }
             if (keeps != null) {
-                if (keeps) solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san)) else {
+                if (keeps) { solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san)); assess(before, uci, wrong = false) } else {
                     val reply = withContext(compute) { Tablebase.bestMove(child) }
+                    assess(before, uci, listOfNotNull(reply?.uci))
                     missed(before, wrongNote(san, child, reply?.uci), reply?.uci?.let { child to it })
                 }
                 return
@@ -305,9 +346,10 @@ class LessonViewModel(
             say(note(NoteKind.NO_ENGINE, Tone.BAD))
             return
         }
-        if (verdict.loss <= (rule?.maxDrop ?: DEFAULT_MAX_DROP)) solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san))
+        if (verdict.loss <= (rule?.maxDrop ?: DEFAULT_MAX_DROP)) { solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san)); assess(before, uci, wrong = false) }
         else {
             val reply = verdict.reply.firstOrNull()?.takeIf { child.isLegal(it) }
+            assess(before, uci, if (reply == null) emptyList() else verdict.reply)
             missed(before, wrongNote(san, child, reply), reply?.let { child to it })
         }
     }
@@ -322,9 +364,9 @@ class LessonViewModel(
 
     private fun wrongNote(san: String, child: Position, reply: String?): LessonMessage =
         if (reply == null) note(NoteKind.WRONG, Tone.BAD, san)
-        else note(NoteKind.WRONG_REPLY, Tone.BAD, "$san ${san(child, reply)}")
+        else note(NoteKind.WRONG_REPLY, Tone.BAD, "$san|${san(child, reply)}")
 
-    /** A wrong try: his move stays for a moment (with the reply), then he may try again — or, in a test, sees the answer. */
+    /** A wrong try: his move and the reply on the board, said once; then hint, try again or the free board. */
     private fun missed(before: Position, message: LessonMessage, reply: Pair<Position, String>? = null) {
         wrongTries++
         position = before
@@ -333,27 +375,36 @@ class LessonViewModel(
                 delay(replyDelayMs)
                 val (p, uci) = reply
                 show(p.play(uci), uci, BoardMotion.OPPONENT, input = BoardInput.NONE,
-                    arrows = listOfNotNull(Move.parse(uci)?.let { ArrowUi(it.from, it.to, ArrowType.THREAT) }))
+                    arrows = listOfNotNull(Move.parse(uci)?.let { ArrowUi(it.from, it.to, ArrowType.OPPONENT) }))
             }
             say(message)
-            if (isTest) answer(message) else _state.update { it.copy(status = StepStatus.RETRY) }
+            if (isTest) answer(message) else {
+                _state.update { it.copy(status = StepStatus.RETRY) }
+                if (reply != null) refreshOpponent()
+            }
         }
     }
 
     private fun refute(before: Position, r: Refutation) {
         wrongTries++
         val refSans = sans(before, r.line)
+        assess(before, r.move, r.line.drop(1), authored = true)
         job = viewModelScope.launch {
             var p = before.play(r.move)
             for (uci in r.line.drop(1)) {
                 delay(replyDelayMs)
+                val theirs = p.sideToMove != _state.value.orientation
                 p = p.play(uci)
-                show(p, uci, BoardMotion.OPPONENT, input = BoardInput.NONE)
+                show(p, uci, BoardMotion.OPPONENT, input = BoardInput.NONE,
+                    arrows = listOfNotNull(Move.parse(uci)?.takeIf { theirs }?.let { ArrowUi(it.from, it.to, ArrowType.OPPONENT) }))
             }
             position = before
             val message = LessonMessage.Authored(r.text, solutionSans(current), refSans, Tone.BAD)
             say(message)
-            if (isTest) answer(message) else _state.update { it.copy(status = StepStatus.RETRY) }
+            if (isTest) answer(message) else {
+                _state.update { it.copy(status = StepStatus.RETRY) }
+                refreshOpponent()
+            }
         }
     }
 
@@ -362,6 +413,7 @@ class LessonViewModel(
         _state.update { it.copy(board = it.board.copy(badge = badge ?: it.board.badge, interactive = false, hintSquare = null), input = BoardInput.NONE) }
         say(message, explanation(s))
         finishStep(credit())
+        refreshOpponent()
     }
 
     /** «أرني الحل», and the answer after a wrong try in a test. */
@@ -414,7 +466,8 @@ class LessonViewModel(
     /** «حاول مرة أخرى»: back to the position of the wrong try. */
     fun retry() {
         if (_state.value.status != StepStatus.RETRY) return
-        _state.update { it.copy(status = StepStatus.ASKING, messages = emptyList(), chosen = null, selected = emptySet(), marked = emptySet()) }
+        attempt++
+        _state.update { it.copy(status = StepStatus.ASKING, messages = emptyList(), chosen = null, selected = emptySet(), marked = emptySet(), tried = null, badge = null) }
         when (current.type) {
             StepType.TAP_SQUARES -> setInput(BoardInput.TAP)
             StepType.VISUALISE -> setInput(BoardInput.TAP)
@@ -436,7 +489,7 @@ class LessonViewModel(
         _state.update { it.copy(status = StepStatus.BUSY) }
         val right = uci in all
         val again = uci in found
-        if (right) found += uci else wrongTries++
+        if (right) found += uci else { wrongTries++; assess(before, uci) }
         job = viewModelScope.launch {
             delay(replyDelayMs)
             val arrows = found.mapNotNull(Move::parse).map { ArrowUi(it.from, it.to, ArrowType.BEST) }
@@ -528,13 +581,18 @@ class LessonViewModel(
             solved(note(NoteKind.CORRECT, Tone.GOOD, san), badge = Move.parse(uci)?.let { it.to to BadgeType.BEST })
             return
         }
-        wrongTries++
         position = before
-        say(note(NoteKind.WRONG, Tone.BAD, san))
         job = viewModelScope.launch {
-            delay(replyDelayMs)
-            show(before, null, BoardMotion.UNDO, input = BoardInput.NONE)
-            if (isTest) answer(note(NoteKind.WRONG, Tone.BAD, san)) else _state.update { it.copy(status = StepStatus.RETRY) }
+            val verdict = verdict(before, uci)
+            val bad = verdict != null && verdict.loss > DEFAULT_MAX_DROP
+            val reply = verdict?.reply?.firstOrNull()?.takeIf { bad && child.isLegal(it) }
+            assess(before, uci, if (reply == null) emptyList() else verdict!!.reply, wrong = verdict == null || bad)
+            val message = when {
+                bad -> wrongNote(san, child, reply)
+                verdict != null -> note(NoteKind.PLAN_OTHER_MOVE, Tone.PLAIN, san)
+                else -> note(NoteKind.WRONG, Tone.BAD, san)
+            }
+            missed(before, message, reply?.let { child to it })
         }
     }
 
@@ -753,6 +811,15 @@ class LessonViewModel(
                     say(note(end.note, Tone.BAD, end.refutation?.takeIf { position.isLegal(it) }?.let { san(position, it) } ?: ""))
                     // A test counts the first try only: the miss is recorded now, not after a replay.
                     if (isTest) finishStep(0.0)
+                    assess(before, uci, listOfNotNull(end.refutation))
+                    // The refutation is played out, so he sees what the move allows.
+                    end.refutation?.takeIf { position.isLegal(it) }?.let { reply ->
+                        delay(replyDelayMs)
+                        val m = Move.parse(reply)!!
+                        show(position.play(reply), reply, BoardMotion.OPPONENT, input = BoardInput.NONE,
+                            arrows = listOf(ArrowUi(m.from, m.to, ArrowType.OPPONENT)))
+                        refreshOpponent()
+                    }
                 }
             }
         }
@@ -762,6 +829,9 @@ class LessonViewModel(
         val run = playout ?: return
         if (_state.value.status == StepStatus.BUSY || _state.value.status == StepStatus.DONE || !run.takeback()) return
         position = run.position
+        job?.cancel()
+        attempt++
+        _state.update { it.copy(tried = null) }
         show(position, null, BoardMotion.UNDO, input = BoardInput.MOVE)
         _state.update { it.copy(status = StepStatus.ASKING, playout = run.ui(), messages = emptyList()) }
     }
@@ -774,7 +844,8 @@ class LessonViewModel(
             wrongTries++
         }
         job?.cancel()
-        _state.update { it.copy(messages = emptyList(), board = it.board.copy(arrows = emptyList())) }
+        attempt++
+        _state.update { it.copy(messages = emptyList(), board = it.board.copy(arrows = emptyList()), tried = null) }
         position = CourseRules.start(current)
         show(position, null, BoardMotion.UNDO, input = BoardInput.NONE)
         startPlayout(current)
@@ -845,7 +916,110 @@ class LessonViewModel(
         val s = _state.value
         if (s.phase != LessonPhase.STEP || !s.hasBoard) return null
         if (s.status != StepStatus.DONE) askedCoach = true
-        return s.board.fen
+        return s.explore?.fen ?: s.board.fen
+    }
+
+    // ------------------------------------------------------------------------------------------------ free board
+
+    /** «خلّيني أجرب»: any legal move of either colour from what is on the board, before or after answering. */
+    fun explore() {
+        val s = _state.value
+        if (s.phase != LessonPhase.STEP || !s.hasBoard || s.explore != null) return
+        // Seeing hidden pieces again is help, like «look again».
+        if (current.type == StepType.VISUALISE && s.status != StepStatus.DONE) replays++
+        if (trailEnd.fen == s.board.fen) explorer.open(trailStart.fen, trail.toList()) else explorer.open(s.board.fen)
+    }
+
+    /** «رجوع للدرس»: the lesson is exactly where he left it. */
+    fun backToLesson() = explorer.close()
+
+    fun exploreBack() = explorer.back()
+    fun exploreForward() = explorer.forward()
+    fun exploreStart() = explorer.toStart()
+    fun explorePlayBest() = explorer.playBest()
+    fun toggleAutoReply() = explorer.toggleAutoReply()
+
+    /** Draws his best move at the step's own position. Before the step is solved this is help, like a hint. */
+    fun showMyBest() {
+        if (_state.value.explore == null) return
+        bestShown = true
+        if (_state.value.status != StepStatus.DONE) askedCoach = true
+        explorer.redraw()
+    }
+
+    /** The opponent's reply or threat on the lesson board, kept up to date until switched off. */
+    fun toggleThreat() {
+        val on = !_state.value.threatOn
+        opponentJob?.cancel()
+        _state.update { it.copy(threatOn = on, noThreat = false, opponent = emptyList()) }
+        if (on) refreshOpponent()
+    }
+
+    /** True when his best move at [p] is what the open step asks for. */
+    private fun givesAway(p: Position): Boolean {
+        if (bestShown || _state.value.status == StepStatus.DONE) return false
+        val s = current
+        val asked = HashSet<String>()
+        asked += position.key
+        if (s.fen != null) {
+            var line = CourseRules.start(s)
+            asked += line.key
+            for (uci in s.solution) {
+                line = line.play(uci)
+                asked += line.key
+            }
+        }
+        return p.key in asked
+    }
+
+    private fun refreshOpponent() {
+        if (lab == null) return
+        val fen = _state.value.board.fen
+        val you = _state.value.orientation
+        opponentJob?.cancel()
+        opponentJob = viewModelScope.launch {
+            val read = read(fen) ?: return@launch
+            if (_state.value.board.fen != fen) return@launch
+            val arrows = labArrows(fen, read, you, hideMine = true)
+            _state.update { it.copy(opponent = arrows, noThreat = it.threatOn && arrows.isEmpty()) }
+        }
+    }
+
+    /** Classes the move he just tried; the words and badge arrive when the engine has looked. */
+    private fun assess(before: Position, uci: String, reply: List<String> = emptyList(), wrong: Boolean = true, authored: Boolean = false) {
+        val token = ++attempt
+        tryJob?.cancel()
+        val tried = TriedUi(uci, san(before, uci), wrong = wrong, authored = authored)
+        _state.update { it.copy(tried = tried, badge = null) }
+        if (lab == null) return
+        val you = _state.value.orientation
+        tryJob = viewModelScope.launch {
+            val child = before.play(uci)
+            val first = read(before.fen) ?: return@launch
+            val second = read(child.fen) ?: return@launch
+            val r = LessonJudge.judge(before.fen, uci, first, second, you, reply)
+            if (token != attempt) return@launch
+            val judged = tried.copy(quality = r.quality, evaluation = r.evaluation, context = r.context)
+            _state.update { it.copy(tried = judged, badge = badgeFor(judged)) }
+        }
+    }
+
+    private suspend fun read(fen: String): LabEval? = try {
+        lab?.read(fen, _state.value.orientation)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    /** The badge stays on his piece while the board shows it. */
+    private fun badgeFor(t: TriedUi?): Pair<Int, MoveQuality>? {
+        val quality = t?.quality ?: return null
+        val i = trail.indexOf(t.uci)
+        if (i < 0) return null
+        val to = Move.parse(t.uci)!!.to
+        if (trail.drop(i + 1).any { Move.parse(it)!!.to == to }) return null
+        return to to quality
     }
 
     private fun finishStep(earned: Double) {
@@ -892,6 +1066,7 @@ class LessonViewModel(
 
     private fun finishLesson() {
         job?.cancel()
+        explorer.close()
         val graded = steps.filter { it.step.type != StepType.CONCEPT }
         val score = if (graded.isEmpty()) 1.0 else graded.sumOf { credits[it.key] ?: 0.0 } / graded.size
         val mark = lesson.test?.passFirstTry ?: 0.8
