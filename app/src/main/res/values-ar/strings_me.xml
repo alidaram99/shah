@@ -8,7 +8,7 @@
     <string name="me_import">أضف مبارياتي</string>
     <string name="me_error">تعذّر فتح ملفك</string>
     <string name="me_error_body">حاول تحميل ملفك مرة أخرى.</string>
-    <string name="me_insight_pattern">ظهر نمط %1$s %2$s مرة في %3$s مباريات. تدرّب على ملاحظته مبكراً.</string>
+    <string name="me_insight_pattern">ظهر نمط %1$s %2$s في %3$s. تدرّب على ملاحظته مبكراً.</string>
     <string name="me_insight_phase">سُجّل أكبر عدد من الأخطاء في مرحلة %2$s (%1$s). راجع تلك المواقف.</string>
     <string name="me_insight_strength">فزت عند اللعب بـ%1$s في %2$s من %3$s مباريات. راجع الاختيارات التي نجحت معك.</string>
     <string name="me_insight_accuracy">متوسط دقّتك المسجّلة %1$s%%. راجع تلك المباريات لترى أين تغيّرت.</string>
@@ -49,4 +49,12 @@
     <string name="me_mistake">خطأ</string>
     <string name="me_miss">فرصة ضائعة</string>
     <string name="me_blunder">خطأ فادح</string>
+    <plurals name="me_times">
+        <item quantity="zero">%1$s مرة</item>
+        <item quantity="one">مرة واحدة</item>
+        <item quantity="two">مرتين</item>
+        <item quantity="few">%1$s مرات</item>
+        <item quantity="many">%1$s مرة</item>
+        <item quantity="other">%1$s مرة</item>
+    </plurals>
 </resources>

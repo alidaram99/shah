@@ -152,6 +152,9 @@ class AppContainer(context: Context) {
                     .collect(settings.prefs.map { it.chessComPaused })
             }
         }
+        // Wave 11 (D9): the player model is rebuilt after each newly analysed game only; bring it in line with the
+        // games already here (older installs, restores, a changed time-class choice).
+        if (settings.current.onboardingDone) appScope.launch { runCatching { data.playerModel.rebuildIfStale() } }
         if (settings.current.onboardingDone) {
             // D3: keep the hourly sync scheduled and sync on open (at most every 10 minutes).
             appScope.launch {

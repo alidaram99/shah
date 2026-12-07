@@ -8,7 +8,7 @@
     <string name="me_import">Add my games</string>
     <string name="me_error">Couldn’t open your profile</string>
     <string name="me_error_body">Try loading your profile again.</string>
-    <string name="me_insight_pattern">%1$s came up %2$s times across %3$s games. Practise spotting it sooner.</string>
+    <string name="me_insight_pattern">%1$s came up %2$s across %3$s. Practise spotting it sooner.</string>
     <string name="me_insight_phase">The most recorded errors were in %2$s (%1$s). Revisit those positions.</string>
     <string name="me_insight_strength">With %1$s, you won %2$s of %3$s games. Revisit the choices that worked.</string>
     <string name="me_insight_accuracy">Your average recorded accuracy is %1$s%%. Review those games to see where it changed.</string>
@@ -49,4 +49,8 @@
     <string name="me_mistake">Mistake</string>
     <string name="me_miss">Missed opportunity</string>
     <string name="me_blunder">Blunder</string>
+    <plurals name="me_times">
+        <item quantity="one">once</item>
+        <item quantity="other">%1$s times</item>
+    </plurals>
 </resources>
