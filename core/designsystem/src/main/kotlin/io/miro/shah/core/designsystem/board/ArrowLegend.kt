@@ -33,9 +33,11 @@ import io.miro.shah.core.designsystem.labelRes
 fun ArrowLegend(
     kinds: List<ArrowKind>,
     modifier: Modifier = Modifier,
+    /** Fewest kinds worth a legend (2 by default; Review passes 1 so a lone opponent arrow is named, R17). */
+    minItems: Int = 2,
 ) {
     val items = kinds.filter { it.labelRes != null }.distinct().take(ArrowGeometry.maxVisible)
-    if (items.size < 2) return
+    if (items.size < minItems.coerceAtLeast(1)) return
     val c = ShahTheme.colors
     Row(
         modifier = modifier

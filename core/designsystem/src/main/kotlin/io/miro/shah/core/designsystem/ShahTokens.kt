@@ -467,6 +467,11 @@ enum class ArrowKind(
     User(Color(0xFFE0A526).copy(alpha = 0.90f), false),
     /** v1.1: trap or recurring-danger replies (solid red). Different from [Threat] (orange dashed = what the opponent threatens now). */
     Danger(Color(0xFFC62F3A).copy(alpha = 0.85f), false),
+    /**
+     * R17 (wave17): the opponent's best move / expected reply (engine-verified only), distinct from the student's
+     * [Best] (green): solid plum, legible on light and dark squares with the mandatory halo; the legend names it.
+     */
+    OpponentBest(Color(0xFFA21F7A).copy(alpha = 0.88f), false),
 }
 
 /** All values are fractions of one square unless noted. */
