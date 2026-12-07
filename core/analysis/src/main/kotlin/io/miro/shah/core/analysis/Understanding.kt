@@ -314,7 +314,7 @@ object Understanding {
                 add(Finding(Aspect.PLAN, FindingCode.PUSH_PASSED_PAWN, FindingCertainty.INTERPRETATION, s, listOf(n(it)), weight = 2)) }
             them.isolated.firstOrNull()?.takeIf { feat.phase != Phase.OPENING }?.let {
                 add(Finding(Aspect.PLAN, FindingCode.TARGET_ISOLATED_PAWN, FindingCertainty.INTERPRETATION, s, listOf(n(it)), weight = 1)) }
-            if (feat.phase == Phase.OPENING && me.undevelopedMinors >= 2) add(Finding(Aspect.PLAN, FindingCode.FINISH_DEVELOPMENT, FindingCertainty.INTERPRETATION, s,
+            if (feat.phase == Phase.OPENING && me.undevelopedMinors >= 1) add(Finding(Aspect.PLAN, FindingCode.FINISH_DEVELOPMENT, FindingCertainty.INTERPRETATION, s,
                 detail = mapOf("undeveloped_minor_pieces" to me.undevelopedMinors.toString()), weight = 1))
             if (!me.castled && feat.phase != Phase.ENDGAME && me.kingShield <= 1 && Squares.file(pos.kingSquare(s)) in 3..4)
                 add(Finding(Aspect.PLAN, FindingCode.SECURE_THE_KING, FindingCertainty.INTERPRETATION, s, listOf(n(pos.kingSquare(s))), weight = 2))

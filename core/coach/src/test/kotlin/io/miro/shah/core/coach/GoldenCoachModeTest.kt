@@ -290,6 +290,58 @@ class GoldenCoachModeTest {
         assertTrue(issues.joinToString("\n"), issues.isEmpty())
     }
 
+    @Test fun recaptureIsDescribedAsACapture() {
+        val parent = listOf("e4", "e5", "Bc4", "Nc6").fold(Position.START) { pos, san -> pos.playSan(san) }
+        val context = errorWithReply(parent, "c4f7", "e8f7")
+        val explanation = explainWave25(context)
+        assertTrue(explanation.allSentences.any { "takes your bishop" in it.text })
+        assertTrue(explanation.allSentences.none { "for free" in it.text })
+    }
+
+    @Test fun checkingKnightCaptureRespectsTheRooksDefenders() {
+        val context = errorWithReply(looseRookPosition(), "g8h8", "f6e8")
+        val explanation = explainWave25(context)
+        assertTrue(explanation.allSentences.any { "captures your rook" in it.text && "Nxe8" in it.text })
+        assertTrue(explanation.allSentences.none { "has no defender" in it.text })
+        val loose = Position.fromFen("4r1k1/7p/5N2/8/8/8/8/6K1 b - - 0 18")
+        val undefended = explainWave25(errorWithReply(loose, "g8h8", "f6e8"))
+        assertTrue(undefended.allSentences.toString(), undefended.allSentences.any { "Nxe8" in it.text })
+        assertTrue(undefended.allSentences.toString(), undefended.allSentences.any { "rook" in it.text })
+        assertTrue(undefended.allSentences.none { "cause is unverified" in it.text })
+        assertTrue(explanation.allSentences.none { "cause is unverified" in it.text })
+    }
+
+    @Test fun arabicDevelopmentCountsReadNaturally() {
+        val start = Position.START
+        val two = listOf("Nf3", "Nf6", "g3", "g6", "Bg2", "Bg7").fold(start) { pos, san -> pos.playSan(san) }
+        val one = listOf("Nc3", "Nc6").fold(two) { pos, san -> pos.playSan(san) }
+        for ((position, wording) in listOf(start to "4 قطع خفيفة", two to "قطعتان خفيفتان", one to "قطعة خفيفة واحدة")) {
+            val e = explainWave25(MoveContext(position.fen, "a2a3", Verdict.GOOD, you = Side.WHITE), CoachLanguage.AR)
+            assertTrue(e.allSentences.toString(), e.rows.any { row ->
+                row.kind == RowKind.PLAN && row.sentences.any { wording in it.text }
+            })
+        }
+    }
+
+    @Test fun thinkingHabitRefersToLookingForTheReply() {
+        val pos = Position.fromFen("4k3/8/8/8/8/2n5/8/R3K3 w - - 0 1")
+        val ctx = errorWithReply(pos, "a1a2", "c3a2")
+        val capture = requireNotNull(io.miro.shah.core.analysis.Detectors.hangingAllowed(pos, ctx.move))
+        val e = explainWave25(ctx.copy(facts = listOf(capture) + ctx.facts))
+        assertTrue(e.allSentences.any { "looking for the strongest reply reveals" in it.text && "Nxa2" in it.text })
+        assertTrue(e.allSentences.none { "that check finds" in it.text })
+    }
+
+    private fun looseRookPosition() = Position.fromFen("3rr1k1/ppp1nq1p/3b1NpB/3b4/2B5/P7/1PQ2PPP/R3R1K1 b - - 0 18")
+
+    private fun errorWithReply(pos: Position, uci: String, vararg reply: String): MoveContext =
+        MoveContext(pos.fen, uci, Verdict.BLUNDER, listOf(
+            EngineFact(60.0, 20.0, 40.0, null, requireNotNull(VerifiedLine.of(pos.play(uci), reply.toList())), null, null),
+        ), you = pos.sideToMove)
+
+    private fun explainWave25(ctx: MoveContext, lang: CoachLanguage = CoachLanguage.EN) =
+        MoveExplainer(TemplateCoach(lang, Dialect.STANDARD)).explain(ctx)
+
     private val games = json.parseToJsonElement(res("golden/golden-engine.json")).jsonObject["games"]!!.jsonObject
 
     /** A whole recorded game through the analyzer (every move has an engine record). */

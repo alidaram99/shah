@@ -10,7 +10,7 @@
     <string name="cm_row_think">Thinking</string>
     <string name="cm_preparing">Preparing the explanation…</string>
     <string name="cm_checked">Every sentence here comes from the engine and the board</string>
-    <string name="cm_term">What is “%1$s”?</string>
+    <string name="cm_term">What is a “%1$s”?</string>
     <string name="cm_quiz_me">Quiz me on this move</string>
     <string name="cm_mode_dialog">Coach mode</string>
     <string name="cm_tap_board">or tap the square on the board</string>

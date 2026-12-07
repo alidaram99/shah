@@ -179,6 +179,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 else -> {
                     // No board-proven cause: what the engine's punishment line costs, in words, then how it starts.
                     var lost: Int? = null
+                    val capture = reply?.let { directCapture(child, it, you, g) }
                     if (reply != null) {
                         // Counted from before the move: what the move itself took is part of the balance.
                         val walk = LineWalk.material(VerifiedLine.of(parent, listOf(ctx.uci) + reply.uci) ?: reply, mover)
@@ -191,12 +192,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
                             "لا خسارة قطع بعد، لكن موقف خصمك يصبح أسوأ.", "بعد ما خسر قطع، بس موقف خصمك يصير أسوأ.")
                         else t("No material is lost yet, but your position gets worse.",
                             "لا خسارة قطع بعد، لكن موقفك يصبح أسوأ.", "بعد ما خسرت قطع، بس موقفك يصير أسوأ."), listOf(id))
-                        why += Sentence(coach.lineStart(reply), listOf(id))
+                        why += capture
+                            ?: Sentence(coach.lineStart(reply), listOf(id))
                         if (walk.net < 0) { lost = -walk.net; gist = Sentence(lossClause(mine, null, lost, inLine = true), listOf(id)) }
                         punishment = reply
                         threatUci = reply.uci.first()
                     }
-                    why += Sentence(t("The tactical cause is unverified: no single trick explains it, so step through the line on the board.",
+                    if (capture == null) why += Sentence(t("The tactical cause is unverified: no single trick explains it, so step through the line on the board.",
                         "سبب الخطأ التكتيكي غير مؤكّد: لا توجد ضربة واحدة تشرحه، فتابع الخط نقلة نقلة على الرقعة.",
                         "سبب الغلط التكتيكي بعده مو مؤكّد: ماكو ضربة وحدة تشرحه، فمشّي الخط نقلة نقلة على الرقعة."), listOf(played))
                     if (ctx.winBest != null && ctx.winPlayed != null && why.isEmpty().not()) {
@@ -524,11 +526,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val dev = sides.map { s -> plans.filter { it.side == s }.maxByOrNull { it.weight }?.takeIf { it.code == FindingCode.FINISH_DEVELOPMENT } }
         if (dev.all { it != null }) {
             // Both sides' first plan is the same: say it once, with both counts.
-            val mineN = dev[0]!!.detail["undeveloped_minor_pieces"]; val theirN = dev[1]!!.detail["undeveloped_minor_pieces"]
+            val mineN = dev[0]!!.detail.getValue("undeveloped_minor_pieces").toInt()
+            val theirN = dev[1]!!.detail.getValue("undeveloped_minor_pieces").toInt()
             val pid = g.add("plan") { }
-            out += Sentence(t("The natural plan for both sides is to finish development: you still have $mineN knights and bishops on their first squares, your opponent $theirN.",
-                "الخطة الطبيعية للطرفين هي إكمال التطوير: ما زالت لديك $mineN من الأحصنة والأفيال في مربعاتها الأولى، ولدى خصمك $theirN.",
-                "الخطة الطبيعية للطرفين إكمال التطوير: بعدك عندك $mineN من الأحصنة والأفيال بمربعاتها الأولى، وخصمك $theirN."), listOf(pid))
+            out += Sentence(t("The natural plan for both sides is to finish development: you still have ${minorPieces(mineN)} on the starting squares, and your opponent has ${minorPieces(theirN)}.",
+                "الخطة الطبيعية للطرفين هي إكمال التطوير: لديك ${minorPieces(mineN)} ولدى خصمك ${minorPieces(theirN)} على المربعات الأولى.",
+                "الخطة الطبيعية للطرفين إكمال التطوير: بعدك عندك ${minorPieces(mineN)} وخصمك عنده ${minorPieces(theirN)} بمربعات البداية."), listOf(pid))
             return CoachRow(RowKind.PLAN, out)
         }
         for (s in sides) {
@@ -542,14 +545,38 @@ class MoveExplainer(private val coach: TemplateCoach) {
         return if (out.isEmpty()) null else CoachRow(RowKind.PLAN, out)
     }
 
+    private fun minorPieces(count: Int): String = when (count) {
+        1 -> t("one minor piece", "قطعة خفيفة واحدة")
+        2 -> t("two minor pieces", "قطعتان خفيفتان")
+        else -> t("$count minor pieces", "$count قطع خفيفة")
+    }
+
+    private fun directCapture(pos: Position, reply: VerifiedLine, you: Side?, g: Grounds): Sentence? {
+        if (reply.startFen != pos.fen) return null
+        val move = Move.parse(reply.uci.first())?.takeIf { pos.isLegal(it) } ?: return null
+        val target = PieceOn.at(pos, move.to)?.takeIf { it.side != pos.sideToMove } ?: return null
+        val undefended = Board.attackers(pos, move.to, target.side).isEmpty()
+        val attacker = pos[move.from] ?: return null
+        if (!undefended && attacker.kind.value >= target.kind.value) return null
+        val id = g.add("directCapture") { piece(target); line(reply); if (undefended) motif(MotifWord.FREE_PIECE) }
+        val piece = coach.piece(target, you)
+        val first = numberedFirst(reply)
+        val text = if (undefended) t("$piece has no defender. The reply $first takes it.",
+            "$piece بلا حماية، ويأخذ الرد $first هذه القطعة.")
+        else t("The reply $first captures $piece.",
+            "الرد $first يأخذ $piece.")
+        return Sentence(text, listOf(id))
+    }
+
     private fun planText(f: Finding, pos: Position): String? {
         val canCastle = f.side?.let { if (it == Side.WHITE) pos.castling.whiteKing || pos.castling.whiteQueen else pos.castling.blackKing || pos.castling.blackQueen } == true
         val sq = f.squares.firstOrNull()?.let(::n)
         return when (f.code) {
             FindingCode.PUSH_PASSED_PAWN -> sq?.let { t("push the passed pawn on $it", "دفع البيدق الحر على $it") }
             FindingCode.TARGET_ISOLATED_PAWN -> sq?.let { t("attack the isolated pawn on $it", "الضغط على البيدق المعزول على $it") }
-            FindingCode.FINISH_DEVELOPMENT -> f.detail["undeveloped_minor_pieces"]?.let { k ->
-                t("finish development: $k knights and bishops are still on their first squares", "إكمال التطوير: ما زالت $k من الأحصنة والأفيال في مربعاتها الأولى") }
+            FindingCode.FINISH_DEVELOPMENT -> f.detail["undeveloped_minor_pieces"]?.toIntOrNull()?.let { k ->
+                t("finish development: ${minorPieces(k)} still on the starting squares",
+                    "إكمال التطوير: ${minorPieces(k)} على المربعات الأولى") }
             FindingCode.SECURE_THE_KING -> sq?.let { if (canCastle) t("get the king on $it to safety by castling", "نقل الملك على $it إلى الأمان بالتبييت")
                 else t("get the king on $it to safety", "نقل الملك على $it إلى مكان آمن") }
             FindingCode.ATTACK_UNCASTLED_KING -> sq?.let { t("attack the king on $it: it has not castled and the files near it are open", "مهاجمة الملك على $it: لم يبيّت والأعمدة القريبة منه مفتوحة") }
@@ -573,7 +600,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 listOf(ground(main.before), played))
             miss || (main is HangingPieceFact && main.role == Role.MISSED) || (main is TacticFact && main.role == Role.MISSED) || (main is PvCauseFact && main.role == Role.MISSED) ->
                 best?.let { b -> Sentence(t("Here that look finds ${numberedFirst(b)}.", "وهنا كانت هذه النظرة ستجد ${numberedFirst(b)}.", "وهنا چانت هالنظرة تلگى ${numberedFirst(b)}."), listOf(ground(b))) }
-            main != null -> answer?.let { a -> Sentence(t("Here, after ${n(san)}, that check finds ${numberedFirst(a)}.", "وهنا، بعد ${n(san)}، كان هذا الفحص سيجد ${numberedFirst(a)}.",
+            main != null -> answer?.let { a -> Sentence(t("Here, after ${n(san)}, looking for the strongest reply reveals ${numberedFirst(a)}.", "وهنا، بعد ${n(san)}، كان هذا الفحص سيجد ${numberedFirst(a)}.",
                 "وهنا، بعد ${n(san)}، چان هالفحص يلگى ${numberedFirst(a)}."), listOf(ground(a), played)) }
             else -> best?.let { b -> Sentence(t("Here the two moves to compare were ${n(san)} and ${numberedFirst(b)}.", "وهنا كان عليك أن تقارن بين ${n(san)} و${numberedFirst(b)}.",
                 "وهنا چان لازم تگارن بين ${n(san)} و${numberedFirst(b)}."), listOf(ground(b), played)) }
@@ -748,7 +775,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
             if (texts.size >= max) break
             // A "pin" of a pawn, or a "skewer" that only wins a pawn, is true but noise for a 600 player.
             if ((f.code == FindingCode.PIN && f.detail["pinned"] == "pawn") || (f.code == FindingCode.SKEWER && f.detail["behind"] == "pawn")) continue
-            val s = (if (plainOnly && f.code == FindingCode.CAPTURES) phrase(f.copy(detail = f.detail - "recapturable"), child, pos, side, you) else phrase(f, child, pos, side, you)) ?: continue
+            val s = phrase(f, child, pos, side, you) ?: continue
             texts += s
             b.squares(f.squares).piecesAt(child, f.squares).piecesAt(pos, f.squares)
             if (f.code == FindingCode.CHECKMATE) b.motif(MotifWord.MATE)
@@ -756,8 +783,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
             if (f.code == FindingCode.PIN) b.motif(MotifWord.PIN)
             if (f.code == FindingCode.SKEWER) b.motif(MotifWord.SKEWER)
             if (f.code == FindingCode.DISCOVERED_ATTACK) b.motif(MotifWord.DISCOVERED)
-            if (f.code == FindingCode.ATTACKS_UNDEFENDED || f.code == FindingCode.SECURES_PIECE ||
-                (!plainOnly && f.code == FindingCode.CAPTURES && f.detail["recapturable"] == "false")) b.motif(MotifWord.FREE_PIECE)
+            if (f.code == FindingCode.ATTACKS_UNDEFENDED || f.code == FindingCode.SECURES_PIECE) b.motif(MotifWord.FREE_PIECE)
         }
         if (texts.isEmpty()) return null
         val ref = g.put(b.build())
@@ -771,7 +797,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
             FindingCode.CHECKMATE -> t("checkmate", "كش مات", "كش مات")
             FindingCode.CHECK -> t("gives check", "يعطي كش للملك", "ينطي كش للملك")
             FindingCode.CAPTURES -> at(sq.firstOrNull(), pos)?.let { p ->
-                if (f.detail["recapturable"] == "false") t("takes $p for free", "يأخذ $p بلا مقابل", "ياخذ $p ببلاش") else t("takes $p", "يأخذ $p", "ياخذ $p")
+                t("takes $p", "يأخذ $p", "ياخذ $p")
             }
             FindingCode.PROMOTES -> t("promotes the pawn", "يرقّي البيدق", "يرقّي البيدق")
             FindingCode.CASTLES -> t("puts the king in safety (castling)", "يضع الملك في أمان (تبييت)", "يبيّت الملك بأمان")
