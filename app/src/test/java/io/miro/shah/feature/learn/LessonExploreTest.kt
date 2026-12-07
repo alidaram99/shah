@@ -250,6 +250,11 @@ class LessonExploreTest {
         }
     }
 
+    @Test fun aMaterialSummarySaysThatTheOpponentIsTheOneAhead() {
+        assertEquals("Your opponent comes out 2 points of material ahead in this line.", LessonWhy.sayWhoGains("The line gains 2 material points."))
+        assertTrue("خصمك" in LessonWhy.sayWhoGains("مكسب القطع في هذا الخط: 2 نقطة."))
+    }
+
     @Test fun arrowsAreHisBestAndTheThreatOnHisTurnAndTheOpponentsBestOnTheirs() {
         val p = Position.fromFen(whiteHangs)
         val read = lab(p.fen, "f3e5", 0, threat = "d6d5")
