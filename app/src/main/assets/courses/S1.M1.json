@@ -101,6 +101,355 @@
      }
     }
    ]
+  },
+  {
+   "id": "S1.M1.L02",
+   "minutes": 6,
+   "title": {
+    "ar": "فخ ليغال (القرن الثامن عشر)",
+    "en": "Légal's trap (18th century)"
+   },
+   "goal": {
+    "ar": "ترى لماذا يستطيع الحصان المثبّت أن يتحرك أحياناً.",
+    "en": "You see why a pinned knight can sometimes move."
+   },
+   "patterns": [
+    "OPENING_PHASE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "تُنسب هذه المباراة القصيرة تقليدياً إلى ليغال في باريس نحو سنة 1750. التدوين الدقيق لذلك اليوم غير مؤكد، لكن النمط مشهور.",
+      "en": "This short game is traditionally credited to the Sire de Légal in Paris, around 1750. The exact record of that day is not certain, but the pattern is famous."
+     }
+    },
+    {
+     "type": "guess_move",
+     "id": "g1",
+     "orientation": "white",
+     "game": {
+      "white": "Légal (traditional)",
+      "black": "Saint Brie",
+      "event": "Paris",
+      "pgn": "1. e4 e5 2. Bc4 d6 3. Nf3 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0",
+      "license": "traditional score, 18th century; notes written for Shah"
+     },
+     "ask_plies": [
+      4,
+      8,
+      10,
+      12
+     ],
+     "prompt": {
+      "ar": "ماذا لُعب هنا؟",
+      "en": "What was played here?"
+     },
+     "per_ply_explain": {
+      "4": {
+       "ar": "تطوير مع هجوم على e5.",
+       "en": "Development with an attack on e5."
+      },
+      "8": {
+       "ar": "الحصان «المثبّت» يتحرك رغم ذلك. وكان أفضل للأسود أخذه والاكتفاء بخسارة بيدق.",
+       "en": "The \"pinned\" knight moves anyway. Black's best was to take it and lose only a pawn."
+      },
+      "10": {
+       "ar": "كش على المربع الذي لا يحميه إلا الملك.",
+       "en": "Check on the square only the king defends."
+      },
+      "12": {
+       "ar": "ثلاث قطع صغيرة تعطي المات: لم تكن للوزير حاجة.",
+       "en": "Three small pieces mate: the queen was never needed."
+      }
+     },
+     "scoring": {
+      "game_move": 1.0,
+      "within_winpct": [
+       [
+        3,
+        1.0
+       ],
+       [
+        8,
+        0.5
+       ]
+      ],
+      "else": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.M1.L03",
+   "minutes": 9,
+   "title": {
+    "ar": "أندرسن ضد كيزيرتسكي، لندن 1851",
+    "en": "Anderssen vs Kieseritzky, London 1851"
+   },
+   "goal": {
+    "ar": "ترى أن التطوير والخطوط المفتوحة أثمن من المادة.",
+    "en": "You see development and open lines count for more than material."
+   },
+   "patterns": [
+    "OPENING_PHASE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "المباريات القديمة لم تُلعب بكمال، والمحرك يجد حركات أفضل في مواضع. خمّن ما لُعب وراقب الفكرة.",
+      "en": "Old games were not played perfectly, and an engine finds better moves in places. Guess what was played and watch the idea."
+     }
+    },
+    {
+     "type": "guess_move",
+     "id": "g1",
+     "orientation": "white",
+     "game": {
+      "white": "Adolf Anderssen",
+      "black": "Lionel Kieseritzky",
+      "event": "London",
+      "pgn": "1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5 8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7# 1-0",
+      "license": "game score long in the public domain; notes written for Shah",
+      "year": 1851
+     },
+     "ask_plies": [
+      10,
+      20,
+      34,
+      36,
+      40,
+      42,
+      44
+     ],
+     "prompt": {
+      "ar": "ماذا لعب أندرسن؟",
+      "en": "What did Anderssen play?"
+     },
+     "per_ply_explain": {
+      "10": {
+       "ar": "حركة تطوير تطارد أيضاً الوزير الأسود المبكر.",
+       "en": "A developing move that also chases the early black queen."
+      },
+      "20": {
+       "ar": "يترك الأبيض الفيل ليؤخذ كي يكسب الوقت على حساب الوزير.",
+       "en": "White leaves the bishop to be taken in order to gain time against the queen."
+      },
+      "34": {
+       "ar": "كلا الرخين الأبيضين معرض للأخذ. لا يهم الأبيض إلا المربعات حول الملك الأسود.",
+       "en": "Both white rooks can be taken. White cares only about the squares around the black king."
+      },
+      "36": {
+       "ar": "حركة بيدق هادئة تقطع الوزير الأسود عن حماية g7.",
+       "en": "A quiet pawn move that cuts the black queen off from defending g7."
+      },
+      "40": {
+       "ar": "الحصان يأخذ g7 بكش.",
+       "en": "The knight takes g7 with check."
+      },
+      "42": {
+       "ar": "يُعطى الوزير لسحب الحصان عن حماية e7.",
+       "en": "The queen is given to pull the knight away from the defence of e7."
+      },
+      "44": {
+       "ar": "مات بثلاث قطع صغيرة وجيش الأسود كله يتفرج.",
+       "en": "Mate with three minor pieces, while Black's whole army watches."
+      }
+     },
+     "scoring": {
+      "game_move": 1.0,
+      "within_winpct": [
+       [
+        3,
+        1.0
+       ],
+       [
+        8,
+        0.5
+       ]
+      ],
+      "else": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.M1.L04",
+   "minutes": 6,
+   "title": {
+    "ar": "ريتي ضد تارتاكوفر، فيينا 1910",
+    "en": "Réti vs Tartakower, Vienna 1910"
+   },
+   "goal": {
+    "ar": "ترى مصير ملك بقي في المركز على عمود مفتوح.",
+    "en": "You see what happens to a king left in the centre on an open file."
+   },
+   "patterns": [
+    "OPENING_PHASE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "المباريات القديمة لم تُلعب بكمال، والمحرك يجد حركات أفضل في مواضع. خمّن ما لُعب وراقب الفكرة.",
+      "en": "Old games were not played perfectly, and an engine finds better moves in places. Guess what was played and watch the idea."
+     }
+    },
+    {
+     "type": "guess_move",
+     "id": "g1",
+     "orientation": "white",
+     "game": {
+      "white": "Richard Réti",
+      "black": "Savielly Tartakower",
+      "event": "Vienna",
+      "pgn": "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Qd3 e5 6. dxe5 Qa5+ 7. Bd2 Qxe5 8. O-O-O Nxe4 9. Qd8+ Kxd8 10. Bg5+ Kc7 11. Bd8# 1-0",
+      "license": "game score long in the public domain; notes written for Shah",
+      "year": 1910
+     },
+     "ask_plies": [
+      12,
+      14,
+      16,
+      18,
+      20
+     ],
+     "prompt": {
+      "ar": "ماذا لعب ريتي؟",
+      "en": "What did Réti play?"
+     },
+     "per_ply_explain": {
+      "12": {
+       "ar": "يسد الكش ويُعد للتبييت الطويل. وسنسمع عن هذا الفيل ثانية.",
+       "en": "Blocks the check and prepares to castle long. The bishop will be heard from again."
+      },
+      "14": {
+       "ar": "التبييت الطويل يضع الرخ على العمود d فوراً ويعرض الحصان.",
+       "en": "Castling long puts a rook on the d-file at once and offers the knight."
+      },
+      "16": {
+       "ar": "يُعطى الوزير لجلب الملك إلى d8 أمام الرخ.",
+       "en": "The queen is given to bring the king onto d8, in front of the rook."
+      },
+      "18": {
+       "ar": "كش مزدوج: الفيل والرخ معاً. لا يتحرك إلا الملك.",
+       "en": "Double check: the bishop and the rook at once. Only the king can move."
+      },
+      "20": {
+       "ar": "يعود الفيل بالمات والرخ يحميه.",
+       "en": "The bishop returns with mate, the rook protecting it."
+      }
+     },
+     "scoring": {
+      "game_move": 1.0,
+      "within_winpct": [
+       [
+        3,
+        1.0
+       ],
+       [
+        8,
+        0.5
+       ]
+      ],
+      "else": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.M1.L05",
+   "minutes": 8,
+   "title": {
+    "ar": "إدوارد لاسكر ضد توماس، لندن 1912",
+    "en": "Ed. Lasker vs Thomas, London 1912"
+   },
+   "goal": {
+    "ar": "ترى ملكاً يُسحب من بيته كشاً بعد كش.",
+    "en": "You see a king dragged out of its house, one check at a time."
+   },
+   "patterns": [
+    "OPENING_PHASE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "المباريات القديمة لم تُلعب بكمال، والمحرك يجد حركات أفضل في مواضع. خمّن ما لُعب وراقب الفكرة.",
+      "en": "Old games were not played perfectly, and an engine finds better moves in places. Guess what was played and watch the idea."
+     }
+    },
+    {
+     "type": "guess_move",
+     "id": "g1",
+     "orientation": "white",
+     "game": {
+      "white": "Edward Lasker",
+      "black": "George Alan Thomas",
+      "event": "London",
+      "pgn": "1. d4 e6 2. Nf3 f5 3. Nc3 Nf6 4. Bg5 Be7 5. Bxf6 Bxf6 6. e4 fxe4 7. Nxe4 b6 8. Ne5 O-O 9. Bd3 Bb7 10. Qh5 Qe7 11. Qxh7+ Kxh7 12. Nxf6+ Kh6 13. Neg4+ Kg5 14. h4+ Kf4 15. g3+ Kf3 16. Be2+ Kg2 17. Rh2+ Kg1 18. Kd2# 1-0",
+      "license": "game score long in the public domain; notes written for Shah",
+      "year": 1912
+     },
+     "ask_plies": [
+      16,
+      18,
+      20,
+      22,
+      24,
+      34
+     ],
+     "prompt": {
+      "ar": "ماذا لعب لاسكر؟",
+      "en": "What did Lasker play?"
+     },
+     "per_ply_explain": {
+      "16": {
+       "ar": "الفيل يصوّب على h7.",
+       "en": "The bishop takes aim at h7."
+      },
+      "18": {
+       "ar": "ينضم الوزير: الفيل والوزير والحصانان يواجهون الملك الآن.",
+       "en": "The queen joins: bishop, queen and two knights now face the king."
+      },
+      "20": {
+       "ar": "يُعطى الوزير لسحب الملك من مربعه.",
+       "en": "The queen is given to pull the king off its square."
+      },
+      "22": {
+       "ar": "كش مزدوج من الحصان والفيل. على الملك أن يمشي.",
+       "en": "Double check from the knight and the bishop. The king has to walk."
+      },
+      "24": {
+       "ar": "كل كش يأخذ مربعاً خلف الملك فلا يبقى له إلا التقدم.",
+       "en": "Every check takes a square away behind the king, so it can only go forward."
+      },
+      "34": {
+       "ar": "حركة ملك تعطي المات: تفتح خط رخ a1 على الصف الأول.",
+       "en": "A king move gives mate: it opens the rook on a1 along the first row."
+      }
+     },
+     "scoring": {
+      "game_move": 1.0,
+      "within_winpct": [
+       [
+        3,
+        1.0
+       ],
+       [
+        8,
+        0.5
+       ]
+      ],
+      "else": 0.0
+     }
+    }
+   ]
   }
  ]
 }

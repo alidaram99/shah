@@ -1,0 +1,1027 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.P1",
+ "stage": "S1",
+ "track": "practical",
+ "title": {
+  "ar": "كيف تلعب مباراة",
+  "en": "How to play a game"
+ },
+ "prerequisites": [],
+ "patterns": [
+  "TIME_PRESSURE"
+ ],
+ "summary": {
+  "ar": "كيف تجلس وتلعب: الوقت، والروتين، وأعصابك، والمراجعة، ومتى تنتهي المباراة حقاً.",
+  "en": "How to sit down and play: time, a routine, your temper, review, and when a game is really over."
+ },
+ "lessons": [
+  {
+   "id": "S1.P1.L01",
+   "minutes": 4,
+   "title": {
+    "ar": "اختر وقتاً تقدر تفكر فيه",
+    "en": "Pick a time control you can think in"
+   },
+   "goal": {
+    "ar": "تختار مباريات تسمح لك باستعمال ما تتعلمه.",
+    "en": "You choose games that let you use what you learn."
+   },
+   "patterns": [
+    "TIME_PRESSURE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "العادة تحتاج ثوانيَ لتعمل. في المباريات السريعة جداً لا توجد، فتتدرب على التخمين. المباريات السريعة بزيادة زمنية، مثل 15|10، تترك لك مجالاً للنظر قبل الحركة.",
+      "en": "A habit needs seconds to run. In very fast games there are none, so you practise guessing. Rapid with an increment, such as 15|10, leaves room to look before you move."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "ماذا تعني ⁦15|10⁩؟",
+      "en": "What does 15|10 mean?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "15 دقيقة لكل لاعب، وتُضاف 10 ثوانٍ بعد كل حركة",
+        "en": "15 minutes each, plus 10 seconds added after every move"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "15 حركة في 10 دقائق",
+        "en": "15 moves in 10 minutes"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "15 دقيقة لك و10 للخصم",
+        "en": "15 minutes for you and 10 for the opponent"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الزيادة تهم أكثر في النهاية: بعشر ثوانٍ للحركة تبقى قادراً على فحص القطع السائبة.",
+      "en": "The increment matters most at the end: with 10 seconds a move you can still check for loose pieces."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "prompt": {
+      "ar": "تريد أن تقل القطع التي تتركها معلقة. أي عادة لعب تنفع أكثر؟",
+      "en": "You want fewer pieces left hanging. Which habit of play helps most?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "مباريات قليلة بالوقت السريع تتوقف فيها وتنظر",
+        "en": "A few rapid games where you stop and look"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "مباريات كثيرة مدتها دقيقة",
+        "en": "Many one-minute games"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "اللعب أسرع من الخصم",
+        "en": "Playing faster than the opponent"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "السرعة تأتي من أنماط تعرفها أصلاً. تعلّمها أولاً بإيقاع يسمح بالتفكير.",
+      "en": "Speed comes from patterns you already know. First learn them at a pace where you can think."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q3",
+     "prompt": {
+      "ar": "هل الخاطف ممنوع إذن؟",
+      "en": "Is blitz forbidden then?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "لا. العبه للمتعة، وقِس تقدمك بمبارياتك الأبطأ",
+        "en": "No. Play it for fun, and judge your progress by your slower games"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "نعم، مباراة خاطفة واحدة تفسد لعبك",
+        "en": "Yes, one blitz game ruins your chess"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا شيء هنا قاعدة يفرضها التطبيق. إنها نصيحة عن المكان الذي تنمو فيه العادات.",
+      "en": "Nothing here is a rule the app enforces. It is advice about where the habits can grow."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.P1.L02",
+   "minutes": 10,
+   "title": {
+    "ar": "روتين الأسئلة الثلاثة",
+    "en": "The three-question routine"
+   },
+   "goal": {
+    "ar": "تسأل الأسئلة الثلاثة نفسها قبل كل حركة.",
+    "en": "You ask the same three questions before every move."
+   },
+   "patterns": [
+    "TIME_PRESSURE",
+    "HANGING_PIECE",
+    "MISSED_THREAT"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "1. ماذا تهاجم حركتهم الأخيرة أو بماذا تهدد؟ 2. هل عندي كش أو أخذ أو تهديد؟ 3. بعد حركتي، ماذا يستطيعون أن يأخذوا؟",
+      "en": "1. What does their last move attack or threaten? 2. Do I have a check, a capture or a threat? 3. After my move, what can they take?"
+     },
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+     "orientation": "black"
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "السؤال 1. المس كل بيدق أسود يهاجمه حصان g5.",
+      "en": "Question 1. Tap every black pawn the white knight on g5 attacks."
+     },
+     "answer": {
+      "rule": "attacked_by_square",
+      "color": "black",
+      "from": "g5",
+      "squares": [
+       "f7",
+       "h7"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "f7 وh7. وf7 يهاجمه الفيل أيضاً، فهو التهديد الحقيقي.",
+      "en": "f7 and h7. f7 is also attacked by the bishop, so that is the real threat."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "ردّ على التهديد.",
+      "en": "Answer the threat."
+     },
+     "solution": [
+      "d7d5"
+     ],
+     "accept": {
+      "moves": [
+       "d7d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تقطع الفيل عن f7. تعامل أولاً مع فكرتهم ثم فكّر بفكرتك.",
+      "en": "{sol0} cuts the bishop off from f7. First deal with their idea, then think of yours."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "1r1qkb1r/p3nppp/Q1n5/3N4/3pP1b1/8/PP2PPBP/R1B1K1NR b KQk - 2 11",
+     "orientation": "white",
+     "setup_move": "e7d5",
+     "prompt": {
+      "ar": "السؤال 2. انظر في كل كش.",
+      "en": "Question 2. Look at every check."
+     },
+     "solution": [
+      "a6c6",
+      "g4d7",
+      "c6d5"
+     ],
+     "accept": {
+      "moves": [
+       "a6c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "a6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تأخذ مع كش، وبعد السد تحصد {sol2} قطعة ثانية. لا تجدها إلا إذا نظرت.",
+      "en": "{sol0} takes with check, and after the block {sol2} collects a second piece. You only find it if you look."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "pkI4m",
+      "rating": 980,
+      "themes": [
+       "advantage",
+       "hangingPiece",
+       "interference",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/JmZjr4nR/black#22",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q2",
+     "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 2 7",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "h2h3",
+       "answer": "safe",
+       "text": {
+        "ar": "السؤال 3: لا يبقى لك ما يؤخذ.",
+        "en": "Question 3: nothing of yours is left to be taken."
+       }
+      },
+      {
+       "candidate": "f3e5",
+       "answer": "unsafe",
+       "text": {
+        "ar": "مدافعان: الحصان أو بيدق d6 يسترجع.",
+        "en": "Two defenders: the knight or the d6 pawn takes back."
+       },
+       "refutation": [
+        "f3e5",
+        "c6e5"
+       ]
+      },
+      {
+       "candidate": "f1e1",
+       "answer": "safe",
+       "text": {
+        "ar": "حركة تحسين هادئة.",
+        "en": "A quiet improving move."
+       }
+      },
+      {
+       "candidate": "c1g5",
+       "answer": "safe",
+       "text": {
+        "ar": "لا شيء يهاجم g5.",
+        "en": "g5 is not attacked by anything."
+       }
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 2 7",
+     "orientation": "white",
+     "opponent": {
+      "engine": "stockfish",
+      "skill_level": 3
+     },
+     "goal": {
+      "type": "no_error",
+      "moves": 10,
+      "max_takebacks": 2
+     },
+     "coach": {
+      "on_success": {
+       "ar": "عشر حركات بالروتين بلا أي هدية.",
+       "en": "Ten moves with the routine and nothing given away."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.P1.L03",
+   "minutes": 7,
+   "title": {
+    "ar": "استعمل ساعتك في الحركات الحرجة",
+    "en": "Use your clock on the critical moves"
+   },
+   "goal": {
+    "ar": "تتحرك بسرعة حين لا قرار، وتبطئ حين يوجد قرار.",
+    "en": "You move quickly when there is nothing to decide and slow down when there is."
+   },
+   "patterns": [
+    "TIME_PRESSURE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "أبطئ حين يتغير شيء: صار الأخذ أو الكش ممكناً، أو دخلت قطعة إلى نصفك، أو أمكن تبادل البيادق. وأبطئ أيضاً كلما شعرت أن «الأمر واضح».",
+      "en": "Slow down when something changed: a capture or check is possible, a piece arrived in your half, or the pawns can be exchanged. Also slow down whenever you feel \"this is obvious\"."
+     },
+     "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+     "orientation": "black"
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "أي حركة تستحق وقتاً أكثر؟",
+      "en": "Which move deserves more of your time?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "التي اقترب فيها وزيرهم من ملكك للتو",
+        "en": "The one where their queen has just come next to your king"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "المخرج القانوني الوحيد من كش",
+        "en": "The only legal way out of a check"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "الحركة الأولى في المباراة",
+        "en": "The first move of the game"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الوقت للقرارات. والحركة القسرية لا قرار فيها.",
+      "en": "Time is for decisions. A forced move needs none."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+     "orientation": "black",
+     "prompt": {
+      "ar": "تبدو حركة تطوير روتينية. خذ وقتك: أنت بالأسود.",
+      "en": "This looks like a routine developing move. Take your time: you are Black."
+     },
+     "solution": [
+      "d7f6"
+     ],
+     "accept": {
+      "moves": [
+       "d7f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 6
+      }
+     },
+     "refutations": [
+      {
+       "move": "g8f6",
+       "line": [
+        "g8f6",
+        "e4d6"
+       ],
+       "text": {
+        "ar": "الوزير يثبّت بيدق e أمام الملك فلا شيء يأخذ على d6: {ref.1}.",
+        "en": "The queen pins your e-pawn to the king, so nothing takes on d6: {ref.1}."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "قبل تحريك حصان g8 انظر إلى d6.",
+        "en": "Before you move the g8 knight, look at d6."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d7"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تطوّر بأمان. أما الحصان الآخر إلى المربع نفسه فيخسر فوراً.",
+      "en": "{sol0} develops safely. The other knight to the same square loses on the spot."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+     "orientation": "black",
+     "prompt": {
+      "ar": "وهذه: كم تحتاج من الوقت؟",
+      "en": "And this one: how long do you need?"
+     },
+     "solution": [
+      "d8d5"
+     ],
+     "accept": {
+      "moves": [
+       "d8d5",
+       "g8f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 6
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تسترجع. تكفي نظرة سريعة أن d5 آمن؛ و⁦Nf6⁩ لاسترجاعه لاحقاً طبيعية أيضاً. وفّر الوقت.",
+      "en": "{sol0} takes back. A quick glance that d5 is safe is enough; Nf6, winning it back later, is also normal. Save the time."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "prompt": {
+      "ar": "لم تستهلك وقتاً يذكر وخسرت قطعة. ماذا يعني ذلك؟",
+      "en": "You have used almost no time and lost a piece. What does that tell you?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "كان الوقت موجوداً للفحص ولم يُستعمل",
+        "en": "The time was there to check, and went unused"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "عليك أن تلعب أسرع",
+        "en": "You should play even faster"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "ساعة ممتلئة في نهاية مباراة خاسرة مساعدة ضائعة.",
+      "en": "A full clock at the end of a lost game is wasted help."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.P1.L04",
+   "minutes": 4,
+   "title": {
+    "ar": "قاعدة التوتر: بعد خسارتين",
+    "en": "The tilt rule: after two losses"
+   },
+   "goal": {
+    "ar": "تلاحظ متى يختار الغضب حركاتك.",
+    "en": "You notice when frustration is choosing your moves."
+   },
+   "patterns": [
+    "TILT"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "بعد خسارة مؤلمة طبيعي أن تريد استرداد النقاط فوراً. فتتحرك بسرعة وتهاجم بلا فحص. قاعدة شخصية بسيطة: بعد خسارتين متتاليتين توقف الآن عن المباريات المصنفة وانظر في إحداهما.",
+      "en": "After a painful loss it is natural to want the points back at once. You then move fast and attack without checking. A simple personal rule: after two losses in a row, stop playing rated games for now and look at one of them."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "ما أوضح علامة على أنك متوتر؟",
+      "en": "What is the surest sign that you are tilting?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "تبدأ المباراة التالية خلال ثوانٍ وتتحرك دون نظر",
+        "en": "You start the next game within seconds and move without looking"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "خسرت أمام لاعب تصنيفه أعلى",
+        "en": "You lost to a higher rated player"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "لعبت افتتاحاً جديداً",
+        "en": "You played a new opening"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "العلامة ليست النتيجة بل تصرفك بعدها.",
+      "en": "The result is not the sign; how you behave after it is."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "prompt": {
+      "ar": "خسرت مباراتين للتو. ما أفضل استعمال للدقائق العشر القادمة؟",
+      "en": "You have just lost two games. Which is the best use of the next ten minutes?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "مراجعة اللحظة التي خسرت فيها المادة، أو تدريب على مواقف",
+        "en": "Review the moment you lost material, or train positions"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "مباراة مصنفة أخرى لاسترداد ما ضاع",
+        "en": "Another rated game, to win it back"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "أن تقرر أنك سيئ في الشطرنج",
+        "en": "Decide that you are bad at chess"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "التدريب هنا غير محدود أبداً: الدروس والألغاز هي المكان المناسب لهذه الطاقة.",
+      "en": "Training here is never limited: lessons and puzzles are the right place for that energy."
+     }
+    },
+    {
+     "type": "concept",
+     "id": "c2",
+     "text": {
+      "ar": "هذه قاعدتك لا قاعدة التطبيق: «شاه» لا يمنعك من مباراة أو درس أبداً. احفظها لأنها تحمي تصنيفك ومزاجك.",
+      "en": "This is your rule, not the app's: Shah never blocks a game or a lesson. Keep it because it saves you rating and mood."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.P1.L05",
+   "minutes": 6,
+   "title": {
+    "ar": "راجع قبل أن تلعب مرة أخرى",
+    "en": "Review before you play again"
+   },
+   "goal": {
+    "ar": "تأخذ درساً واحداً من كل مباراة خلال دقائق.",
+    "en": "You take one lesson from every game, in a few minutes."
+   },
+   "patterns": [
+    "TILT",
+    "TIME_PRESSURE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "مراجعة قصيرة: تذكّر أولاً أين ترددت، ثم جد أول حركة ضاعت فيها المادة أو الأفضلية، واسأل أي سؤال من الثلاثة تجاوزت. ثم تأكد بالتحليل.",
+      "en": "A short review: first remember where you felt unsure, then find the first move where material or the advantage went, and ask which of the three questions you skipped. Then check it with the analysis."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "أي استنتاج أنفع أن تحفظه؟",
+      "en": "Which finding is the most useful to write down?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "«حركت المدافع دون أن أنظر ماذا كان يحمي»",
+        "en": "\"I moved the defender without looking what it protected\""
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "«الخصم كان محظوظاً»",
+        "en": "\"The opponent was lucky\""
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "«يجب أن أكون أفضل في الشطرنج»",
+        "en": "\"I should be better at chess\""
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "سمِّ العادة التي أخفقت. العادة تُدرَّب، أما الحظ فلا.",
+      "en": "Name the habit that failed. A habit can be trained; luck cannot."
+     }
+    },
+    {
+     "type": "concept",
+     "id": "c2",
+     "text": {
+      "ar": "المراجعة تعني أن تسأل عن موقف واحد كل مرة. هنا ثبّت الأسود حصانك على f3 للتو. طبّق الروتين كأنك عدت إلى المباراة.",
+      "en": "Review means asking about one position at a time. Here Black has just pinned your f3 knight. Do the routine as if you were back in the game."
+     },
+     "fen": "r2qk1nr/ppp2ppp/2np4/2b1p3/2B1P1b1/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 1 6",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "g4",
+       "to": "f3",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q2",
+     "fen": "r2qk1nr/ppp2ppp/2np4/2b1p3/2B1P1b1/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 1 6",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "h2h3",
+       "answer": "safe",
+       "text": {
+        "ar": "تطرح سؤالاً على الفيل ولا تهدي شيئاً.",
+        "en": "Asks the bishop a question; nothing is given."
+       }
+      },
+      {
+       "candidate": "c1e3",
+       "answer": "safe",
+       "text": {
+        "ar": "تطوّر وتعرض تبديلاً.",
+        "en": "Develops and offers a trade."
+       }
+      },
+      {
+       "candidate": "f3e5",
+       "answer": "unsafe",
+       "text": {
+        "ar": "حصان c6 يسترجع على e5 ببساطة، فتكون قد دفعت حصاناً مقابل بيدق.",
+        "en": "The c6 knight just takes back on e5, and you have given a knight for a pawn."
+       },
+       "refutation": [
+        "f3e5",
+        "c6e5"
+       ]
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q3",
+     "prompt": {
+      "ar": "متى أفضل وقت لمراجعة المباراة؟",
+      "en": "When is the best time to review a game?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "بعدها بقليل، وأنت تتذكر ما كنت تفكر فيه",
+        "en": "Soon after it, while you remember what you were thinking"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "بعد مئة مباراة فقط",
+        "en": "Only after a hundred games"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الفكرة التي دارت في رأسك على الرقعة هي ما يجب تصحيحه، وهي تتلاشى بسرعة.",
+      "en": "The thought you had at the board is the thing to correct, and it fades quickly."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.P1.L06",
+   "minutes": 7,
+   "title": {
+    "ar": "تستسلم أم تتعادل أم تكمل",
+    "en": "Resign, draw, or play on"
+   },
+   "goal": {
+    "ar": "تواصل القتال حين يوجد ما تقاتل لأجله، وتعرف متى تكون المباراة تعادلاً.",
+    "en": "You keep fighting when there is something to fight for, and know when a game is drawn."
+   },
+   "patterns": [
+    "STALEMATE_BLUNDER",
+    "TIME_PRESSURE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "في مستواك الموقف الخاسر ليس مباراة خاسرة: الخصوم يعلقون القطع ويفوتون المات ويقعون في البات. والاستسلام لا يعلمك الدفاع.",
+      "en": "At your level a lost position is not a lost game: opponents hang pieces, miss mates and stalemate. Resigning teaches nothing about defence."
+     },
+     "fen": "6k1/1R6/8/8/8/7p/5q1P/7K w - - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "6k1/1R6/8/8/8/7p/5q1P/7K w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "عندهم وزير وعندك رخ فقط والمات قادم. أنقذ نصف نقطة.",
+      "en": "They have a queen, you only a rook, and mate is coming. Save half a point."
+     },
+     "solution": [
+      "b7g7"
+     ],
+     "accept": {
+      "moves": [
+       "b7g7",
+       "b7b8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "لو اختفى رخك، هل تستطيع الحركة أصلاً؟",
+        "en": "What if your rook disappeared: could you move at all?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "b7"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! ملكك وبيدقك لا يتحركان. إن أُخذ الرخ فهو بات، وإلا واصل الرخ إعطاء الكش.",
+      "en": "{sol0}! Your king and pawn cannot move. If the rook is taken it is stalemate, and if not, the rook keeps checking."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "للأبيض فيل وملك ضد ملك وحده. ما النتيجة؟",
+      "en": "White has only a bishop and king against a bare king. What is the result?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "تعادل: فيل واحد لا يعطي المات",
+        "en": "A draw: a single bishop cannot mate"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "يفوز الأبيض إن تأنى",
+        "en": "White wins with care"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الفيل الوحيد أو الحصان الوحيد لا يفرض المات. معرفتك بهذا تدلك على التبديلات التي تنقذ مباراة سيئة.",
+      "en": "A lone bishop or knight cannot force mate. Knowing this tells you which trades save a bad game."
+     },
+     "fen": "4k3/8/8/8/8/8/4B3/4K3 w - - 0 1",
+     "orientation": "white",
+     "claim": {
+      "kind": "tb_wdl",
+      "value": "draw"
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "prompt": {
+      "ar": "أنت متقدم بقطعة وخصمك يعرض التعادل ووقتك كثير. ماذا تفعل؟",
+      "en": "You are a piece up and your opponent offers a draw. You have plenty of time. What do you do?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "أكمل، مبادلاً القطع ومنتبهاً لحيل البات",
+        "en": "Play on, trading pieces and checking for stalemate tricks"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "أقبل: قد يكون أقوى منك",
+        "en": "Accept: they might be better than you"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "تحويل التقدم إلى فوز مهارة لا تتعلمها إلا بممارستها.",
+      "en": "Converting is a skill you only learn by doing it."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q3",
+     "prompt": {
+      "ar": "متى يكون الاستسلام معقولاً في مستواك؟",
+      "en": "When is resigning reasonable at your level?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "نادراً جداً؛ أكمل واجعله يثبت فوزه",
+        "en": "Almost never; play on and make them prove it"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "حالما تخسر قطعة",
+        "en": "As soon as you lose a piece"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "كل مباراة تلعبها حتى النهاية تدريب مجاني على الدفاع والنهايات.",
+      "en": "Every game you play to the end is endgame and defence practice for free."
+     }
+    }
+   ]
+  }
+ ]
+}

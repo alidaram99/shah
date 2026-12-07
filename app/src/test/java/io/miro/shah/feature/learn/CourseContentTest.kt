@@ -59,8 +59,8 @@ class CourseContentTest {
     /** Update this with the content: it is the number NOTES reports. */
     @Test fun shippedLessonCount() {
         val written = catalog.courses.values.flatMap { it.lessons }
-        assertEquals(60, written.count { it.id.startsWith("S1.") })
-        assertEquals(67, written.size)
+        assertEquals(70, written.count { it.id.startsWith("S1.") })
+        assertEquals(77, written.size)
     }
 
     @Test fun theContentExercisesEveryFormatButDrill() {
