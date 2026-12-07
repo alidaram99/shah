@@ -9,6 +9,10 @@ import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.agent.CoachMode
 import io.miro.shah.core.coach.agent.CoachReply
 import io.miro.shah.core.coach.agent.LiveGameGuard
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.coach.coachmode.MoveExplainer
+import io.miro.shah.core.coach.coachmode.plainText
+import io.miro.shah.core.coach.coachmode.verifiedLines
 import io.miro.shah.core.coach.grounding.CheckedLine
 import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.ports.OpeningStat
@@ -170,7 +174,7 @@ class TemplateChat(
         if (a?.gameId != null && a.ply != null) {
             val g = ports.games?.game(a.gameId)
             val m = g?.analysis?.moves?.getOrNull(a.ply - 1)
-            if (m != null) return basic(coach.move(m, io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide)), listOf(CoachAction.OpenGame(a.gameId, a.ply)))
+            if (m != null) return explained(m, io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide), listOf(CoachAction.OpenGame(a.gameId, a.ply)))
         }
         // A position plus a move named in the question.
         val pos = a?.fen?.let { (Position.parseFen(it) as? FenResult.Ok)?.position }
@@ -178,6 +182,7 @@ class TemplateChat(
         if (pos != null && named != null) {
             return try {
                 val e = facts.explain(pos.fen, named)
+                e.analysis?.let { return explained(it, a.studentSide, emptyList()) }
                 val text = e.analysis?.let { coach.move(it, a.studentSide) }
                     ?: e.facts.firstOrNull()?.let { coach.fact(it, a.studentSide, e.side) }
                     ?: (coach.keyOffer() + " " + coach.attachHint())
@@ -187,6 +192,17 @@ class TemplateChat(
             }
         }
         return basic(coach.keyOffer() + " " + coach.attachHint(), listOf(CoachAction.SetUpKey))
+    }
+
+    /**
+     * R18: the full layered explanation of a move (verdict with the gain or loss, why, your opponent, better, plan,
+     * thinking), the same one Review's coach mode shows, with its lines attached to step through on the board.
+     */
+    private fun explained(m: io.miro.shah.core.analysis.MoveAnalysis, you: io.miro.shah.core.chess.Side?, actions: List<CoachAction>): CoachReply {
+        val e = runCatching { MoveExplainer(coach).explain(MoveContext.of(m, you)) }.getOrNull()
+            ?: return basic(coach.move(m, you), actions)
+        val lines = e.verifiedLines().map { CheckedLine(it.text, it, engineBacked = true) }
+        return CoachReply(e.plainText(coach), CoachMode.TEMPLATE, lines = lines, actions = actions)
     }
 
     private companion object {
