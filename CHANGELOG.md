@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.2
+### ar
+- التفريعات لم تعد تُمحى عند العودة إلى المباراة أو الدرس: تبقى في قائمة النقلات، وتضغط على أي نقلة لترجع إليها.
+- حدودها: تبقى ما دامت شاشة المباراة مفتوحة، وفي الدرس ما دمت في الخطوة نفسها. وإذا خرجت ثم فتحتها من جديد تبدأ فارغة.
+- لم يعد المدرّب يقول إن الأخذ «بلا مقابل» لمجرد أنه لا يوجد ردّ فوري على القطعة الآخذة.
+- حين يأخذ خصمك قطعة بشكل مباشر يسمّيها المدرّب لك، بدل أن يقول إن سبب الخطأ غير مؤكّد.
+- صياغة أوضح لعدد القطع التي لم تُطوَّر بعد.
+
+### en
+- Your branches are no longer cleared when you go back to the game or lesson: they stay in the move list, and you can tap any move to return to it.
+- Limit: they last while the game screen is open, and in a lesson while you stay on the same step. Reopening starts empty.
+- The coach no longer calls a capture "free" just because the capturing piece cannot be taken back at once.
+- When your opponent can simply take a piece, the coach names it instead of saying the cause is unverified.
+- Clearer wording for how many pieces are still undeveloped.
+
 ## 0.4.1
 ### ar
 - أثناء التجربة الحرة في المراجعة ووضع المدرّب والدروس تبقى النقلات التي تجرّبها تفريعاتٍ يمكنك الرجوع إليها، مع تصنيف كل نقلة وتقييمها بعد فحصها. وتُمحى هذه التفريعات عند العودة إلى المباراة أو الدرس.
