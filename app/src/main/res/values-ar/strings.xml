@@ -278,8 +278,8 @@
     <string name="review_analysing_now">نحلّل مباراتك… %1$d%%</string>
     <string name="review_analysis_failed">تعذّر تحليل المباراة</string>
     <string name="review_analysis_queued">بانتظار التحليل</string>
-    <string name="review_ask_coach">اسأل المدرّب</string>
-    <string name="review_ask_coach_game">اسأل المدرّب عن هذه المباراة</string>
+    <string name="review_ask_coach">اسأل نديم</string>
+    <string name="review_ask_coach_game">اسأل نديم عن هذه المباراة</string>
     <string name="review_best_instead">الخط الأفضل بدلًا من %1$s</string>
     <string name="review_best_loading">نبحث عن الخط الأفضل…</string>
     <string name="review_best_step">النقلة %1$d من %2$d</string>

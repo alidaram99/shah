@@ -56,7 +56,7 @@ class ArabicCountPhrasesTest {
     @Test fun theConvertedStringsTakeReadyMadePhrases() {
         val converted = listOf(
             "me_insight_strength", "me_accuracy_point", "me_phase_count", "me_pattern_count", "me_provenance", "me_provenance_shah",
-            "mem_intro_few", "mem_few_progress_cd", "mem_entry_few", "mem_mastered_line", "mem_spark_cd", "mem_repeat_need_more",
+            "mem_mastered_line", "mem_spark_cd", "mem_repeat_need_more",
         )
         for (key in converted) {
             val text = ar.strings.getValue(key)
@@ -87,5 +87,33 @@ class ArabicCountPhrasesTest {
         val mistakes = phrase(arDs, "count_mistakes", 3)
         assertTrue(mistakes, mistakes.startsWith("3 أخطاء"))
         assertTrue(phrase(arDs, "count_mistakes", 12).contains("12"))
+    }
+
+    @Test fun fewGamesPhrasesReadCorrectlyForEveryRangeInEnAndAr() {
+        val en = parse(File(appRes, "values"))
+        fun formatTwo(res: Res, name: String, have: Int, needPhrase: String, arMode: Boolean): String {
+            val cat = if (arMode) category(have) else if (have == 1) "one" else "other"
+            return res.plurals.getValue(name).getValue(cat)
+                .replace("%1\$s", have.toString())
+                .replace("%2\$s", needPhrase)
+        }
+        val expectedAr = mapOf(
+            0 to "لم تُحلَّل أي مباراة بعد — نحتاج 5 مباريات لملاحظة الأنماط.",
+            1 to "مباراة واحدة محلّلة — نحتاج 5 مباريات لملاحظة الأنماط.",
+            2 to "مباراتان محلّلتان — نحتاج 5 مباريات لملاحظة الأنماط.",
+            3 to "3 مباريات محلّلة — نحتاج 5 مباريات لملاحظة الأنماط.",
+            4 to "4 مباريات محلّلة — نحتاج 5 مباريات لملاحظة الأنماط.",
+            11 to "11 مباراة محلّلة — نحتاج 5 مباريات لملاحظة الأنماط.",
+        )
+        for ((n, text) in expectedAr) assertEquals("mem_entry_few ar $n", text, formatTwo(ar, "mem_entry_few", n, "5 مباريات", arMode = true))
+
+        assertEquals("0 games analysed — 5 games needed to spot patterns.", formatTwo(en, "mem_entry_few", 0, "5 games", arMode = false))
+        assertEquals("1 game analysed — 5 games needed to spot patterns.", formatTwo(en, "mem_entry_few", 1, "5 games", arMode = false))
+        assertEquals("2 games analysed — 5 games needed to spot patterns.", formatTwo(en, "mem_entry_few", 2, "5 games", arMode = false))
+
+        for (key in listOf("mem_intro_few", "mem_few_progress_cd", "mem_entry_few")) {
+            assertEquals("ar 6 forms for $key", setOf("zero", "one", "two", "few", "many", "other"), ar.plurals.getValue(key).keys)
+            assertTrue("en one+other for $key", setOf("one", "other").all { it in en.plurals.getValue(key).keys })
+        }
     }
 }

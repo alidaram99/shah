@@ -168,7 +168,7 @@ class TemplateCoachTest {
             en.intro(Fixtures.profile))
         assertTrue(ar.intro(Fixtures.profile).startsWith("أهلاً يا Ali! راجعت آخر 20 مباراة."))
         assertTrue(iq.intro(Fixtures.profile).contains("نشتغل عليها؟"))
-        assertEquals("أهلاً! أنا مدرّبك. أستطيع شرح مبارياتك وتمارينك.", ar.intro(null))
+        assertEquals("أهلاً! أنا نديم، مدرّبك. أستطيع شرح مبارياتك وتمارينك.", ar.intro(null))
         assertEquals("I can answer this better with an AI key. Here's what I know now:", en.keyOffer())
         assertEquals("لا أساعد أثناء مباراة جارية. أرسلها لي بعد أن تنتهي وسنراجعها معاً.", ar.liveGameRefusal())
         assertTrue(iq.liveGameRefusal().contains("دزّها"))

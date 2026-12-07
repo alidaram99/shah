@@ -104,6 +104,25 @@ class ShellRoutesTest {
         }
     }
 
+    @Test fun externalCoachParsesFenDirectlyWithoutTrampoline() {
+        val rawFen = URI(ShellRoutes.position(fen)).rawPath.substringAfter('/')
+        assertEquals(CoachAttachment(fen = fen), ShellRoutes.externalCoach("shah://coach?fen=$rawFen"))
+        val formFen = rawFen.replace("%20", "+")
+        assertEquals(CoachAttachment(fen = fen), ShellRoutes.externalCoach("shah://coach?fen=$formFen"))
+        listOf("shah://coach", "shah://position?fen=$rawFen", "https://coach?fen=$rawFen", "shah://coach?fen=%zz").forEach {
+            assertNull(it, ShellRoutes.externalCoach(it))
+        }
+        val sheet = CoachSheetState()
+        val req = CoachRequest(attachment = CoachAttachment(fen = fen), screen = 1)
+        sheet.open(req)
+        assertTrue(sheet.isOpen)
+        assertEquals(1, sheet.id)
+        sheet.open(req)
+        assertEquals(1, sheet.id)
+        sheet.close()
+        assertFalse(sheet.isOpen)
+    }
+
     @Test fun positionSteppingKeepsOnlyTheLegalPrefix() {
         val moves = listOf("e2e4", "e7e5", "e4e7", "g1f3")
         assertEquals(moves, ShellRoutes.unpack(query(ShellRoutes.position(fen, moves))["lineUci"]))

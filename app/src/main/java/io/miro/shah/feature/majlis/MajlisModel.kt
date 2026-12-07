@@ -18,6 +18,7 @@ import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.JobStatus
 import io.miro.shah.core.data.learning.LearningDay
 import io.miro.shah.feature.review.MoveLabel
+import io.miro.shah.feature.review.ReviewBuilder
 import io.miro.shah.feature.review.labelForLoss
 import io.miro.shah.feature.review.toVerdict
 import io.miro.shah.feature.today.AnalysisProgress
@@ -147,9 +148,10 @@ object MajlisLogic {
 
     fun game(item: GameListItem): HomeGame {
         val g = item.game
-        val white = g.myColor == "white"
+        // Single rule with Review, Games and Report: when myColor is null (e.g. PGN without username), white is treated as ME and black as the opponent.
+        val header = ReviewBuilder.header(g)
         return HomeGame(
-            key = g.key, opponent = if (white) g.black else g.white, opponentRating = if (white) g.blackRating else g.whiteRating,
+            key = g.key, opponent = header.opponent, opponentRating = header.opponentRating,
             outcome = outcome(g.myOutcome), timeControl = g.timeControl, timeClass = g.timeClass, endMs = g.endTimeMs ?: g.createdAt,
             opening = g.openingName, accuracy = item.shownAnalysis?.accuracyOwner ?: g.myAccuracy, analysed = item.shownAnalysis != null,
         )

@@ -9,7 +9,7 @@
     <string name="coach_prompt_position">اشرح هذا الموقف</string>
     <string name="coach_prompt_phase">لماذا أواجه صعوبة في مرحلة %1$s؟</string>
     <string name="coach_prompt_opening">حضّرني لافتتاح %1$s</string>
-    <string name="coach_error">تعذّر على المدرّب إكمال الرد.</string>
+    <string name="coach_error">تعذّر على نديم إكمال الرد.</string>
     <string name="coach_settings">إعدادات الذكاء الاصطناعي</string>
     <string name="coach_open_game">افتح المباراة</string>
     <string name="coach_open_puzzles">تدرّب بالألغاز</string>

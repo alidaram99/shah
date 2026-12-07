@@ -125,18 +125,23 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     }
     val start = rememberSaveable { if (container.settings.current.onboardingDone) ShellRoutes.HOME else "onboarding" }
     val prefs by container.settings.prefs.collectAsStateWithLifecycle()
-    LaunchedEffect(entry, prefs.onboardingDone, launchLink) {
-        if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != null) {
-            // singleTop: a PGN opened while the import screen is already showing must not stack a second, empty one.
-            ShellRoutes.externalRoute(launchLink)?.let { nav.navigate(it) { launchSingleTop = true } }
-            onLinkHandled()
-        }
-    }
     // The centre Nadeem button opens the coach with the context of where he is (the home's deciding moment, if any).
     var homeContext by remember { mutableStateOf<CoachAttachment?>(null) }
     val coachSheet = remember { CoachSheetState() }
     val openCoach: (CoachAttachment?, String?) -> Unit = { attachment, prompt ->
         coachSheet.open(CoachRequest(attachment, prompt, screen = tabLabel(selectedTab)))
+    }
+    LaunchedEffect(entry, prefs.onboardingDone, launchLink) {
+        if (entry != null && entry?.destination?.route != "onboarding" && prefs.onboardingDone && launchLink != null) {
+            val coachAttachment = ShellRoutes.externalCoach(launchLink)
+            if (coachAttachment != null) {
+                openCoach(coachAttachment, null)
+            } else {
+                // singleTop: a PGN opened while the import screen is already showing must not stack a second, empty one.
+                ShellRoutes.externalRoute(launchLink)?.let { nav.navigate(it) { launchSingleTop = true } }
+            }
+            onLinkHandled()
+        }
     }
     val openNadeem: () -> Unit = {
         val ctx = homeContext.takeIf { destination == ShellRoutes.HOME }

@@ -21,7 +21,7 @@
     <string name="trust_providers">المزوّدون</string>
     <string name="trust_allow_provider">السماح بالإرسال إلى %1$s</string>
     <string name="trust_allow_provider_sub">أسئلتك والمواقف التي تسأل عنها</string>
-    <string name="trust_what_title">ما يمكن للمدرّب رؤيته</string>
+    <string name="trust_what_title">ما يمكن لنديم رؤيته</string>
     <string name="trust_cat_games">سجل المباريات</string>
     <string name="trust_cat_games_sub">تواريخ مبارياتك ونتائجها وافتتاحاتها وتقييماتها ونقلاتها وأخطاؤها، ليشرحها لك</string>
     <string name="trust_cat_profile">ملفك</string>
@@ -33,8 +33,8 @@
     <string name="trust_sent_never">لا يُرسَل أبداً: مفتاح API (يذهب للمزوّد فقط ضمن ترويسة)، رمز Lichess، معلومات الجهاز، الموقع، أو أي شيء عن تطبيقات أخرى.</string>
     <string name="trust_preview_title">معاينة من بياناتك أنت</string>
     <string name="trust_preview_sub">تُنتَج بالشيفرة نفسها التي تتحدث مع المزوّد وبحسب مفاتيحك الحالية.</string>
-    <string name="trust_preview_games">آخر مباراة لك كما سيستلمها المدرّب</string>
-    <string name="trust_preview_profile">ملفك كما سيستلمه المدرّب</string>
+    <string name="trust_preview_games">آخر مباراة لك كما سيستلمها نديم</string>
+    <string name="trust_preview_profile">ملفك كما سيستلمه نديم</string>
     <string name="trust_preview_none">لا يُرسَل شيء من هذه الفئة.</string>
     <string name="trust_preview_nogames">لا توجد مباريات بعد.</string>
     <string name="trust_preview_noprofile">لا يوجد ملف بعد.</string>
@@ -66,7 +66,7 @@
     <string name="trust_model_line">%1$d طلب · %2$s</string>
     <string name="trust_price_assumed">السعر مفترض لأن النموذج ليس في جدول الأسعار</string>
     <string name="trust_limits_title">الحدود</string>
-    <string name="trust_limits_sub">إيقاف صارم: يرفض المدرّب السؤال قبل إرساله إذا كان يمكن أن تتجاوز إجابته حداً. المدرّب الأساسي يبقى يعمل.</string>
+    <string name="trust_limits_sub">إيقاف صارم: يرفض نديم السؤال قبل إرساله إذا كان يمكن أن تتجاوز إجابته حداً. المدرّب الأساسي يبقى يعمل.</string>
     <string name="trust_pause">إيقاف إنفاق الذكاء الاصطناعي مؤقتاً</string>
     <string name="trust_pause_sub">لا يُرسَل أي طلب حتى توقف هذا الخيار</string>
     <string name="trust_limit_questions">عدد الأسئلة في اليوم</string>
@@ -124,8 +124,8 @@
     <string name="hold_chesscom_paused">مزامنة Chess.com متوقفة بقرار منك. فعّلها أعلاه لجلب المباريات الجديدة.</string>
     <string name="hold_no_account">لا يوجد حساب Chess.com مرتبط، فلا شيء للمزامنة. يمكنك استيراد المباريات من ملف.</string>
     <string name="hold_background_off">التحليل التلقائي متوقف. تُحلَّل المباراة عند فتحها.</string>
-    <string name="hold_lichess_paused">إحصاءات الافتتاح متوقفة. يجيب المدرّب بدونها.</string>
-    <string name="hold_ai_not_allowed">اخترت مزوّد ذكاء اصطناعي لكنك لم تسمح بالإرسال إليه، فيبقى المدرّب أساسياً.</string>
+    <string name="hold_lichess_paused">إحصاءات الافتتاح متوقفة. يجيب نديم بدونها.</string>
+    <string name="hold_ai_not_allowed">اخترت مزوّد ذكاء اصطناعي لكنك لم تسمح بالإرسال إليه، فيبقى نديم في الوضع الأساسي.</string>
     <string name="hold_ai_games">لا يستطيع مدرّب الذكاء الاصطناعي رؤية مبارياتك. فعّل «سجل المباريات» في الخصوصية والمشاركة ليشرحها لك.</string>
 
     <!-- العمل في الخلفية (N2) -->

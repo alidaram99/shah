@@ -187,8 +187,8 @@
     <string name="review_analysing_now">Analysing your game… %1$d%%</string>
     <string name="review_analysis_failed">Couldn’t analyse this game</string>
     <string name="review_analysis_queued">Waiting for analysis</string>
-    <string name="review_ask_coach">Ask the coach</string>
-    <string name="review_ask_coach_game">Ask the coach about this game</string>
+    <string name="review_ask_coach">Ask Nadeem</string>
+    <string name="review_ask_coach_game">Ask Nadeem about this game</string>
     <string name="review_best_instead">Best line instead of %1$s</string>
     <string name="review_best_loading">Looking for the best line…</string>
     <string name="review_best_step">Move %1$d of %2$d</string>

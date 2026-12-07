@@ -233,7 +233,7 @@
     <string name="review_method_evals_from">التقييمات وأفضل الخطوط: %1$s على هذا الهاتف.</string>
     <string name="review_method_engine_generic">المحرّك</string>
     <string name="review_method_none">لم تُراجَع بعد. كل تقييم سيأتي من المحرّك.</string>
-    <string name="review_method_how">تُقارَن كل نقلة بأفضل نقلة عند المحرّك، ومقدار هبوط فرص فوزك يحدد تصنيفها، والدقّة هي متوسط ذلك على نقلاتك. لا تحلّ مراجعة أسرع محل مراجعة أعمق أبدًا. والمدرّب يشرح فقط ما يؤكده المحرّك والقواعد.</string>
+    <string name="review_method_how">تُقارَن كل نقلة بأفضل نقلة عند المحرّك، ومقدار هبوط فرص فوزك يحدد تصنيفها، والدقّة هي متوسط ذلك على نقلاتك. لا تحلّ مراجعة أسرع محل مراجعة أعمق أبدًا. ونديم يشرح فقط ما يؤكده المحرّك والقواعد.</string>
     <string name="review_method_details">التفاصيل</string>
     <string name="review_method_hide">إخفاء التفاصيل</string>
     <string name="review_diag_shah">شاه (هذا الهاتف)</string>
