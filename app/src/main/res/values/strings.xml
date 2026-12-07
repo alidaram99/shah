@@ -20,8 +20,8 @@
     <string name="onb_found_no_rating">Player found</string>
     <string name="onb_found_a11y">Player verified</string>
     <string name="onb_import_title">Bring in your games</string>
-    <string name="onb_import_body">Import a chesskey bundle or sync your finished games from Chess.com.</string>
-    <string name="onb_source_file_title">chesskey bundle</string>
+    <string name="onb_import_body">Import a backup file from your old study app, or sync your finished games from Chess.com.</string>
+    <string name="onb_source_file_title">Backup file</string>
     <string name="onb_source_file_picked">File selected</string>
     <string name="onb_source_file_sub">Choose a file from your phone</string>
     <string name="onb_change">Change</string>
@@ -33,7 +33,7 @@
     <string name="onb_import_reassure">You can import games later in Settings.</string>
     <string name="onb_import_action">Import games</string>
     <string name="onb_skip_analyse_here">Skip for now</string>
-    <string name="onb_import_error_not_bundle">Choose a chesskey export file.</string>
+    <string name="onb_import_error_not_bundle">Choose a backup file exported from your old app.</string>
     <string name="onb_import_error_version">This version of Shah cannot read bundle format %1$s.</string>
     <string name="onb_import_error_inconsistent">Some data in this bundle is inconsistent.</string>
     <string name="onb_import_error_generic">Could not import the file. Try again.</string>
@@ -45,10 +45,10 @@
     <string name="onb_continue_back">Back to Settings</string>
     <string name="onb_result_title_empty">No games added</string>
     <string name="onb_result_title">Your games are ready</string>
-    <string name="onb_result_from_chesskey">From chesskey</string>
+    <string name="onb_result_from_chesskey">From your backup file</string>
     <string name="onb_result_from_chesscom">From Chess.com</string>
     <string name="onb_result_analysis_off">Background analysis is off.</string>
-    <string name="onb_go_today">Go to the Majlis</string>
+    <string name="onb_go_today">Start</string>
     <string name="onb_done">Done</string>
     <string name="onb_issues_title">Import details</string>
     <string name="onb_issues_sub">Games Shah could not import</string>
@@ -113,7 +113,7 @@
     <string name="settings_data">Data</string>
     <string name="settings_upgrade">Reanalyse imported games</string>
     <string name="settings_link">Chess.com username</string>
-    <string name="settings_reimport">Import a chesskey bundle</string>
+    <string name="settings_reimport">Import a backup file</string>
     <string name="settings_sync">Sync now</string>
     <string name="settings_sync_no_user">Add a Chess.com username first.</string>
     <string name="settings_sync_done">New games · %1$d. Months to retry · %2$d.</string>
@@ -302,7 +302,7 @@
     <string name="games_filtered_empty">No games match these filters.</string>
     <string name="games_clear">Clear filters</string>
     <string name="games_empty">No games yet</string>
-    <string name="games_empty_body">Import from chesskey or link Chess.com.</string>
+    <string name="games_empty_body">Import a backup file or link Chess.com.</string>
     <string name="games_practice">Play a practice game</string>
     <string name="games_unknown_date">Unknown date</string>
     <string name="games_pending_import">Waiting for moves from Chess.com</string>
@@ -346,4 +346,14 @@
     <string name="play_save_error">Couldn’t save your game.</string>
     <string name="play_no_moves">There are no moves to review.</string>
     <string name="nav_moment_unavailable">This training moment is no longer available.</string>
+    <string name="onb_step_language">Language</string>
+    <string name="onb_step_account">Your account</string>
+    <string name="onb_step_game">First game</string>
+    <string name="onb_nadeem_title">Hi, I’m Nadeem</string>
+    <string name="onb_nadeem_body">Your coach. I read your games, remember them, and train you on what is costing you.</string>
+    <string name="onb_found_question">Is this you?</string>
+    <string name="onb_found_games">Games · %1$d</string>
+    <string name="onb_found_yes">Yes, that’s me</string>
+    <string name="onb_found_no">No</string>
+    <string name="onb_browse">Browse without an account</string>
 </resources>

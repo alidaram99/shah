@@ -24,6 +24,7 @@ import io.miro.shah.core.coach.agent.CoachAction
 import io.miro.shah.core.designsystem.*
 import io.miro.shah.core.designsystem.board.*
 import io.miro.shah.core.designsystem.components.*
+import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.feature.me.phaseName
 import io.miro.shah.feature.today.NoSanAction
 import io.miro.shah.feature.today.san
@@ -40,7 +41,14 @@ fun CoachChatScreen(
     onBack: (() -> Unit)? = null,
     /** M12: finished automatic AI reports (newest first). */
     reports: List<AutoReport> = emptyList(),
+    /** What Nadeem is looking at, under his name (sheet only). */
+    contextLine: String? = null,
+    /** What he looks at once the attached position is removed (the screen). */
+    detachedLine: String? = null,
+    /** Set = the chat is Nadeem's sheet (design `coach`): handle, avatar header, close button, suggestion chips above the input. */
+    onClose: (() -> Unit)? = null,
 ) {
+    val sheet = onClose != null
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshMode() }
     var draft by rememberSaveable { mutableStateOf("") }
@@ -54,10 +62,14 @@ fun CoachChatScreen(
             draft = ""
         }
     }
+    val prompts = starterPrompts(state)
     Column(
-        modifier.fillMaxSize().background(ShahTheme.colors.bg).imePadding().padding(ShahLayout.screenPadding),
+        (if (sheet) modifier.fillMaxSize().padding(horizontal = ShahLayout.screenPadding)
+        else modifier.fillMaxSize().background(ShahTheme.colors.bg).imePadding().padding(ShahLayout.screenPadding)),
         verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
     ) {
+        if (sheet) SheetHeader(if (state.attachment != null) contextLine else detachedLine, state.busy, onNewChat = { draft = ""; viewModel.newChat() }, onClose = onClose!!)
+        else
         // B7: at 200% font size the title gives way (ellipsis) instead of pushing the buttons off screen.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) ShahButton(tr(R.string.coach_back), onBack, variant = ButtonVariant.Ghost)
@@ -75,14 +87,7 @@ fun CoachChatScreen(
                         CoachMessage(report.text, onSanClick = NoSanAction)
                         ShahButton(tr(R.string.coach_open_game), { onOpenGame(report.gameKey, null) }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
                     }
-                    val profile = state.profile
-                    val study = tr(R.string.coach_prompt_study)
-                    val review = tr(R.string.coach_prompt_review)
-                    val position = tr(R.string.coach_prompt_position)
-                    val phase = profile.phase?.let { tr(R.string.coach_prompt_phase, phaseName(it)) }
-                    val opening = profile.opening?.let { tr(R.string.coach_prompt_opening, san(it)) }
-                    listOfNotNull(position.takeIf { state.attachment != null }, phase, opening,
-                        review.takeIf { profile.hasGames }, study).take(3).forEach { prompt ->
+                    if (!sheet) prompts.forEach { prompt ->
                         ShahButton(prompt, { viewModel.send(prompt) }, variant = ButtonVariant.Secondary)
                     }
                 }
@@ -137,13 +142,19 @@ fun CoachChatScreen(
             }
         }
         if (!state.usesAi) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr(R.string.coach_basic_offer), Modifier.weight(1f), style = ShahTheme.type.caption)
                 ShahButton(tr(R.string.coach_settings), onOpenAiSettings, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
             }
         }
+        if (sheet && prompts.isNotEmpty() && !state.busy) ChipRow {
+            prompts.forEach { prompt ->
+                ShahSuggestionChip(prompt, { viewModel.send(prompt) })
+                Spacer(Modifier.width(ShahSpace.sm))
+            }
+        }
         state.attachment?.let { attachment ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text(attachment.label ?: tr(R.string.coach_attachment), Modifier.weight(1f), style = ShahTheme.type.caption,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 ShahButton(tr(R.string.coach_detach), viewModel::detach, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
@@ -154,6 +165,40 @@ fun CoachChatScreen(
             if (state.busy) ShahButton(tr(R.string.coach_stop), viewModel::stop, variant = ButtonVariant.Secondary)
             else ShahButton(tr(R.string.coach_send), submit, enabled = draft.isNotBlank())
         }
+        if (sheet) Spacer(Modifier.height(ShahSpace.xs))
+    }
+}
+
+/** The starter prompts (up to 3): about the attached position, his weakest phase, his top opening, his last game, study. */
+@Composable
+private fun starterPrompts(state: CoachChatUi): List<String> {
+    val profile = state.profile
+    val study = tr(R.string.coach_prompt_study)
+    val review = tr(R.string.coach_prompt_review)
+    val position = tr(R.string.coach_prompt_position)
+    val phase = profile.phase?.let { tr(R.string.coach_prompt_phase, phaseName(it)) }
+    val opening = profile.opening?.let { tr(R.string.coach_prompt_opening, san(it)) }
+    return listOfNotNull(position.takeIf { state.attachment != null }, phase, opening,
+        review.takeIf { profile.hasGames }, study).take(3)
+}
+
+/** Sheet head: drag handle, Nadeem's avatar and name, what he is looking at, new chat, close. */
+@Composable
+private fun SheetHeader(contextLine: String?, busy: Boolean, onNewChat: () -> Unit, onClose: () -> Unit) {
+    val c = ShahTheme.colors
+    Box(Modifier.fillMaxWidth().padding(top = ShahSpace.sm), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 40.dp, height = 4.dp).background(c.outlineStrong, androidx.compose.foundation.shape.CircleShape))
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.md), verticalAlignment = Alignment.CenterVertically) {
+        NadeemAvatar(size = 44.dp, state = if (busy) NadeemState.Talking else NadeemState.Idle, contentDescription = null)
+        Column(Modifier.weight(1f)) {
+            Text(tr(R.string.coach_title), style = ShahTheme.type.title, color = c.textPrimary, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            if (contextLine != null) Text(contextLine, style = ShahTheme.type.bodySmall, color = c.textSecondary, maxLines = 3,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        ShahButton(tr(R.string.coach_new), onNewChat, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+        ShahIconButton(ShahIcons.Close, tr(R.string.coach_close), onClose)
     }
 }
 

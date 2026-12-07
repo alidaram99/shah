@@ -20,8 +20,8 @@
     <string name="onb_found_no_rating">تم العثور على اللاعب</string>
     <string name="onb_found_a11y">تم التحقّق من اللاعب</string>
     <string name="onb_import_title">استورد مبارياتك</string>
-    <string name="onb_import_body">استورد ملفًا من chesskey أو زامِن مبارياتك المنتهية من Chess.com.</string>
-    <string name="onb_source_file_title">ملف chesskey</string>
+    <string name="onb_import_body">استورد ملف نسخة احتياطية من تطبيقك القديم، أو زامِن مبارياتك المنتهية من Chess.com.</string>
+    <string name="onb_source_file_title">ملف نسخة احتياطية</string>
     <string name="onb_source_file_picked">تم اختيار الملف</string>
     <string name="onb_source_file_sub">اختر ملفًا من هاتفك</string>
     <string name="onb_change">تغيير</string>
@@ -33,7 +33,7 @@
     <string name="onb_import_reassure">يمكنك استيراد المباريات لاحقًا من الإعدادات.</string>
     <string name="onb_import_action">استيراد المباريات</string>
     <string name="onb_skip_analyse_here">تخطّ الآن</string>
-    <string name="onb_import_error_not_bundle">اختر ملف تصدير من chesskey.</string>
+    <string name="onb_import_error_not_bundle">اختر ملف نسخة احتياطية مُصدَّرًا من تطبيقك القديم.</string>
     <string name="onb_import_error_version">لا يستطيع هذا الإصدار من شاه قراءة صيغة الملف %1$s.</string>
     <string name="onb_import_error_inconsistent">بعض بيانات هذا الملف غير متّسقة.</string>
     <string name="onb_import_error_generic">تعذّر استيراد الملف. حاول مجددًا.</string>
@@ -45,10 +45,10 @@
     <string name="onb_continue_back">العودة إلى الإعدادات</string>
     <string name="onb_result_title_empty">لم تُضَف مباريات</string>
     <string name="onb_result_title">مبارياتك جاهزة</string>
-    <string name="onb_result_from_chesskey">من chesskey</string>
+    <string name="onb_result_from_chesskey">من ملف النسخة الاحتياطية</string>
     <string name="onb_result_from_chesscom">من Chess.com</string>
     <string name="onb_result_analysis_off">التحليل في الخلفية متوقّف.</string>
-    <string name="onb_go_today">انتقل إلى المجلس</string>
+    <string name="onb_go_today">ابدأ</string>
     <string name="onb_done">تم</string>
     <string name="onb_issues_title">تفاصيل الاستيراد</string>
     <string name="onb_issues_sub">المباريات التي تعذّر على شاه استيرادها</string>
@@ -113,7 +113,7 @@
     <string name="settings_data">البيانات</string>
     <string name="settings_upgrade">إعادة تحليل المباريات المستوردة</string>
     <string name="settings_link">اسم المستخدم في Chess.com</string>
-    <string name="settings_reimport">استيراد ملف chesskey</string>
+    <string name="settings_reimport">استيراد ملف نسخة احتياطية</string>
     <string name="settings_sync">مزامنة الآن</string>
     <string name="settings_sync_no_user">أضف اسم مستخدم في Chess.com أولًا.</string>
     <string name="settings_sync_done">المباريات الجديدة · %1$d. الأشهر التي تحتاج إلى إعادة المحاولة · %2$d.</string>
@@ -401,7 +401,7 @@
     <string name="games_filtered_empty">لا توجد مباريات تطابق هذه الفلاتر.</string>
     <string name="games_clear">امسح الفلاتر</string>
     <string name="games_empty">لا مباريات بعد</string>
-    <string name="games_empty_body">استورد مبارياتك من chesskey أو اربط حساب Chess.com.</string>
+    <string name="games_empty_body">استورد ملف نسخة احتياطية أو اربط حساب Chess.com.</string>
     <string name="games_practice">العب مباراة تدريب</string>
     <string name="games_unknown_date">تاريخ غير معروف</string>
     <string name="games_pending_import">بانتظار النقلات من Chess.com</string>
@@ -445,4 +445,14 @@
     <string name="play_save_error">تعذّر حفظ مباراتك.</string>
     <string name="play_no_moves">لا توجد نقلات لمراجعتها.</string>
     <string name="nav_moment_unavailable">لم يعد هذا الموقف التدريبي متاحًا.</string>
+    <string name="onb_step_language">اللغة</string>
+    <string name="onb_step_account">حسابك</string>
+    <string name="onb_step_game">أول مباراة</string>
+    <string name="onb_nadeem_title">أهلاً، أنا نديم</string>
+    <string name="onb_nadeem_body">مدرّبك. أقرأ مبارياتك وأتذكّرها وأدرّبك على ما يُكلّفك الخسارة.</string>
+    <string name="onb_found_question">هل هذا أنت؟</string>
+    <string name="onb_found_games">المباريات · %1$d</string>
+    <string name="onb_found_yes">نعم، هذا أنا</string>
+    <string name="onb_found_no">لا</string>
+    <string name="onb_browse">تصفّح بلا حساب</string>
 </resources>

@@ -21,7 +21,11 @@ sealed interface UsernameStatus {
     data object Idle : UsernameStatus
     /** [slow] = still checking after 5 s ("Checking Chess.com…" caption). */
     data class Checking(val slow: Boolean = false) : UsernameStatus
-    data class Found(val username: String, val rating: Int?, val kind: RatingKind?) : UsernameStatus
+    /** [country] (two letters) and [games] (all his Chess.com games, from the stats record) feed the "Is this you?" card. */
+    data class Found(
+        val username: String, val rating: Int?, val kind: RatingKind?,
+        val country: String? = null, val games: Int? = null,
+    ) : UsernameStatus
     data object NotFound : UsernameStatus
     data object Invalid : UsernameStatus
     /** Network/rate limit: Continue stays enabled and saves the name unverified. */
@@ -30,7 +34,10 @@ sealed interface UsernameStatus {
 
 /** Result of `link()` as the machine needs it (mapped from `:core:data` LinkResult). */
 sealed interface LinkOutcome {
-    data class Found(val username: String, val rating: Int?, val kind: RatingKind?) : LinkOutcome
+    data class Found(
+        val username: String, val rating: Int?, val kind: RatingKind?,
+        val country: String? = null, val games: Int? = null,
+    ) : LinkOutcome
     data object NotFound : LinkOutcome
     data object Invalid : LinkOutcome
     data object Unreachable : LinkOutcome
@@ -106,6 +113,8 @@ interface OnboardingDeps {
     suspend fun importFile(uri: String, onProgress: (done: Int, total: Int?) -> Unit): FileOutcome
     suspend fun sync(onProgress: (monthsDone: Int, monthsTotal: Int, newGames: Int) -> Unit): SyncOutcome
     fun setLanguage(language: AppLanguage)
+    /** "Is this you?" answered No: forget the name that `link()` saved. */
+    suspend fun unlink() {}
     /** Leaving onboarding: store "done", apply the background-analysis consent, queue analysis if games came in. */
     fun complete(backgroundAnalysis: Boolean, gamesAdded: Boolean)
 }
@@ -121,6 +130,11 @@ class OnboardingMachine(
     initial: OnboardingState = OnboardingState(),
     private val slowAfterMs: Long = 5_000,
     private val foundAdvanceMs: Long = 600,
+    /**
+     * First open (design F2): a found account waits for «Yes, that's me» instead of moving on by itself, the first
+     * Chess.com sync starts right after it (no source chooser), and "browse without an account" leaves onboarding.
+     */
+    private val firstRun: Boolean = false,
 ) {
     private val _state = MutableStateFlow(
         initial.copy(step = start, syncSelected = initial.syncSelected || initial.linkedUsername != null,
@@ -128,6 +142,7 @@ class OnboardingMachine(
     )
     val state: StateFlow<OnboardingState> = _state.asStateFlow()
     private var checkJob: Job? = null
+    private var unlinkJob: Job? = null
 
     // ---- O1 ---------------------------------------------------------------------------------------------------
     fun selectLanguage(language: AppLanguage) {
@@ -156,6 +171,7 @@ class OnboardingMachine(
             checkJob = scope.launch {
                 deps.saveUnverified(name)
                 _state.update { it.copy(linkedUsername = name, syncSelected = true, step = OnboardingStep.IMPORT) }
+                if (firstRun) startImport()
             }
             return
         }
@@ -166,16 +182,19 @@ class OnboardingMachine(
                 delay(slowAfterMs)
                 _state.update { st -> if (st.usernameStatus is UsernameStatus.Checking) st.copy(usernameStatus = UsernameStatus.Checking(slow = true)) else st }
             }
+            unlinkJob?.join()
             val outcome = deps.link(name)
             slowTimer.cancel()
             when (outcome) {
                 is LinkOutcome.Found -> {
                     _state.update {
-                        it.copy(usernameStatus = UsernameStatus.Found(outcome.username, outcome.rating, outcome.kind),
+                        it.copy(usernameStatus = UsernameStatus.Found(outcome.username, outcome.rating, outcome.kind, outcome.country, outcome.games),
                             linkedUsername = outcome.username, syncSelected = true)
                     }
-                    delay(foundAdvanceMs)
-                    _state.update { if (it.step == OnboardingStep.USERNAME) it.copy(step = OnboardingStep.IMPORT) else it }
+                    if (!firstRun) {
+                        delay(foundAdvanceMs)
+                        _state.update { if (it.step == OnboardingStep.USERNAME) it.copy(step = OnboardingStep.IMPORT) else it }
+                    }
                 }
                 LinkOutcome.NotFound -> _state.update { it.copy(usernameStatus = UsernameStatus.NotFound) }
                 LinkOutcome.Invalid -> _state.update { it.copy(usernameStatus = UsernameStatus.Invalid) }
@@ -184,8 +203,23 @@ class OnboardingMachine(
         }
     }
 
+    /** «Yes, that's me»: on to the first game, whose sync starts at once. */
+    fun confirmIdentity() {
+        if (_state.value.usernameStatus !is UsernameStatus.Found || _state.value.step != OnboardingStep.USERNAME) return
+        _state.update { it.copy(step = OnboardingStep.IMPORT) }
+        if (firstRun) startImport()
+    }
+
+    /** «No»: the name is forgotten (it was saved to start the sync) and the field is free again. */
+    fun rejectIdentity() {
+        checkJob?.cancel()
+        unlinkJob = scope.launch { deps.unlink() }
+        _state.update { it.copy(usernameStatus = UsernameStatus.Idle, linkedUsername = null, syncSelected = false, usernameInput = "") }
+    }
+
     fun skipUsername() {
         checkJob?.cancel()
+        if (firstRun) { finish(); return }
         _state.update {
             it.copy(step = OnboardingStep.IMPORT,
                 usernameStatus = if (it.usernameStatus is UsernameStatus.Checking) UsernameStatus.Idle else it.usernameStatus)

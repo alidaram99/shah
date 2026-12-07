@@ -51,8 +51,8 @@
     <string name="lib_import_file_summary">مباراة واحدة أو مجموعة كاملة، حتى 16 ميغابايت.</string>
     <string name="lib_import_paste_row">الصق PGN</string>
     <string name="lib_import_paste_summary">منسوخ من موقع أو رسالة أو تطبيق آخر.</string>
-    <string name="lib_import_history_row">استورد سجل chesskey</string>
-    <string name="lib_import_history_summary">مراجعاتك المصدَّرة من chesskey.</string>
+    <string name="lib_import_history_row">استورد ملف نسخة احتياطية</string>
+    <string name="lib_import_history_summary">مراجعاتك المصدَّرة من تطبيقك القديم.</string>
     <string name="lib_board_row">رقعة من وضعية</string>
     <string name="lib_board_summary">اكتب أو الصق FEN واستكشفه مع المحرّك.</string>
     <string name="lib_example_row">شاهد مراجعة نموذجية</string>

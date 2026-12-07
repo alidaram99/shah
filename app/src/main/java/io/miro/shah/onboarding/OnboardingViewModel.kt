@@ -27,11 +27,17 @@ class OnboardingViewModel(private val c: AppContainer, val mode: OnboardingMode)
             is LinkResult.Linked -> {
                 c.applySync() // D3: hourly sync starts with the link
                 val (rating, kind) = bestRating(r.stats)
-                LinkOutcome.Found(r.profile.username.lowercase(), rating, kind)
+                val games = r.stats?.ratings?.values?.mapNotNull { it.record }?.sumOf { it.win + it.loss + it.draw }?.takeIf { it > 0 }
+                val country = r.profile.country?.substringAfterLast('/')?.takeIf { it.length == 2 }?.uppercase()
+                LinkOutcome.Found(r.profile.username.lowercase(), rating, kind, country, games)
             }
             LinkResult.NotFound -> LinkOutcome.NotFound
             LinkResult.InvalidName -> LinkOutcome.Invalid
             is LinkResult.Failed -> LinkOutcome.Unreachable
+        }
+
+        override suspend fun unlink() {
+            runCatching { c.data.account.unlink() }
         }
 
         override suspend fun saveUnverified(username: String) {
@@ -71,6 +77,7 @@ class OnboardingViewModel(private val c: AppContainer, val mode: OnboardingMode)
             OnboardingMode.IMPORT -> OnboardingStep.IMPORT
         },
         initial = OnboardingState(language = c.settings.current.language, backgroundAnalysis = c.settings.current.backgroundAnalysis),
+        firstRun = mode == OnboardingMode.FIRST_RUN,
     )
 
     init {

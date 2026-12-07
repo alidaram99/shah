@@ -43,8 +43,8 @@
     <string name="lib_import_file_summary">One game or a whole collection, up to 16 MB.</string>
     <string name="lib_import_paste_row">Paste PGN</string>
     <string name="lib_import_paste_summary">Copied from a website, a message or another app.</string>
-    <string name="lib_import_history_row">Import chesskey history</string>
-    <string name="lib_import_history_summary">Your reviews exported from chesskey.</string>
+    <string name="lib_import_history_row">Import a backup file</string>
+    <string name="lib_import_history_summary">Your reviews exported from your old study app.</string>
     <string name="lib_board_row">Board from a position</string>
     <string name="lib_board_summary">Type or paste a FEN and explore it with the engine.</string>
     <string name="lib_example_row">See an example review</string>

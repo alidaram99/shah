@@ -31,6 +31,8 @@ internal object ShellRoutes {
     const val COACH = "coach"
     const val ME = "me"
     const val REVIEW = "review/{gameId}?ply={ply}"
+    /** The game report (Nadeem's summary, graph, the 10-class table, key moments): where a game opens before the review. */
+    const val REPORT = "report/{gameId}"
     const val PLAY = "play"
     /** An engine game with the strength picked on the Play hub (colour and clock still chosen on the setup screen). */
     const val PLAY_LEVEL = "play-level/{level}"
@@ -59,6 +61,11 @@ internal object ShellRoutes {
 
     fun review(gameId: String, ply: Int? = null) =
         route("review/${encode(gameId)}", "ply" to ply?.toString())
+
+    fun report(gameId: String) = "report/${encode(gameId)}"
+
+    /** A game with no move to show opens on its report; a game at a move opens the review there. */
+    fun game(gameId: String, ply: Int? = null) = if (ply == null) report(gameId) else review(gameId, ply)
 
     fun moment(key: MomentKey) = "moment/${encode(key.gameKey)}/${key.ply}"
 
@@ -102,7 +109,7 @@ internal object ShellRoutes {
         val query = queryArguments(uri.rawQuery)
         return when (uri.host) {
             "game" -> uri.rawPath.removePrefix("/").takeUnless { '/' in it }?.let(::decode)
-                ?.takeIf { it.length in 1..256 }?.let { review(it, ply(query["ply"])) }
+                ?.takeIf { it.length in 1..256 }?.let { game(it, ply(query["ply"])) }
             "position", "coach" -> query["fen"]?.takeIf { it.length in 1..128 }?.let {
                 if (uri.host == "coach") coach(CoachAttachment(fen = it)) else position(it)
             }

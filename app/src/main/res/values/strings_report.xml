@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Game report (wave 13, design-majlis `report`). Same keys in values/ and values-ar/. -->
+<resources>
+    <string name="report_title">Game report</string>
+    <string name="report_accuracy_you">Your accuracy</string>
+    <string name="report_accuracy_opponent">%1$s’s accuracy</string>
+    <string name="report_not_analysed">This game hasn’t been analysed yet. Open the review to analyse it on your phone.</string>
+    <string name="report_phases">Play by phase</string>
+    <string name="report_table_hint">Tap a row to see the first example in the game.</string>
+    <string name="report_row_open">Show the first example</string>
+    <string name="report_row_cd">%1$s: you %2$d, opponent %3$d</string>
+    <string name="report_phase_cd">%1$s: you %2$s, opponent %3$s</string>
+    <string name="report_from_start">From the start</string>
+    <string name="report_from_decisive">Start at the decisive moment</string>
+    <string name="report_open_review">Open the review</string>
+    <string name="report_summary_accuracy">Your accuracy was %1$s.</string>
+</resources>

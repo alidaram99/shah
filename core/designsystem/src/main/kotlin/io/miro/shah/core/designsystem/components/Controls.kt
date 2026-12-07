@@ -418,6 +418,8 @@ fun ShahSheetSurface(modifier: Modifier = Modifier, content: @Composable ColumnS
 fun ShahModalBottomSheet(
     onDismissRequest: () -> Unit,
     dismissible: Boolean = true,
+    /** Default: `surfaceRaised` (dark) / `surface` (light). Nadeem's sheet uses `bg` so his bubbles stand out. */
+    containerColor: androidx.compose.ui.graphics.Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = ShahTheme.colors
@@ -429,7 +431,7 @@ fun ShahModalBottomSheet(
         onDismissRequest = { if (canDismiss) onDismissRequest() },
         sheetState = state,
         shape = ShahShape.sheet,
-        containerColor = if (c.isDark) c.surfaceRaised else c.surface,
+        containerColor = containerColor ?: if (c.isDark) c.surfaceRaised else c.surface,
         scrimColor = c.scrim,
         dragHandle = null,
         tonalElevation = 0.dp,

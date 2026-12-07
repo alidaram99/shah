@@ -357,7 +357,7 @@ private fun KeyMomentRow(game: ReviewGame, m: ReviewMoment, onClick: () -> Unit)
 }
 
 @Composable
-private fun momentReason(m: ReviewMoment): String {
+internal fun momentReason(m: ReviewMoment): String {
     val who = if (m.mine) R.string.review_reason_you else R.string.review_reason_opponent
     val res = when (m.reason) {
         MomentReason.LEFT_PIECE_HANGING -> R.string.review_reason_hanging
