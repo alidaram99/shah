@@ -124,6 +124,21 @@ class PerspectiveTest {
         assertTrue(ar.fact(f, you).contains("يمكنك أخذه"))
     }
 
+    @Test fun theOpponentsGoodMoveIsNotCalledYours() {
+        // 1. e4 e5: a quiet good move by Black. Ali as White hears about his opponent; Ali as Black about himself.
+        val parent = Position.START.playSan("e4")
+        for (c in all) {
+            val asWhite = MoveExplainer(c).explain(MoveContext(parent.fen, "e7e5", Verdict.GOOD, emptyList(), listOf("c7c5"), you = Side.WHITE))
+            val asBlack = MoveExplainer(c).explain(MoveContext(parent.fen, "e7e5", Verdict.GOOD, emptyList(), listOf("c7c5"), you = Side.BLACK))
+            val thinkW = asWhite.rows.first { it.kind == RowKind.THINK }.sentences.first().text
+            val thinkB = asBlack.rows.first { it.kind == RowKind.THINK }.sentences.first().text
+            assertTrue(thinkW, if (c === en) thinkW.startsWith("Your opponent found") else thinkW.contains("خصمك"))
+            assertFalse(thinkB, if (c === en) thinkB.contains("Your opponent found") else thinkB.contains("خصمك"))
+            assertTrue(ClaimVerifier.check(asWhite, Side.WHITE).isEmpty())
+            assertTrue(ClaimVerifier.check(asBlack, Side.BLACK).isEmpty())
+        }
+    }
+
     @Test fun unknownColourIsWhiteEverywhere() {
         assertEquals(Side.WHITE, Perspective.you(null as Side?))
         assertEquals(Side.WHITE, Perspective.you(null as String?))

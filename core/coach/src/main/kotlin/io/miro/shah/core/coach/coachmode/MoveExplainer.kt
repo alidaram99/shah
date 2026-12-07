@@ -556,6 +556,9 @@ class MoveExplainer(private val coach: TemplateCoach) {
             parried && !mine -> t("Your opponent answered your threat first. When your threat is parried, look for the next one.",
                 "عالج خصمك تهديدك أولاً. عندما يُصدّ تهديدك، ابحث عن التهديد التالي.", "خصمك عالج تهديدك أول شي. لمّن ينصد تهديدك، دوّر على التهديد اللي بعده.")
             parried -> t("Good habit: you answered your opponent's threat before your own plans.", "عادة جيدة: عالجت تهديد خصمك قبل خططك.", "عادة زينة: عالجت تهديد خصمك قبل خططك.")
+            !mine -> t("Your opponent found a sound move. To find moves like this yourself, ask: what is my worst piece, and where does it do more?",
+                "وجد خصمك نقلة سليمة. لتجد نقلات كهذه بنفسك اسأل: ما أضعف قطعة عندي، وأين تعمل أكثر؟",
+                "خصمك لگى نقلة سليمة. حتى تلگى هيچ نقلات بنفسك اسأل: شنو أضعف قطعة عندي، ووين تشتغل أكثر؟")
             else -> t("The question that finds moves like this: what is my worst piece, and where does it do more?",
                 "السؤال الذي يجد نقلات كهذه: ما أضعف قطعة عندي، وأين تعمل أكثر؟", "السؤال اللي يلگى هيچ نقلات: شنو أضعف قطعة عندي، ووين تشتغل أكثر؟")
         }
