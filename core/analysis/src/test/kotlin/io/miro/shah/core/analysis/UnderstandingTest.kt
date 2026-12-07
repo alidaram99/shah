@@ -22,6 +22,15 @@ class UnderstandingTest {
         assertTrue(f.white.hanging.isEmpty())
     }
 
+    @Test fun aSideInCheckKeepsItsDefendersSoAKingStepSavesNothing() {
+        // Loose-pieces lesson after Nf6+: d5 and e7 are defended, so Kh8 must not claim to rescue them.
+        val p = Position.fromFen("3rr1k1/ppp1nq1p/3b1NpB/3b4/2B5/P7/1PQ2PPP/R3R1K1 b - - 0 18")
+        val hanging = Understanding.features(p).black.hanging
+        val u = Understanding.move(p, p.moveFromSan("Kh8"))
+        assertFalse(FindingCode.SECURES_PIECE in codes(u))
+        assertTrue(hanging.toString(), hanging.none { it == 35 || it == 52 })
+    }
+
     @Test fun forkAndCheckAreVerified() {
         val p = Position.fromFen("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1")
         val u = Understanding.move(p, p.moveFromSan("Nc7+"))

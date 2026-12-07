@@ -58,7 +58,7 @@ object Board {
         if (p.kind == PieceKind.KING) return false
         val enemy = availableAttackers(pos, sq, p.side.opposite)
         if (enemy.isEmpty()) return false
-        val defended = availableAttackers(pos, sq, p.side).isNotEmpty()
+        val defended = attackers(pos, sq, p.side).any { Rules.defendsUnderPin(pos, it, sq) }
         val cheapest = enemy.minOf { pos[it]!!.kind.value }
         return !defended || cheapest < p.kind.value
     }

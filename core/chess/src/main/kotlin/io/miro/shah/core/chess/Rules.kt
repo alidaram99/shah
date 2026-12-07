@@ -428,6 +428,21 @@ object Rules {
         return !isAttacked(cells, king, piece.side.opposite)
     }
 
+    /**
+     * Whether the piece on [from] still defends [to]: moving there must not uncover a new attack on its own king.
+     * A check that is already on the board does not count, so a side in check does not lose all its defenders.
+     */
+    fun defendsUnderPin(pos: Position, from: Int, to: Int): Boolean {
+        val piece = pos[from] ?: return false
+        if (piece.kind == PieceKind.KING) return canReachUnderPin(pos, from, to)
+        val cells = pos.copyCells()
+        val king = pos.kingSquare(piece.side)
+        val alreadyChecking = checkers(cells, king, piece.side.opposite)
+        cells[from] = null
+        cells[to] = piece
+        return checkers(cells, king, piece.side.opposite).all { it in alreadyChecking }
+    }
+
     /** Squares of [by]'s pieces that directly attack [sq] on this board. */
     private fun checkers(cells: Array<Piece?>, sq: Int, by: Side): List<Int> = (0 until 64).filter { from ->
         val p = cells[from]
