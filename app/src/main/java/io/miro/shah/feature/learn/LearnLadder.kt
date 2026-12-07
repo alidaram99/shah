@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,7 +45,6 @@ import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
 import io.miro.shah.core.designsystem.components.ChipRow
-import io.miro.shah.core.designsystem.components.CoachLine
 import io.miro.shah.core.designsystem.components.EmptyState
 import io.miro.shah.core.designsystem.components.ErrorState
 import io.miro.shah.core.designsystem.components.ShahButton
@@ -104,14 +102,12 @@ private fun Ladder(ladder: LadderUi, vm: LearnViewModel, openLesson: (String) ->
     }
 
     ladder.suggestion?.takeIf { it.courseId != ladder.courseId }?.let { s ->
-        Column(pad, verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
-            CoachLine(
-                AnnotatedString(tr(R.string.learn_suggest_line, patternName(s.pattern), formatGameCount(s.games), s.title.get(arabic))),
-                kicker = tr(R.string.learn_suggest_kicker), maxLines = 6,
-            )
-            Row(Modifier.padding(start = 64.dp)) {
-                ShahButton(tr(R.string.learn_suggest_open), { vm.selectCourse(s.stageId, s.courseId) }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
-            }
+        // One quiet line, not a second coach bubble: Nadeem already speaks at the top of the hub.
+        Column(pad) {
+            Text(tr(R.string.learn_suggest_kicker), style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = c.primary)
+            Text(tr(R.string.learn_suggest_line, patternName(s.pattern), formatGameCount(s.games), s.title.get(arabic)),
+                style = ShahTheme.type.bodySmall, color = c.textSecondary)
+            ShahButton(tr(R.string.learn_suggest_open), { vm.selectCourse(s.stageId, s.courseId) }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
     }
 

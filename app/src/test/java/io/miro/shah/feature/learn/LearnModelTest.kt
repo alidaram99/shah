@@ -28,6 +28,11 @@ class LearnModelTest {
         assertEquals(21, ladder.stages.first().written)
     }
 
+    @Test fun theFirstCourseShownCanBeStartedFromItsFirstLesson() {
+        assertEquals("S1.T1", LearnModel.build(catalog, emptyMap()).courseId)
+        assertEquals("S1.T1", LearnModel.build(catalog, emptyMap(), weaknesses = listOf("HANGING_PIECE" to 3)).courseId)
+    }
+
     @Test fun lessonsOpenInOrderAndUnwrittenOnesNeverBlock() {
         val ladder = LearnModel.build(catalog, done(*t1(2)), chosenCourse = "S1.T1")
         assertEquals(listOf(NodeState.DONE, NodeState.DONE, NodeState.CURRENT, NodeState.LOCKED), ladder.course!!.nodes.take(4).map { it.state })

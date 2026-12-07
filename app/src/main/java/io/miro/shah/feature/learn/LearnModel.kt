@@ -99,8 +99,12 @@ object LearnModel {
             ?: stages.firstOrNull()?.id.orEmpty()
         val stage = catalog.map.stages.firstOrNull { it.id == stageId }
         val courses = stage?.courses.orEmpty().map { course(catalog, it, progress, recurrences) }
+        val suggestion = suggestion(catalog, progress, weaknesses)
+        // The course he is in, else the one his games point to, else the first that can be started from its first lesson.
         val courseId = chosenCourse?.takeIf { id -> courses.any { it.id == id } }
             ?: latest?.lessonId?.substringBeforeLast('.')?.takeIf { id -> courses.any { c -> c.id == id && c.nodes.any { it.state == NodeState.CURRENT } } }
+            ?: suggestion?.courseId?.takeIf { id -> courses.any { it.id == id } }
+            ?: courses.firstOrNull { it.nodes.firstOrNull()?.state == NodeState.CURRENT }?.id
             ?: courses.firstOrNull { c -> c.nodes.any { it.state == NodeState.CURRENT } }?.id
             ?: courses.firstOrNull { it.written > 0 }?.id
             ?: courses.firstOrNull()?.id.orEmpty()
@@ -109,7 +113,7 @@ object LearnModel {
             val lessons = list.flatMap { it.lessons }
             TrackUi(titles[track] ?: LText(en = track), lessons.count { progress[it.id]?.done == true }, lessons.size)
         }
-        return LadderUi(stages, stageId, courses, courseId, tracks, suggestion(catalog, progress, weaknesses), catalog.broken.size)
+        return LadderUi(stages, stageId, courses, courseId, tracks, suggestion, catalog.broken.size)
     }
 
     private fun courseDone(catalog: Catalog, id: String, progress: Map<String, LessonProgress>): Boolean =

@@ -290,6 +290,18 @@ class LessonViewModelTest {
         assertEquals("a takeback counts as help", 0.5, ports.saved["S1.E1.L02"]!!.credits.getValue("p1"), 0.0)
     }
 
+    @Test fun aFailedPlayoutInATestCannotBeReplayedForTheScore() = runTest {
+        val ports = FakePorts()
+        val vm = vm("S1.E1.L09", ports)
+        advanceUntilIdle()
+        vm.onMove("d1d5"); advanceUntilIdle()
+        assertEquals(StepStatus.DONE, vm.ui.status)
+        vm.restartPlayout(); vm.takeback(); advanceUntilIdle()
+        assertEquals(StepStatus.DONE, vm.ui.status)
+        assertEquals(1, ports.saved["S1.E1.L09"]!!.step)
+        assertEquals(0.0, ports.saved["S1.E1.L09"]!!.credits.getValue("t1"), 0.0)
+    }
+
     @Test fun anEvalPlayoutFailsWhenTheAdvantageGoes() = runTest {
         val ports = FakePorts()
         val vm = vm("S3.S2.L06", ports, engine = FakeEngine(cpForSideToMove = 200))

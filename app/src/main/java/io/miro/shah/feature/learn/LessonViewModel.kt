@@ -720,13 +720,16 @@ class LessonViewModel(
                 else -> if (end.success) {
                     say(note(end.note, Tone.GOOD, count = run.movesPlayed), explanation(current))
                     skipped -= steps[index].key
-                    finishStep(if (run.takebacksUsed > 0) 0.5 else 1.0)
+                    // A failed run, a takeback or a restart before it counts as help.
+                    finishStep(if (wrongTries > 0 || run.takebacksUsed > 0) 0.5 else 1.0)
                 } else {
                     // The coach stops at the first move that breaks the goal and shows why.
                     wrongTries++
                     val arrow = end.refutation?.let(Move::parse)?.let { ArrowUi(it.from, it.to, ArrowType.THREAT) }
                     _state.update { it.copy(status = StepStatus.RETRY, playout = run.ui(failed = true), board = it.board.copy(arrows = listOfNotNull(arrow))) }
                     say(note(end.note, Tone.BAD, end.refutation?.takeIf { position.isLegal(it) }?.let { san(position, it) } ?: ""))
+                    // A test counts the first try only: the miss is recorded now, not after a replay.
+                    if (isTest) finishStep(0.0)
                 }
             }
         }
@@ -740,9 +743,13 @@ class LessonViewModel(
         _state.update { it.copy(status = StepStatus.ASKING, playout = run.ui(), messages = emptyList()) }
     }
 
-    /** From the start position again, as often as he likes. */
+    /** From the start position again, as often as he likes (in a test: only before the first move). */
     fun restartPlayout() {
         if (current.type != StepType.PLAYOUT || _state.value.status == StepStatus.DONE) return
+        if ((playout?.movesPlayed ?: 0) > 0) {
+            if (isTest) return
+            wrongTries++
+        }
         job?.cancel()
         _state.update { it.copy(messages = emptyList(), board = it.board.copy(arrows = emptyList())) }
         position = CourseRules.start(current)

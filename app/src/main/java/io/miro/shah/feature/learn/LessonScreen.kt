@@ -314,7 +314,7 @@ private fun Controls(s: LessonUi, vm: LessonViewModel, arabic: Boolean) {
             s.stepType == StepType.PLAYOUT -> {
                 val p = s.playout
                 if (p != null && p.takebacksLeft > 0 && p.moves > 0) ShahButton(tr(R.string.lesson_takeback, p.takebacksLeft), vm::takeback, enabled = !busy)
-                if (p != null && (p.moves > 0 || p.failed)) ShahButton(tr(R.string.lesson_restart), vm::restartPlayout, variant = ButtonVariant.Secondary, enabled = !busy)
+                if (p != null && !s.isTest && (p.moves > 0 || p.failed)) ShahButton(tr(R.string.lesson_restart), vm::restartPlayout, variant = ButtonVariant.Secondary, enabled = !busy)
                 ShahButton(tr(R.string.lesson_skip), vm::skip, variant = ButtonVariant.Ghost)
             }
             s.input == BoardInput.TAP -> ShahButton(tr(R.string.lesson_check), vm::checkSquares, enabled = s.selected.isNotEmpty())
