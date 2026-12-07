@@ -286,7 +286,7 @@ private fun nadeemLine(g: HomeGame, m: DecisiveMoment?): AnnotatedString {
         append("\n")
         if (m == null) { append(tr(R.string.majlis_line_clean)); return@buildAnnotatedString }
         val move = ltrIsolate(m.moveNumber.toString())
-        val reason = m.nadeemShort ?: hookText(m.moment.hook)
+        val reason = HomeLineText.shortenMoveList(m.nadeemShort ?: hookText(m.moment.hook))
         val template = tr(if (g.outcome == Outcome.WIN) R.string.majlis_line_costliest else R.string.majlis_line_turned, "\u0000", reason)
         val parts = template.split("\u0000")
         append(parts.first())
@@ -318,7 +318,7 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
             when (s) {
                 is Suggestion.Pattern -> RailTile(
                     title = patternName(s.key), onClick = { actions.pattern(s.key) }, kicker = tr(R.string.majlis_tile_pattern),
-                    subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.EventRepeat,
+                    subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.KeyMoment,
                 )
                 is Suggestion.NextMoment -> RailTile(
                     title = s.moment.opponent?.let { opponentLine(it, s.moment.opponentRating) } ?: tr(R.string.majlis_tile_moment_title),
@@ -370,5 +370,21 @@ private fun Recent(games: List<HomeGame>, actions: MajlisActions) {
                 trailing = g.accuracy?.let { ltrIsolate(String.format(java.util.Locale.ROOT, "%.1f", it)) },
             )
         }
+    }
+}
+
+/**
+ * The home line is the first thing he reads, so a reason that ends in a move list ("…: 5… Qxg2 6. Nxh8 7. Be2 …") keeps
+ * only its first move and an ellipsis; the full line is one tap away in Review (wave9 emulator check D5).
+ */
+internal object HomeLineText {
+    private val moveList = Regex("""^(\d+\s*(?:\.\.\.|…|\.)\s*\S+)(.*)$""", RegexOption.DOT_MATCHES_ALL)
+
+    fun shortenMoveList(reason: String): String {
+        val colon = reason.indexOf(": ").takeIf { it >= 0 } ?: reason.indexOf("، ").takeIf { it >= 0 } ?: return reason
+        val head = reason.substring(0, colon + 2)
+        val m = moveList.find(reason.substring(colon + 2).trimStart()) ?: return reason
+        val rest = m.groupValues[2].trim()
+        return head + m.groupValues[1] + if (rest.isEmpty()) "" else " …"
     }
 }

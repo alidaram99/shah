@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="coach_title">المدرّب</string>
+    <string name="coach_title">نديم</string>
     <string name="coach_back">رجوع</string>
     <string name="coach_new">محادثة جديدة</string>
-    <string name="coach_intro">أهلاً! أنا مدرّبك. اسألني عن مبارياتك أو عمّا تتدرّب عليه تالياً.</string>
+    <string name="coach_intro">أهلاً! أنا نديم، مدرّبك. اسألني عن مبارياتك أو عمّا تتدرّب عليه تالياً.</string>
     <string name="coach_prompt_study">ماذا أدرس؟</string>
     <string name="coach_prompt_review">اشرح مباراتي الأخيرة</string>
     <string name="coach_prompt_position">اشرح هذا الموقف</string>

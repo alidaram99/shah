@@ -120,7 +120,8 @@ fun MeScreen(
                     colorName(strength.color), strength.wins, strength.games))
                 OpeningResults("white", summary.openingsWhite, onOpenGames)
                 OpeningResults("black", summary.openingsBlack, onOpenGames)
-                Text(tr(R.string.me_provenance, profile.importedGames, profile.importedLabels, profile.shahGames),
+                Text(if (profile.importedGames == 0) tr(R.string.me_provenance_shah, profile.shahGames)
+                    else tr(R.string.me_provenance, profile.importedGames, profile.importedLabels, profile.shahGames),
                     style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
             }
         }

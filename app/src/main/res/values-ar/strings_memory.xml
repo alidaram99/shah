@@ -13,8 +13,8 @@
     <string name="mem_tomorrow">غداً</string>
 
     <!-- ===================== M1 ما يتذكّره المدرّب ===================== -->
-    <string name="mem_title">ما يتذكّره المدرّب</string>
-    <string name="mem_title_short">ذاكرة المدرّب</string>
+    <string name="mem_title">ما يتذكّره نديم</string>
+    <string name="mem_title_short">ذاكرة نديم</string>
     <plurals name="mem_intro">
         <item quantity="zero">درستُ %s من مبارياتك. هذا ما لاحظته، وما نعمل عليه.</item>
         <item quantity="one">درستُ مباراة واحدة من مبارياتك. هذا ما لاحظته، وما نعمل عليه.</item>

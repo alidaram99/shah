@@ -83,7 +83,7 @@ fun LearnHub(onMoments: () -> Unit, onReview: () -> Unit, onMemory: () -> Unit, 
     listOf(
         HubEntry(ShahIcons.KeyMoment, tr(R.string.hub_learn_moments), tr(R.string.hub_learn_moments_sub), onMoments),
         HubEntry(ShahIcons.Replay, tr(R.string.practice_title), tr(R.string.hub_learn_review_sub), onReview),
-        HubEntry(ShahIcons.EventRepeat, tr(R.string.hub_learn_memory), tr(R.string.hub_learn_memory_sub), onMemory),
+        HubEntry(ShahIcons.Coach, tr(R.string.hub_learn_memory), tr(R.string.hub_learn_memory_sub), onMemory),
         HubEntry(ShahIcons.Hint, tr(R.string.hub_play_puzzles), tr(R.string.hub_learn_puzzles_sub), onPuzzles),
     ),
 )
