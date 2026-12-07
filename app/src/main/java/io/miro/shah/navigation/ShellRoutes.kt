@@ -22,8 +22,11 @@ internal object ShellRoutes {
     /** The moment trainer on the selector's next untried moment. */
     const val MOMENTS_NEXT = "moments/next"
     /** «العب من هنا»: an engine game from a position. */
-    const val PLAY_FROM = "play-from/{fen}"
-    fun playFrom(fen: String) = "play-from/${encode(fen)}"
+    /** [level] (1–10) is the strength picked on the Play hub; without it the setup starts at its default. */
+    val PLAY_FROM = pattern("play-from/{fen}", listOf("level"))
+    fun playFrom(fen: String, level: Int? = null) = route("play-from/${encode(fen)}", "level" to level?.toString())
+    /** The engine level carried in a route argument, if it is a valid one. */
+    fun engineLevel(value: String?): Int? = value?.toIntOrNull()?.takeIf { it in 1..10 }
     const val GAMES = "games"
     const val COACH = "coach"
     const val ME = "me"
@@ -112,6 +115,18 @@ internal object ShellRoutes {
             "memory" -> uri.rawPath.removePrefix("/").removePrefix("pattern/").takeIf { it.isNotEmpty() && uri.rawPath.startsWith("/pattern/") }?.let(::decode)?.let(::memoryPattern) ?: MEMORY
             else -> null
         }
+    }
+
+    /**
+     * The tab a screen belongs to, for the selected pill in the bottom bar. Me and memory live under their tab; the games
+     * list belongs to the hub it was opened from ([previous] = the screen below it: Play, Learn or Openings), else to
+     * the home. Everything else is its own tab (or none).
+     */
+    fun tabOf(destination: String?, previous: String?): String? = when (destination) {
+        ME -> HOME
+        MEMORY -> LEARN
+        GAMES, FILTERED_GAMES -> previous.takeIf { it == PLAY_HUB || it == LEARN || it == OPENINGS } ?: HOME
+        else -> destination
     }
 
     fun ply(value: String?) = value?.toIntOrNull()?.takeIf { it >= 0 }

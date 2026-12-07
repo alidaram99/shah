@@ -97,7 +97,8 @@ data class LearnActions(
 
 data class PlayActions(
     val playLevel: (Int) -> Unit,
-    val playFrom: (fen: String) -> Unit,
+    /** Play on from a position at the strength picked on the hub. */
+    val playFrom: (fen: String, level: Int) -> Unit,
     val puzzles: (theme: String?) -> Unit,
     val openGame: (String) -> Unit,
     val addGames: () -> Unit,
@@ -107,6 +108,7 @@ data class OpeningsActions(
     val openGames: (opening: String, color: String) -> Unit,
     val board: () -> Unit,
     val importGames: () -> Unit,
+    val ask: (prompt: String) -> Unit,
 )
 
 // ------------------------------------------------------------------------------------------------ frame
@@ -340,7 +342,7 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_
         HubsLogic.rematches(f).forEach { m ->
             HubCard(
                 title = m.opponent?.let { opponentLine(it, m.opponentRating) } ?: tr(R.string.majlis_tile_moment_title),
-                onClick = { actions.playFrom(m.fen) },
+                onClick = { actions.playFrom(m.fen, level) },
                 kicker = tr(R.string.hub_rematch_kicker, ltrIsolate(m.moveNumber.toString())),
                 subtitle = tr(R.string.hub_rematch_sub), board = remember(m.fen) { boardOf(m.fen) }, orientation = m.mySide,
             )
@@ -399,8 +401,9 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.str
         }
         OpeningsLine.Empty -> AnnotatedString(tr(if (f.hasGames) R.string.hub_open_line_unnamed else R.string.hub_open_line_empty))
     }
-    // No "Ask Nadeem" here yet: without an AI key the template coach cannot answer opening questions (wave 11 notes).
-    HubNadeem(text, tr(R.string.hub_open_kicker))
+    // The offline coach answers from his own record in the opening (and the analysed games); with a key the chat uses the AI.
+    val askPrompt = focus?.let { tr(R.string.hub_ask_open_prompt, ltrIsolate(it.name), asColor(it.color)) }
+    HubNadeem(text, tr(R.string.hub_open_kicker), onAsk = askPrompt?.let { p -> { actions.ask(p) } })
 
     if (line == OpeningsLine.Empty) {
         HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_add_games_sub),

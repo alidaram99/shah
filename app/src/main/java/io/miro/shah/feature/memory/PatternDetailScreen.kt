@@ -90,7 +90,7 @@ private fun DetailContent(pattern: String, s: PatternDetailUi.Ready, vm: Pattern
         }
         if (row.mastered) {
             TrendChip(PatternTrend.Mastered, size = TrendChipSize.Large, label = row.masteredAt?.let { stringResource(R.string.mem_mastered_since_chip, memoryDate(it)) })
-            Text(stringResource(R.string.mem_mastered_line, io.miro.shah.core.data.learning.MemoryRules.MASTERY_GAMES.toString()), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
+            Text(stringResource(R.string.mem_mastered_line, io.miro.shah.core.designsystem.formatGameCount(io.miro.shah.core.data.learning.MemoryRules.MASTERY_GAMES)), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
         } else {
             TrendChip(row.trend, size = TrendChipSize.Large)
         }
@@ -107,9 +107,9 @@ private fun DetailContent(pattern: String, s: PatternDetailUi.Ready, vm: Pattern
         // ---- how often
         if (s.extras.series.size >= 2) {
             SectionHeader(stringResource(R.string.mem_sec_often), Modifier.padding(horizontal = 0.dp))
-            val a11y = stringResource(R.string.mem_spark_cd, s.extras.series.size.toString(), s.extras.series.sum().toString())
+            val a11y = stringResource(R.string.mem_spark_cd, io.miro.shah.core.designsystem.formatGameCount(s.extras.series.size), s.extras.series.sum().toString())
             ShahCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.mem_spark_caption, s.extras.series.size.toString()), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
+                Text(stringResource(R.string.mem_spark_caption, io.miro.shah.core.designsystem.formatGameCount(s.extras.series.size)), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
                 Spacer(Modifier.height(ShahSpace.xs))
                 Sparkline(s.extras.series, a11y)
                 if (row.showRates) {

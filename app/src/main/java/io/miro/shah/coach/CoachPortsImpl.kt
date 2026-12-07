@@ -16,6 +16,7 @@ import io.miro.shah.core.coach.ports.CoachEngine
 import io.miro.shah.core.coach.ports.GameRef
 import io.miro.shah.core.coach.ports.GameRepository
 import io.miro.shah.core.coach.ports.LiveGameCheck
+import io.miro.shah.core.coach.ports.OpeningStat
 import io.miro.shah.core.coach.ports.PlayerProfile
 import io.miro.shah.core.coach.ports.PlayerProfileProvider
 import io.miro.shah.core.coach.ports.PuzzleFinder
@@ -163,6 +164,8 @@ class DataProfileProvider(
             }.take(8),
             favouriteOpenings = (s?.openingsWhite.orEmpty() + s?.openingsBlack.orEmpty())
                 .sortedByDescending { it.games }.map { it.name }.distinct().take(5),
+            openings = (s?.openingsWhite.orEmpty() + s?.openingsBlack.orEmpty()).sortedByDescending { it.games }
+                .map { OpeningStat(it.color, it.name, it.games, it.wins, it.draws, it.losses) },
         )
     }
 }

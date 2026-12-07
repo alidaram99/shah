@@ -1,26 +1,30 @@
 package io.miro.shah.core.coach.template
 
+import io.miro.shah.core.analysis.MomentKind
 import io.miro.shah.core.chess.FenResult
 import io.miro.shah.core.chess.Position
+import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAction
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.agent.CoachMode
 import io.miro.shah.core.coach.agent.CoachReply
 import io.miro.shah.core.coach.agent.LiveGameGuard
 import io.miro.shah.core.coach.ports.CoachPorts
+import io.miro.shah.core.coach.ports.OpeningStat
 import io.miro.shah.core.coach.tools.ChessFacts
 import io.miro.shah.core.coach.tools.ChessFactsException
 import io.miro.shah.core.coach.tools.CoachToolbox
 import kotlinx.coroutines.CancellationException
 
 /** What the basic coach understood the question to be. */
-enum class Intent { LIVE_GAME, GREETING, LAST_GAME, STUDY, WHY_MOVE, OTHER }
+enum class Intent { LIVE_GAME, GREETING, LAST_GAME, STUDY, WHY_MOVE, OPENING, OTHER }
 
 object IntentDetector {
     private val GREETING = listOf("hi", "hello", "hey", "مرحبا", "اهلا", "هلا", "السلام", "صباح", "مساء")
     private val LAST_GAME = listOf("last game", "my game", "explain my", "review my", "اخر مباراه", "مباراتي", "اشرح", "اشرحلي", "راجع")
     private val STUDY = listOf("study", "practice", "practise", "improve", "train", "what should i", "puzzle", "ادرس", "اتمرن",
         "اتحسن", "تمرين", "تمارين", "شنو اسوي", "ماذا افعل", "ماذا ادرس", "شنو ادرس", "اشتغل على")
+    private val OPENING = listOf("opening", "openings", "repertoire", "افتتاح", "افتتاحيه", "افتتاحيات", "افتتاحياتي", "افتتاحتي")
     private val WHY = listOf("why", "bad", "mistake", "blunder", "wrong", "ليش", "لماذا", "ليه", "غلط", "خطا")
 
     fun detect(text: String): Intent {
@@ -29,6 +33,7 @@ object IntentDetector {
         val words = t.split(Regex("[^\\p{L}\\p{N}']+")).filter { it.isNotEmpty() }.toSet()
         fun has(keys: List<String>) = keys.any { k -> if (' ' in k) k in t else k in words || (k.length > 4 && k in t) }
         return when {
+            has(OPENING) -> Intent.OPENING
             has(WHY) -> Intent.WHY_MOVE
             has(STUDY) -> Intent.STUDY
             has(LAST_GAME) -> Intent.LAST_GAME
@@ -49,12 +54,15 @@ class TemplateChat(
 ) {
     suspend fun reply(question: String, attachment: CoachAttachment? = null): CoachReply = try {
         if (ports.liveGame.isLive(attachment?.fen, attachment?.gameId)) live()
+        else if (!pointsAtMove(attachment) && namedOpening(question) != null) opening(question)
         else when (IntentDetector.detect(question)) {
             Intent.LIVE_GAME -> live()
             Intent.GREETING -> basic(coach.intro(ports.profile?.profile()))
             Intent.LAST_GAME -> lastGame(attachment?.gameId)
             Intent.STUDY -> study()
             Intent.WHY_MOVE -> whyMove(question, attachment)
+            // "Why was this opening move bad?" with a move attached is still about that move.
+            Intent.OPENING -> if (pointsAtMove(attachment)) whyMove(question, attachment) else opening(question)
             Intent.OTHER -> offer()
         }
     } catch (e: CancellationException) {
@@ -79,6 +87,47 @@ class TemplateChat(
         val you = g.ref.userSide ?: return basic(coach.notAnalysed(), listOf(CoachAction.OpenGame(id)))
         val first = a.keyMoments.filter { it.side == you }.minByOrNull { it.ply }
         return basic(coach.gameSummary(a, you), listOf(CoachAction.OpenGame(id, first?.ply)))
+    }
+
+    private fun stem(name: String) = name.substringBefore(':').trim().replace(GENERIC_END, "").trim()
+
+    private fun pointsAtMove(a: CoachAttachment?) = a != null && (a.fen != null || a.ply != null)
+
+    /** The opening of his own record that the question names (by full name, then by family; colour words break ties). */
+    private suspend fun namedOpening(question: String): OpeningStat? {
+        val stats = ports.profile?.profile()?.openings.orEmpty()
+        if (stats.isEmpty()) return null
+        val q = LiveGameGuard.normalise(question)
+        fun hit(name: String) = LiveGameGuard.normalise(name).let { it.isNotBlank() && it in q }
+        // Full name, then the family before ":", then the family without its generic last word ("Caro-Kann Defense" -> "Caro-Kann").
+        val matches = stats.filter { hit(it.name) }
+            .ifEmpty { stats.filter { hit(it.name.substringBefore(':').trim()) } }
+            .ifEmpty { stats.filter { stem(it.name).let { st -> st.length >= MIN_STEM && hit(st) } } }
+        if (matches.isEmpty()) return null
+        val wantsWhite = WHITE_WORDS.any { it in q }
+        val wantsBlack = BLACK_WORDS.any { it in q }
+        val colour = when { wantsWhite && !wantsBlack -> "white"; wantsBlack && !wantsWhite -> "black"; else -> null }
+        return matches.filter { colour == null || it.color == colour }.ifEmpty { matches }.maxByOrNull { it.games }
+    }
+
+    /** His record in an opening, and (from the games Shah analysed) whether the trouble starts early. No AI needed. */
+    private suspend fun opening(question: String): CoachReply {
+        val stat = namedOpening(question)
+            ?: return basic(coach.openingsOverview(ports.profile?.profile()?.openings.orEmpty()))
+        val repo = ports.games
+        var analysed = 0
+        var early = 0
+        var show: CoachAction.OpenGame? = null
+        if (repo != null) {
+            val mine = repo.recent(RECENT_GAMES).filter { it.opening == stat.name && it.analysed && it.userSide?.let { s -> (s == Side.WHITE) == (stat.color == "white") } == true }
+            for (ref in mine.take(EVIDENCE_GAMES)) {
+                val a = repo.game(ref.id)?.analysis ?: continue
+                analysed++
+                val first = a.keyMoments.filter { it.side == ref.userSide && it.ply <= EARLY_PLIES && it.kind in MISTAKES }.minByOrNull { it.ply }
+                if (first != null) { early++; if (show == null) show = CoachAction.OpenGame(ref.id, first.ply) }
+            }
+        }
+        return basic(coach.openingAnswer(stat, TemplateCoach.OpeningEvidence(analysed, early)), listOfNotNull(show))
     }
 
     private suspend fun study(): CoachReply {
@@ -117,6 +166,16 @@ class TemplateChat(
     }
 
     private companion object {
+        const val RECENT_GAMES = 300
+        const val MIN_STEM = 5
+        val GENERIC_END = Regex("\\s+(Defen[sc]e|Game|Opening|Attack|System|Variation|Gambit)$", RegexOption.IGNORE_CASE)
+        /** Analysed games read per opening (each is one database read). */
+        const val EVIDENCE_GAMES = 12
+        /** "The first 10 moves" = 20 plies. */
+        const val EARLY_PLIES = 20
+        val MISTAKES = setOf(MomentKind.BLUNDER, MomentKind.MISSED_WIN, MomentKind.MISTAKE)
+        val WHITE_WORDS = listOf("white", "ابيض")
+        val BLACK_WORDS = listOf("black", "اسود")
         val MOVE = Regex("(?<![A-Za-z0-9])(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=?[QRBN])?|[a-h][1-8](?:=?[QRBN])?|[a-h][1-8][a-h][1-8][qrbn]?)[+#]?(?![A-Za-z0-9])")
     }
 }

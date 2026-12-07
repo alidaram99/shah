@@ -52,7 +52,7 @@ internal fun RepeatCardContent(ui: RepeatCardUi, game: ReviewGame?, onOpenAt: (I
             ShahButton(stringResource(R.string.mem_try_again), onRetry, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
         is RepeatCardUi.NeedMoreGames -> CardFrame(modifier, sub = null) {
-            Text(stringResource(R.string.mem_repeat_need_more, ui.have.toString(), ui.need.toString()), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
+            Text(stringResource(R.string.mem_repeat_need_more, ui.have.toString(), io.miro.shah.core.designsystem.formatGameCount(ui.need)), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
         }
         is RepeatCardUi.Ready -> ReadyCard(ui, game, onOpenAt, modifier)
     }

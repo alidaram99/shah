@@ -23,9 +23,9 @@
         <item quantity="many">درستُ %s من مبارياتك. هذا ما لاحظته، وما نعمل عليه.</item>
         <item quantity="other">درستُ %s من مبارياتك. هذا ما لاحظته، وما نعمل عليه.</item>
     </plurals>
-    <string name="mem_intro_few">رأيت %1$s من %2$s مباريات أحتاجها لأرى ما يتكرّر.</string>
+    <string name="mem_intro_few">رأيت %1$s من %2$s أحتاجها لأرى ما يتكرّر.</string>
     <string name="mem_few_count">%1$s من %2$s</string>
-    <string name="mem_few_progress_cd">رأيت %1$s من %2$s مباريات</string>
+    <string name="mem_few_progress_cd">رأيت %1$s من %2$s</string>
     <string name="mem_updated_after">حُدِّثت %1$s بعد مباراتك ضد %2$s</string>
     <string name="mem_updated_at">حُدِّثت %1$s</string>
     <string name="mem_section_working">نعمل عليه</string>
@@ -56,7 +56,7 @@
     <string name="mem_review_now">راجع الآن</string>
     <string name="mem_mastered_since">منذ %1$s</string>
     <string name="mem_mastered_since_chip">أتقنته منذ %1$s</string>
-    <string name="mem_mastered_line">لم يتكرّر في آخر %1$s مباريات ظهر فيها. سأبقى أراقبه.</string>
+    <string name="mem_mastered_line">لم يتكرّر في آخر %1$s ظهر فيها. سأبقى أراقبه.</string>
     <string name="mem_footer_local">تبقى هذه الذاكرة على هاتفك.</string>
     <string name="mem_footer_backup">احفظ نسخة احتياطية ›</string>
     <string name="mem_empty_title">المدرّب يتذكّر ما يراه في مبارياتك</string>
@@ -67,7 +67,7 @@
 
     <!-- بطاقة «أنا» (M0) -->
     <string name="mem_entry_working">نعمل على: %1$s</string>
-    <string name="mem_entry_few">رأيت %1$s من %2$s مباريات حتى الآن.</string>
+    <string name="mem_entry_few">رأيت %1$s من %2$s حتى الآن.</string>
     <plurals name="mem_entry_due_week">
         <item quantity="zero">%s موقف هذا الأسبوع</item>
         <item quantity="one">موقف واحد هذا الأسبوع</item>
@@ -136,7 +136,7 @@
     <string name="mem_example_unknown">خصم</string>
     <string name="mem_open_game">افتح المباراة</string>
     <string name="mem_spark_caption">لكل مباراة، آخر %1$s</string>
-    <string name="mem_spark_cd">عدد مرات ظهوره في كل مباراة خلال آخر %1$s مباريات: المجموع %2$s.</string>
+    <string name="mem_spark_cd">عدد مرات ظهوره في كل مباراة خلال آخر %1$s: المجموع %2$s.</string>
     <string name="mem_repeat_none">لم تُقارَن أي مباراة بهذا النمط بعد.</string>
     <string name="mem_tracking_started">بدأنا نتابعه هنا (%1$s)</string>
     <string name="mem_timeline_title">%1$s · ضد %2$s</string>
@@ -150,7 +150,7 @@
     <string name="mem_repeat_sub">مقارنةً بما نعمل عليه.</string>
     <string name="mem_repeat_checking">نتحقّق بعد انتهاء التحليل…</string>
     <string name="mem_repeat_error">تعذّر التحقق من هذه المباراة.</string>
-    <string name="mem_repeat_need_more">بعد %2$s مباريات سأبدأ بمقارنة كل مباراة بما يتكرّر عندك. (%1$s من %2$s)</string>
+    <string name="mem_repeat_need_more">بعد %2$s سأبدأ بمقارنة كل مباراة بما يتكرّر عندك. (%1$s من %2$s)</string>
     <string name="mem_repeat_followup">ما تكرّر سيعود في مراجعاتك أبكر.</string>
     <string name="mem_repeat_clean">مباراة نظيفة لما نعمل عليه.</string>
     <string name="mem_repeat_short">المباراة قصيرة جداً للحكم.</string>
