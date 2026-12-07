@@ -275,6 +275,11 @@ def v_find_move(ctx, st):
     if sans is None:
         rec(ctx, "solution legal", "FAIL", " ".join(sol)); return
     rec(ctx, "solution legal", "PASS", " ".join(sans))
+    if st.get("accept", {}).get("rule", {}).get("judge") == "exact":
+        # Reading-notation steps: the app accepts only the written move, so there is no move quality to judge.
+        for u in st.get("accept", {}).get("moves", []):
+            rec(ctx, "exact move legal", "PASS" if chess.Move.from_uci(u) in b.legal_moves else "FAIL", u)
+        return
     use_tb = tb_rule(st) or (pieces(b) <= 7 and st.get("accept", {}).get("rule", {}).get("judge") == "tablebase")
     max_drop = st.get("accept", {}).get("rule", {}).get("max_winpct_drop", 5.0)
     # every learner ply of the solution
@@ -355,6 +360,13 @@ def v_tap(ctx, st):
         col = chess.WHITE if a["color"] == "white" else chess.BLACK
         comp = {chess.square_name(s) for s, p in b.piece_map().items()
                 if p.color == col and p.piece_type != chess.KING and len(b.attackers(not col, s)) >= 2}
+    elif rule in ("attacked", "undefended"):
+        col = chess.WHITE if a["color"] == "white" else chess.BLACK
+        comp = {chess.square_name(s) for s, p in b.piece_map().items()
+                if p.color == col and p.piece_type != chess.KING and
+                (b.attackers(not col, s) if rule == "attacked" else not b.attackers(col, s))}
+    elif rule == "attacks_from":
+        comp = {chess.square_name(s) for s in b.attacks(chess.parse_square(a["from"]))}
     elif rule == "attacked_by_square":
         col = chess.WHITE if a["color"] == "white" else chess.BLACK
         frm = chess.parse_square(a["from"])

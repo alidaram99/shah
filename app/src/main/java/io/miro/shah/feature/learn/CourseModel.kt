@@ -126,7 +126,7 @@ data class StepArrow(val from: String, val to: String, val kind: String = "")
 @Serializable
 data class AcceptRule(
     @SerialName("max_winpct_drop") val maxDrop: Double? = null,
-    /** `tablebase`: accept every move that keeps the result. */
+    /** `tablebase`: accept every move that keeps the result. `exact`: only the listed moves (reading notation). */
     val judge: String? = null,
 )
 

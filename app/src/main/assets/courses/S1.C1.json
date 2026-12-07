@@ -11,7 +11,1134 @@
  "patterns": [
   "MISSED_FREE_PIECE"
  ],
+ "summary": {
+  "ar": "أغلب القطع تضيع في مستوى 600 لأن أحداً لم ينظر إلى المربع. هذا الكورس يدرّب العين: الأسماء والمدى والهجمات والمدافعين.",
+  "en": "Most pieces at 600 are lost because nobody looked at the square. This course trains the eye: names, reach, attacks and defenders."
+ },
  "lessons": [
+  {
+   "id": "S1.C1.L01",
+   "minutes": 5,
+   "title": {
+    "ar": "سمِّ المربع",
+    "en": "Name that square"
+   },
+   "goal": {
+    "ar": "تجد أي مربع من اسمه، من جهتي الرقعة.",
+    "en": "You find any square from its name, from both sides of the board."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "لكل مربع اسم: حرف للعمود (من a إلى h بدءاً من يسار الأبيض) ورقم للصف (من 1 إلى 8 بدءاً من جهة الأبيض). المربع المعلَّم هو e4.",
+      "en": "Every square has a name: a letter for the file (a to h, from White's left) and a number for the rank (1 to 8, from White's side). The marked square is e4."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "highlights": [
+      {
+       "square": "e4",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس d5.",
+      "en": "Tap d5."
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "d5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "العمود d والصف الخامس. المربعات d4 وd5 وe4 وe5 هي مربعات المركز الأربعة.",
+      "en": "File d, fifth rank. d4, d5, e4 and e5 are the four centre squares."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q2",
+     "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس الثلاثة: a1 وh8 وf7.",
+      "en": "Tap all three: a1, h8 and f7."
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "a1",
+       "f7",
+       "h8"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "a1 وh8 زاويتان متقابلتان. وf7 هو المربع المجاور للملك الأسود الذي ستسمع عنه كثيراً: في البداية لا يحميه إلا الملك.",
+      "en": "a1 and h8 are opposite corners. f7 is the square next to Black's king that you will hear about often: at the start only the king defends it."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q3",
+     "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت الآن بالأسود. المس c6 وf3.",
+      "en": "Now you are Black. Tap c6 and f3."
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "c6",
+       "f3"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "الأسماء لا تدور مع الرقعة: a1 هي دائماً زاوية الأبيض اليسرى. c6 وf3 هما البيت المعتاد لحصان أسود وحصان أبيض.",
+      "en": "The names do not turn with the board: a1 is always White's left corner. c6 and f3 are the usual first homes of a black knight and a white knight."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q4",
+     "prompt": {
+      "ar": "أي هذه المربعات فاتح؟",
+      "en": "Which of these squares is a light square?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "a1",
+        "en": "a1"
+       },
+       "correct": false
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "h1",
+        "en": "h1"
+       },
+       "correct": true
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "d4",
+        "en": "d4"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "h1 فاتح: لكل لاعب مربع فاتح في زاويته اليمنى. والفيل يبقى على لونه طوال المباراة.",
+      "en": "h1 is light: each player has a light square in the right-hand corner. A bishop stays on its colour for the whole game."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.C1.L02",
+   "minutes": 6,
+   "title": {
+    "ar": "اقرأ الحركة المكتوبة والعبها",
+    "en": "Read and play a move in notation"
+   },
+   "goal": {
+    "ar": "تقرأ الحركة المكتوبة وتلعبها بلا تخمين.",
+    "en": "You read a written move and play it without guessing."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الحركة هي حرف القطعة ثم المربع الذي تذهب إليه: K الملك، Q الوزير، R الرخ، B الفيل، N الحصان. البيدق بلا حرف. x تعني أخذ، و+ كش، و# مات، و⁦O-O⁩ التبييت القصير.",
+      "en": "A move is the piece letter plus the square it goes to: K king, Q queen, R rook, B bishop, N knight. A pawn has no letter. x means takes, + check, # mate, O-O castling short."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب ⁦e4⁩.",
+      "en": "Play e4."
+     },
+     "solution": [
+      "e2e4"
+     ],
+     "accept": {
+      "moves": [
+       "e2e4"
+      ],
+      "rule": {
+       "judge": "exact"
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "لا يوجد حرف، إذن هي حركة بيدق: بيدق يذهب إلى e4.",
+      "en": "No letter, so it is a pawn move: a pawn goes to e4."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب ⁦Nf3⁩.",
+      "en": "Play Nf3."
+     },
+     "solution": [
+      "g1f3"
+     ],
+     "accept": {
+      "moves": [
+       "g1f3"
+      ],
+      "rule": {
+       "judge": "exact"
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "N هو الحصان (لأن K محجوز للملك). يذهب إلى f3 ويهاجم البيدق على e5.",
+      "en": "N is the knight (K is already the king). It goes to f3 and attacks the pawn on e5."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب ⁦Bc4⁩.",
+      "en": "Play Bc4."
+     },
+     "solution": [
+      "f1c4"
+     ],
+     "accept": {
+      "moves": [
+       "f1c4"
+      ],
+      "rule": {
+       "judge": "exact"
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "B هو الفيل. من c4 ينظر مباشرة إلى f7.",
+      "en": "B is the bishop. From c4 it looks straight at f7."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب ⁦O-O⁩.",
+      "en": "Play O-O."
+     },
+     "solution": [
+      "e1g1"
+     ],
+     "accept": {
+      "moves": [
+       "e1g1"
+      ],
+      "rule": {
+       "judge": "exact"
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "التبييت القصير: يتحرك الملك مربعين نحو الرخ القريب، ويقفز الرخ فوقه.",
+      "en": "Castling short: the king goes two squares toward the near rook, and the rook jumps over it."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. العب ⁦...Nf6⁩.",
+      "en": "You are Black. Play ...Nf6."
+     },
+     "solution": [
+      "g8f6"
+     ],
+     "accept": {
+      "moves": [
+       "g8f6"
+      ],
+      "rule": {
+       "judge": "exact"
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "النقاط الثلاث قبل الحركة تعني أنها حركة الأسود.",
+      "en": "Three dots before a move mean it is Black's move."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m6",
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب ⁦exd5⁩.",
+      "en": "Play exd5."
+     },
+     "solution": [
+      "e4d5"
+     ],
+     "accept": {
+      "moves": [
+       "e4d5"
+      ],
+      "rule": {
+       "judge": "exact"
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "في أخذ البيدق يكون الحرف الأول هو العمود الذي يغادره البيدق: بيدق e يأخذ على d5.",
+      "en": "For a pawn capture the first letter is the file the pawn leaves: the e-pawn takes on d5."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.C1.L03",
+   "minutes": 8,
+   "title": {
+    "ar": "كيف تتحرك كل قطعة وماذا تهاجم",
+    "en": "How each piece moves and attacks"
+   },
+   "goal": {
+    "ar": "ترى خريطة هجوم القطعة كاملة بنظرة.",
+    "en": "You see the whole attack map of a piece at a glance."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "كل قطعة تغطي مجموعة مربعات. وأي قطعة للخصم تقف عليها يمكن أخذها في الحركة القادمة. أغلب القطع التي تضيع مجاناً هي قطع دخلت مربعاً من هذه دون انتباه.",
+      "en": "Every piece covers a set of squares. Anything of the opponent's that stands on them can be taken next move. Most hung pieces are pieces that walked onto such a square unnoticed."
+     },
+     "fen": "k7/8/8/8/4N3/8/8/7K w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "e4",
+       "to": "f6",
+       "kind": "idea"
+      },
+      {
+       "from": "e4",
+       "to": "g5",
+       "kind": "idea"
+      },
+      {
+       "from": "e4",
+       "to": "c5",
+       "kind": "idea"
+      },
+      {
+       "from": "e4",
+       "to": "d6",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "k7/8/8/8/4N3/8/8/7K w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل المربعات التي يهاجمها الحصان.",
+      "en": "Tap every square the knight attacks."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "e4",
+      "squares": [
+       "c3",
+       "c5",
+       "d2",
+       "d6",
+       "f2",
+       "f6",
+       "g3",
+       "g5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "مربعان باتجاه ومربع بالاتجاه الآخر. الحصان في الوسط يغطي ثمانية مربعات ويهبط دائماً على اللون المعاكس.",
+      "en": "Two squares one way and one the other. A knight in the middle covers eight squares and always lands on the opposite colour."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q2",
+     "fen": "k7/8/8/8/4P3/8/8/7K w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل المربعات التي يهاجمها البيدق.",
+      "en": "Tap every square the pawn attacks."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "e4",
+      "squares": [
+       "d5",
+       "f5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "البيدق يمشي مستقيماً لكنه يهاجم قطرياً. e5 مربع يذهب إليه لا مربع يهاجمه.",
+      "en": "A pawn walks straight but attacks diagonally. e5 is where it can go, not what it attacks."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q3",
+     "fen": "k7/8/8/6p1/3B4/2P5/8/7K w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل المربعات التي يهاجمها الفيل أو يحميها.",
+      "en": "Tap every square the bishop attacks or guards."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "d4",
+      "squares": [
+       "a7",
+       "b6",
+       "c3",
+       "c5",
+       "e3",
+       "e5",
+       "f2",
+       "f6",
+       "g1",
+       "g7",
+       "h8"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "يمتد الفيل على قطريه حتى يوقفه شيء. يحمي البيدق على c3 ويهاجم البيدق على g5 ولا يرى ما خلفهما.",
+      "en": "The bishop runs along its diagonals until something stops it. It guards the pawn on c3 and attacks the pawn on g5, and sees nothing behind them."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q4",
+     "fen": "k7/8/3P4/8/3R2p1/8/8/7K w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل المربعات التي يهاجمها الرخ أو يحميها.",
+      "en": "Tap every square the rook attacks or guards."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "d4",
+      "squares": [
+       "a4",
+       "b4",
+       "c4",
+       "d1",
+       "d2",
+       "d3",
+       "d5",
+       "d6",
+       "e4",
+       "f4",
+       "g4"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "خطوط مستقيمة للأعلى والأسفل والجانبين. يقف عند d6 (بيدقه) وعند g4 (بيدق الخصم، ويستطيع أخذه). أما الوزير فيتحرك كالرخ والفيل معاً.",
+      "en": "Straight lines up, down and sideways. It stops at d6 (its own pawn) and at g4 (the enemy pawn, which it can take). The queen moves like the rook and the bishop together."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.C1.L04",
+   "minutes": 7,
+   "title": {
+    "ar": "أي المربعات تهاجمها هذه القطعة؟",
+    "en": "Which squares does this piece attack?"
+   },
+   "goal": {
+    "ar": "تقرأ مدى القطعة في موقف مزدحم.",
+    "en": "You read a piece's reach in a crowded position."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "في المباراة الحقيقية تسد القطع الخطوط. اسأل عن القطعة التي حركها خصمك للتو: إلى أي المربعات تصل من هنا؟",
+      "en": "In a real game other pieces block the lines. Ask of the piece your opponent just moved: which squares does it reach from here?"
+     },
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+     "orientation": "white"
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل مربع يهاجمه أو يحميه حصان f3.",
+      "en": "Tap every square the f3 knight attacks or guards."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "f3",
+      "squares": [
+       "d2",
+       "d4",
+       "e1",
+       "e5",
+       "g1",
+       "g5",
+       "h2",
+       "h4"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم البيدق على e5 ويغطي d4 وg5 وh4 ويحمي بيدقيك على d2 وh2 (ويصل أيضاً إلى e1 وg1). مربعاتك تُحسب، فهذا معنى الحماية.",
+      "en": "It attacks the pawn on e5, covers d4, g5 and h4, and guards your pawns on d2 and h2 (it also reaches e1 and g1). Your own squares count: that is what defending means."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q2",
+     "fen": "rn1qkbnr/ppp2ppp/3p4/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود لعب للتو ⁦...Bg4⁩. المس كل مربع يهاجمه ذلك الفيل أو يحميه.",
+      "en": "Black just played ...Bg4. Tap every square that bishop attacks or guards."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "g4",
+      "squares": [
+       "c8",
+       "d7",
+       "e6",
+       "f3",
+       "f5",
+       "h3",
+       "h5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "أحد القطرين يصل إلى f3 حيث الحصان الأبيض ويقف. والآخر يعود عبر f5 وe6 وd7 إلى c8. حصان f3 صار الآن مثبّتاً أمام الوزير.",
+      "en": "One diagonal runs to f3, the white knight, and stops. The other runs back through f5, e6 and d7 to c8. The knight on f3 is now pinned toward the queen."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q3",
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس القطع والبيادق السوداء التي يهاجمها الوزير الأبيض على f3.",
+      "en": "Tap the black pieces and pawns the white queen on f3 attacks."
+     },
+     "answer": {
+      "rule": "attacked_by_square",
+      "color": "black",
+      "from": "f3",
+      "squares": [
+       "f7"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "f7 وحده: المربعات f4 وf5 وf6 فارغة فالخط مفتوح حتى النهاية. وفيل c4 يصوّب على المربع نفسه. هذا تهديد بالمات، ويجب أن تراه قبل أن يقع عليك.",
+      "en": "Only f7: f4, f5 and f6 are empty, so the line is open all the way. The bishop on c4 aims at the same square. That is a mate threat, and you must see it before it happens to you."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.C1.L05",
+   "minutes": 7,
+   "title": {
+    "ar": "المس كل قطعة مهاجَمة",
+    "en": "Tap every attacked piece"
+   },
+   "goal": {
+    "ar": "تجد كل قطعة من قطعك المهاجَمة قبل أن تفكر بفكرتك.",
+    "en": "You find every one of your pieces under attack before you think about your own idea."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "قبل أن تختار حركة، عدّد المهاجَم: قطعك أولاً ثم قطعه. تأخذ ثوانيَ، وهي العادة الأكثر إنقاذاً للمباريات في مستواك.",
+      "en": "Before choosing a move, list what is attacked: yours first, then theirs. It takes a few seconds and it is the single habit that saves the most games at your level."
+     },
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+     "orientation": "black"
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. المس كل قطعة أو بيدق أسود يهاجمه الأبيض.",
+      "en": "You are Black. Tap every black piece or pawn that White attacks."
+     },
+     "answer": {
+      "rule": "attacked",
+      "color": "black",
+      "squares": [
+       "f7",
+       "h7"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "الفيل والحصان يهاجمان f7 معاً، والحصان يهاجم h7 أيضاً. أما بيدق e5 فلم يعد مهاجَماً لأن الحصان غادر f3.",
+      "en": "The bishop and the knight both attack f7; the knight also hits h7. The pawn on e5 is not attacked any more, because the knight left f3."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q2",
+     "fen": "r1b1kbnr/pppp1ppp/2n5/8/3NP2q/8/PPP2PPP/RNBQKB1R w KQkq - 1 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل قطعة أو بيدق أبيض يهاجمه الأسود.",
+      "en": "Tap every white piece or pawn that Black attacks."
+     },
+     "answer": {
+      "rule": "attacked",
+      "color": "white",
+      "squares": [
+       "d4",
+       "e4",
+       "f2",
+       "h2"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "الوزير يهاجم e4 وكذلك f2 وh2؛ وحصان c6 يهاجم حصان d4. الوزير المتقدم يهاجم أشياء كثيرة معاً.",
+      "en": "The queen hits e4, f2 and h2; the knight on c6 attacks the knight on d4. A queen far forward attacks many things at once."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q3",
+     "fen": "rnbqkb1r/pp2pppp/2P2n2/8/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. بيدق الأبيض أخذ للتو على c6. المس كل ما يهاجمه الأبيض من قطع الأسود وبيادقه.",
+      "en": "You are Black. White's pawn just took on c6. Tap every black piece or pawn White attacks."
+     },
+     "answer": {
+      "rule": "attacked",
+      "color": "black",
+      "squares": [
+       "b7"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "البيدق على c6 يهاجم b7. وهذا البيدق نفسه في متناولك.",
+      "en": "The pawn on c6 attacks b7. The pawn on c6 itself is yours to take."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkb1r/pp2pppp/2P2n2/8/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الآن تعامل معه: استرجع.",
+      "en": "Now deal with it: take back."
+     },
+     "solution": [
+      "b8c6"
+     ],
+     "accept": {
+      "moves": [
+       "b8c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "شيئان يستطيعان الأخذ على c6. أيهما يطوّر؟",
+        "en": "Two things can take on c6. Which one develops?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "b8"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تستعيد البيدق وتطوّر قطعة في الوقت نفسه؛ أما الأخذ ببيدق b فيضر ببيادقك.",
+      "en": "{sol0} wins the pawn back and develops a piece at the same time; taking with the b-pawn would damage your pawns."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.C1.L06",
+   "minutes": 8,
+   "title": {
+    "ar": "محمية أم لا؟ العدّ بنظرة",
+    "en": "Defended or not?"
+   },
+   "goal": {
+    "ar": "تعدّ المهاجمين والمدافعين وتعرف إن كان الأخذ ينفع.",
+    "en": "You count attackers and defenders and know whether a capture works."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "المحمية هي التي تستطيع إحدى قطعك أن تسترجع على مربعها. عدّ المهاجمين والمدافعين: لتكسب شيئاً تحتاج عادةً إلى مهاجمين أكثر من المدافعين.",
+      "en": "Defended means one of your pieces could take back on that square. Count the attackers and the defenders: to win something you normally need more attackers than defenders."
+     },
+     "fen": "3r2k1/pp3ppp/8/3p4/8/2N5/PP3PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "c3",
+       "to": "d5",
+       "kind": "idea"
+      },
+      {
+       "from": "d1",
+       "to": "d5",
+       "kind": "idea"
+      },
+      {
+       "from": "d8",
+       "to": "d5",
+       "kind": "idea"
+      }
+     ],
+     "highlights": [
+      {
+       "square": "d5",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqk1nr/ppp2ppp/2np4/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل قطعة أو بيدق أسود لا يحميه شيء.",
+      "en": "Tap every black piece or pawn that nothing defends."
+     },
+     "answer": {
+      "rule": "undefended",
+      "color": "black",
+      "squares": [
+       "a8",
+       "g7",
+       "h8"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "هذه أهداف تُحفظ في الذهن. لم تضع بعد، لكن أول قطعة تهاجم واحداً منها تكسبه.",
+      "en": "These are the targets to remember. They are not lost yet, but the first piece that attacks one of them wins it."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "prompt": {
+      "ar": "الأبيض يهاجم بيدق d5 بحصان ورخ، وللأسود رخ واحد خلفه. هل يكسب الأبيض البيدق؟",
+      "en": "White's knight and rook both attack the d5 pawn; Black's only defender is the rook. Can White win the pawn?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "نعم: مهاجمان ومدافع واحد",
+        "en": "Yes: two attackers, one defender"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "لا: الرخ يحميه",
+        "en": "No: the rook defends it"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "الحصان يأخذ، والرخ يسترجع، ورخك يأخذ الرخ. ابدأ بالقطعة الأرخص.",
+      "en": "Knight takes, rook takes back, your rook takes the rook. Start with the cheaper piece."
+     },
+     "fen": "3r2k1/pp3ppp/8/3p4/8/2N5/PP3PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "claim": {
+      "kind": "material_gain",
+      "min_pawns": 1,
+      "plies": 4,
+      "after_move": "c3d5"
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q3",
+     "prompt": {
+      "ar": "حصان c3 يهاجم d5. انظر إلى كل قطعة سوداء: هل تحمي أي منها ذلك البيدق؟",
+      "en": "The knight on c3 attacks d5. Look at every black piece: does any of them defend that pawn?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "لا: لا شيء يستطيع الاسترجاع على d5",
+        "en": "No: nothing can take back on d5"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "نعم: يحميه رخ",
+        "en": "Yes: a rook defends it"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا رخ على العمود d، وحصان c6 لا يصل إلى d5. مهاجم واحد يكفي ضد صفر مدافعين.",
+      "en": "Neither rook is on the d-file and the knight on c6 does not reach d5. One attacker is enough against zero defenders."
+     },
+     "fen": "r4rk1/ppp2ppp/2n5/3p4/8/2N2N2/PPP2PPP/R4RK1 w - - 0 1",
+     "orientation": "white",
+     "claim": {
+      "kind": "material_gain",
+      "min_pawns": 1,
+      "plies": 4,
+      "after_move": "c3d5"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkbnr/pppp2pp/5p2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود حمى e5 بـ ⁦...f6⁩. هل الحماية كافية حقاً؟",
+      "en": "Black defended e5 with ...f6. Is it really defended well enough?"
+     },
+     "solution": [
+      "f3e5"
+     ],
+     "accept": {
+      "moves": [
+       "f3e5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "بيدق f الذي يحمي e5 كان يحمي الملك أيضاً.",
+        "en": "The f-pawn that defends e5 was also protecting the king."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f3"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! إذا أخذ بيدق f الحصان تأتي ⁦Qh5+⁩ على ملك لم يعد البيدق يستره، والهجوم يساوي أكثر بكثير من الحصان. المدافع لا ينفع إن كان استعماله يكلّف أكثر.",
+      "en": "{sol0}! If the f-pawn takes the knight, Qh5+ hits a king that the pawn no longer shelters, and the attack is worth far more than the knight. A defender is only good if using it does not cost more."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
   {
    "id": "S1.C1.L07",
    "minutes": 5,
@@ -132,6 +1259,178 @@
       "ar": "من g5 يرى الوزير الحصان على e5 والبيدقين d2 وg2.",
       "en": "From g5 the queen sees the knight on e5 and the pawns on d2 and g2."
      }
+    }
+   ]
+  },
+  {
+   "id": "S1.C1.L08",
+   "minutes": 8,
+   "title": {
+    "ar": "اختبار قصير: رؤية الرقعة",
+    "en": "Mini-test: board vision"
+   },
+   "goal": {
+    "ar": "تثبت أنك ترى المربعات والهجمات والمدافعين بلا مساعدة.",
+    "en": "You show that you see squares, attacks and defenders without help."
+   },
+   "kind": "test",
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "steps": [
+    {
+     "type": "tap_squares",
+     "id": "t1",
+     "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "المس g2 وb7.",
+      "en": "Tap g2 and b7."
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "b7",
+       "g2"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "t2",
+     "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل مربع يهاجمه أو يحميه حصان d4 الأبيض.",
+      "en": "Tap every square the white knight on d4 attacks or guards."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "d4",
+      "squares": [
+       "b3",
+       "b5",
+       "c2",
+       "c6",
+       "e2",
+       "e6",
+       "f3",
+       "f5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "t3",
+     "fen": "r1bqkbnr/2pp1ppp/p1n5/1p2p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود لعب ⁦...b5⁩. المس كل ما صار مهاجَماً من الأبيض.",
+      "en": "Black just played ...b5. Tap every white piece or pawn now attacked."
+     },
+     "answer": {
+      "rule": "attacked",
+      "color": "white",
+      "squares": [
+       "a4"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "t4",
+     "fen": "r1b1k1nr/pppp1ppp/2N2q2/2b5/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 1 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود لعب ⁦...Qf6⁩. المس كل ما يهاجمه الوزير من الأبيض.",
+      "en": "Black just played ...Qf6. Tap every white piece or pawn the queen attacks."
+     },
+     "answer": {
+      "rule": "attacked_by_square",
+      "color": "white",
+      "from": "f6",
+      "squares": [
+       "b2",
+       "c6",
+       "f2"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "select_moves",
+     "id": "t5",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب كل أخذ متاح للأبيض، واحداً تلو الآخر.",
+      "en": "Play every capture White has, one by one."
+     },
+     "answer": {
+      "rule": "all_captures",
+      "moves": [
+       "c4d5",
+       "f3e5"
+      ]
+     },
+     "judge": "exact_set"
+    },
+    {
+     "type": "tap_squares",
+     "id": "t6",
+     "fen": "r1bqkb1r/pppn1ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس كل قطعة أو بيدق أسود لا يحميه شيء.",
+      "en": "Tap every black piece or pawn that nothing defends."
+     },
+     "answer": {
+      "rule": "undefended",
+      "color": "black",
+      "squares": [
+       "a8",
+       "h8"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ]
     }
    ]
   }

@@ -222,6 +222,9 @@ object CourseRules {
         return when (a.rule) {
             "attacked_and_undefended" -> pieces(requireNotNull(color))
                 .filter { Board.attackers(p, it, color.opposite).isNotEmpty() && Board.attackers(p, it, color).isEmpty() }
+            "attacked" -> pieces(requireNotNull(color)).filter { Board.attackers(p, it, color.opposite).isNotEmpty() }
+            "undefended" -> pieces(requireNotNull(color)).filter { Board.attackers(p, it, color).isEmpty() }
+            "attacks_from" -> Board.attacks(p, Squares.sq(requireNotNull(a.from)))
             "attacked_twice" -> pieces(requireNotNull(color)).filter { Board.attackers(p, it, color.opposite).size >= 2 }
             "attacked_by_square" -> {
                 val from = Squares.sq(requireNotNull(a.from))

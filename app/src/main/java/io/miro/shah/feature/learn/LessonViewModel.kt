@@ -263,6 +263,11 @@ class LessonViewModel(
     /** A move the file does not name: the tablebase or the engine decides, with the step's own rule. */
     private suspend fun judgeOther(before: Position, uci: String, san: String, child: Position) {
         val rule = current.accept?.rule
+        // "Play the move that is written": no other move is accepted, however good.
+        if (rule?.judge == "exact") {
+            missed(before, note(NoteKind.WRONG, Tone.BAD, san))
+            return
+        }
         if (rule?.judge == "tablebase") {
             val keeps = withContext(compute) { Tablebase.keeps(before, Move.parse(uci)!!) }
             if (keeps != null) {
