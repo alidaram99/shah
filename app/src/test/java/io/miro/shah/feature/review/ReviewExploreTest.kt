@@ -1,5 +1,8 @@
 package io.miro.shah.feature.review
 
+import io.miro.shah.core.analysis.EngineFact
+import io.miro.shah.core.analysis.Fact
+import io.miro.shah.core.analysis.VerifiedLine
 import io.miro.shah.core.chess.Game
 import io.miro.shah.core.chess.GameResult
 import io.miro.shah.core.chess.Pgn
@@ -29,6 +32,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -172,6 +177,23 @@ class ReviewExploreTest {
         assertEquals("back to the game returns to the move", 1, vm.state.value.index)
     }
 
+    @Test fun whileTheFollowUpWaitsTheOtherColourOpensAFreeTry() {
+        // The follow-up ("what is your opponent's strongest answer?") needs a known reply to 1. e4: 1... d5.
+        val reply = VerifiedLine.of(Position.START.playSan("e4"), listOf("d7d5"))!!
+        val facts: List<Fact> = listOf(EngineFact(60.0, 40.0, 20.0, null, reply, null, null))
+        withReview(factsOfFirstMove = Json.encodeToString(ListSerializer(Fact.serializer()), facts)) { vm ->
+            vm.openAt(1)
+            vm.dialogReveal()
+            vm.dialogNext()
+            val turn = vm.state.value.dialog!!
+            assertEquals(DialogStep.FOLLOW_UP, turn.step)
+            vm.onBoardMove("g1f3")                                                    // White, while Black is asked
+            val v = (vm.state.value.mode as ReviewMode.Explore).v
+            assertTrue(v.current!!.passed)
+            assertEquals(turn.fen, v.startFen)
+        }
+    }
+
     @Test fun whileRetryWaitsTheOtherColourOpensAFreeTry() = withReview { vm ->
         vm.goTo(1)
         vm.tryBestMove()
@@ -226,17 +248,18 @@ class ReviewExploreTest {
 
     // ------------------------------------------------------------------ fixtures
 
-    private fun withReview(myColor: String? = "white", lang: CoachLanguage = CoachLanguage.EN, test: (ReviewViewModel) -> Unit) {
+    private fun withReview(myColor: String? = "white", lang: CoachLanguage = CoachLanguage.EN, factsOfFirstMove: String? = null,
+        test: (ReviewViewModel) -> Unit) {
         val scope = CoroutineScope(Dispatchers.Unconfined)
         try {
-            test(ReviewViewModel("test", Source(myColor), ScriptedEngine(), TemplateCoach(lang, Dialect.STANDARD), scope = scope,
+            test(ReviewViewModel("test", Source(myColor, factsOfFirstMove), ScriptedEngine(), TemplateCoach(lang, Dialect.STANDARD), scope = scope,
                 compute = Dispatchers.Unconfined, autoAnalyseShahGames = false))
         } finally {
             scope.cancel()
         }
     }
 
-    private class Source(myColor: String?) : ReviewSource {
+    private class Source(myColor: String?, factsOfFirstMove: String? = null) : ReviewSource {
         private val src = AnalysisSource.CHESSKEY_IMPORT
         private val analysis = AnalysisEntity(id = 1, gameKey = "test", source = src, level = "classification-only",
             status = AnalysisStatus.READY, createdAt = 0)
@@ -244,7 +267,7 @@ class ReviewExploreTest {
             pgn = Pgn.write(Game.fromUci(listOf("e2e4", "e7e5"), result = GameResult.BLACK_WINS)), createdAt = 0, updatedAt = 0)
         private val moves = listOf(
             MoveEntity(analysisId = 1, ply = 1, gameKey = "test", source = src, side = "white", owner = myColor != "black",
-                uci = "e2e4", classification = "MISTAKE", bestUci = "d2d4", pv = "d2d4 d7d5"),
+                uci = "e2e4", classification = "MISTAKE", bestUci = "d2d4", pv = "d2d4 d7d5", factsJson = factsOfFirstMove),
             MoveEntity(analysisId = 1, ply = 2, gameKey = "test", source = src, side = "black", owner = myColor == "black",
                 uci = "e7e5", classification = "GOOD", bestUci = "c7c5", pv = "c7c5"),
         )
