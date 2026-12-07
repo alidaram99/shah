@@ -45,7 +45,7 @@ fun ReviewGame.coachContext(p: ReviewPly): MoveContext? {
     return MoveContext(
         fenBefore = p.fenBefore, uci = p.uci, verdict = if (forced) Verdict.FORCED else label.toVerdict(), facts = p.facts,
         bestLine = p.bestLine.ifEmpty { listOfNotNull(p.bestUci) }, winBest = p.winBest, winPlayed = p.winPlayed,
-        you = header.mySide, opening = header.opening.takeIf { label == MoveLabel.BOOK },
+        you = header.me, opening = header.opening.takeIf { label == MoveLabel.BOOK },
     )
 }
 

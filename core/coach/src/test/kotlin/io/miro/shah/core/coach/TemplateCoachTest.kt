@@ -55,8 +55,8 @@ class TemplateCoachTest {
     @Test fun hangingPiece_allowed_exactTexts() {
         val f = Detectors.hangingAllowed(Fixtures.AFTER_NF3, Fixtures.AFTER_NF3.m("Qh4"))!!
         assertEquals("After this move your queen on h4 has no defender. Your opponent can take it: 3. Nxh4. That costs 9 points.", en.fact(f, Side.BLACK))
-        assertEquals("بعد هذه النقلة أصبح وزيرك على ${ltr("h4")} بلا حماية. يستطيع الخصم أخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", ar.fact(f, Side.BLACK))
-        assertEquals("بعد هالنقلة وزيرك على ${ltr("h4")} صار بلا حماية. الخصم يگدر ياخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", iq.fact(f, Side.BLACK))
+        assertEquals("بعد هذه النقلة أصبح وزيرك على ${ltr("h4")} بلا حماية. يستطيع خصمك أخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", ar.fact(f, Side.BLACK))
+        assertEquals("بعد هالنقلة وزيرك على ${ltr("h4")} صار بلا حماية. خصمك يگدر ياخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", iq.fact(f, Side.BLACK))
         // Neutral (no "you"): colours instead.
         assertEquals("After this move the black queen on h4 has no defender. White can take it: 3. Nxh4. That costs 9 points.", en.fact(f, null))
         assertTrue(ar.fact(f, null).contains("الوزير الأسود على"))
@@ -66,7 +66,7 @@ class TemplateCoachTest {
         val f = Detectors.hangingMissed(Fixtures.AFTER_QH4, Fixtures.AFTER_QH4.m("Nc3"))!!
         check(f, Side.WHITE, null,
             en to "Your opponent's queen on h4 was free to take: 3. Nxh4", en to "would have won 6 points.",
-            ar to "كان وزير الخصم على ${ltr("h4")} متاحاً للأخذ",
+            ar to "كان وزير خصمك على ${ltr("h4")} متاحاً للأخذ",
             iq to "چان ببلاش")
     }
 
@@ -88,7 +88,7 @@ class TemplateCoachTest {
         val allowed = Detectors.allowedTactic(q, q.m("Qd2"))!!
         check(allowed, Side.WHITE, null,
             en to "This move allows your opponent a fork: 1... Nf3+", en to "It wins 9 points of material.",
-            ar to "هذه النقلة تسمح للخصم بشوكة", iq to "هالنقلة تخلي الخصم يلعب شوكة")
+            ar to "هذه النقلة تسمح لخصمك بشوكة", iq to "هالنقلة تخلي خصمك يلعب شوكة")
         check(allowed, null, null, en to "This move allows Black a fork", ar to "تسمح للأسود بشوكة", iq to "تخلي الأسود يلعب شوكة")
     }
 
@@ -120,7 +120,7 @@ class TemplateCoachTest {
         val f = Detectors.missedThreat(p, p.m("a3"))!!
         check(f, Side.WHITE, null,
             en to "Your opponent was already threatening", en to "This move did not stop it. Now: 1... Qxg2#.", en to "checkmate in 1 move",
-            ar to "كان الخصم يهدد بـ", ar to "هذه النقلة لم توقف التهديد", iq to "الخصم چان يهدد", iq to "وهسه")
+            ar to "كان خصمك يهدد بـ", ar to "هذه النقلة لم توقف التهديد", iq to "خصمك چان يهدد", iq to "وهسه")
     }
 
     @Test fun engineFact_andSacrifice() {

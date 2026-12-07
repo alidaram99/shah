@@ -19,7 +19,7 @@ object ClaimVerifier {
     private val sanRe = Regex("(?<![A-Za-z])(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8]=[QRBN])[+#]?")
     private val squareRe = Regex("(?<![A-Za-z])([a-h][1-8])(?![0-9])")
     private val pieceEn = Regex("(your opponent's |your |the white |the black )?(king|queen|rook|bishop|knight|pawn) on ([a-h][1-8])", RegexOption.IGNORE_CASE)
-    private val pieceAr = Regex("(ال)?(ملك|وزير|رخ|فيل|حصان|بيدق)(ك)?( الخصم| الأبيض| الأسود)? على ([a-h][1-8])")
+    private val pieceAr = Regex("(ال)?(ملك|وزير|رخ|فيل|حصان|بيدق)(ك)?( خصمك| الخصم| الأبيض| الأسود)? على ([a-h][1-8])")
     private val numberRe = Regex("(\\d+)\\s*((?:material )?points?|نقاط|نقطة|%)")
 
     private val motifLexicon: List<Pair<MotifWord, Regex>> = listOf(
@@ -92,7 +92,7 @@ object ClaimVerifier {
             val sq = m.groupValues[5]
             val side = when {
                 m.groupValues[3] == "ك" -> you
-                m.groupValues[4].trim() == "الخصم" -> you?.opposite
+                m.groupValues[4].trim() == "الخصم" || m.groupValues[4].trim() == "خصمك" -> you?.opposite
                 m.groupValues[4].trim() == "الأبيض" -> Side.WHITE
                 m.groupValues[4].trim() == "الأسود" -> Side.BLACK
                 else -> null

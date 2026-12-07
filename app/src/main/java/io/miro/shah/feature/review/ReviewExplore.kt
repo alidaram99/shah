@@ -1,0 +1,188 @@
+package io.miro.shah.feature.review
+
+import io.miro.shah.core.analysis.AnalysisOptions
+import io.miro.shah.core.analysis.GameAnalyzer
+import io.miro.shah.core.analysis.MoveAnalysis
+import io.miro.shah.core.analysis.Score
+import io.miro.shah.core.analysis.Thresholds
+import io.miro.shah.core.analysis.WinChance
+import io.miro.shah.core.chess.Game
+import io.miro.shah.core.chess.Move
+import io.miro.shah.core.chess.Position
+import io.miro.shah.core.chess.Rules
+import io.miro.shah.core.chess.Side
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.coach.coachmode.MoveExplainer
+import io.miro.shah.core.coach.coachmode.MoveExplanation
+import io.miro.shah.core.coach.coachmode.Threats
+import io.miro.shah.core.coach.coachmode.Verdict
+import io.miro.shah.core.data.analysis.EngineEvalMapper
+import io.miro.shah.core.designsystem.components.Evaluation
+import io.miro.shah.core.engine.Engine
+import io.miro.shah.core.engine.EngineException
+import io.miro.shah.core.engine.SearchLimit
+import io.miro.shah.core.analysis.EngineEval as AnalysisEval
+
+/**
+ * R15 free exploration: one move of a variation the student plays on the board, for EITHER side. [label] and
+ * [explanation] arrive when the engine has judged it (same classifier as the game analysis, R6); null = not yet.
+ */
+data class VarMove(
+    val uci: String,
+    val san: String,
+    val fenBefore: String,
+    val fenAfter: String,
+    val label: MoveLabel? = null,
+    val explanation: MoveExplanation? = null,
+) {
+    val move: Move get() = Move.parse(uci)!!
+    val side: Side get() = Position.fromFen(fenBefore).sideToMove
+}
+
+/**
+ * A free variation branching off the game (the game itself is never changed). [anchor] is the main-line index to
+ * return to ("back to the game"); [startFen] the position the variation starts from (a game position, or a position
+ * of a shown line); [cursor] 0 = the start position, i = after move i.
+ */
+data class Variation(val anchor: Int, val startFen: String, val moves: List<VarMove>, val cursor: Int) {
+    val fen: String get() = if (cursor == 0) startFen else moves[cursor - 1].fenAfter
+    val current: VarMove? get() = moves.getOrNull(cursor - 1)
+    val lastMove: Move? get() = current?.move
+    val atStart: Boolean get() = cursor == 0
+    val atEnd: Boolean get() = cursor >= moves.size
+
+    /**
+     * Plays [uci] at the cursor: the same move as the next one of the variation just steps into it; a different move
+     * replaces the rest of the variation from here (a new branch). Null when the move is illegal.
+     */
+    fun play(uci: String): Variation? {
+        val pos = Position.fromFen(fen)
+        if (!pos.isLegal(uci)) return null
+        val next = moves.getOrNull(cursor)
+        if (next?.uci == uci) return copy(cursor = cursor + 1)
+        val m = VarMove(uci, pos.uciToSan(uci), pos.fen, pos.play(uci).fen)
+        return copy(moves = moves.take(cursor) + m, cursor = cursor + 1)
+    }
+
+    fun step(delta: Int): Variation = copy(cursor = (cursor + delta).coerceIn(0, moves.size))
+
+    companion object {
+        /** A new variation from [startFen] starting with [uci] (null when illegal). */
+        fun start(anchor: Int, startFen: String, uci: String): Variation? = Variation(anchor, startFen, emptyList(), 0).play(uci)
+    }
+}
+
+/** What the engine said about one position of a variation (live, cached by FEN). */
+data class PositionEval(
+    val fen: String,
+    /** For the eval bar (White's view); null when the engine could not search. */
+    val evaluation: Evaluation?,
+    /** The engine's best move for the side to move (UCI, legal-checked). */
+    val bestUci: String?,
+    /** The engine's best line (UCI, legal prefix). */
+    val bestLine: List<String> = emptyList(),
+    /**
+     * What the side NOT to move threatens (null-move pass), only when that threat is verified: the engine's threat
+     * pass gains at least a mistake's worth of win chance, or a rules-verified tactic ([Threats.before]).
+     */
+    val threatUci: String? = null,
+    /** The full engine record (for the classifier). */
+    val record: AnalysisEval? = null,
+)
+
+/**
+ * The live engine behind free exploration: evaluates a position (MultiPV 3, the same mapping as the analysis
+ * pipeline) and its threat. Never invents: without an engine (or on an engine error) it returns no evaluation.
+ */
+class ExploreEngine(
+    private val engine: Engine?,
+    private val limit: SearchLimit = SearchLimit.Depth(14, maxTimeMs = 1_500),
+) {
+    suspend fun evaluate(fen: String, threatFor: Side?): PositionEval {
+        val pos = Position.fromFen(fen)
+        if (pos.legalMoves().isEmpty()) {
+            val ev = if (pos.isCheckmate) Evaluation.Mate(if (pos.sideToMove == Side.WHITE) -1 else 1) else Evaluation.Cp(0)
+            return PositionEval(fen, ev, null)
+        }
+        val e = engine ?: return PositionEval(fen, null, null, threatUci = rulesThreat(pos, threatFor))
+        return try {
+            val record = EngineEvalMapper.toAnalysis(e.analyse(fen, limit, multiPv = 3)).sanitized(pos)
+            val best = record.best
+            val line = best?.pv?.let { ReviewBuilder.legalPrefix(pos, it) }.orEmpty()
+            val threat = if (threatFor != null && pos.sideToMove != threatFor) engineThreat(e, pos, best?.score, threatFor) ?: rulesThreat(pos, threatFor) else null
+            PositionEval(fen, best?.score?.toEvaluation(), line.firstOrNull(), line.take(8), threat, record)
+        } catch (_: EngineException) {
+            PositionEval(fen, null, null, threatUci = rulesThreat(pos, threatFor))
+        }
+    }
+
+    /** The engine's threat pass: kept only when it would gain the threatening side at least a mistake's worth. */
+    private suspend fun engineThreat(e: Engine, pos: Position, now: Score?, threatSide: Side): String? {
+        if (pos.inCheck || now == null) return null
+        val passed = Rules.nullMove(pos) ?: return null
+        val t = runCatching { e.threat(pos.fen, limit) }.getOrNull() ?: return null
+        val rec = EngineEvalMapper.toAnalysis(t).sanitized(passed)
+        val first = rec.best?.firstMove?.takeIf { passed.isLegal(it) } ?: return null
+        val gain = WinChance.forSide(rec.best!!.score, threatSide) - WinChance.forSide(now, threatSide)
+        return first.takeIf { gain >= Thresholds.MISTAKE }
+    }
+
+    /** A rules-verified threat (mate in one, or a board-proven gain) of [threatSide], when it is not to move. */
+    private fun rulesThreat(pos: Position, threatSide: Side?): String? {
+        if (threatSide == null || pos.sideToMove == threatSide) return null
+        val t = runCatching { Threats.before(pos) }.getOrNull() ?: return null
+        return t.line.uci.firstOrNull()?.takeIf { t.side == threatSide }
+    }
+}
+
+fun Score.toEvaluation(): Evaluation = when (this) {
+    is Score.Cp -> Evaluation.Cp(white)
+    is Score.Mate -> Evaluation.Mate(white)
+}
+
+/**
+ * Judges every move of a variation with the game's own analyzer ([GameAnalyzer], R6: the same classes, facts and
+ * thresholds as the stored review) and explains it with the coach-mode explainer, addressed to [you] (R16: a move
+ * the student tries for his opponent's side is "your opponent", never "you").
+ */
+object VariationJudge {
+    fun judge(v: Variation, evals: Map<String, PositionEval>, you: Side, explainer: MoveExplainer): Variation {
+        if (v.moves.isEmpty()) return v
+        val game = runCatching { Game.fromUci(v.moves.map { it.uci }, v.startFen) }.getOrNull() ?: return v
+        val fens = listOf(v.startFen) + v.moves.map { it.fenAfter }
+        val records = fens.map { evals[it]?.record }
+        val analysis = runCatching { GameAnalyzer.analyze(game, records, AnalysisOptions()) }.getOrNull() ?: return v
+        val judged = v.moves.mapIndexed { i, m ->
+            if (m.label != null && m.explanation != null) return@mapIndexed m
+            val a = analysis.moves.getOrNull(i) ?: return@mapIndexed m
+            val cls = a.moveClass ?: return@mapIndexed m
+            val label = when {
+                a.forced -> MoveLabel.BEST
+                else -> cls.toLabel()
+            }
+            m.copy(label = label, explanation = runCatching { explainer.explain(context(a, you)) }.getOrNull())
+        }
+        return v.copy(moves = judged)
+    }
+
+    private fun context(a: MoveAnalysis, you: Side): MoveContext {
+        val verdict = if (a.forced) Verdict.FORCED else Verdict.of(a.moveClass!!)
+        val facts = a.facts + listOfNotNull(a.engine)
+        return MoveContext(
+            fenBefore = a.fenBefore, uci = a.uci, verdict = verdict, facts = facts,
+            bestLine = a.engine?.best?.uci.orEmpty(), winBest = a.winBest, winPlayed = a.winPlayed, you = you,
+        )
+    }
+
+    private fun io.miro.shah.core.analysis.MoveClass.toLabel(): MoveLabel = when (this) {
+        io.miro.shah.core.analysis.MoveClass.BRILLIANT -> MoveLabel.BRILLIANT
+        io.miro.shah.core.analysis.MoveClass.GREAT -> MoveLabel.GREAT
+        io.miro.shah.core.analysis.MoveClass.BEST -> MoveLabel.BEST
+        io.miro.shah.core.analysis.MoveClass.EXCELLENT -> MoveLabel.EXCELLENT
+        io.miro.shah.core.analysis.MoveClass.GOOD -> MoveLabel.GOOD
+        io.miro.shah.core.analysis.MoveClass.INACCURACY -> MoveLabel.INACCURACY
+        io.miro.shah.core.analysis.MoveClass.MISTAKE -> MoveLabel.MISTAKE
+        io.miro.shah.core.analysis.MoveClass.MISS -> MoveLabel.MISS
+        io.miro.shah.core.analysis.MoveClass.BLUNDER -> MoveLabel.BLUNDER
+    }
+}

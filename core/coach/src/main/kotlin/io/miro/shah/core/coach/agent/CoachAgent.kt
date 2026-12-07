@@ -194,6 +194,7 @@ class CoachAgent(
             // A game reference only helps when the model may open the game (M20 game history).
             a.gameId?.takeIf { settings.sharing.gameHistory }?.let { add("game id ${minimizer.gameId(it)}") }
             a.ply?.let { add("ply $it") }
+            a.studentSide?.let { add(CoachPrompts.perspectiveNote(it)) }
         }
         return if (parts.isEmpty()) "" else "\n\n[Attached: ${parts.joinToString("; ")}]"
     }

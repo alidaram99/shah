@@ -15,7 +15,7 @@ internal fun PvMotif.claimWord(): MotifWord = when (this) {
     else -> MotifWord.valueOf(name)
 }
 
-internal fun PvCauseFact.sentences(coach: TemplateCoach): List<String> {
+internal fun PvCauseFact.sentences(coach: TemplateCoach, you: io.miro.shah.core.chess.Side? = null): List<String> {
     fun t(en: String, ar: String) = if (coach.language == CoachLanguage.EN) en else ar
     val lineText = coach.n(line.text)
     val summary = when {
@@ -34,8 +34,8 @@ internal fun PvCauseFact.sentences(coach: TemplateCoach): List<String> {
         val san = coach.n(line.san[it.ply - 1])
         val payoff = coach.n(line.san[it.payoffPly - 1])
         if (it.motif == PvMotif.ATTACK_AND_CAPTURE) {
-            val actor = coach.piece(it.actor, null)
-            val target = coach.piece(it.targets.single(), null)
+            val actor = coach.piece(it.actor, you)
+            val target = coach.piece(it.targets.single(), you)
             return@let t("$san attacks $target with $actor and later captures it with $payoff.",
                 "مع $san يهاجم $actor $target ثم يأخذه مع $payoff.")
         }

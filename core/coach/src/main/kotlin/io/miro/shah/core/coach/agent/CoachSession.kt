@@ -53,7 +53,14 @@ data class SessionSnapshot(val id: String, val items: List<ChatItem>, val ledger
 
 /** A position or game the user attached to a question (composer chip, "Ask the coach" from a review). */
 @Serializable
-data class CoachAttachment(val fen: String? = null, val gameId: String? = null, val ply: Int? = null, val label: String? = null)
+data class CoachAttachment(
+    val fen: String? = null,
+    val gameId: String? = null,
+    val ply: Int? = null,
+    val label: String? = null,
+    /** R16: the colour the student plays in the attached game (texts and the LLM say "you" for it). */
+    val studentSide: io.miro.shah.core.chess.Side? = null,
+)
 
 enum class CoachMode { TEMPLATE, AI }
 

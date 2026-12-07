@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- wave17: free exploration in Review and coach mode (R15), second-person perspective (R16), opponent arrows (R17). -->
+<resources>
+    <string name="review_explore_title_from">Your line after %1$s</string>
+    <string name="review_explore_title_start">Your line from the start</string>
+    <string name="review_explore_hint">Move any piece, yours or your opponent’s, to try your own line.</string>
+    <string name="review_explore_start">Play any move on the board, for you or for your opponent.</string>
+    <string name="review_explore_yours">Your move</string>
+    <string name="review_explore_theirs">Your opponent’s move (you played it)</string>
+    <string name="review_explore_checking">The engine is checking…</string>
+    <string name="review_explore_no_engine">The engine is not available, so this line cannot be checked.</string>
+    <string name="review_explore_best_you">Your best move here: %1$s</string>
+    <string name="review_explore_best_opp">Your opponent’s best reply: %1$s</string>
+    <string name="review_explore_threat">Your opponent threatens %1$s</string>
+    <string name="review_explore_play_it">Play it</string>
+    <string name="review_explore_turn_you">Your turn</string>
+    <string name="review_explore_turn_opp">Your opponent’s turn: you can play this side too</string>
+    <string name="review_explore_game_over">The line ends here.</string>
+    <string name="review_explore_cd_strip">Moves of your line</string>
+    <string name="review_arrows_opponent_hide">Hide your opponent’s arrows</string>
+    <string name="review_arrows_opponent_show">Show your opponent’s arrows</string>
+    <string name="review_reason_your_opponent">Your opponent</string>
+    <string name="cm_row_your_opponent">Opponent</string>
+    <string name="report_row_cd_yours">%1$s: you %2$d, your opponent %3$d</string>
+    <string name="report_phase_cd_yours">%1$s: you %2$s, your opponent %3$s</string>
+</resources>

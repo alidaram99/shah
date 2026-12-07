@@ -189,8 +189,8 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
                     .ifEmpty { setOfNotNull(Move.parse(f.before.uci.first())?.let { Squares.name(it.to) }) }
                 val answers = targets + setOfNotNull(Move.parse(f.before.uci.first())?.let { Squares.name(it.from) })
                 Ask("threat", ctx.fenBefore, t("Before you play: your opponent already had a threat here. Which piece of yours does it hit? Tap it.",
-                    "قبل أن تلعب: كان للخصم تهديد هنا. أي قطعة من قطعك يضرب؟ اضغطها.",
-                    "قبل ما تلعب: الخصم چان عنده تهديد هنا. ياهي قطعتك اللي يضربها؟ اضغطها."),
+                    "قبل أن تلعب: كان لخصمك تهديد هنا. أي قطعة من قطعك يضرب؟ اضغطها.",
+                    "قبل ما تلعب: خصمك چان عنده تهديد هنا. ياهي قطعتك اللي يضربها؟ اضغطها."),
                     answers, chipsFor(parent, targets) + Chip(NONE, t("No threat", "لا تهديد", "ماكو تهديد")), null)
             }
             f is HangingPieceFact && f.role == Role.ALLOWED -> Ask("loose", child.fen,
@@ -200,8 +200,8 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
             f is TacticFact && f.role == Role.ALLOWED && f.mateIn == null && f.targets.any { it.side == mover } -> {
                 val targets = f.targets.filter { it.side == mover }.map { it.square }.toSet()
                 Ask("loose", child.fen, t("After ${n(playedSan)}, your opponent has a shot. Which of your pieces is in danger? Tap it.",
-                    "بعد ${n(playedSan)} لدى الخصم ضربة. أي قطعة من قطعك في خطر؟ اضغطها.",
-                    "بعد ${n(playedSan)}، الخصم عنده ضربة. ياهي قطعتك اللي بخطر؟ اضغطها."), targets, chipsFor(child, targets), ctx.uci)
+                    "بعد ${n(playedSan)} لدى خصمك ضربة. أي قطعة من قطعك في خطر؟ اضغطها.",
+                    "بعد ${n(playedSan)}، خصمك عنده ضربة. ياهي قطعتك اللي بخطر؟ اضغطها."), targets, chipsFor(child, targets), ctx.uci)
             }
             f is TacticFact && f.role == Role.ALLOWED && f.mateIn != null -> {
                 val k = Squares.name(child.kingSquare(mover))
@@ -209,12 +209,12 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
                     "بعد ${n(playedSan)}، ياهي قطعتك اللي بخطر صدك؟ اضغطها."), setOf(k), chipsFor(child, setOf(k)), ctx.uci)
             }
             f is HangingPieceFact && f.role == Role.MISSED -> Ask("chance", ctx.fenBefore,
-                t("Your opponent's last move left something. What could you win? Tap it.", "نقلة الخصم الأخيرة تركت شيئاً. ماذا يمكنك أن تكسب؟ اضغطه.",
-                    "نقلة الخصم الأخيرة خلّت شي. شنو تگدر تربح؟ اضغطه."), setOf(f.piece.square), chipsForOpp(parent, setOf(f.piece.square)), null)
+                t("Your opponent's last move left something. What could you win? Tap it.", "نقلة خصمك الأخيرة تركت شيئاً. ماذا يمكنك أن تكسب؟ اضغطه.",
+                    "نقلة خصمك الأخيرة خلّت شي. شنو تگدر تربح؟ اضغطه."), setOf(f.piece.square), chipsForOpp(parent, setOf(f.piece.square)), null)
             f is TacticFact && f.role == Role.MISSED && f.targets.any { it.side != mover } -> {
                 val targets = f.targets.filter { it.side != mover }.map { it.square }.toSet()
-                Ask("chance", ctx.fenBefore, t("You had a strong shot here. Which of your opponent's pieces can you win? Tap it.", "كانت لديك ضربة قوية هنا. أي قطعة للخصم يمكنك كسبها؟ اضغطها.",
-                    "چان عندك ضربة قوية هنا. ياهي قطعة الخصم اللي تگدر تربحها؟ اضغطها."), targets, chipsForOpp(parent, targets), null)
+                Ask("chance", ctx.fenBefore, t("You had a strong shot here. Which of your opponent's pieces can you win? Tap it.", "كانت لديك ضربة قوية هنا. أي قطعة لخصمك يمكنك كسبها؟ اضغطها.",
+                    "چان عندك ضربة قوية هنا. ياهي قطعة خصمك اللي تگدر تربحها؟ اضغطها."), targets, chipsForOpp(parent, targets), null)
             }
             else -> null
         }
@@ -302,12 +302,12 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
     private fun category(): String {
         val f = ctx.facts.firstOrNull { it is MissedThreatFact || it is HangingPieceFact || it is TacticFact }
         return when {
-            positive -> t("There is a forcing move: check, capture or threat.", "هناك نقلة قاهرة: كش أو أخذ أو تهديد.", "أكو نقلة تجبر الخصم: كش أو أخذ أو تهديد.")
-            f is MissedThreatFact -> t("Your opponent has a threat. Deal with it first.", "للخصم تهديد. عالجه أولاً.", "الخصم عنده تهديد. عالجه أول شي.")
+            positive -> t("There is a forcing move: check, capture or threat.", "هناك نقلة قاهرة: كش أو أخذ أو تهديد.", "أكو نقلة تجبر خصمك: كش أو أخذ أو تهديد.")
+            f is MissedThreatFact -> t("Your opponent has a threat. Deal with it first.", "لخصمك تهديد. عالجه أولاً.", "خصمك عنده تهديد. عالجه أول شي.")
             f is HangingPieceFact && f.role == Role.ALLOWED -> t("Keep your pieces protected.", "حافظ على حماية قطعك.", "خلّي قطعك محمية.")
             f is TacticFact && f.role == Role.ALLOWED && f.mateIn != null -> t("Watch your king.", "انتبه لملكك.", "انتبه لملكك.")
             f is TacticFact && f.role == Role.ALLOWED -> t("Your opponent has a shot after your move. Find a move that doesn't allow it.",
-                "للخصم ضربة بعد نقلتك. جد نقلة لا تسمح بها.", "الخصم عنده ضربة بعد نقلتك. لگّي نقلة ما تسمحله بيها.")
+                "لخصمك ضربة بعد نقلتك. جد نقلة لا تسمح بها.", "خصمك عنده ضربة بعد نقلتك. لگّي نقلة ما تسمحله بيها.")
             f is TacticFact || f is HangingPieceFact -> t("There is a shot for you here.", "هناك ضربة لك هنا.", "أكو ضربة إلك هنا.")
             else -> t("Compare 2–3 candidate moves: one of them keeps everything.", "قارن 2–3 نقلات مرشحة: واحدة منها تحافظ على كل شيء.",
                 "قارن بين 2–3 نقلات: وحدة منهن تحافظ على كل شي.")
@@ -353,7 +353,7 @@ class MomentDialog(private val ctx: MoveContext, private val explanation: MoveEx
         followAnswer = reply
         step = DialogStep.FOLLOW_UP
         current = CoachTurn(DialogStep.FOLLOW_UP, t("Why didn't ${n(playedSan)} work? What is your opponent's strongest answer?",
-            "لماذا لم تنجح ${n(playedSan)}؟ ما أقوى رد للخصم؟", "ليش ${n(playedSan)} ما زبطت؟ شنو أقوى رد للخصم؟"), null, chips, Expect.CHIP,
+            "لماذا لم تنجح ${n(playedSan)}؟ ما أقوى رد لخصمك؟", "ليش ${n(playedSan)} ما زبطت؟ شنو أقوى رد لخصمك؟"), null, chips, Expect.CHIP,
             fen = child.fen, shownMove = ctx.uci)
         return current
     }
