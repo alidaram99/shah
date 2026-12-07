@@ -19,7 +19,12 @@ data class LText(val ar: String? = null, val en: String) {
 }
 
 @Serializable
-data class CourseMap(val schema: String, val tracks: List<MapTrack> = emptyList(), val stages: List<MapStage>)
+data class CourseMap(
+    val schema: String,
+    val tracks: List<MapTrack> = emptyList(),
+    val stages: List<MapStage>,
+    @SerialName("opening_library") val openingLibrary: MapStage? = null,
+)
 
 @Serializable
 data class MapTrack(val id: String, val title: LText)

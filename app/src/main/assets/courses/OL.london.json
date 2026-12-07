@@ -1,0 +1,187 @@
+{
+  "schema": "shah.course/1",
+  "id": "OL.london",
+  "stage": "OL",
+  "track": "openings",
+  "title": {
+    "ar": "نظام لندن",
+    "en": "London System"
+  },
+  "lessons": [
+    {
+      "id": "OL.london.L01",
+      "title": {
+        "ar": "ابنِ مثلث البيادق وراقب b2",
+        "en": "Build the triangle, watch b2"
+      },
+      "goal": {
+        "ar": "تطوّر فيلك مبكراً وتعرف متى تتوقّف عن إكمال ترتيب قطعك.",
+        "en": "You develop your bishop early and recognise when to pause your setup."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+          "orientation": "white",
+          "text": {
+            "ar": "تحتلّ d4 وينافسك خصمك في المركز ببيدق d5. طوّر فيل المربعات الداكنة قبل أن يغلق بيدق عمود e قطره.",
+            "en": "You claim d4 and your opponent contests the centre with d5. Develop the dark-squared bishop before your e-pawn closes its diagonal."
+          },
+          "arrows": [
+            {
+              "from": "c1",
+              "to": "f4",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "bishop",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أخرج فيل المربعات الداكنة إلى خارج سلسلة البيادق.",
+            "en": "Bring your dark-squared bishop outside the pawn chain."
+          },
+          "solution": [
+            "c1f4",
+            "g8f6",
+            "e2e3"
+          ],
+          "accept": {
+            "moves": [
+              "c1f4"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر على طول القطر من c1 إلى f4.",
+                "en": "Look along the c1–f4 diagonal."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تسيطر بـ{sol0} على e5. يلعب خصمك {sol1} ليطوّر حصانه وينافسك على e4. تدعم بـ{sol2} بيدق d4 وتفتح طريق فيلك الآخر. يمكنك دعم d4 ببيدق عمود c إذا احتاج الموقف إلى ذلك.",
+            "en": "{sol0} controls e5. Your opponent plays {sol1} to develop and contest e4. With {sol2}, you reinforce d4 and free the other bishop. You can add the c-pawn to support d4 if the position calls for it."
+          }
+        },
+        {
+          "type": "concept",
+          "id": "reply-branches",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+          "orientation": "white",
+          "text": {
+            "ar": "جرّب الردّين على الرقعة الحرّة. يتطوّر الحصان إلى f6 ويسيطر على e4. يهاجم بيدق عمود c مربع d4 فوراً ويفتح طريق الوزير نحو b6. بعد كل ردّ، اسأل أيّ بيادقك قد يتعرّض للضغط.",
+            "en": "Try both replies on the free board. The knight develops to f6 and controls e4. The c-pawn attacks d4 immediately and clears the queen’s path to b6. After each reply, ask which of your pawns could come under pressure."
+          },
+          "arrows": [
+            {
+              "from": "g8",
+              "to": "f6",
+              "kind": "idea"
+            },
+            {
+              "from": "c7",
+              "to": "c5",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "queen",
+          "fen": "r1bqkbnr/pp2pppp/2n5/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR b KQkq - 0 4",
+          "orientation": "white",
+          "prompt": {
+            "ar": "وزير خصمك يهاجم b2. واجهه بعرض تبادل الوزيرين.",
+            "en": "Your opponent’s queen attacks b2. Meet it by offering a queen exchange."
+          },
+          "solution": [
+            "d1b3"
+          ],
+          "accept": {
+            "moves": [
+              "d1b3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يمكن لوزيرك الوصول إلى المربع أمام b2 مباشرة.",
+                "en": "Your queen can reach the square right in front of b2."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تعترض بـ{sol0} خط الهجوم على عمود b وتحمي b2 وتعرض تبادل الوزيرين. إذا وقع التبادل على b3، يمكنك الاسترداد ببيدق عمود a وجعل عمود a نصف مفتوح لك. عندما يخرج خصمك عن ترتيبك المعتاد، اسأل عمّا تهاجمه نقلته قبل متابعة خطتك.",
+            "en": "{sol0} interposes on the b-file, protects b2 and gives your opponent a queen trade. If the queens trade on b3, your a-pawn can recapture and leave the a-file half-open for you. When the opponent leaves your setup, ask what the last move attacks before playing the next routine move."
+          },
+          "setup_move": "d8b6"
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "rnbqkb1r/pp3ppp/4pn2/2pp4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 0 5",
+          "orientation": "white",
+          "prompt": {
+            "ar": "تدريب. يهاجم بيدق خصمك من عمود c المركز. أكمل مثلث بيادقك.",
+            "en": "Practice. Your opponent’s c-pawn attacks the centre. Complete your pawn triangle."
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "accept": {
+            "moves": [
+              "c2c3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "قاعدة المثلث على c3 وe3.",
+                "en": "The base of the triangle is on c3 and e3."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تضيف بـ{sol0} مدافعاً ثانياً من البيادق إلى d4 وتفتح قطراً لوزيرك. يستطيع خصمك الأخذ على d4؛ فاحسب الأخذ للطرفين قبل اختيار طريقة الاسترداد. عندما يستقر المركز، طوّر فيلك وبيّت ملكك.",
+            "en": "{sol0} gives d4 a second pawn defender and opens a diagonal for your queen. Your opponent can exchange on d4, so count both sides’ captures before deciding how to recapture. Once the centre is secure, develop the bishop and castle."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}

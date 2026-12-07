@@ -657,7 +657,8 @@ def run_course(path):
 
 
 def main():
-    files = sorted(glob.glob(os.path.join(COURSES, "S*.json")))
+    files = sorted(path for path in glob.glob(os.path.join(COURSES, "*.json"))
+                   if os.path.basename(path) != "course-map.json")
     for f in files:
         print("validating", os.path.basename(f), flush=True)
         run_course(f)

@@ -1,0 +1,283 @@
+{
+  "schema": "shah.course/1",
+  "id": "OL.traps_gambits",
+  "stage": "OL",
+  "track": "openings",
+  "title": {
+    "ar": "فخاخ للمبتدئ",
+    "en": "Beginner Traps"
+  },
+  "lessons": [
+    {
+      "id": "OL.traps_gambits.L01",
+      "title": {
+        "ar": "أوقف مات الراعي",
+        "en": "Stop Scholar’s Mate"
+      },
+      "goal": {
+        "ar": "تتعرف على الهجوم على f7 وتختار رداً يناسب مربع الوزير.",
+        "en": "You identify the attack on f7 and choose a response that fits the queen’s square."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "black",
+          "text": {
+            "ar": "يهاجم الوزير والفيل f7 ولا يحرسه سوى ملكك. تتبّع خطّي الهجوم وحدّد ما يمكنك قطعه قبل أن تطوّر قطعك.",
+            "en": "The queen and bishop both attack f7 and your king guards it alone. Trace both attack lines, then find what you can block before you develop."
+          },
+          "arrows": [
+            {
+              "from": "h5",
+              "to": "f7",
+              "kind": "idea"
+            },
+            {
+              "from": "c4",
+              "to": "f7",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "h5",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اقطع قطر الوزير وهاجمه ببيدق.",
+            "en": "Block the queen’s diagonal and attack it with a pawn."
+          },
+          "solution": [
+            "g7g6"
+          ],
+          "accept": {
+            "moves": [
+              "g7g6"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يمكن لبيدق مهاجمة h5 من g6.",
+                "en": "A pawn can attack h5 from g6."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تقطع بـ{sol0} طريق الوزير إلى f7 وتهاجم h5. يستطيع خصمك تحويل الهجوم إلى عمود f من مربع f3. تحقّق من التهديد مجدداً بعد انتقال الوزير.",
+            "en": "{sol0} cuts the queen’s path to f7 and attacks h5. Your opponent can switch the attack to the f-file from f3. Recheck the threat after the queen moves."
+          },
+          "refutations": [
+            {
+              "move": "g8f6",
+              "line": [
+                "g8f6",
+                "h5f7"
+              ],
+              "claim": {
+                "kind": "mate"
+              },
+              "text": {
+                "ar": "تهاجم بـ{ref.0} الوزير لكنك تترك قطره مفتوحاً. تنتهي المباراة بـ{ref.1} لأن الفيل يحمي الوزير على f7.",
+                "en": "{ref.0} attacks the queen, but leaves its diagonal open. {ref.1} is mate because the bishop protects the queen on f7."
+              }
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "r1bqkbnr/pppp1p1p/2n3p1/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 4",
+          "orientation": "black",
+          "prompt": {
+            "ar": "تدريب. اقطع خط الهجوم الجديد مع تطوير حصان.",
+            "en": "Practice. Block the new line of attack while developing a knight."
+          },
+          "solution": [
+            "g8f6"
+          ],
+          "accept": {
+            "moves": [
+              "g8f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ضع حصاناً بين f3 وf7.",
+                "en": "Place a knight between f3 and f7."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تقطع بـ{sol0} طريق الوزير على عمود f. يستطيع خصمك مواصلة التطوير والإبقاء على ضغط الفيل على f7. افحص التهديدات الجديدة، ثم طوّر فيلك وهيّئ للتبييت.",
+            "en": "{sol0} blocks the queen’s path up the f-file. Your opponent can develop and keep pressure on f7 with the bishop. Check for renewed threats, then develop your bishop and look to castle."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.traps_gambits.L02",
+      "title": {
+        "ar": "تعرّف على فخ بلاكبيرن",
+        "en": "Recognise the Blackburne Shilling trap"
+      },
+      "goal": {
+        "ar": "تفهم هدف قفزة الحصان وتتجنّب البيدق المسموم.",
+        "en": "You spot the point of the knight jump and avoid the poisoned pawn."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "text": {
+            "ar": "يهاجم خصمك حصانك على f3 ويغريك بأخذ e5. انظر إلى القطر المفتوح من وزير خصمك إلى g5 قبل أي أخذ.",
+            "en": "Your opponent attacks your knight on f3 and invites you to take e5. Look at the open diagonal from the opposing queen to g5 before taking anything."
+          },
+          "arrows": [
+            {
+              "from": "d8",
+              "to": "g5",
+              "kind": "idea"
+            },
+            {
+              "from": "d4",
+              "to": "f3",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "trade",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "white",
+          "prompt": {
+            "ar": "بادل الحصان الذي قفز إلى d4.",
+            "en": "Exchange the knight that jumped to d4."
+          },
+          "solution": [
+            "f3d4"
+          ],
+          "accept": {
+            "moves": [
+              "f3d4"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يستطيع حصان f3 الأخذ على d4.",
+                "en": "Your f3 knight can capture on d4."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تزيل بـ{sol0} الحصان المتقدّم وتهديده. يستطيع خصمك الاسترداد ببيدق عمود e؛ فابحث عن طريقة للضغط على d4 أثناء تطويرك. إذا خرج عن الخط المتوقع، افحص النقلات الإجبارية قبل أخذ بيدق يبدو متروكاً.",
+            "en": "{sol0} removes the advanced knight and its threat. Your opponent can recapture with the e-pawn, so look for ways to pressure d4 while developing. If they leave the expected line, check forcing moves before you take a loose-looking pawn."
+          },
+          "setup_move": "c6d4",
+          "refutations": [
+            {
+              "move": "f3e5",
+              "line": [
+                "f3e5",
+                "d8g5",
+                "e5f7",
+                "g5g2",
+                "h1f1",
+                "g2e4",
+                "c4e2",
+                "d4f3"
+              ],
+              "claim": {
+                "kind": "mate"
+              },
+              "text": {
+                "ar": "بعد {ref.0}، تهاجم {ref.1} حصانك وبيدق g2. يتيح الأخذ على f7 دخول الوزير وإعطاء كش على e4. عندما تحجب الكش بفيلك، يُنهي الحصان المباراة بالمات.",
+                "en": "After {ref.0}, {ref.1} attacks your knight and g2. Taking f7 lets the queen enter and check on e4. When you block with your bishop, the knight delivers mate."
+              }
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "r1bqkbnr/pppp1ppp/8/8/2BpP3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+          "orientation": "white",
+          "prompt": {
+            "ar": "تدريب. بعد التبادل، أبعد ملكك عن خطوط الهجوم على عمود e.",
+            "en": "Practice. After the exchange, get your king away from the open e-file lines."
+          },
+          "solution": [
+            "e1g1"
+          ],
+          "accept": {
+            "moves": [
+              "e1g1"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "طريق ملكك إلى g1 مفتوح.",
+                "en": "Your king’s route to g1 is clear."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تنقل بـ{sol0} الملك إلى g1 والرخ إلى f1. لدى خصمك بيدق متقدّم على d4 وما زال بحاجة إلى تطوير قطعه. راقب ذلك البيدق قبل تحريك بيدق عمود c أو ترتيب مركزك.",
+            "en": "{sol0} brings the king to g1 and the rook to f1. Your opponent has an advanced pawn on d4 but still needs to develop. Watch that pawn before moving your c-pawn or setting up your centre."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}

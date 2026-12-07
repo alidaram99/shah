@@ -4479,5 +4479,154 @@
     }
    ]
   }
- ]
+ ],
+ "opening_library": {
+  "id": "OL",
+  "band": "",
+  "title": {
+   "ar": "مكتبة الافتتاحيات",
+   "en": "Opening Library"
+  },
+  "courses": [
+   {
+    "id": "OL.italian",
+    "track": "openings",
+    "title": {
+     "ar": "الافتتاح الإيطالي",
+     "en": "Italian Game"
+    },
+    "chapters": [
+     {
+      "title": {
+       "ar": "الافتتاح الإيطالي",
+       "en": "Italian Game"
+      },
+      "lessons": [
+       {
+        "id": "OL.italian.L01",
+        "title": {
+         "ar": "طوّر قطعك وهيّئ المركز",
+         "en": "Develop and prepare the centre"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "OL.london",
+    "track": "openings",
+    "title": {
+     "ar": "نظام لندن",
+     "en": "London System"
+    },
+    "chapters": [
+     {
+      "title": {
+       "ar": "نظام لندن",
+       "en": "London System"
+      },
+      "lessons": [
+       {
+        "id": "OL.london.L01",
+        "title": {
+         "ar": "ابنِ مثلث البيادق وراقب b2",
+         "en": "Build the triangle, watch b2"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "OL.fried_liver",
+    "track": "openings",
+    "title": {
+     "ar": "هجوم الكبد المقلي",
+     "en": "Fried Liver Attack"
+    },
+    "chapters": [
+     {
+      "title": {
+       "ar": "هجوم الكبد المقلي",
+       "en": "Fried Liver Attack"
+      },
+      "lessons": [
+       {
+        "id": "OL.fried_liver.L01",
+        "title": {
+         "ar": "عاقب الاسترداد بالحصان",
+         "en": "Punish the recapture"
+        }
+       },
+       {
+        "id": "OL.fried_liver.L02",
+        "title": {
+         "ar": "دافع بالأسود",
+         "en": "Defend as Black"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "OL.caro",
+    "track": "openings",
+    "title": {
+     "ar": "دفاع كارو–كان",
+     "en": "Caro-Kann Defense"
+    },
+    "chapters": [
+     {
+      "title": {
+       "ar": "دفاع كارو–كان",
+       "en": "Caro-Kann Defense"
+      },
+      "lessons": [
+       {
+        "id": "OL.caro.L01",
+        "title": {
+         "ar": "نافس على المركز بالأسود",
+         "en": "Challenge the centre with Black"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "OL.traps_gambits",
+    "track": "openings",
+    "title": {
+     "ar": "فخاخ للمبتدئ",
+     "en": "Beginner Traps"
+    },
+    "chapters": [
+     {
+      "title": {
+       "ar": "فخاخ للمبتدئ",
+       "en": "Beginner Traps"
+      },
+      "lessons": [
+       {
+        "id": "OL.traps_gambits.L01",
+        "title": {
+         "ar": "أوقف مات الراعي",
+         "en": "Stop Scholar’s Mate"
+        }
+       },
+       {
+        "id": "OL.traps_gambits.L02",
+        "title": {
+         "ar": "تعرّف على فخ بلاكبيرن",
+         "en": "Recognise the Blackburne Shilling trap"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
 }

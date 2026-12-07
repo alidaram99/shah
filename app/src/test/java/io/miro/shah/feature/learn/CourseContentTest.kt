@@ -39,7 +39,8 @@ class CourseContentTest {
             assertEquals(course.id, map.lessons.map { it.id }.filter { it in written }, written)
             assertEquals(course.stage, catalog.stageOf(course.id)!!.id)
         }
-        val ids = catalog.map.stages.flatMap { s -> s.courses.flatMap { c -> c.lessons.map { it.id } } }
+        val stages = catalog.map.stages + listOfNotNull(catalog.map.openingLibrary)
+        val ids = stages.flatMap { s -> s.courses.flatMap { c -> c.lessons.map { it.id } } }
         assertEquals(ids.size, ids.distinct().size)
     }
 
@@ -60,7 +61,7 @@ class CourseContentTest {
     @Test fun shippedLessonCount() {
         val written = catalog.courses.values.flatMap { it.lessons }
         assertEquals(70, written.count { it.id.startsWith("S1.") })
-        assertEquals(77, written.size)
+        assertEquals(84, written.size)
     }
 
     @Test fun theContentExercisesEveryFormatButDrill() {
