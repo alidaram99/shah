@@ -5,7 +5,7 @@
     <string name="learn_ladder_title">الكورسات</string>
     <string name="learn_stage_cd">مرحلة %1$s، %2$s: الدروس المنجزة %3$s من %4$s</string>
     <string name="learn_course_progress">أُنجز %1$s من %2$s</string>
-    <string name="learn_course_written">المكتوب حتى الآن: %1$s من %2$s درساً</string>
+    <string name="learn_course_written">الدروس المكتوبة حتى الآن: %1$s من %2$s</string>
     <string name="learn_course_unwritten">هذه الدروس لم تُكتب بعد. هذا ما ستغطيه.</string>
     <string name="learn_course_after">تأتي بعد: %1$s</string>
     <string name="learn_lesson_n">الدرس %1$s</string>
@@ -72,11 +72,11 @@
     <string name="lesson_game_question">التخمين %1$s من %2$s</string>
     <string name="lesson_game_continue">أكمل المباراة</string>
     <string name="lesson_game_last">آخر نقلة: %1$s</string>
-    <string name="lesson_goal_mate">الهدف: كش مات خلال %1$s نقلة.</string>
+    <string name="lesson_goal_mate">الهدف: كش مات. أقصى عدد للنقلات: %1$s.</string>
     <string name="lesson_goal_draw">الهدف: حافظ على التعادل.</string>
-    <string name="lesson_goal_promote">الهدف: رقِّ البيدق وحافظ على الفوز خلال %1$s نقلة.</string>
-    <string name="lesson_goal_hold">الهدف: حافظ على أفضليتك %1$s نقلة.</string>
-    <string name="lesson_goal_clean">الهدف: %1$s نقلة دون أن تترك شيئاً يؤخذ.</string>
+    <string name="lesson_goal_promote">الهدف: رقِّ البيدق وحافظ على الفوز. أقصى عدد للنقلات: %1$s.</string>
+    <string name="lesson_goal_hold">الهدف: حافظ على أفضليتك. النقلات المطلوبة: %1$s.</string>
+    <string name="lesson_goal_clean">الهدف: لا تترك شيئاً يؤخذ. النقلات المطلوبة: %1$s.</string>
     <string name="lesson_moves_played">النقلات الملعوبة: %1$s</string>
     <string name="lesson_takeback">تراجع (%1$s)</string>
     <string name="lesson_restart">من البداية</string>
