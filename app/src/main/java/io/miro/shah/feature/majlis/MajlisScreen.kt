@@ -373,18 +373,3 @@ private fun Recent(games: List<HomeGame>, actions: MajlisActions) {
     }
 }
 
-/**
- * The home line is the first thing he reads, so a reason that ends in a move list ("…: 5… Qxg2 6. Nxh8 7. Be2 …") keeps
- * only its first move and an ellipsis; the full line is one tap away in Review (wave9 emulator check D5).
- */
-internal object HomeLineText {
-    private val moveList = Regex("""^(\d+\s*(?:\.\.\.|…|\.)\s*\S+)(.*)$""", RegexOption.DOT_MATCHES_ALL)
-
-    fun shortenMoveList(reason: String): String {
-        val colon = reason.indexOf(": ").takeIf { it >= 0 } ?: reason.indexOf("، ").takeIf { it >= 0 } ?: return reason
-        val head = reason.substring(0, colon + 2)
-        val m = moveList.find(reason.substring(colon + 2).trimStart()) ?: return reason
-        val rest = m.groupValues[2].trim()
-        return head + m.groupValues[1] + if (rest.isEmpty()) "" else " …"
-    }
-}
