@@ -1,0 +1,2021 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.T1",
+ "stage": "S1",
+ "track": "thinking",
+ "title": {
+  "ar": "آمنة أم لا؟ — فحص الأمان قبل كل حركة",
+  "en": "Is it safe? — the safety check before every move"
+ },
+ "summary": {
+  "ar": "أكثر ما يخسّر المباريات تحت 1000 هو قطعة سائبة أو تهديد لم نره. هذا الكورس يبني عادة واحدة: قبل أن تلمس قطعة، افحص الأمان.",
+  "en": "Below 1000 most games are lost to a loose piece or an unseen threat. This course builds one habit: before you touch a piece, run the safety check."
+ },
+ "prerequisites": [],
+ "patterns": [
+  "HANGING_PIECE",
+  "MISSED_FREE_PIECE",
+  "MISSED_THREAT",
+  "ALLOWED_TACTIC",
+  "ALLOWED_MATE",
+  "BACK_RANK"
+ ],
+ "pattern_note": "Pattern keys are the app's PlayerModel keys (core/data/learning/PlayerModel.kt).",
+ "mastery_gate": {
+  "course_test": {
+   "lesson": "S1.T1.L09",
+   "min_first_try": 0.8
+  },
+  "puzzle_themes": {
+   "hangingPiece": {
+    "min_accuracy": 0.8,
+    "last_n": 30,
+    "rating_max": 900
+   },
+   "defensiveMove": {
+    "min_accuracy": 0.65,
+    "last_n": 20,
+    "rating_max": 1000
+   }
+  },
+  "games": {
+   "pattern": "HANGING_PIECE",
+   "max_per_game": 0.5,
+   "window_games": 20,
+   "and": "trend != RISING"
+  }
+ },
+ "lessons": [
+  {
+   "id": "S1.T1.L01",
+   "minutes": 6,
+   "title": {
+    "ar": "القطعة السائبة",
+    "en": "Loose pieces"
+   },
+   "goal": {
+    "ar": "ترى كل قطعة غير محمية، لك وللخصم.",
+    "en": "You see every undefended piece — yours and theirs."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "r1bqkb1r/pppp1ppp/5n2/4n3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "highlights": [
+      {
+       "square": "e5",
+       "kind": "loose"
+      }
+     ],
+     "text": {
+      "ar": "القطعة «السائبة» هي قطعة لا يحميها شيء. إذا هاجمتها، تأخذها مجاناً.",
+      "en": "A loose piece is one nothing defends. If you attack it, you take it for free."
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqkb1r/pppp1ppp/5n2/4n3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "المس القطعة السوداء التي تستطيع أخذها مجاناً الآن.",
+      "en": "Tap the black piece you can take for free right now."
+     },
+     "answer": {
+      "rule": "attacked_and_undefended",
+      "color": "black",
+      "squares": [
+       "e5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "ابحث عن قطعة سوداء يهاجمها حصانك.",
+        "en": "Look for a black piece your knight attacks."
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkb1r/pppp1ppp/5n2/4n3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "خذها.",
+      "en": "Take it."
+     },
+     "solution": [
+      "f3e5"
+     ],
+     "accept": {
+      "moves": [
+       "f3e5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "piece",
+       "square": "f3",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الحصان في e5 لم يحمِه أي بيدق ولا قطعة، فأخذته بلا مقابل.",
+      "en": "{sol0}: no pawn and no piece defended the knight on e5, so you won it for nothing."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "3rr1k1/ppp1nq1p/3b1ppB/3b4/2B1N3/P7/1PQ2PPP/R3R1K1 w - - 6 18",
+     "setup_move": "e4f6",
+     "orientation": "black",
+     "solution": [
+      "f7f6",
+      "c4d5",
+      "e7d5"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "K6YLp",
+      "rating": 670,
+      "themes": [
+       "advantage",
+       "hangingPiece",
+       "master",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/N1M2IHZn#35",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "الخصم لعب للتو. هل ترك شيئاً سائباً؟",
+      "en": "Your opponent just moved. Did they leave something loose?"
+     },
+     "accept": {
+      "moves": [
+       "f7f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "ما القطعة التي وصلت للتو بجانب ملكك؟",
+        "en": "Which piece just arrived next to your king?"
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: القطعة التي دخلت لم يكن يحميها شيء.",
+      "en": "{sol0}: the piece that came in had no defender."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "6k1/2p1r2p/5npb/3p4/1B1P4/5qP1/4N2P/1R1QK2R w K - 0 26",
+     "setup_move": "b4e7",
+     "orientation": "black",
+     "solution": [
+      "f3h1",
+      "e2g1",
+      "h1g1"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "YqpVh",
+      "rating": 695,
+      "themes": [
+       "crushing",
+       "hangingPiece",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/SVvCwnUc#51",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "الخصم أخذ رخك. قبل أن تفكر في الاسترداد: هل ترك شيئاً سائباً؟",
+      "en": "They just took your rook. Before thinking about recapturing: did they leave something loose?"
+     },
+     "accept": {
+      "moves": [
+       "f3h1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "ابحث عن كش يأخذ شيئاً.",
+        "en": "Look for a check that also captures."
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الرخ في h1 لم يحمِه شيء، والأخذ كش. بعد {sol1} تأخذ الحصان أيضاً بـ {sol2}.",
+      "en": "{sol0}: nothing defended the h1 rook, and the capture is check. After {sol1} you also take the knight with {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L02",
+   "minutes": 7,
+   "title": {
+    "ar": "عُدّ المهاجمين والمدافعين",
+    "en": "Count attackers and defenders"
+   },
+   "goal": {
+    "ar": "تعرف متى يكون الأخذ ربحاً ومتى يكون مجرد تبادل.",
+    "en": "You know when a capture wins and when it is only a trade."
+   },
+   "patterns": [
+    "MISSED_FREE_PIECE",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "r4rk1/pp3ppp/2n5/4p3/3P4/P4N2/1P3PPP/R4RK1 w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "d4",
+       "to": "e5",
+       "kind": "attack"
+      },
+      {
+       "from": "f3",
+       "to": "e5",
+       "kind": "attack"
+      },
+      {
+       "from": "c6",
+       "to": "e5",
+       "kind": "defend"
+      }
+     ],
+     "text": {
+      "ar": "البيدق في e5: يهاجمه اثنان (البيدق d4 والحصان f3) ويحميه واحد (الحصان c6). اثنان ضد واحد = تكسبه.",
+      "en": "The pawn on e5: two attackers (pawn d4, knight f3), one defender (knight c6). Two against one = you win it."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "fen": "r4rk1/pp3ppp/2n5/4p3/3P4/P4N2/1P3PPP/R4RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "هل يستطيع الأبيض كسب بيدق e5؟",
+      "en": "Can White win the e5 pawn?"
+     },
+     "options": [
+      {
+       "id": "yes",
+       "text": {
+        "ar": "نعم",
+        "en": "Yes"
+       },
+       "correct": true
+      },
+      {
+       "id": "no",
+       "text": {
+        "ar": "لا",
+        "en": "No"
+       },
+       "correct": false
+      }
+     ],
+     "claim": {
+      "kind": "material_gain",
+      "after_move": "d4e5",
+      "min_pawns": 1,
+      "plies": 8
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r4rk1/pp3ppp/2n5/4p3/3P4/P4N2/1P3PPP/R4RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "اكسبه بالطريقة الصحيحة.",
+      "en": "Win it the right way."
+     },
+     "solution": [
+      "d4e5"
+     ],
+     "accept": {
+      "moves": [
+       "d4e5"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      },
+      "ok_not_idea": [
+       "f3e5"
+      ]
+     },
+     "refutations": [
+      {
+       "move": "f3e5",
+       "line": [
+        "f3e5",
+        "c6d4"
+       ],
+       "text": {
+        "ar": "بعد {ref.0} يرد الأسود {ref.1}: أخذ بيدقك في d4، فعادت المادة متساوية.",
+        "en": "After {ref.0} Black answers {ref.1}, taking your d4 pawn, and material is level again."
+       },
+       "claim": {
+        "kind": "material_delta_max",
+        "pawns": 0,
+        "plies": 2
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "خذ بالقطعة الأرخص.",
+        "en": "Capture with the cheapest piece."
+       },
+       "level": 1
+      },
+      {
+       "kind": "piece",
+       "square": "d4",
+       "level": 2
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+     ],
+     "explain": {
+      "ar": "{sol0}: البيدق الجديد في e5 يحميه الحصان f3، فلا يستطيع الأسود استرداده. أنت متقدم ببيدق.",
+      "en": "{sol0}: the new pawn on e5 is protected by the knight on f3, so Black can't win it back. You are a pawn up."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "fen": "r4rk1/pp3ppp/2np4/4p3/3P4/P1P2N2/1P3PPP/R4RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "والآن؟ هل يكسب الأبيض بيدق e5؟",
+      "en": "And now? Does White win the e5 pawn?"
+     },
+     "options": [
+      {
+       "id": "yes",
+       "text": {
+        "ar": "نعم",
+        "en": "Yes"
+       },
+       "correct": false
+      },
+      {
+       "id": "no",
+       "text": {
+        "ar": "لا — اثنان ضد اثنين",
+        "en": "No — two against two"
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "البيدق d6 صار مدافعاً ثانياً. بعد dxe5 dxe5 تبادلتم بيدقاً ببيدق فقط.",
+      "en": "The d6 pawn is a second defender. After dxe5 dxe5 you just swapped a pawn for a pawn."
+     },
+     "claim": {
+      "kind": "no_material_gain",
+      "after_move": "d4e5",
+      "plies": 8
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkb1r/pp3ppp/2n1p3/3n4/2P5/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 7",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الحصان في d5 يهاجمه ثلاثة. بأي قطعة تأخذ؟",
+      "en": "Three of your pieces attack the knight on d5. Which one takes?"
+     },
+     "solution": [
+      "c4d5"
+     ],
+     "accept": {
+      "moves": [
+       "c4d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "refutations": [
+      {
+       "move": "d1d5",
+       "line": [
+        "d1d5",
+        "e6d5"
+       ],
+       "text": {
+        "ar": "{ref.0}؟؟ {ref.1}: الحصان كان محمياً بالبيدق e6، فخسرت الوزير (9) مقابل حصان (3).",
+        "en": "{ref.0}?? {ref.1}: the knight was protected by the e6 pawn, so you gave a queen (9) for a knight (3)."
+       },
+       "claim": {
+        "kind": "material_delta_max",
+        "pawns": -5,
+        "plies": 2
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "الأرخص أولاً.",
+        "en": "Cheapest first."
+       },
+       "level": 1
+      },
+      {
+       "kind": "piece",
+       "square": "c4",
+       "level": 2
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+     ],
+     "explain": {
+      "ar": "{sol0}: بيدق (1) مقابل حصان (3). إذا استرد الأسود، فقد أخذ بيدقاً فقط.",
+      "en": "{sol0}: a pawn (1) for a knight (3). If Black recaptures, they only get a pawn back."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L03",
+   "minutes": 5,
+   "title": {
+    "ar": "قيمة القطع والتبادل",
+    "en": "What pieces are worth"
+   },
+   "goal": {
+    "ar": "تقارن قبل أي تبادل: ماذا أعطي وماذا آخذ؟",
+    "en": "Before any trade you compare: what do I give, what do I get?"
+   },
+   "patterns": [
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "البيدق 1، الحصان 3، الفيل 3، الرخ 5، الوزير 9. الملك لا يُقايَض.",
+      "en": "Pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is never traded."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "تعطي فيلاً وتأخذ رخاً. هل هذا جيد لك؟",
+      "en": "You give a bishop and get a rook. Good for you?"
+     },
+     "options": [
+      {
+       "id": "good",
+       "text": {
+        "ar": "جيد (+2)",
+        "en": "Good (+2)"
+       },
+       "correct": true
+      },
+      {
+       "id": "equal",
+       "text": {
+        "ar": "متساوٍ",
+        "en": "Equal"
+       },
+       "correct": false
+      },
+      {
+       "id": "bad",
+       "text": {
+        "ar": "سيئ",
+        "en": "Bad"
+       },
+       "correct": false
+      }
+     ]
+    },
+    {
+     "type": "choose",
+     "id": "q2",
+     "prompt": {
+      "ar": "تعطي رخاً وتأخذ حصاناً وبيدقاً.",
+      "en": "You give a rook and get a knight and a pawn."
+     },
+     "options": [
+      {
+       "id": "good",
+       "text": {
+        "ar": "جيد",
+        "en": "Good"
+       },
+       "correct": false
+      },
+      {
+       "id": "bad",
+       "text": {
+        "ar": "سيئ قليلاً (−1)",
+        "en": "Slightly bad (−1)"
+       },
+       "correct": true
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r2q1rk1/pp3ppp/2n1bn2/3p4/3P4/B1N1PN2/P4PPP/R2QK2R w KQ - 0 10",
+     "orientation": "white",
+     "prompt": {
+      "ar": "فيلك يرى رخاً. اكسب «الفرق».",
+      "en": "Your bishop sees a rook. Win the exchange."
+     },
+     "solution": [
+      "a3f8"
+     ],
+     "accept": {
+      "moves": [
+       "a3f8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "piece",
+       "square": "a3",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: أخذت رخاً (5) والأسود يسترد فيلاً (3). ربحت +2.",
+      "en": "{sol0}: you took a rook (5); Black can only take back a bishop (3). You are +2."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L04",
+   "minutes": 7,
+   "title": {
+    "ar": "ماذا تريد حركته؟",
+    "en": "What does their move want?"
+   },
+   "goal": {
+    "ar": "بعد كل حركة للخصم تسأل: ماذا يهاجم الآن؟",
+    "en": "After every opponent move you ask: what does it attack now?"
+   },
+   "patterns": [
+    "MISSED_THREAT",
+    "ALLOWED_MATE",
+    "ALLOWED_TACTIC",
+    "BACK_RANK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/2N5/PPPP1PPP/R1BQK1NR w KQkq - 4 4",
+     "orientation": "white",
+     "last_move": "d8h4",
+     "arrows": [
+      {
+       "from": "h4",
+       "to": "f2",
+       "kind": "threat"
+      },
+      {
+       "from": "c5",
+       "to": "f2",
+       "kind": "threat"
+      }
+     ],
+     "text": {
+      "ar": "ثلاثة أسئلة بعد كل حركة له: ماذا يهاجم؟ ماذا يهدد في الحركة القادمة؟ ماذا ترك بلا حماية؟",
+      "en": "Three questions after each of their moves: what does it attack? what does it threaten next? what did it leave undefended?"
+     }
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/2N5/PPPP1PPP/R1BQK1NR w KQkq - 4 4",
+     "orientation": "white",
+     "last_move": "d8h4",
+     "prompt": {
+      "ar": "المس المربع الذي يريد الأسود الوصول إليه.",
+      "en": "Tap the square Black wants to hit."
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "f2"
+      ]
+     },
+     "judge": "exact_set",
+     "claim": {
+      "kind": "threat_mate_in_1_on",
+      "square": "f2"
+     },
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "الوزير والفيل ينظران إلى نفس المربع.",
+        "en": "The queen and the bishop look at the same square."
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/2N5/PPPP1PPP/R1BQK1NR w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أوقف التهديد.",
+      "en": "Stop the threat."
+     },
+     "solution": [
+      "d1e2"
+     ],
+     "accept": {
+      "moves": [
+       "d1e2",
+       "g2g3",
+       "d1f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "refutations": [
+      {
+       "move": "g1f3",
+       "line": [
+        "g1f3",
+        "h4f2"
+       ],
+       "text": {
+        "ar": "{ref.0} يهاجم الوزير، لكن {ref.1} كش مات.",
+        "en": "{ref.0} attacks the queen, but {ref.1} is checkmate."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      },
+      {
+       "move": "d2d4",
+       "line": [
+        "d2d4",
+        "c5d4"
+       ],
+       "text": {
+        "ar": "{ref.0} لا يوقف التهديد، والأسود يأخذ البيدق.",
+        "en": "{ref.0} does not stop the threat, and Black just takes the pawn."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 10
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "احمِ f2 أو اطرد الوزير.",
+        "en": "Defend f2 or chase the queen."
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} يحمي f2. g3 و Qf3 يعملان أيضاً.",
+      "en": "{sol0} guards f2. g3 and Qf3 also work."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "4r1k1/R4ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الرخ الأسود يريد شيئاً. ماذا؟ ثم العب.",
+      "en": "Black's rook wants something. What? Then play."
+     },
+     "solution": [
+      "h2h3"
+     ],
+     "accept": {
+      "moves": [
+       "h2h3",
+       "h2h4",
+       "g2g3",
+       "f2f3",
+       "g1f1"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "refutations": [
+      {
+       "move": "a7f7",
+       "line": [
+        "a7f7",
+        "e8e1"
+       ],
+       "text": {
+        "ar": "أخذ البيدق يبدو مغرياً، لكن {ref.1} كش مات على الصف الأخير.",
+        "en": "Grabbing the pawn is tempting, but {ref.1} is back-rank mate."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "square",
+       "square": "e1",
+       "level": 1
+      },
+      {
+       "kind": "text",
+       "text": {
+        "ar": "أعطِ ملكك مربعاً للهرب.",
+        "en": "Give your king an escape square."
+       },
+       "level": 2
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+     ],
+     "explain": {
+      "ar": "الأسود يهدد Re1 كش مات لأن ملكك محبوس خلف بيادقه. {sol0} يفتح له «نافذة».",
+      "en": "Black threatens Re1 mate: your king is boxed in by its own pawns. {sol0} opens a window."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L05",
+   "minutes": 6,
+   "title": {
+    "ar": "أربع إجابات للتهديد",
+    "en": "Four answers to a threat"
+   },
+   "goal": {
+    "ar": "تعرف الخيارات: اهرب، احمِ، اسدّ، أو خذ المهاجِم.",
+    "en": "You know the options: move away, defend, block, or capture the attacker."
+   },
+   "patterns": [
+    "MISSED_THREAT",
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "عندما تُهاجَم قطعة: (1) خذ المهاجِم إن استطعت بأمان، (2) أو اهرب إلى مربع آمن، (3) أو احمِها، (4) أو اسدّ الخط.",
+      "en": "When a piece is attacked: (1) capture the attacker if it is safe, (2) or move to a safe square, (3) or defend it, (4) or block the line."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkb1r/pppp1ppp/2n5/4p3/4n3/2N2N2/PPPQPPPP/R1B1KB1R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "حصان أسود يهاجم وزيرك. أفضل إجابة؟",
+      "en": "A black knight attacks your queen. Best answer?"
+     },
+     "solution": [
+      "c3e4"
+     ],
+     "accept": {
+      "moves": [
+       "c3e4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "هل المهاجِم نفسه محمي؟",
+        "en": "Is the attacker itself defended?"
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: المهاجِم كان سائباً، فأخذه أفضل من الهروب.",
+      "en": "{sol0}: the attacker was loose, so taking it beats running away."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkb1r/pp3ppp/3p1n2/4p3/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "البيدق e5 يهاجم حصانك. اهرب إلى مربع آمن.",
+      "en": "The e5 pawn attacks your knight. Move it to a safe square."
+     },
+     "solution": [
+      "d4f3"
+     ],
+     "accept": {
+      "moves": [
+       "d4f3",
+       "d4b3",
+       "d4e2",
+       "d4b5",
+       "d4f5",
+       "f1b5"
+      ],
+      "rule": {
+       "max_winpct_drop": 7.0
+      }
+     },
+     "refutations": [
+      {
+       "move": "c1e3",
+       "line": [
+        "c1e3",
+        "e5d4"
+       ],
+       "text": {
+        "ar": "الحماية لا تكفي هنا: {ref.1} يأخذ حصاناً (3) ببيدق (1).",
+        "en": "Defending is not enough here: {ref.1} takes a knight (3) with a pawn (1)."
+       },
+       "claim": {
+        "kind": "material_delta_max",
+        "pawns": -1,
+        "plies": 2
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "piece",
+       "square": "d4",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "عندما يهاجمك بيدق، الحماية لا تنفع: البيدق أرخص من أي قطعة. اهرب. (Bb5+ أولاً جيد أيضاً: كش، ثم تُبعد الحصان.)",
+      "en": "When a pawn attacks, defending does not help: the pawn is cheaper than any piece. Move away. (Bb5+ first is also good: check, then move the knight.)"
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L06",
+   "minutes": 7,
+   "title": {
+    "ar": "كش، أكل، تهديد",
+    "en": "Checks, captures, threats"
+   },
+   "goal": {
+    "ar": "تمسح الرقعة بهذا الترتيب قبل كل قرار.",
+    "en": "You scan the board in this order before every decision."
+   },
+   "patterns": [
+    "MISSED_TACTIC",
+    "FORK",
+    "MISSED_FREE_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "r1b1kb1r/ppppqppp/2n2n2/1N2p3/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
+     "orientation": "white",
+     "text": {
+      "ar": "قبل أن تفكر في خطة: ابحث عن كل كش، ثم كل أكل، ثم كل تهديد. الحركات القوية تختبئ هنا.",
+      "en": "Before thinking about plans: find every check, then every capture, then every threat. Strong moves hide here."
+     }
+    },
+    {
+     "type": "select_moves",
+     "id": "q1",
+     "fen": "r1b1kb1r/ppppqppp/2n2n2/1N2p3/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب كل الكشوف المتاحة للأبيض (واحداً تلو الآخر).",
+      "en": "Play every check White has (one by one)."
+     },
+     "answer": {
+      "rule": "all_checks",
+      "moves": [
+       "b5c7",
+       "b5d6"
+      ]
+     },
+     "judge": "exact_set"
+    },
+    {
+     "type": "select_moves",
+     "id": "q2",
+     "fen": "r1b1kb1r/ppppqppp/2n2n2/1N2p3/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "والآن كل الأكلات.",
+      "en": "Now every capture."
+     },
+     "answer": {
+      "rule": "all_captures",
+      "moves": [
+       "b5c7",
+       "b5a7",
+       "f3e5"
+      ]
+     },
+     "judge": "exact_set"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1b1kb1r/ppppqppp/2n2n2/1N2p3/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي واحدة منها تربح؟ العب حتى النهاية.",
+      "en": "Which of them wins? Play it through."
+     },
+     "solution": [
+      "b5c7",
+      "e8d8",
+      "c7a8"
+     ],
+     "accept": {
+      "moves": [
+       "b5c7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "كش يهاجم قطعتين.",
+        "en": "A check that attacks two things."
+       },
+       "level": 1
+      },
+      {
+       "kind": "piece",
+       "square": "b5",
+       "level": 2
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+     ],
+     "explain": {
+      "ar": "{sol0} كش ويهاجم الرخ في a8 معاً (شوكة). بعد {sol1} تأخذ الرخ بـ {sol2}.",
+      "en": "{sol0} is check and hits the a8 rook at the same time (a fork). After {sol1} you take the rook with {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "4rq1k/p5pp/1p6/3Qn1r1/2Pb4/1P2P1P1/PB3P1P/4RRK1 w - - 0 25",
+     "setup_move": "b2d4",
+     "orientation": "black",
+     "solution": [
+      "e5f3",
+      "d5f3",
+      "f8f3"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "5MAy7",
+      "rating": 735,
+      "themes": [
+       "advantage",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/cdSecrsr#49",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "دورك. كش؟ أكل؟ تهديد؟",
+      "en": "Your turn. Checks? Captures? Threats?"
+     },
+     "accept": {
+      "moves": [
+       "e5f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "ابدأ بالكشوف.",
+        "en": "Start with the checks."
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} كش، وتحرّك الحصان يفتح خط الرخ g5 على وزير الأبيض في d5.",
+      "en": "{sol0} is check, and moving the knight opens the g5 rook's line onto White's queen on d5."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L07",
+   "minutes": 7,
+   "title": {
+    "ar": "فحص الخطأ قبل الحركة",
+    "en": "The blunder check"
+   },
+   "goal": {
+    "ar": "قبل أن تلعب: «بعد حركتي، ما كشوفه وأكلاته وتهديداته؟»",
+    "en": "Before you play: 'after my move, what are their checks, captures and threats?'"
+   },
+   "patterns": [
+    "HANGING_PIECE",
+    "ALLOWED_TACTIC",
+    "MISSED_THREAT"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "اختر حركتك، ثم تخيّلها على الرقعة وانظر بعيون الخصم. لا تلمس القطعة قبل هذا.",
+      "en": "Pick your move, imagine it on the board and look with your opponent's eyes. Only then touch the piece."
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q1",
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "f3e5",
+       "answer": "unsafe",
+       "refutation": [
+        "f3e5",
+        "c6e5"
+       ],
+       "text": {
+        "ar": "e5 محمي بالحصان c6: تخسر حصاناً ببيدق.",
+        "en": "e5 is defended by the c6 knight: you lose a knight for a pawn."
+       }
+      },
+      {
+       "candidate": "e1g1",
+       "answer": "safe",
+       "text": {
+        "ar": "لا شيء يُؤخذ ولا كش.",
+        "en": "Nothing can be taken, no check."
+       }
+      },
+      {
+       "candidate": "c4f7",
+       "answer": "unsafe",
+       "refutation": [
+        "c4f7",
+        "e8f7"
+       ],
+       "text": {
+        "ar": "الملك يأخذ الفيل ولا يوجد متابعة: فيل مقابل بيدق.",
+        "en": "The king takes the bishop and there is no follow-up: a bishop for a pawn."
+       }
+      },
+      {
+       "candidate": "c1g5",
+       "answer": "safe",
+       "text": {
+        "ar": "g5 لا يهاجمه شيء.",
+        "en": "Nothing attacks g5."
+       }
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkb1r/pppp1ppp/8/4N3/4n3/8/PPPPQPPP/RNB1KB1R b KQkq - 1 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "وزير الأبيض يهاجم حصانك على العمود e. احذر: هناك فخ.",
+      "en": "White's queen attacks your knight on the e-file. Careful — there's a trap."
+     },
+     "solution": [
+      "d8e7"
+     ],
+     "accept": {
+      "moves": [
+       "d8e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "refutations": [
+      {
+       "move": "e4f6",
+       "line": [
+        "e4f6",
+        "e5c6"
+       ],
+       "text": {
+        "ar": "{ref.0}؟؟ {ref.1}: كش مكشوف من الوزير e2 والحصان يهاجم وزيرك. تخسر الوزير.",
+        "en": "{ref.0}?? {ref.1}: a discovered check from the e2 queen, and the knight hits your queen. You lose it."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 30
+       }
+      },
+      {
+       "move": "e4c5",
+       "line": [
+        "e4c5",
+        "e5c6"
+       ],
+       "text": {
+        "ar": "نفس الفكرة: {ref.1} كش مكشوف ويأخذ الوزير.",
+        "en": "Same idea: {ref.1} is a discovered check that wins the queen."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 30
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "ما الذي يحدث إذا تحرك حصان الأبيض من e5؟",
+        "en": "What happens if White's e5 knight moves?"
+       },
+       "level": 1
+      },
+      {
+       "kind": "piece",
+       "square": "d8",
+       "level": 2
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+     ],
+     "explain": {
+      "ar": "{sol0} يسدّ العمود e: لا كش مكشوف بعد الآن، وحصانك محمي.",
+      "en": "{sol0} blocks the e-file: no more discovered check, and your knight is defended."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L08",
+   "minutes": 5,
+   "title": {
+    "ar": "المربعات الآمنة",
+    "en": "Safe squares"
+   },
+   "goal": {
+    "ar": "قبل أن تضع قطعة، تتأكد أن لا شيء يهاجم مربعها.",
+    "en": "Before placing a piece you check that nothing attacks its square."
+   },
+   "patterns": [
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أين يستطيع الفيل c1 الذهاب دون أن يهاجمه شيء؟",
+      "en": "Where can the c1 bishop go without being attacked?"
+     },
+     "answer": {
+      "rule": "piece_moves_not_attacked",
+      "piece_square": "c1",
+      "squares": [
+       "d2",
+       "g5"
+      ],
+      "partial": {
+       "e3": {
+        "ar": "e3 مهاجَم لكنه محمي: هذا عرض تبادل، ليس خسارة.",
+        "en": "e3 is attacked but defended: that offers a trade, not a loss."
+       }
+      }
+     },
+     "judge": "exact_set"
+    },
+    {
+     "type": "tap_squares",
+     "id": "q2",
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "والحصان f3؟",
+      "en": "And the f3 knight?"
+     },
+     "answer": {
+      "rule": "piece_moves_not_attacked",
+      "piece_square": "f3",
+      "squares": [
+       "d2",
+       "g1",
+       "g5",
+       "h4"
+      ]
+     },
+     "judge": "exact_set"
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L09",
+   "minutes": 12,
+   "kind": "test",
+   "title": {
+    "ar": "اختبار الأمان",
+    "en": "Safety test"
+   },
+   "goal": {
+    "ar": "عشرة مواقف جديدة، بلا تلميحات. النجاح 8 من 10 من أول محاولة.",
+    "en": "Ten new positions, no hints. Pass = 8/10 on the first try."
+   },
+   "patterns": [
+    "HANGING_PIECE",
+    "MISSED_FREE_PIECE",
+    "FORK",
+    "BACK_RANK"
+   ],
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8,
+    "on_fail": "reschedule_weak_items_and_retest_after_48h"
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "t1",
+     "fen": "3br3/1p3pkp/pnr3p1/n1p5/P3P1N1/2P1BP2/4B1PP/1R1R2K1 w - - 8 26",
+     "setup_move": "e3c5",
+     "orientation": "black",
+     "solution": [
+      "c6c5",
+      "d1d8",
+      "e8d8"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "mDxnD",
+      "rating": 711,
+      "themes": [
+       "advantage",
+       "hangingPiece",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/9QuVR00l#51",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "c6c5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t2",
+     "fen": "8/3r2kp/p2PQ1p1/1p2pp2/1P3q2/P1N5/5p2/3K1R2 b - - 1 39",
+     "setup_move": "d7d6",
+     "orientation": "white",
+     "solution": [
+      "e6d6",
+      "f4d4",
+      "d6d4"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "QkR08",
+      "rating": 729,
+      "themes": [
+       "crushing",
+       "endgame",
+       "hangingPiece",
+       "master",
+       "short"
+      ],
+      "game": "https://lichess.org/game/1vwhvP5t/black#78",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "e6d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t3",
+     "fen": "2b1kq2/1p1p3p/2n1p1p1/8/8/2R3P1/2R1B1KP/8 b - - 3 39",
+     "setup_move": "c6d4",
+     "orientation": "white",
+     "solution": [
+      "c3c8",
+      "e8e7",
+      "c8f8"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "4n8qj",
+      "rating": 599,
+      "themes": [
+       "advantage",
+       "endgame",
+       "hangingPiece",
+       "master",
+       "short",
+       "skewer"
+      ],
+      "game": "https://lichess.org/game/GDqGwXxf/black#78",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "c3c8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t4",
+     "fen": "r1bR4/1p3kpp/p7/4p3/2P5/1P4P1/P3N1BP/5K2 w - - 2 23",
+     "setup_move": "g2h3",
+     "orientation": "black",
+     "solution": [
+      "c8h3",
+      "f1e1",
+      "a8d8"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "q3Wyu",
+      "rating": 651,
+      "themes": [
+       "crushing",
+       "discoveredAttack",
+       "endgame",
+       "hangingPiece",
+       "master",
+       "short"
+      ],
+      "game": "https://lichess.org/game/QCsZZeCe#45",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "c8h3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t5",
+     "fen": "2r2bnr/pp3k2/3R1p2/1N2p1pp/4P3/4B3/PPP2PPP/3R2K1 b - - 0 18",
+     "setup_move": "f8d6",
+     "orientation": "white",
+     "solution": [
+      "b5d6",
+      "f7g6",
+      "d6c8"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "yEOtr",
+      "rating": 740,
+      "themes": [
+       "crushing",
+       "fork",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/5BoTw0CP/black#36",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "b5d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t6",
+     "fen": "6k1/6pp/2rp1p2/3N1P2/1p4P1/3K2BP/8/8 b - - 1 36",
+     "setup_move": "b4b3",
+     "orientation": "white",
+     "solution": [
+      "d5e7",
+      "g8f7",
+      "e7c6"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "cqXsO",
+      "rating": 733,
+      "themes": [
+       "crushing",
+       "endgame",
+       "fork",
+       "short"
+      ],
+      "game": "https://lichess.org/game/QT3xah9i/black#72",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "d5e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t7",
+     "fen": "r1q1bnk1/4R1p1/p5rp/1p1pBp1Q/3PpN2/P7/1P3PPP/2R3K1 w - - 2 31",
+     "setup_move": "f4g6",
+     "orientation": "black",
+     "solution": [
+      "c8c1",
+      "h5d1",
+      "c1d1"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "4BL4G",
+      "rating": 601,
+      "themes": [
+       "backRankMate",
+       "hangingPiece",
+       "mate",
+       "mateIn2",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/UbhEPt3b#61",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "c8c1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t8",
+     "fen": "2r1r3/6kP/p2p1b1R/2pPp1N1/2P5/P2B1P2/1P4P1/2K2R2 w - - 1 30",
+     "setup_move": "f1h1",
+     "orientation": "black",
+     "solution": [
+      "f6g5",
+      "c1c2",
+      "g5h6"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "hFKVN",
+      "rating": 741,
+      "themes": [
+       "advantage",
+       "fork",
+       "hangingPiece",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/cJW3ThId#59",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "f6g5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t9",
+     "fen": "4r3/p5pp/k4p2/2p5/3pN3/1P1K1BP1/5P1P/8 b - - 0 32",
+     "setup_move": "a6b5",
+     "orientation": "white",
+     "solution": [
+      "e4d6",
+      "b5b4",
+      "d6e8"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "aPtao",
+      "rating": 682,
+      "themes": [
+       "crushing",
+       "endgame",
+       "fork",
+       "short"
+      ],
+      "game": "https://lichess.org/game/6kwAhYCu/black#64",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "e4d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t10",
+     "fen": "8/8/8/8/4p2p/3b3k/6NP/6K1 b - - 1 43",
+     "setup_move": "d3e2",
+     "orientation": "white",
+     "solution": [
+      "g2f4",
+      "h3g4",
+      "f4e2"
+     ],
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "qO6Ha",
+      "rating": 624,
+      "themes": [
+       "crushing",
+       "endgame",
+       "fork",
+       "master",
+       "short"
+      ],
+      "game": "https://lichess.org/game/09oAgQ7N/black#86",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     },
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "accept": {
+      "moves": [
+       "g2f4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0,
+       "must_keep": "material_or_mate"
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T1.L10",
+   "minutes": 15,
+   "kind": "playout",
+   "title": {
+    "ar": "العب بأمان",
+    "en": "Play it safe"
+   },
+   "goal": {
+    "ar": "عشرون حركة ضد المحرك دون أن تترك قطعة سائبة.",
+    "en": "Twenty moves against the engine without leaving a piece loose."
+   },
+   "patterns": [
+    "HANGING_PIECE"
+   ],
+   "steps": [
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "orientation": "white",
+     "opponent": {
+      "engine": "stockfish",
+      "skill_level": 3,
+      "later": "maia-1100 (v0.5)"
+     },
+     "goal": {
+      "type": "no_error",
+      "moves": 20,
+      "forbid_patterns": [
+       "HANGING_PIECE",
+       "ALLOWED_TACTIC"
+      ],
+      "max_takebacks": 2
+     },
+     "coach": {
+      "on_error": "pause_and_show_refutation_then_offer_takeback",
+      "on_success": {
+       "ar": "عشرون حركة نظيفة. هذه العادة هي نصف الطريق إلى 1000.",
+       "en": "Twenty clean moves. This habit is half the road to 1000."
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

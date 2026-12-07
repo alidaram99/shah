@@ -1,0 +1,106 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.M1",
+ "stage": "S1",
+ "track": "model games",
+ "title": {
+  "ar": "مباريات نموذجية 1",
+  "en": "Model games I"
+ },
+ "prerequisites": [
+  "S1.O1"
+ ],
+ "patterns": [],
+ "lessons": [
+  {
+   "id": "S1.M1.L01",
+   "minutes": 10,
+   "title": {
+    "ar": "مورفي ضد الدوق والكونت، باريس 1858",
+    "en": "Morphy vs the Duke & Count, Paris 1858"
+   },
+   "goal": {
+    "ar": "ترى كيف يتحوّل التطوير السريع والأعمدة المفتوحة إلى هجوم.",
+    "en": "You see how fast development and open lines become an attack."
+   },
+   "patterns": [],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "أنت مورفي بالأبيض. تمشي المباراة نقلة نقلة، وفي لحظات معيّنة تخمّن حركته.",
+      "en": "You are Morphy with White. The game plays move by move, and at certain moments you guess his move."
+     }
+    },
+    {
+     "type": "guess_move",
+     "id": "g1",
+     "orientation": "white",
+     "game": {
+      "white": "Paul Morphy",
+      "black": "Duke Karl of Brunswick & Count Isouard",
+      "event": "Paris",
+      "year": 1858,
+      "pgn": "1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0",
+      "license": "public domain (1858 game score; annotations written for Shah)"
+     },
+     "ask_plies": [
+      10,
+      12,
+      18,
+      24,
+      30,
+      32
+     ],
+     "prompt": {
+      "ar": "ماذا لعب مورفي هنا؟",
+      "en": "What did Morphy play here?"
+     },
+     "per_ply_explain": {
+      "10": {
+       "ar": "تطوير بتهديد: الفيل والوزير يصوّبان على f7.",
+       "en": "Development with a threat: bishop and queen aim at f7."
+      },
+      "12": {
+       "ar": "هجوم مزدوج: الوزير يهاجم b7، ومع الفيل يضغط على f7.",
+       "en": "A double attack: the queen hits b7 and, with the bishop, presses on f7."
+      },
+      "18": {
+       "ar": "يعطي حصاناً ليفتح الخطوط نحو ملك لم يبيّت.",
+       "en": "He gives a knight to open lines toward a king that has not castled."
+      },
+      "24": {
+       "ar": "يعطي رخاً مقابل مدافع، والرخ الثاني يأخذ مكانه فوراً.",
+       "en": "He gives a rook for a defender, and the second rook takes its place at once."
+      },
+      "30": {
+       "ar": "تضحية الوزير تسحب الحصان عن d7 فينفتح الطريق للرخ.",
+       "en": "The queen sacrifice drags the knight off d7 and clears the way for the rook."
+      },
+      "32": {
+       "ar": "الرخ يعطي المات والفيل يسنده. القطع السوداء على الجهة الأخرى لم تشارك قط.",
+       "en": "The rook mates with the bishop's support. Black's pieces on the other wing never joined in."
+      }
+     },
+     "scoring": {
+      "game_move": 1.0,
+      "within_winpct": [
+       [
+        3,
+        1.0
+       ],
+       [
+        8,
+        0.5
+       ]
+      ],
+      "else": 0.0
+     }
+    }
+   ]
+  }
+ ]
+}

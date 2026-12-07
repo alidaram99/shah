@@ -1,0 +1,711 @@
+{
+ "schema": "shah.course/1",
+ "id": "S3.S2",
+ "stage": "S3",
+ "track": "strategy",
+ "title": {
+  "ar": "قطع نشيطة: أعمدة مفتوحة، مخافر، وأسوأ قطعة",
+  "en": "Active pieces: open files, outposts and your worst piece"
+ },
+ "summary": {
+  "ar": "عندما لا توجد تكتيكات، الفائز هو من قطعه تعمل أكثر. هنا تتعلم أين تضع كل قطعة ولماذا.",
+  "en": "When there are no tactics, the side whose pieces do more wins. Here you learn where each piece belongs, and why."
+ },
+ "prerequisites": [
+  "S2.T2",
+  "S2.C1",
+  "S3.C1"
+ ],
+ "patterns": [
+  "PASSIVE_ROOK*",
+  "BAD_PIECE*"
+ ],
+ "pattern_note": "* proposed new pattern keys (not in the app yet) — see CURRICULUM.md §3.3.",
+ "mastery_gate": {
+  "course_test": {
+   "lesson": "S3.S2.L07",
+   "min_first_try": 0.7
+  },
+  "plan_tasks": {
+   "min_correct": 0.75,
+   "last_n": 12
+  },
+  "games": {
+   "pattern": "PASSIVE_ROOK*",
+   "rule": "rook reaches an open/half-open file by move 25 in >= 60% of games where one exists",
+   "window_games": 20
+  }
+ },
+ "lessons": [
+  {
+   "id": "S3.S2.L01",
+   "minutes": 8,
+   "title": {
+    "ar": "الرخ يحب العمود المفتوح",
+    "en": "Rooks belong on open files"
+   },
+   "goal": {
+    "ar": "تجد العمود المفتوح وتضع رخك عليه قبل الخصم.",
+    "en": "You find the open file and put a rook on it before your opponent does."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "fen": "r4rk1/pp2qppp/3bpn2/3p4/3P4/3BPN2/PP2QPPP/R4RK1 w - - 0 12",
+     "orientation": "white",
+     "highlights": [
+      {
+       "file": "c",
+       "kind": "open_file"
+      }
+     ],
+     "text": {
+      "ar": "العمود المفتوح لا بيادق فيه. الرخ عليه يرى حتى الصف السابع للخصم.",
+      "en": "An open file has no pawns on it. A rook there can see all the way to the opponent's 7th rank."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "fen": "r4rk1/pp2qppp/3bpn2/3p4/3P4/3BPN2/PP2QPPP/R4RK1 w - - 0 12",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي عمود مفتوح؟",
+      "en": "Which file is open?"
+     },
+     "options": [
+      {
+       "id": "c",
+       "text": {
+        "ar": "العمود c",
+        "en": "c-file"
+       },
+       "correct": true
+      },
+      {
+       "id": "d",
+       "text": {
+        "ar": "العمود d",
+        "en": "d-file"
+       },
+       "correct": false
+      },
+      {
+       "id": "e",
+       "text": {
+        "ar": "العمود e",
+        "en": "e-file"
+       },
+       "correct": false
+      }
+     ],
+     "claim": {
+      "kind": "open_files",
+      "files": [
+       "c"
+      ]
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r4rk1/pp2qppp/3bpn2/3p4/3P4/3BPN2/PP2QPPP/R4RK1 w - - 0 12",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ضع رخاً هناك.",
+      "en": "Put a rook there."
+     },
+     "solution": [
+      "a1c1"
+     ],
+     "accept": {
+      "moves": [
+       "a1c1",
+       "f1c1"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "hints": [
+      {
+       "kind": "file",
+       "file": "c",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الرخ يأخذ العمود الوحيد المفتوح. من يملكه أولاً يقترب من الصف السابع.",
+      "en": "{sol0}: the rook takes the only open file. Whoever owns it first gets closer to the 7th rank."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r4rk1/pp1nbppp/3p4/4p3/4P3/2N1B3/PPP2PPP/R4RK1 b - - 0 14",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. العمود c «نصف مفتوح» لك. ماذا تفعل؟",
+      "en": "You are Black. The c-file is half-open for you. What do you do?"
+     },
+     "solution": [
+      "f8c8"
+     ],
+     "accept": {
+      "moves": [
+       "f8c8",
+       "a8c8"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      },
+      "ok_not_idea": [
+       "d7f6"
+      ]
+     },
+     "hints": [
+      {
+       "kind": "file",
+       "file": "c",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: لا بيدق أسود على العمود c، فالرخ يضغط مباشرة على c2.",
+      "en": "{sol0}: there is no black pawn on the c-file, so the rook presses straight at c2."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S3.S2.L02",
+   "minutes": 8,
+   "title": {
+    "ar": "الصف السابع",
+    "en": "The 7th rank"
+   },
+   "goal": {
+    "ar": "تستعمل العمود المفتوح للدخول إلى الصف السابع حيث البيادق بلا حماية.",
+    "en": "You use the open file to invade the 7th rank, where pawns are undefended."
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "3r2k1/pp3ppp/4p3/3p4/3P4/4P3/PP3PPP/2R3K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العمود c لك. ادخل.",
+      "en": "The c-file is yours. Go in."
+     },
+     "solution": [
+      "c1c7"
+     ],
+     "accept": {
+      "moves": [
+       "c1c7"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "hints": [
+      {
+       "kind": "square",
+       "square": "c7",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الرخ على الصف السابع يهاجم b7 و a7 ويقيّد الملك الأسود.",
+      "en": "{sol0}: the rook on the 7th attacks b7 and a7 and ties down Black's king."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "3r2k1/pp3ppp/4p3/3p4/3P4/4P3/PP3PPP/2R3K1 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "engine": "stockfish",
+      "skill_level": 8
+     },
+     "goal": {
+      "type": "hold_eval",
+      "min_cp": 100,
+      "moves": 15
+     },
+     "coach": {
+      "on_drop": "show_engine_line_and_explain_which_piece_lost_activity"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S3.S2.L03",
+   "minutes": 9,
+   "title": {
+    "ar": "المخفر: مربع لا يطرده منه بيدق",
+    "en": "Outposts: a square no pawn can kick you from"
+   },
+   "goal": {
+    "ar": "تجد الثغرة في بيادق الخصم وتضع فيها حصانك.",
+    "en": "You find the hole in the opponent's pawns and plant a knight there."
+   },
+   "steps": [
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/2N2N2/PPP2PPP/3R1RK1 w - - 0 15",
+     "orientation": "white",
+     "prompt": {
+      "ar": "في نصف رقعة الأسود: أي مربع لا يستطيع أي بيدق أسود مهاجمته أبداً؟",
+      "en": "In Black's half: which square can no black pawn ever attack?"
+     },
+     "answer": {
+      "rule": "holes_in_center_files",
+      "color": "black",
+      "files": "cdef",
+      "ranks": "56",
+      "squares": [
+       "d5"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "أي البيادق تستطيع مهاجمة d5؟ هل ما زالت موجودة؟",
+        "en": "Which pawns could attack d5? Are they still there?"
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/2N2N2/PPP2PPP/3R1RK1 w - - 0 15",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ضع حصانك في المخفر.",
+      "en": "Plant your knight on the outpost."
+     },
+     "solution": [
+      "c3d5"
+     ],
+     "accept": {
+      "moves": [
+       "c3d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "hints": [
+      {
+       "kind": "square",
+       "square": "d5",
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: لا بيدق أسود على c أو e يطرده. الحصان هنا أقوى من الفيل الأسود e7.",
+      "en": "{sol0}: no black c- or e-pawn can chase it. Here the knight is stronger than Black's bishop on e7."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S3.S2.L04",
+   "minutes": 8,
+   "title": {
+    "ar": "الفيل الجيد والفيل السيئ",
+    "en": "Good bishop, bad bishop"
+   },
+   "goal": {
+    "ar": "تعرف الفيل المحبوس خلف بيادقه، ولا تبادله بأي ثمن.",
+    "en": "You recognise a bishop blocked by its own pawns — and you don't trade it at any price."
+   },
+   "steps": [
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r4rk1/pp1nbppp/3p4/4p3/4P3/2N1B3/PPP2PPP/R4RK1 b - - 0 14",
+     "orientation": "black",
+     "prompt": {
+      "ar": "المس القطعة السوداء الأسوأ: محبوسة خلف بيادقها.",
+      "en": "Tap Black's worst piece: blocked by its own pawns."
+     },
+     "answer": {
+      "rule": "bad_bishop",
+      "color": "black",
+      "squares": [
+       "e7"
+      ]
+     },
+     "judge": "exact_set",
+     "explain": {
+      "ar": "بيادق d6 و e5 على مربعات داكنة، مثل فيل e7. الفيل يصطدم ببيادقه.",
+      "en": "The d6 and e5 pawns stand on dark squares, the same colour as the e7 bishop. It bumps into its own pawns."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r4rk1/pp1nbpp1/3p3p/4p3/4P3/2N1B3/PPP2PPP/R4RK1 b - - 0 15",
+     "orientation": "black",
+     "prompt": {
+      "ar": "فكرة شائعة: «بادل الفيل السيئ بـ Bg5». هل هي جيدة هنا؟ العب أفضل حركة.",
+      "en": "A common idea: 'trade the bad bishop with ...Bg5'. Is it good here? Play the best move."
+     },
+     "solution": [
+      "f8c8"
+     ],
+     "accept": {
+      "moves": [
+       "f8c8",
+       "d7f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "refutations": [
+      {
+       "move": "e7g5",
+       "line": [
+        "e7g5",
+        "e3g5",
+        "h6g5"
+       ],
+       "text": {
+        "ar": "بعد {ref.1} {ref.2} صار عندك بيدقان على العمود g، والمربع d5 ما زال ثغرة للحصان الأبيض.",
+        "en": "After {ref.1} {ref.2} you have doubled g-pawns, and d5 is still a hole for White's knight."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 5
+       }
+      }
+     ],
+     "hints": [
+      {
+       "kind": "text",
+       "text": {
+        "ar": "بعد Bxg5 hxg5، كيف تبدو بيادقك؟",
+        "en": "After Bxg5 hxg5, what do your pawns look like?"
+       },
+       "level": 1
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: النشاط أولاً. التبادل ليس هدفاً بحد ذاته؛ هنا يضرّ ببيادقك.",
+      "en": "{sol0}: activity first. A trade is not a goal in itself; here it would damage your pawns."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S3.S2.L05",
+   "minutes": 8,
+   "kind": "plan",
+   "title": {
+    "ar": "حسّن أسوأ قطعة",
+    "en": "Improve your worst piece"
+   },
+   "goal": {
+    "ar": "عندما لا تعرف ماذا تلعب: اسأل «أي قطعة لا تعمل؟» وحسّنها.",
+    "en": "When you don't know what to play, ask 'which piece is doing nothing?' and improve it."
+   },
+   "steps": [
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/N4N2/PPP2PPP/3R1RK1 w - - 0 15",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي قطعة بيضاء هي الأسوأ؟",
+      "en": "Which white piece is the worst?"
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "a3"
+      ]
+     },
+     "judge": "exact_set",
+     "claim": {
+      "kind": "fewest_controlled_squares_minor",
+      "color": "white",
+      "square": "a3"
+     }
+    },
+    {
+     "type": "find_plan",
+     "id": "q2",
+     "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/N4N2/PPP2PPP/3R1RK1 w - - 0 15",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما الخطة؟",
+      "en": "What's the plan?"
+     },
+     "options": [
+      {
+       "id": "route",
+       "text": {
+        "ar": "أحضر الحصان من الحافة إلى المركز (c4 أو b5)",
+        "en": "Bring the knight from the rim to the centre (c4 or b5)"
+       },
+       "correct": true,
+       "first_moves": [
+        "a3c4",
+        "a3b5"
+       ]
+      },
+      {
+       "id": "pawnstorm",
+       "text": {
+        "ar": "هجوم بيادق g4–g5",
+        "en": "Pawn storm g4–g5"
+       },
+       "correct": false,
+       "first_moves": [
+        "g2g4"
+       ]
+      },
+      {
+       "id": "trade",
+       "text": {
+        "ar": "بادل الرخين على العمود d",
+        "en": "Trade rooks on the d-file"
+       },
+       "correct": false,
+       "first_moves": [
+        "d1d6"
+       ]
+      }
+     ],
+     "then": "play_first_move",
+     "judge": {
+      "option": "exact",
+      "first_move": "in_option.first_moves_and_within_winpct_5"
+     },
+     "explain": {
+      "ar": "الحصان على a3 يرى أربعة مربعات فقط. من c4 يهاجم d6 ويمكنه الوصول إلى e3 ثم d5.",
+      "en": "On a3 the knight sees only four squares. From c4 it hits d6 and can reach e3 and then d5."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S3.S2.L06",
+   "minutes": 15,
+   "kind": "playout",
+   "title": {
+    "ar": "حوّل النشاط إلى فوز",
+    "en": "Turn activity into a win"
+   },
+   "goal": {
+    "ar": "من موقف المخفر، العب 15 حركة وحافظ على الأفضلية.",
+    "en": "From the outpost position, play 15 moves and keep the edge."
+   },
+   "steps": [
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/2N2N2/PPP2PPP/3R1RK1 w - - 0 15",
+     "orientation": "white",
+     "opponent": {
+      "engine": "stockfish",
+      "skill_level": 8
+     },
+     "goal": {
+      "type": "hold_eval",
+      "min_cp": 40,
+      "moves": 15
+     },
+     "coach": {
+      "on_drop": "name_the_piece_that_lost_activity"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S3.S2.L07",
+   "minutes": 10,
+   "kind": "test",
+   "title": {
+    "ar": "اختبار القطع النشيطة",
+    "en": "Active pieces test"
+   },
+   "goal": {
+    "ar": "مواقف جديدة. النجاح 70% من أول محاولة.",
+    "en": "New positions. Pass = 70% on the first try."
+   },
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.7,
+    "pool_note": "slice ships 3 items; the full test draws 10 from a 30-item pool"
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "t1",
+     "fen": "1r4k1/p4ppp/1p2p3/8/8/4P3/PP3PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "solution": [
+      "d1d7"
+     ],
+     "accept": {
+      "moves": [
+       "d1d7"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t2",
+     "fen": "r4rk1/pp2bppp/3p4/4p3/4P3/4N3/PPP2PPP/R4RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أفضل حركة؟",
+      "en": "Best move?"
+     },
+     "solution": [
+      "e3d5"
+     ],
+     "accept": {
+      "moves": [
+       "e3d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t3",
+     "fen": "r4rk1/pp2bppp/2n1p3/8/8/2N1P3/PP2BPPP/R4RK1 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أفضل حركة؟ (أنت بالأسود)",
+      "en": "Best move? (you are Black)"
+     },
+     "solution": [
+      "f8d8"
+     ],
+     "accept": {
+      "moves": [
+       "f8d8",
+       "a8d8",
+       "f8c8",
+       "a8c8"
+      ],
+      "rule": {
+       "max_winpct_drop": 5.0
+      }
+     },
+     "hints": [],
+     "hint_credit": [
+      1.0,
+      0.0
+     ],
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  }
+ ]
+}
