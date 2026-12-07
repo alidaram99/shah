@@ -263,6 +263,24 @@ interface PuzzleDao {
     )
     suspend fun byRating(minRating: Int, maxRating: Int, limit: Int): List<PuzzleEntity>
 
+    @Query(
+        """
+        SELECT p.* FROM puzzles p
+        WHERE p.rating BETWEEN :minRating AND :maxRating
+          AND (:theme IS NULL OR EXISTS (SELECT 1 FROM puzzle_themes t WHERE t.puzzleId = p.id AND t.theme = :theme))
+        ORDER BY (SELECT MAX(a.attemptedAt) FROM puzzle_attempts a WHERE a.puzzleId = p.id),
+            ABS(p.rating - :target), p.popularity DESC, p.nbPlays DESC, p.id
+        LIMIT :limit
+        """
+    )
+    suspend fun training(theme: String?, minRating: Int, maxRating: Int, target: Int, limit: Int): List<PuzzleEntity>
+
+    @Query("SELECT * FROM puzzles WHERE id IN (SELECT DISTINCT puzzleId FROM puzzle_attempts)")
+    suspend fun attemptedPuzzles(): List<PuzzleEntity>
+
+    @Query("SELECT * FROM puzzles ORDER BY id LIMIT 1 OFFSET :offset")
+    suspend fun puzzleAt(offset: Int): PuzzleEntity?
+
     @Query("SELECT DISTINCT theme FROM puzzle_themes ORDER BY theme")
     suspend fun themes(): List<String>
 

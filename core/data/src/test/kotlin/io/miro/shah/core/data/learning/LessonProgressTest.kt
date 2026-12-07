@@ -29,9 +29,7 @@ class LessonProgressTest {
 
     @After fun close() { dbA.close(); dbB.close() }
 
-    @Test fun noSchemaChangeAndAPhoneWithoutLessonsHasNone() = runBlocking {
-        // 0.3.0 shipped schema 3; lesson progress lives in its kv table, so an upgrade has nothing to migrate.
-        assertEquals(3, ShahDatabase.VERSION)
+    @Test fun phoneWithoutLessonsHasNoProgress() = runBlocking {
         assertTrue(a.lessons.all().isEmpty())
         assertNull(a.lessons.get("S1.T1.L01"))
         assertTrue(a.lessons.observe().first().isEmpty())

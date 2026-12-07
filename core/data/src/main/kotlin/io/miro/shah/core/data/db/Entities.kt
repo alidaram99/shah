@@ -341,6 +341,8 @@ data class PuzzleAttemptEntity(
     val hintUsed: Boolean = false,
     val msSpent: Long? = null,
     val attemptedAt: Long,
+    val mode: String? = null,
+    val hintLevel: Int? = null,
 )
 
 /** Cache of opening results from the owner's games, rebuilt from [GameEntity] rows. */

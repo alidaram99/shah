@@ -304,17 +304,28 @@ object ProfileAggregates {
 
     // ---- puzzles ----
 
-    /**
-     * Puzzle rating estimate: starts at [baseRating] (the owner's Chess.com rating, or 800) and follows the
-     * attempts in order with an Elo update (K = 32), so it rises with solved puzzles and drops with failed ones.
-     */
-    fun puzzleRating(attempts: List<PuzzleAttemptEntity>, baseRating: Int?): Int {
-        var r = (baseRating ?: 800).toDouble()
-        for (a in attempts.sortedBy { it.attemptedAt }) {
-            val expected = 1.0 / (1.0 + 10.0.pow((a.puzzleRating - r) / 400.0))
-            r += 32.0 * ((if (a.solved) 1.0 else 0.0) - expected)
+    /** Glicko-1, one rating period per recorded attempt, with Lichess puzzle deviations when available. */
+    fun puzzleRating(
+        attempts: List<PuzzleAttemptEntity>,
+        baseRating: Int?,
+        deviationOf: (String) -> Int? = { null },
+    ): Int {
+        val q = kotlin.math.ln(10.0) / 400.0
+        var rating = (baseRating ?: 800).toDouble()
+        var rd = 350.0
+        var last: Long? = null
+        for (a in attempts.asSequence().filter { (it.mode == null || it.mode == "RATED") && !(it.solved && it.hintUsed) }.sortedWith(compareBy({ it.attemptedAt }, { it.id }))) {
+            val days = last?.let { ((a.attemptedAt - it) / 86_400_000.0).coerceAtLeast(0.0) } ?: 0.0
+            rd = kotlin.math.sqrt(rd * rd + 34.6 * 34.6 * days).coerceAtMost(350.0)
+            val opponentRd = (deviationOf(a.puzzleId) ?: 75).toDouble()
+            val g = 1.0 / kotlin.math.sqrt(1.0 + 3.0 * q * q * opponentRd * opponentRd / (Math.PI * Math.PI))
+            val expected = 1.0 / (1.0 + 10.0.pow(g * (a.puzzleRating - rating) / 400.0))
+            val precision = 1.0 / (rd * rd) + q * q * g * g * expected * (1.0 - expected)
+            rating += q / precision * g * ((if (a.solved) 1.0 else 0.0) - expected)
+            rd = kotlin.math.sqrt(1.0 / precision)
+            last = a.attemptedAt
         }
-        return r.toInt().coerceIn(PUZZLE_MIN_RATING, PUZZLE_MAX_RATING)
+        return rating.toInt().coerceIn(PUZZLE_MIN_RATING, PUZZLE_MAX_RATING)
     }
 
     /**

@@ -40,8 +40,8 @@ class LearningMigrationTest {
     }
 
     @Test fun v2ToV3MatchesTheV3SchemaAndKeepsData() {
-        assertEquals(3, ShahDatabase.VERSION)
-        assertEquals(listOf(1 to 2, 2 to 3), ShahMigrations.ALL.map { it.startVersion to it.endVersion })
+        assertEquals(4, ShahDatabase.VERSION)
+        assertEquals(listOf(1 to 2, 2 to 3, 3 to 4), ShahMigrations.ALL.map { it.startVersion to it.endVersion })
         val v2Tables = schema(2)["entities"]!!.jsonArray.map { it.jsonObject["tableName"]!!.jsonPrimitive.content }.toSet()
         val v3 = schema(3)
         // Additive only: every v2 table is identical in v3.
@@ -125,9 +125,9 @@ class LearningMigrationTest {
             }
             DriverManager.getConnection("jdbc:sqlite:${file.path}").use { c ->
                 c.createStatement().use { st ->
-                    st.executeQuery("PRAGMA user_version").use { rs -> rs.next(); assertEquals(3, rs.getInt(1)) }
+                    st.executeQuery("PRAGMA user_version").use { rs -> rs.next(); assertEquals(4, rs.getInt(1)) }
                     st.executeQuery("SELECT identity_hash FROM room_master_table").use { rs ->
-                        rs.next(); assertEquals(schema(3)["identityHash"]!!.jsonPrimitive.content, rs.getString(1))
+                        rs.next(); assertEquals(schema(4)["identityHash"]!!.jsonPrimitive.content, rs.getString(1))
                     }
                 }
             }
@@ -135,4 +135,56 @@ class LearningMigrationTest {
             dir.deleteRecursively()
         }
     }
+    @Test fun releaseV3DatabaseKeepsGamesAnalysisLessonStateAndAttempts() = runBlocking {
+        val dir = java.nio.file.Files.createTempDirectory("shah-release-v3").toFile()
+        val file = File(dir, "shah.db")
+        try {
+            val v3 = schema(3)
+            DriverManager.getConnection("jdbc:sqlite:${file.path}").use { c ->
+                c.createStatement().use { st ->
+                    createFrom(st, v3)
+                    v3["setupQueries"]!!.jsonArray.forEach { st.execute(it.jsonPrimitive.content) }
+                    st.execute("PRAGMA user_version = 3")
+                    seedV2(st)
+                    st.execute("INSERT INTO analyses (id, gameKey, source, level, status, createdAt) VALUES (1, 'chesscom:v2', 'shah-engine', 'full', 'ready', 1)")
+                    st.execute("""INSERT INTO kv (key, value) VALUES ('learn.lessons', '[{"lessonId":"fixture","step":2}]')""")
+                    st.execute("INSERT INTO puzzle_attempts (puzzleId, theme, puzzleRating, solved, hintUsed, msSpent, attemptedAt) VALUES ('demo', 'fork', 950, 0, 1, 1234, 1)")
+                }
+            }
+            val context = object : android.content.ContextWrapper(null) {
+                override fun getDatabasePath(name: String): File = File(name)
+            }
+            val db = androidx.room.Room.databaseBuilder(context, ShahDatabase::class.java, file.path)
+                .setDriver(io.miro.shah.core.data.testing.JdbcSQLiteDriver())
+                .setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+                .addMigrations(*ShahMigrations.ALL)
+                .setQueryCoroutineContext(kotlinx.coroutines.Dispatchers.IO)
+                .allowMainThreadQueries().build()
+            try {
+                assertEquals("fixtureowner", db.games().get("chesscom:v2")!!.white)
+                assertEquals("fixtureowner", db.sync().get("chesscom.username"))
+                    assertTrue(db.sync().get("learn.lessons")!!.contains("fixture"))
+                val attempt = db.puzzles().attempts().single()
+                assertEquals("demo", attempt.puzzleId)
+                assertEquals(1234L, attempt.msSpent)
+                assertEquals(null, attempt.mode)
+                assertEquals(null, attempt.hintLevel)
+                db.puzzles().insertAttempt(attempt.copy(id = 0, mode = "THEME", hintLevel = 2))
+                assertEquals(2, db.puzzles().attempts().size)
+            } finally {
+                db.close()
+            }
+            DriverManager.getConnection("jdbc:sqlite:${file.path}").use { c ->
+                c.createStatement().use { st ->
+                    st.executeQuery("SELECT status FROM analyses WHERE id = 1").use { rs ->
+                        assertTrue(rs.next())
+                        assertEquals("ready", rs.getString(1))
+                    }
+                }
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
 }

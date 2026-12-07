@@ -82,14 +82,28 @@ class PuzzleRepository(
         return db.puzzles().byRating(minRating, maxRating, limit)
     }
 
+    suspend fun training(theme: String?, minRating: Int, maxRating: Int, target: Int, limit: Int): List<PuzzleEntity> {
+        ensureLoaded()
+        return db.puzzles().training(theme, minRating, maxRating, target, limit)
+    }
+
+    suspend fun daily(day: Long): PuzzleEntity? {
+        val count = ensureLoaded()
+        return if (count == 0) null else db.puzzles().puzzleAt(Math.floorMod(day, count.toLong()).toInt())
+    }
+
     suspend fun get(id: String): PuzzleEntity? = db.puzzles().get(id)
 
     suspend fun themes(): List<String> { ensureLoaded(); return db.puzzles().themes() }
 
-    suspend fun recordAttempt(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean = false, msSpent: Long? = null): Long =
+    suspend fun recordAttempt(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean = false, msSpent: Long? = null,
+        mode: String? = null, hintLevel: Int? = null,
+    ): Long =
         db.puzzles().insertAttempt(
-            PuzzleAttemptEntity(puzzleId = puzzle.id, theme = theme, puzzleRating = puzzle.rating, solved = solved, hintUsed = hintUsed, msSpent = msSpent, attemptedAt = clock()),
+            PuzzleAttemptEntity(puzzleId = puzzle.id, theme = theme, puzzleRating = puzzle.rating, solved = solved, hintUsed = hintUsed, msSpent = msSpent, attemptedAt = clock(), mode = mode, hintLevel = hintLevel),
         )
+
+    suspend fun attemptedDeviations() = db.puzzles().attemptedPuzzles().associate { it.id to it.ratingDeviation }
 
     fun observeAttempts(): Flow<List<PuzzleAttemptEntity>> = db.puzzles().observeAttempts()
 

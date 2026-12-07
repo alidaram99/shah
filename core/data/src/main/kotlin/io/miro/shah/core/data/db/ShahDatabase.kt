@@ -54,7 +54,7 @@ abstract class ShahDatabase : RoomDatabase() {
     abstract fun learning(): LearningDao
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val NAME = "shah.db"
 
         /** The app database (WAL, all known migrations; no destructive fallback). */
@@ -129,7 +129,22 @@ object ShahMigrations {
         "CREATE TABLE IF NOT EXISTS `session_steps` (`date` TEXT NOT NULL, `kind` TEXT NOT NULL, `position` INTEGER NOT NULL, `status` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `completedAt` INTEGER, PRIMARY KEY(`date`, `kind`), FOREIGN KEY(`date`) REFERENCES `daily_sessions`(`date`) ON UPDATE NO ACTION ON DELETE CASCADE )",
     )
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    private val V3_TO_V4 = listOf(
+        "ALTER TABLE `puzzle_attempts` ADD COLUMN `mode` TEXT",
+        "ALTER TABLE `puzzle_attempts` ADD COLUMN `hintLevel` INTEGER",
+    )
+
+    val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            V3_TO_V4.forEach { sql -> connection.prepare(sql).use { it.step() } }
+        }
+
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            V3_TO_V4.forEach(db::execSQL)
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }
 
 /**
