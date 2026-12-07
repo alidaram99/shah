@@ -55,12 +55,14 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
     val samples = skill?.evidence?.values?.sumOf { it.count }
     val starter = skill == null && pattern == null
 
-    fun written(catalog: Catalog, rating: Int?): List<CourseItem> {
+    /** [done] lessons are left out, so a finished course moves on (finished items stay listed by [refreshCourse]). */
+    fun written(catalog: Catalog, rating: Int?, done: Set<String> = emptySet()): List<CourseItem> {
         val candidates = catalog.map.stages.flatMapIndexed { stage, entry ->
             entry.courses.flatMap { course ->
                 val content = catalog.courses[course.id] ?: return@flatMap emptyList()
                 course.lessons.mapNotNull { row ->
                     val lesson = catalog.lesson(row.id) ?: return@mapNotNull null
+                    if (CourseItem(CourseItemKind.LESSON, lesson.id).key in done) return@mapNotNull null
                     if (lesson.isTest || CourseRules.problems(content, lesson).isNotEmpty()) return@mapNotNull null
                     val matchesTheme = writtenTopics[lesson.id] == theme ||
                         lesson.patterns.any { PatternKeys.puzzleTheme(it) == theme }

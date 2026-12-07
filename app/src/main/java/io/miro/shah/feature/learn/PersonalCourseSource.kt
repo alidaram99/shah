@@ -54,18 +54,18 @@ internal class PersonalCourseSource(
         combine(evidence, own, results, store.observe(LAST_OPENED)) { (focus, rating), moments, (done, lessonStarts, attempts), lastOpened ->
             val started = lessonStarts + listOfNotNull(lastOpened)
             val target = ProfileAggregates.puzzleRating(attempts, rating, data.puzzles.attemptedDeviations()::get).let { (it / 100) * 100 }
-            val lessons = focus.written(catalog, rating)
-            val ranked = moments.sortedWith(compareBy<CourseItem>(
+            val lessons = focus.written(catalog, rating, done)
+            val ranked = moments.filter { it.key !in done }.sortedWith(compareBy<CourseItem>(
                 { it.theme != focus.theme }, { -(it.games ?: 0) },
             ))
             val selected = ranked.distinctBy { it.ref }.take(2)
             val base = previous
             val puzzleItems = if (base?.theme == focus.theme && base.target == target) {
-                base.items.filter { it.kind == CourseItemKind.PUZZLE && it.theme == focus.theme && it.rating == target }
+                base.items.filter { it.kind == CourseItemKind.PUZZLE && it.theme == focus.theme && it.rating == target && it.key !in done }
                     .take(2).takeIf { it.size == 2 && it.all { row -> data.puzzles.get(row.ref)?.let(::playablePuzzle) == true } }
             } else null
             val puzzles = puzzleItems ?: data.puzzles.training(focus.theme, (target - 200).coerceAtLeast(0), target + 200, target, 12)
-                .filter(::playablePuzzle).take(2).map {
+                .filter { playablePuzzle(it) && CourseItem(CourseItemKind.PUZZLE, it.id).key !in done }.take(2).map {
                     CourseItem(CourseItemKind.PUZZLE, it.id, theme = focus.theme, rating = target)
                 }
             val available = buildSet {

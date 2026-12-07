@@ -58,6 +58,14 @@ class PersonalCourseTest {
         assertTrue(items.all { it.theme == "pin" && it.skillSamples == 8 })
     }
 
+    @Test fun finishedLessonsMakeWayForTheNextOnes() {
+        val focus = CourseFocus(null, null, "fork")
+        val first = focus.written(BundledCourses.catalog, null)
+        val next = focus.written(BundledCourses.catalog, null, first.map { it.key }.toSet())
+        assertEquals(2, next.size)
+        assertTrue(next.none { item -> first.any { it.key == item.key } })
+    }
+
     @Test fun aiCanChooseOnlyNumberedSlots() {
         val menu = listOf(lesson, puzzle)
         assertEquals(setOf(lesson.key, puzzle.key), parseWordingSlots("1, 0", menu))

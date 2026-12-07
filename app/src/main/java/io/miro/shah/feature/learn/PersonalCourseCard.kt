@@ -77,11 +77,6 @@ internal fun PersonalCourseCard(vm: PersonalCourseViewModel, aiAvailable: Boolea
                     }
                 }
             }
-            if (aiAvailable) {
-                ShahButton(tr(if (wording == WordingStatus.LOADING) R.string.personal_course_ai_loading else R.string.personal_course_ai),
-                    vm::rephrase, enabled = wording != WordingStatus.LOADING, size = ButtonSize.Small, variant = ButtonVariant.Secondary)
-                if (wording == WordingStatus.UNAVAILABLE) CourseCopy(tr(R.string.personal_course_ai_fallback))
-            }
         }
     }
 }

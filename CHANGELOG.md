@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.5
+### ar
+- «دورتك مع نديم» في تعلّم: دروس مكتوبة ومواقف من أخطائك وألغاز على نقطة ضعفك، ومع كل تمرين سبب اختياره.
+- تفتح أي تمرين بأي ترتيب، وتكمل من حيث توقفت، وكلما أنهيت تمارين ظهرت غيرها.
+- تعمل بالكامل دون مفتاح ذكاء اصطناعي. وإذا كانت الأدلة قليلة تبدأ بدورة أساسيات وتقول ذلك.
+- إصلاح: سطر نديم في الرئيسية لم يعد يظهر ناقصاً عندما لا تكون النقلة مسجّلة.
+- حدود: دورة قصيرة متجددة، يختارها التطبيق بقواعده لا نموذج ذكاء اصطناعي، ولا تشمل بعد دورات الافتتاحيات.
+
+### en
+- Your course with Nadeem, in Learn: written lessons, positions from your mistakes and puzzles on your weak spot, each with the reason it was chosen.
+- Open any item in any order, resume where you stopped, and finishing items brings new ones.
+- Works fully without an AI key. With little evidence it starts a basics course and says so.
+- Fixed: the coach line on the home no longer shows a blank when the move was not recorded.
+- Limits: a short rolling course, chosen by the app's own rules rather than an AI model; opening courses are not in it yet.
+
 ## 0.4.4
 ### ar
 - «مهاراتك»: صورة واحدة تجمع مبارياتك المحلّلة وألغازك ودروسك وتمارين المراجعة، تقرأها الرئيسية ونديم.
