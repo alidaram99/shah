@@ -406,7 +406,7 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.str
     HubNadeem(text, tr(R.string.hub_open_kicker), onAsk = askPrompt?.let { p -> { actions.ask(p) } })
 
     if (line == OpeningsLine.Empty) {
-        HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_add_games_sub),
+        HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_open_empty_sub),
             icon = ShahIcons.Branch)
     } else {
         listOf("white" to f.openingsWhite, "black" to f.openingsBlack).forEach { (color, list) ->
@@ -420,7 +420,9 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.str
 
     HubSection(tr(R.string.hub_section_tools))
     HubCard(title = tr(R.string.majlis_board_cd), onClick = actions.board, subtitle = tr(R.string.hub_openings_board_sub), icon = ShahIcons.AnalysisBoard)
-    HubCard(title = tr(R.string.hub_openings_import), onClick = actions.importGames, subtitle = tr(R.string.hub_openings_import_sub), icon = ShahIcons.BookOpen)
+    // With no openings yet the card above already leads to the import.
+    if (line != OpeningsLine.Empty) HubCard(title = tr(R.string.hub_openings_import), onClick = actions.importGames,
+        subtitle = tr(R.string.hub_openings_import_sub), icon = ShahIcons.BookOpen)
 }
 
 @Composable

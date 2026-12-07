@@ -107,6 +107,7 @@
     <string name="hub_open_line_most">أكثر ما تلعبه %1$s %2$s (%3$s). اضغطها في الأسفل لترى مبارياتها.</string>
     <string name="hub_open_line_empty">عندما تصل مبارياتك سأريك أي افتتاحيات تلعب وكيف تسير معك. لوحة التحليل متاحة الآن.</string>
     <string name="hub_open_line_unnamed">مبارياتك حتى الآن بلا أسماء افتتاحيات. المباريات المزامنة من Chess.com، أو ملفات PGN التي فيها وسم Opening، تحملها؛ وعندها سأريك كيف تسير كل افتتاحية معك.</string>
+    <string name="hub_open_empty_sub">اربط اسمك في Chess.com أو استورد ملف PGN. المباريات التي تحمل أسماء الافتتاحيات تملأ هذه الصفحة.</string>
     <string name="hub_open_as_white">بالأبيض</string>
     <string name="hub_open_as_black">بالأسود</string>
     <string name="hub_open_section_white">بالأبيض</string>

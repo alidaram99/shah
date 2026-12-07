@@ -107,6 +107,7 @@
     <string name="hub_open_line_most">You play %1$s most %2$s (%3$s). Tap it below to see those games.</string>
     <string name="hub_open_line_empty">When your games are in, I\'ll show which openings you play and how they go. The analysis board is open now.</string>
     <string name="hub_open_line_unnamed">Your games so far carry no opening names. Games synced from Chess.com, or PGNs with an Opening tag, do; then I\'ll show how each opening goes for you.</string>
+    <string name="hub_open_empty_sub">Link your Chess.com username or import a PGN. Games that carry opening names fill this page.</string>
     <string name="hub_open_as_white">as White</string>
     <string name="hub_open_as_black">as Black</string>
     <string name="hub_open_section_white">As White</string>
