@@ -1,0 +1,91 @@
+package io.miro.shah.feature.learn
+
+import io.miro.shah.core.data.db.RecurrenceEventEntity
+import io.miro.shah.core.data.db.RecurrenceOutcome
+import io.miro.shah.core.data.learning.LessonProgress
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LearnModelTest {
+    private val catalog = BundledCourses.catalog
+
+    private fun done(vararg ids: String, at: Long = 1_000) = ids.associateWith { LessonProgress(it, completedAt = at, updatedAt = at) }
+    private fun t1(n: Int) = (1..n).map { "S1.T1.L%02d".format(it) }.toTypedArray()
+
+    private fun event(outcome: RecurrenceOutcome, end: Long, pattern: String = "HANGING_PIECE") =
+        RecurrenceEventEntity(patternKey = pattern, gameKey = "g$end", ply = 11, outcome = outcome.name, gameEndMs = end, detectedAt = end)
+
+    @Test fun aNewLearnerStartsAtStageOneWithOneCurrentLessonPerCourse() {
+        val ladder = LearnModel.build(catalog, emptyMap(), chosenCourse = "S1.T1")
+        assertEquals("S1", ladder.stageId)
+        val course = ladder.course!!
+        assertEquals(NodeState.CURRENT, course.nodes[0].state)
+        assertTrue(course.nodes.drop(1).all { it.state == NodeState.LOCKED })
+        assertEquals(ProofState.LOCKED, course.proof!!.state)
+        assertEquals(71, ladder.stages.first().total)
+        assertEquals(21, ladder.stages.first().written)
+    }
+
+    @Test fun lessonsOpenInOrderAndUnwrittenOnesNeverBlock() {
+        val ladder = LearnModel.build(catalog, done(*t1(2)), chosenCourse = "S1.T1")
+        assertEquals(listOf(NodeState.DONE, NodeState.DONE, NodeState.CURRENT, NodeState.LOCKED), ladder.course!!.nodes.take(4).map { it.state })
+        // S1.C1 has only its seventh lesson written: that one is current, the rest say "not written yet".
+        val vision = ladder.courses.first { it.id == "S1.C1" }
+        assertEquals(1, vision.written)
+        assertEquals(NodeState.CURRENT, vision.nodes[6].state)
+        assertEquals(NodeState.UNWRITTEN, vision.nodes[0].state)
+    }
+
+    @Test fun aPrerequisiteHoldsTheOrderOnlyWhenItHasLessons() {
+        // S1.O1 has nothing written, so model games (which require it) are not held back.
+        val models = LearnModel.build(catalog, emptyMap()).courses.first { it.id == "S1.M1" }
+        assertNull(models.after)
+        assertEquals(NodeState.CURRENT, models.nodes.first().state)
+        // S1.T2 follows S1.T1.
+        val tactics = LearnModel.build(catalog, emptyMap()).courses.first { it.id == "S1.T2" }
+        assertEquals("S1.T1", catalog.map.stages[0].courses.first { it.title == tactics.after }.id)
+    }
+
+    @Test fun theProofNeedsTheWholeCourseAndThenARealGame() {
+        val almost = done(*t1(9))
+        assertEquals(ProofState.LOCKED, proofOf(almost))
+        val all = done(*t1(10))
+        assertEquals(ProofState.WATCHING, proofOf(all))
+        assertEquals("a game before the course proves nothing", ProofState.WATCHING, proofOf(all, event(RecurrenceOutcome.AVOIDED, 500)))
+        assertEquals(ProofState.WATCHING, proofOf(all, event(RecurrenceOutcome.NOT_SEEN, 2_000)))
+        assertEquals(ProofState.PROVEN, proofOf(all, event(RecurrenceOutcome.AVOIDED, 2_000)))
+        assertEquals(ProofState.REPEATED, proofOf(all, event(RecurrenceOutcome.AVOIDED, 2_000), event(RecurrenceOutcome.REPEATED, 3_000)))
+        assertEquals("another pattern says nothing", ProofState.WATCHING, proofOf(all, event(RecurrenceOutcome.AVOIDED, 2_000, "FORK")))
+    }
+
+    private fun proofOf(progress: Map<String, LessonProgress>, vararg events: RecurrenceEventEntity): ProofState =
+        LearnModel.build(catalog, progress, events.toList(), chosenCourse = "S1.T1").course!!.proof!!.state
+
+    @Test fun coursesWithoutAGameDetectorHaveNoProofNode() {
+        assertNull(LearnModel.build(catalog, emptyMap(), chosenCourse = "S1.E1").course!!.proof)
+    }
+
+    @Test fun theLadderFollowsHisLastLesson() {
+        val ladder = LearnModel.build(catalog, done("S1.E1.L01"))
+        assertEquals("S1.E1", ladder.courseId)
+        val s3 = LearnModel.build(catalog, mapOf("S3.S2.L01" to LessonProgress("S3.S2.L01", step = 1, updatedAt = 5)))
+        assertEquals("S3", s3.stageId)
+        assertEquals("S3.S2", s3.courseId)
+        assertTrue(s3.course!!.nodes.first().inProgress)
+    }
+
+    @Test fun hisWeaknessSuggestsTheCourseThatTrainsIt() {
+        val s = LearnModel.build(catalog, emptyMap(), weaknesses = listOf("TIME_PRESSURE" to 9, "HANGING_PIECE" to 4)).suggestion!!
+        assertEquals("HANGING_PIECE", s.pattern)
+        assertEquals("S1.T1", s.courseId)
+        assertNull(LearnModel.build(catalog, emptyMap()).suggestion)
+    }
+
+    @Test fun tracksCountTheStageLessons() {
+        val ladder = LearnModel.build(catalog, done(*t1(10)))
+        assertEquals(71, ladder.tracks.sumOf { it.total })
+        assertEquals(10, ladder.tracks.sumOf { it.done })
+    }
+}

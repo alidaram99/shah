@@ -312,6 +312,17 @@ object ShahIcons {
     }
 
     /** Replay icon for "Came back" trend (08 §7). Never mirrored. */
+    /** A lesson that comes later on the path. Never mirrored. */
+    val Lock: ImageVector by lazy {
+        stroke("lock") {
+            moveTo(6f, 11f); lineTo(18f, 11f); lineTo(18f, 20f); lineTo(6f, 20f); close()
+            moveTo(8.5f, 11f); lineTo(8.5f, 7.5f); arcTo(3.5f, 3.5f, 0f, false, true, 15.5f, 7.5f); lineTo(15.5f, 11f)
+        }
+    }
+
+    /** "Prove it in a real game": a target. Never mirrored. */
+    val Target: ImageVector by lazy { stroke("target") { circle(12f, 12f, 8.5f); circle(12f, 12f, 4.5f); circle(12f, 12f, 1f) } }
+
     val Replay: ImageVector by lazy {
         stroke("replay") {
             moveTo(12f, 5f); arcTo(7f, 7f, 0f, true, true, 5.6f, 14.8f)

@@ -63,6 +63,10 @@ class AppContainer(context: Context) {
 
     /** The one Stockfish of the app (its own `:stockfish` process). */
     val engine: Engine by lazy { Stockfish.engine(app) }
+    /** The course ladder and lessons bundled in assets/courses. */
+    val courses: io.miro.shah.feature.learn.CourseRepository by lazy {
+        io.miro.shah.feature.learn.CourseRepository(io.miro.shah.feature.learn.AssetCourseSource(app.assets))
+    }
     val chessCom: ChessComClient get() = data.chessCom
     val explorer: OpeningExplorerClient by lazy { OpeningExplorerClient(data.http, tokenProvider = { tokens.get(TokenStore.LICHESS) }) }
     val chessComDaily: ChessComDailyGames by lazy { ChessComDailyGames() }

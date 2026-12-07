@@ -83,8 +83,9 @@ import kotlin.math.roundToInt
 /*
  * The hub roots of Navigation v2 (العب · تعلّم · افتتاحيات), wave 11, after the «المجلس» renders (learn-*, play-*,
  * explorer-*): a large title, Nadeem's line about this hub, then sections of cards with one purpose each. Cards open
- * features Shah already has; the course ladder, bot personas, explorer arrows, repertoire and prep from the renders are
- * later roadmap items and are not faked here. Nothing on a hub counts down, caps or schedules.
+ * features Shah already has; bot personas, explorer arrows, repertoire and prep from the renders are later roadmap
+ * items and are not faked here (the course ladder lives in feature/learn). Nothing on a hub counts down, caps or
+ * schedules.
  */
 
 data class LearnActions(
@@ -238,7 +239,7 @@ private fun PuzzlesCard(onPuzzles: (String?) -> Unit) = HubCard(
 // ------------------------------------------------------------------------------------------------ Learn
 
 @Composable
-fun LearnHub(vm: HubsViewModel, actions: LearnActions) = HubFrame(tr(R.string.tab_learn), vm) { f ->
+fun LearnHub(vm: HubsViewModel, actions: LearnActions, ladder: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_learn), vm) { f ->
     val line = HubsLogic.learnLine(f)
     val text = when (line) {
         is LearnLine.Pattern -> {
@@ -252,6 +253,10 @@ fun LearnHub(vm: HubsViewModel, actions: LearnActions) = HubFrame(tr(R.string.ta
     }
     val askPrompt = tr(R.string.hub_ask_learn_prompt)
     HubNadeem(text, tr(R.string.hub_learn_kicker), onAsk = if (f.hasGames) ({ actions.ask(askPrompt) }) else null)
+
+    // The courses (stage ladder and the current course's path); his own positions and puzzles follow.
+    HubSection(tr(R.string.learn_ladder_title))
+    ladder()
 
     if (f.hasGames) {
         HubSection(tr(R.string.hub_section_from_games))

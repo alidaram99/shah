@@ -132,6 +132,7 @@ private fun PositionContent(s: CardReviewUi, vm: CardReviewViewModel) {
     if (s.ahead) Text(tr(R.string.practice_ahead_note), style = ShahTheme.type.bodySmall, color = c.textSecondary)
     Text(
         when {
+            t.card.kind == CardKind.LESSON.name -> tr(R.string.lesson_card_context, n, ago)
             t.isPuzzle -> tr(R.string.practice_ctx_puzzle, n, t.theme?.let { themeName(it) } ?: "", ago)
             t.card.kind == CardKind.MOMENT.name && t.opponent != null -> tr(R.string.practice_ctx_game, n, opponentLine(t.opponent, null), ago)
             else -> tr(R.string.practice_ctx_games, n, ago)
