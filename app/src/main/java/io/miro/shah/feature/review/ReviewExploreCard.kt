@@ -103,7 +103,10 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
                 e != null -> {
                     Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = c.textPrimary,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    if (full) ExplanationRows(e, vm::showSan)
+                    if (e.rows.isNotEmpty()) {
+                        ShahSuggestionChip(stringResource(if (full) R.string.cm_less else R.string.cm_more), onClick = { full = !full })
+                        if (full) ExplanationRows(e, vm::showSan)
+                    }
                 }
                 !state.engineAvailable -> Text(stringResource(R.string.review_explore_no_engine), style = ShahTheme.type.body, color = c.textSecondary)
                 else -> Text(stringResource(R.string.review_explore_checking), style = ShahTheme.type.body, color = c.textSecondary)
@@ -131,8 +134,6 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
         }
         ChipRow {
             if (here?.bestUci != null) ShahSuggestionChip(stringResource(R.string.review_explore_play_it), vm::playEngineMove)
-            val e = cur?.explanation
-            if (e != null && e.rows.isNotEmpty()) ShahSuggestionChip(stringResource(if (full) R.string.cm_less else R.string.cm_more), onClick = { full = !full })
             ShahSuggestionChip(stringResource(R.string.review_ask_coach), ask)
         }
         if (cur?.label != null) Text(stringResource(R.string.cm_checked), style = ShahTheme.type.caption, color = c.success)

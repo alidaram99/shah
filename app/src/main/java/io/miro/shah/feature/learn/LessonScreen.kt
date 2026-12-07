@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +63,10 @@ import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahShape
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.coach.coachmode.RowKind
+import io.miro.shah.feature.review.ExplanationRows
+import io.miro.shah.core.designsystem.components.ShahSuggestionChip
+import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.board.ArrowLegend
@@ -115,16 +122,41 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
             subtitle = if (s.lessonNumber > 0) "${s.courseTitle.get(arabic)} · ${tr(R.string.learn_lesson_of, s.lessonNumber, s.lessonTotal)}" else null,
         )
         val scroll = rememberScrollState()
-        // Opening or leaving the free board brings the board back into view.
+        // Reset the reading position when switching steps or opening the free board.
         LaunchedEffect(s.stepKey, s.phase, s.explore != null) { scroll.scrollTo(0) }
         // The system back gesture leaves the free board first, not the lesson.
         BackHandler(enabled = s.explore != null, onBack = vm::backToLesson)
+        val stepBody: @Composable () -> Unit = {
+            val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
+            StepContent(s, vm, arabic) { askNadeem(vm.askAboutPosition(), label, s.orientation) }
+        }
+        if (s.phase == LessonPhase.STEP && s.hasBoard) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                // Reserve reading space even when the board would otherwise fill a short window.
+                val boardWidth = minOf(maxWidth, maxHeight * 0.65f)
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    key(s.stepKey, s.explore != null) {
+                        LessonBoard(s, vm::onMove, vm::onTap, Modifier.widthIn(max = boardWidth)) { boardControls ->
+                            Column(
+                                Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(bottom = ShahSpace.xl),
+                                verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
+                            ) {
+                                boardControls()
+                                if (s.saveError) LessonSaveError()
+                                stepBody()
+                            }
+                        }
+                    }
+                }
+            }
+            return@Column
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = ShahSpace.xl),
             verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
         ) {
             val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
-            if (s.saveError) Text(tr(R.string.lesson_save_error), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.danger, modifier = pad)
+            if (s.saveError) LessonSaveError()
             when (s.phase) {
                 LessonPhase.LOADING -> Column(pad, verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
                     SkeletonCard(Modifier.fillMaxWidth()); SkeletonCard(Modifier.fillMaxWidth())
@@ -137,10 +169,7 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
                     ErrorState(tr(R.string.lesson_broken_title), tr(R.string.lesson_broken_body), vm::load, pad)
                     ShahButton(tr(R.string.lesson_back_path), onBack, pad, variant = ButtonVariant.Ghost, fullWidth = true)
                 }
-                LessonPhase.STEP -> {
-                    val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
-                    StepContent(s, vm, arabic) { askNadeem(vm.askAboutPosition(), label, s.orientation) }
-                }
+                LessonPhase.STEP -> stepBody()
                 LessonPhase.SUMMARY -> SummaryContent(s, vm, onBack, openLesson, arabic)
             }
         }
@@ -148,11 +177,16 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
 }
 
 @Composable
+private fun LessonSaveError() {
+    Text(tr(R.string.lesson_save_error), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.danger,
+        modifier = Modifier.padding(horizontal = ShahLayout.screenPadding))
+}
+
+@Composable
 private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk: () -> Unit) {
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
     Progress(s)
-    if (s.hasBoard) key(s.stepKey, s.explore != null) { LessonBoard(s, vm::onMove, vm::onTap) }
     s.explore?.let {
         ExplorePanel(s, it, vm, arabic, onAsk)
         return
@@ -199,7 +233,7 @@ private fun turnText(toMove: Side, you: Side): String =
 private fun Tried(t: TriedUi, you: Side, arabic: Boolean) {
     val quality = t.quality ?: return
     MoveVerdictLine(t.san, quality, t.evaluation, t.context?.let { Position.fromFen(it.fenBefore).play(t.uci).isCheckmate } == true, you)
-    if (t.wrong && !t.authored) Why(t.context, arabic)
+    if (t.wrong) LessonExplanation(t.context, arabic, hideAnswer = true)
 }
 
 @Composable
@@ -220,11 +254,24 @@ private fun evalText(e: Evaluation, mate: Boolean, you: Side): String {
 }
 
 @Composable
-private fun Why(context: MoveContext?, arabic: Boolean) {
+private fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false) {
     if (context == null) return
-    val why = remember(context, arabic) { LessonWhy.sentences(context, arabic) }
-    if (why.isNotEmpty()) Text(why.joinToString(" "), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
+    var expanded by rememberSaveable(context.fenBefore, context.uci) { mutableStateOf(false) }
+    val preview = hideAnswer && !expanded
+    val explanation = remember(context, arabic, preview) { lessonExplanation(context, arabic, hideAnswer = preview) }
+    Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    if (!expanded) {
+        explanation.rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.firstOrNull()?.let {
+            if (!explanation.short.text.endsWith(it.text)) {
+                Text(coachText(it.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
+            }
+        }
+    }
+    if (explanation.rows.isNotEmpty()) {
+        ShahSuggestionChip(tr(if (expanded) R.string.cm_less else R.string.cm_more), onClick = { expanded = !expanded })
+        if (expanded) ExplanationRows(explanation, null)
+    }
 }
 
 /** The free board's card: what happened, where he is in the line, and the way back to the lesson. */
@@ -257,7 +304,7 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             if (quality != null) MoveVerdictLine(san, quality, t.evaluation, Position.fromFen(t.fenAfter).isCheckmate, s.orientation)
             else Text(san, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary)
             if (t.passed) Text(tr(R.string.lesson_x_passed), style = ShahTheme.type.bodySmall, color = c.textSecondary)
-            Why(t.context, arabic)
+            LessonExplanation(t.context, arabic)
         }
         x.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != s.orientation }?.let {
             Text(tr(R.string.lesson_their_reply, ltrIsolate(it.san)), style = ShahTheme.type.body, color = c.textPrimary)
@@ -274,7 +321,7 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
                     san = m.san,
                     quality = m.quality,
                     evaluation = m.evaluation?.shortLabel(),
-                    pending = !m.judged && x.thinking,
+                    pending = !m.judged && x.judging,
                     passed = m.passed,
                     depth = row.depth,
                     branch = row.branch,
@@ -508,7 +555,13 @@ private fun Option(text: String, chosen: Boolean, correct: Boolean, enabled: Boo
  * It never mirrors in Arabic.
  */
 @Composable
-private fun LessonBoard(s: LessonUi, onMove: (String) -> Unit, onTap: (Int) -> Unit) {
+private fun LessonBoard(
+    s: LessonUi,
+    onMove: (String) -> Unit,
+    onTap: (Int) -> Unit,
+    modifier: Modifier,
+    belowBoard: @Composable (@Composable () -> Unit) -> Unit,
+) {
     val x = s.explore
     val board = if (x == null) s.board else BoardUi(x.fen, x.lastMoveUci, x.motion, x.version, arrows = x.arrows)
     val hidden = x == null && s.hidden
@@ -525,7 +578,7 @@ private fun LessonBoard(s: LessonUi, onMove: (String) -> Unit, onTap: (Int) -> U
     val shown = if (x != null) board else board.copy(arrows = (board.arrows + s.opponent).distinct())
     val base = shown.decorations()
     val decorations = base.copy(circles = circles, badge = badge?.let { BoardBadge(it.first, it.second) } ?: base.badge)
-    BoardWithEvalBar(x?.evaluation, s.orientation == Side.WHITE, showEvalBar = x != null) { slot ->
+    BoardWithEvalBar(x?.evaluation, s.orientation == Side.WHITE, modifier = modifier, showEvalBar = x != null) { slot ->
         Box(slot) {
             ChessBoard(
                 state, Modifier.fillMaxWidth(), legal, { onMove(it.uci) },
@@ -536,11 +589,13 @@ private fun LessonBoard(s: LessonUi, onMove: (String) -> Unit, onTap: (Int) -> U
             if (x == null && s.input == BoardInput.TAP) TapLayer(s, Modifier.matchParentSize(), onTap)
         }
     }
-    // Named whenever the opponent has an arrow, so his best move and theirs are never confused.
-    val kinds = decorations.arrows.map { it.kind }.distinct()
-    if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) ArrowLegend(kinds, minItems = 1)
-    if (typed) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
-        ShahButton(tr(R.string.lesson_enter_move), { typing = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+    belowBoard {
+        // Named whenever the opponent has an arrow, so his best move and theirs are never confused.
+        val kinds = decorations.arrows.map { it.kind }.distinct()
+        if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) ArrowLegend(kinds, minItems = 1)
+        if (typed) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
+            ShahButton(tr(R.string.lesson_enter_move), { typing = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+        }
     }
     if (typing && typed) MoveInputSheet(position, { typing = false; onMove(it.uci) }, { typing = false })
 }

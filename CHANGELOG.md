@@ -3,6 +3,17 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.1
+### ar
+- تحتفظ المراجعة ووضع المدرّب والدروس بتفريعات النقلات التي تجرّبها، مع تصنيف كل نقلة وتقييمها بعد فحصها.
+- يشرح نديم ما فعلته النقلة، وفكرة خصمك، والنقلة الأفضل، والخطة، وما يمكنك الانتباه إليه في المرة المقبلة.
+- تبقى الرقعة ظاهرة أثناء قراءة الشرح في الدرس، وقائمة التفريعات قابلة للتمرير وتتبع النقلة المحددة.
+
+### en
+- Review, Coach mode, and lessons keep your tried moves as branches, with a class and evaluation after the engine checks each move.
+- Nadeem explains what the move did, your opponent's idea, the better move, the plan, and what to look for next time.
+- The lesson board stays visible while you read the explanation. The variation list scrolls and follows the selected move.
+
 ## 0.4.0
 ### ar
 - «تعلّم»: سلّم دروس تفاعلية على الرقعة؛ المرحلة الأولى 70 درساً من 71، ومعها 7 دروس من المرحلة الثالثة، وزر «تابع الدورة» في الصفحة الرئيسية، و«اسأل نديم» داخل الدرس

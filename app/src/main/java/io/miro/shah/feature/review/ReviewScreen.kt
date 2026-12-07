@@ -42,6 +42,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -454,6 +455,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
     LaunchedEffect(state.flipped) { boardState.orientation = if (state.flipped) Side.BLACK else Side.WHITE }
     val bottomSide = if (state.flipped) Side.BLACK else Side.WHITE
     val me = game.header.mySide
+    val exploring = state.mode is ReviewMode.Explore
     val captured = GameLabels.captured(view.fen)
     val evalIndex = when (val m = state.mode) {
         is ReviewMode.BestLine -> m.forPly - 1
@@ -472,7 +474,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         val boardBlockMax = boardBlockMaxWidth(maxHeight, maxWidth, barWidth, LocalDensity.current.fontScale)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
       Column(Modifier.widthIn(max = boardBlockMax).fillMaxWidth().align(Alignment.CenterHorizontally)) {
-        StripFor(game, bottomSide.opposite, me, captured)
+        StripFor(game, bottomSide.opposite, me, captured, compact = exploring)
         val legal = remember(view.fen, view.movable, view.free) {
             when {
                 view.free -> anyColourProvider(Position.fromFen(view.fen))
@@ -490,7 +492,6 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         // A piece picked before the question opened must not stay lit while a tap means "this square".
         LaunchedEffect(selecting) { if (selecting) boardState.clearSelection() }
         // The design system draws the arrow legend under the board (and leaves out the played move's arrow).
-        val exploring = state.mode is ReviewMode.Explore
         BoardWithEvalBar(
             // R15: while exploring, the bar follows the live engine on the explored position.
             evaluation = if (exploring) state.exploreEvaluation() else game.evals.getOrNull(evalIndex),
@@ -515,7 +516,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
                 )
             }
         }
-        StripFor(game, bottomSide, me, captured)
+        StripFor(game, bottomSide, me, captured, compact = exploring)
       }
         when (val m = state.mode) {
             ReviewMode.Browse -> MoveStrip(
@@ -597,10 +598,17 @@ internal val ArrowRole.kind: ArrowKind get() = when (this) {
 }
 
 @Composable
-private fun StripFor(game: ReviewGame, side: Side, me: Side?, captured: GameLabels.Captured) {
+private fun StripFor(game: ReviewGame, side: Side, me: Side?, captured: GameLabels.Captured, compact: Boolean) {
     val h = game.header
     // With no known owner the board's White side is the user's ("You"), Black the opponent.
     val mine = (me ?: Side.WHITE) == side
+    if (compact) {
+        Text(stripName(if (mine) h.myName else h.opponent, mine),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = ShahSpace.md, vertical = ShahSpace.xs),
+            style = ShahTheme.type.label, color = ShahTheme.colors.textSecondary, maxLines = 1,
+            overflow = TextOverflow.Ellipsis)
+        return
+    }
     PlayerStrip(
         modifier = Modifier.heightIn(min = playerStripHeight(LocalDensity.current.fontScale)),
         name = stripName(if (mine) h.myName else h.opponent, mine),

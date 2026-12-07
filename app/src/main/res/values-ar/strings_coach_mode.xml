@@ -3,7 +3,7 @@
 <resources>
     <string name="cm_more">اشرح أكثر</string>
     <string name="cm_less">أقل</string>
-    <string name="cm_row_why">ليش</string>
+    <string name="cm_row_why">السبب</string>
     <string name="cm_row_opponent">الخصم</string>
     <string name="cm_row_better">الأفضل</string>
     <string name="cm_row_plan">الخطة</string>

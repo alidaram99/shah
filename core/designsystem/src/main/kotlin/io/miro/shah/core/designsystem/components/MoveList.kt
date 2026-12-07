@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
@@ -91,8 +94,23 @@ fun VariationMoveList(
     modifier: Modifier = Modifier,
 ) {
     val c = ShahTheme.colors
-    Column(modifier.fillMaxWidth().background(c.surfaceSunken)) {
-        for (m in moves) {
+    val listState = rememberLazyListState()
+    val current = moves.indexOfFirst { it.current }
+    val currentId = moves.getOrNull(current)?.id
+    LaunchedEffect(currentId, current) {
+        if (current >= 0) {
+            val layout = listState.layoutInfo
+            val item = layout.visibleItemsInfo.firstOrNull { it.key == currentId }
+            if (item == null || item.offset < layout.viewportStartOffset ||
+                item.offset + item.size > layout.viewportEndOffset
+            ) listState.scrollToItem(current)
+        }
+    }
+    LazyColumn(
+        modifier.fillMaxWidth().heightIn(max = 144.dp).background(c.surfaceSunken),
+        state = listState,
+    ) {
+        items(moves, key = { it.id }) { m ->
             val qualityName = m.quality?.label()
             val moveNumber = (m.ply + 1) / 2
             val movePrefix = if (m.ply % 2 == 1) "$moveNumber." else "$moveNumber…"
@@ -104,8 +122,8 @@ fun VariationMoveList(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(40.dp)
-                    .padding(start = (ShahSpace.sm.value * m.depth).dp, end = ShahSpace.xs)
+                    .heightIn(min = 48.dp)
+                    .padding(start = ShahSpace.sm * m.depth.coerceAtMost(4), end = ShahSpace.xs)
                     .clip(ShahShape.moveChip)
                     .background(bg)
                     .clickable(role = Role.Button) { onSelect(m.id) }
@@ -128,8 +146,11 @@ fun VariationMoveList(
                 Text(ltrIsolate(m.san), style = ShahTheme.type.notation, color = if (m.current) c.onPrimaryContainer else c.textPrimary, maxLines = 1)
                 m.quality?.let { MoveQualityBadge(it, size = BadgeTokens.miniSize) }
                 m.evaluation?.let { Text(ltrIsolate(it), style = ShahTheme.type.caption, color = c.textSecondary, maxLines = 1) }
-                if (m.pending) Text(m.pendingLabel, style = ShahTheme.type.caption, color = c.textSecondary)
-                if (m.passed) Text(m.passedLabel, style = ShahTheme.type.caption, color = c.warning)
+                val status = listOfNotNull(m.pendingLabel.takeIf { m.pending }, m.passedLabel.takeIf { m.passed })
+                if (status.isNotEmpty()) Text(
+                    status.joinToString(" · "), Modifier.weight(1f, fill = false),
+                    style = ShahTheme.type.caption, color = if (m.passed) c.warning else c.textSecondary,
+                )
             }
         }
     }

@@ -1,14 +1,14 @@
 package io.miro.shah.feature.learn
 
 import io.miro.shah.core.analysis.EngineFact
-import io.miro.shah.core.analysis.GameAnalyzer
 import io.miro.shah.core.analysis.HangingPieceFact
-import io.miro.shah.core.analysis.MoveClass
 import io.miro.shah.core.analysis.PvCauseFact
-import io.miro.shah.core.analysis.PvLine
 import io.miro.shah.core.analysis.Role
-import io.miro.shah.core.analysis.Score
 import io.miro.shah.core.analysis.TacticFact
+import io.miro.shah.core.analysis.GameAnalyzer
+import io.miro.shah.core.analysis.MoveClass
+import io.miro.shah.core.analysis.PvLine
+import io.miro.shah.core.analysis.Score
 import io.miro.shah.core.analysis.Thresholds
 import io.miro.shah.core.analysis.WinChance
 import io.miro.shah.core.chess.Game
@@ -17,8 +17,8 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Rules
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.coach.coachmode.MoveExplanation
 import io.miro.shah.core.coach.coachmode.MoveExplainer
-import io.miro.shah.core.coach.coachmode.RowKind
 import io.miro.shah.core.coach.coachmode.Threats
 import io.miro.shah.core.coach.coachmode.Verdict
 import io.miro.shah.core.coach.config.CoachLanguage
@@ -142,40 +142,22 @@ object LessonJudge {
     }
 }
 
-/** Why a tried move was good or bad, to the learner (the other colour is the opponent). Never names the better move. */
-object LessonWhy {
-
-    fun sentences(ctx: MoveContext, arabic: Boolean): List<String> {
-        val verdict = ctx.verdict ?: return emptyList()
-        if (ctx.mover != ctx.you) return listOf(theirs(verdict, arabic))
-        if (!verdict.isError) return emptyList()
-        // The better move is the lesson's answer: nothing that names it reaches the explainer.
-        val facts = ctx.facts.mapNotNull { f ->
+/** The same engine-backed explanation used in Review, from the learner's side. */
+internal fun lessonExplanation(context: MoveContext, arabic: Boolean, hideAnswer: Boolean = false): MoveExplanation {
+    // Before the learner asks for more, keep the lesson's answer out of the preview.
+    val safeContext = if (!hideAnswer) context else context.copy(
+        bestLine = emptyList(),
+        facts = context.facts.mapNotNull { fact ->
             when {
-                f is EngineFact -> f.copy(best = null)
-                f is TacticFact && f.role == Role.MISSED -> null
-                f is HangingPieceFact && f.role == Role.MISSED -> null
-                f is PvCauseFact && f.role == Role.MISSED -> null
-                else -> f
+                fact is EngineFact -> fact.copy(best = null)
+                fact is TacticFact && fact.role == Role.MISSED -> null
+                fact is HangingPieceFact && fact.role == Role.MISSED -> null
+                fact is PvCauseFact && fact.role == Role.MISSED -> null
+                else -> fact
             }
-        }
-        val coach = TemplateCoach(if (arabic) CoachLanguage.AR else CoachLanguage.EN)
-        val why = runCatching { MoveExplainer(coach).explain(ctx.copy(facts = facts, bestLine = emptyList())) }.getOrNull()
-            ?.rows?.firstOrNull { it.kind == RowKind.WHY }?.sentences?.map { it.text }.orEmpty()
-            .filterNot { "unverified" in it || "غير مؤكّد" in it }
-        if (why.isNotEmpty()) return why.take(3)
-        val reply = ctx.facts.filterIsInstance<EngineFact>().firstOrNull()?.reply?.san?.firstOrNull() ?: return emptyList()
-        val san = coach.n(reply)
-        return listOf(if (arabic) "يرد خصمك بـ$san." else "Your opponent answers $san.")
-    }
-
-    private fun theirs(v: Verdict, arabic: Boolean): String = when {
-        v == Verdict.FORCED -> if (arabic) "لم يكن لخصمك غير هذه النقلة." else "Your opponent had no other move."
-        v == Verdict.BLUNDER -> if (arabic) "خطأ فادح من خصمك: ابحث عن فرصتك." else "A blunder by your opponent: look for your chance."
-        v.isError -> if (arabic) "خطأ من خصمك: ابحث عن فرصتك." else "A slip by your opponent: look for your chance."
-        v == Verdict.GOOD -> if (arabic) "نقلة معقولة من خصمك." else "A reasonable move by your opponent."
-        else -> if (arabic) "نقلة قوية من خصمك." else "A strong move by your opponent."
-    }
+        },
+    )
+    return MoveExplainer(TemplateCoach(if (arabic) CoachLanguage.AR else CoachLanguage.EN)).explain(safeContext)
 }
 
 /**

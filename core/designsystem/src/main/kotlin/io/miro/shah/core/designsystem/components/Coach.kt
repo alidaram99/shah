@@ -82,11 +82,11 @@ private val MOVE_NUMBER_PREFIX_REGEX = Regex("""\d+\.(?:\.\.|…)?\s*$""")
  * - Bare square names (`g2`, `e5`) receive [ltrIsolate] and Inter (`tnum`) without a link or chip fill.
  */
 @Composable
-fun coachText(raw: String, onSan: (String) -> Unit): AnnotatedString =
+fun coachText(raw: String, onSan: ((String) -> Unit)?): AnnotatedString =
     coachText(raw, ShahTheme.colors.surfaceSunken, onSan)
 
 /** Pure overload of [coachText] taking an explicit [chipBackground] (usable in unit tests). */
-fun coachText(raw: String, chipBackground: Color, onSan: (String) -> Unit): AnnotatedString {
+fun coachText(raw: String, chipBackground: Color, onSan: ((String) -> Unit)?): AnnotatedString {
     val notationStyle = SpanStyle(fontFamily = InterFamily, fontFeatureSettings = "tnum")
     val chipStyle = notationStyle.copy(background = chipBackground)
     return buildAnnotatedString {
@@ -98,7 +98,7 @@ fun coachText(raw: String, chipBackground: Color, onSan: (String) -> Unit): Anno
             val token = match.value
             val isBareSquare = BARE_SQUARE_REGEX.matches(token) &&
                 !MOVE_NUMBER_PREFIX_REGEX.containsMatchIn(raw.substring(0, start))
-            if (isBareSquare) {
+            if (isBareSquare || onSan == null) {
                 withStyle(notationStyle) { append(ltrIsolate(token)) }
             } else {
                 withLink(

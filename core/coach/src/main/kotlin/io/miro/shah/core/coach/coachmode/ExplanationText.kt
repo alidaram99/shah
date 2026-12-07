@@ -11,7 +11,7 @@ fun RowKind.label(coach: TemplateCoach): String {
     val ar = coach.language == CoachLanguage.AR
     val iq = ar && coach.dialect == Dialect.IRAQI
     return when (this) {
-        RowKind.WHY -> if (ar) "ليش" else "Why"
+        RowKind.WHY -> if (ar) (if (iq) "ليش" else "السبب") else "Why"
         RowKind.OPPONENT -> if (ar) "خصمك" else "Your opponent"
         RowKind.BETTER -> if (ar) (if (iq) "الأحسن" else "الأفضل") else "Better"
         RowKind.PLAN -> if (ar) "الخطة" else "The plan"

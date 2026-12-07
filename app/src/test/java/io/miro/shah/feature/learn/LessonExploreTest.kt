@@ -111,6 +111,29 @@ class LessonExploreTest {
         assertEquals("their move out of turn: it is yours again", position.sideToMove, Position.fromFen(vm.free.fen).sideToMove)
     }
 
+    @Test fun leavingAnUnevaluatedBranchStillJudgesItsMove() = runTest {
+        val vm = atFirstMove()
+        vm.explore()
+        advanceUntilIdle()
+        vm.toggleAutoReply()
+        vm.onMove("a2a3")
+        val firstId = vm.free.model.currentId
+        assertNull(vm.free.current?.quality)
+        vm.exploreStart()
+        vm.onMove("a2a4")
+        val secondId = vm.free.model.currentId
+
+        advanceUntilIdle()
+
+        assertEquals(secondId, vm.free.model.currentId)
+        for (id in listOf(firstId, secondId)) {
+            val move = vm.free.model.nodes.getValue(id).move!!
+            assertTrue(move.judged)
+            assertNotNull(move.quality)
+            assertNotNull(move.evaluation)
+        }
+    }
+
     @Test fun theEngineAnswersAndTheArrowsFollowEveryPly() = runTest {
         val vm = atFirstMove()
         vm.explore()
@@ -218,7 +241,9 @@ class LessonExploreTest {
         val child = Position.fromFen(fen).play(move)
         val quiet = Position.fromFen(fen).legalMoves().first { it.uci != move }.uci
         val read = LessonJudge.judge(fen, move, lab(fen, quiet, whiteBefore), lab(child.fen, reply, whiteAfter), you)
-        return LessonWhy.sentences(read.context!!, arabic).joinToString(" ")
+        return lessonExplanation(read.context!!, arabic).let { explanation ->
+            (listOf(explanation.short) + explanation.rows.flatMap { it.sentences }).joinToString(" ") { it.text }
+        }
     }
 
     private val whiteHangs = "4k3/8/3p4/8/8/5N2/8/4K3 w - - 0 1"

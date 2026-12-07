@@ -48,6 +48,7 @@ data class ExploreUi(
     /** Of the position on the board. */
     val evaluation: Evaluation? = null,
     val thinking: Boolean = false,
+    val judging: Boolean = false,
     val noEngine: Boolean = false,
     val arrows: List<ArrowUi> = emptyList(),
     /** The step is still open here, so his best move is not drawn until he asks for it. */
@@ -81,12 +82,6 @@ data class ExploreUi(
         moves = next.continuationNodeIds().mapNotNull { next.nodes.getValue(it).move },
         cursor = next.currentDepth, tree = next, motion = motion,
     )
-
-    fun updateCurrentPathMove(index: Int, transform: (ExploreMove) -> ExploreMove): ExploreUi {
-        val id = model.pathNodeIds().getOrNull(index) ?: return this
-        val next = model.mapNodeMove(id, transform)
-        return withModel(next)
-    }
 
     /** The same move as the next one steps into the line; a different one adds a sibling branch. Null when illegal. */
     fun play(uci: String, byEngine: Boolean = false): ExploreUi? {
@@ -171,38 +166,47 @@ class LessonExplorer(
         job?.cancel()
         val pos = Position.fromFen(x.fen)
         set(x.copy(version = (get()?.version ?: x.version) + 1, motion = motion, evaluation = null, arrows = emptyList(),
-            thinking = lab != null, noEngine = lab == null, bestHidden = pos.sideToMove == you() && hideMine(pos)))
+            thinking = lab != null, judging = lab != null, noEngine = lab == null, bestHidden = pos.sideToMove == you() && hideMine(pos)))
         if (lab == null) return
         job = scope.launch {
             val here = read(x.fen)
             val now = get() ?: return@launch
             if (here == null) {
                 set(now.copy(thinking = false, noEngine = true))
-                return@launch
+            } else {
+                // Arrows and evaluation first; the class badges follow as soon as the earlier positions are read.
+                val played = now.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != you() }
+                    ?.let { Move.parse(it.uci) }?.let { ArrowUi(it.from, it.to, ArrowType.OPPONENT) }
+                set(now.copy(evaluation = here.evaluation, thinking = false, noEngine = false,
+                    arrows = listOfNotNull(played) + labArrows(x.fen, here, you(), now.bestHidden)))
             }
-            // Arrows and evaluation first; the class badges follow as soon as the earlier positions are read.
-            val played = now.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != you() }
-                ?.let { Move.parse(it.uci) }?.let { ArrowUi(it.from, it.to, ArrowType.OPPONENT) }
-            set(now.copy(evaluation = here.evaluation, thinking = false, noEngine = false,
-                arrows = listOfNotNull(played) + labArrows(x.fen, here, you(), now.bestHidden)))
-            judge(x.cursor - 1)
-            judge(x.cursor - 2)
-            if (answer && here.best != null) {
+            val currentIds = x.model.pathNodeIds().takeLast(2).asReversed()
+            currentIds.forEach { judge(it) }
+            if (answer && here?.best != null) {
                 delay(replyDelayMs)
-                val next = get()?.takeIf { it.fen == x.fen }?.play(here.best!!, byEngine = true) ?: return@launch
-                show(next, BoardMotion.OPPONENT)
+                val next = get()?.takeIf { it.version == now.version }?.play(here.best!!, byEngine = true)
+                if (next != null) {
+                    show(next, BoardMotion.OPPONENT)
+                    return@launch
+                }
             }
+            // Selecting another branch cancels the search, but its nodes are still queued here on the next pass.
+            for (id in x.model.nodes.keys - currentIds.toSet()) judge(id)
+            get()?.let { set(it.copy(judging = false)) }
         }
     }
 
-    private suspend fun judge(i: Int) {
-        val move = get()?.moves?.getOrNull(i)?.takeUnless { it.judged } ?: return
+    private suspend fun judge(id: Int) {
+        val move = get()?.model?.nodes?.get(id)?.move?.takeUnless { it.judged } ?: return
         val before = read(move.fenBefore, threat = false) ?: return
         val after = read(move.fenAfter, threat = false) ?: return
         val r = LessonJudge.judge(move.fenBefore, move.uci, before, after, you())
         val x = get() ?: return
-        if (x.moves.getOrNull(i)?.fenAfter != move.fenAfter) return
-        set(x.updateCurrentPathMove(i) { it.copy(quality = r.quality, context = r.context, evaluation = r.evaluation, judged = true) })
+        if (x.model.nodes[id]?.move != move) return
+        val updated = x.model.mapNodeMove(id) {
+            it.copy(quality = r.quality, context = r.context, evaluation = r.evaluation, judged = true)
+        }
+        set(x.withModel(updated, x.motion))
     }
 
     private suspend fun read(fen: String, threat: Boolean = true): LabEval? = try {

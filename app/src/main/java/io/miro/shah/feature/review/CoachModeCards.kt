@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,10 +45,10 @@ import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.board.MoveQualityBadge
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
-import io.miro.shah.core.designsystem.components.ChipRow
 import io.miro.shah.core.designsystem.components.CoachAvatar
 import io.miro.shah.core.designsystem.components.ShahButton
 import io.miro.shah.core.designsystem.components.ShahSuggestionChip
+import io.miro.shah.core.designsystem.components.ChipRow
 import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
@@ -57,6 +59,7 @@ import io.miro.shah.feature.games.GameLabels
  * Why · Opponent · Better · Plan · Thinking with tap-to-define terms; the line buttons play the punishment / best line /
  * the played idea on the board with captions. Errors and good moves are explained alike.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, ask: () -> Unit, fallback: @Composable () -> Unit) {
     val e = state.coachMode
@@ -72,9 +75,9 @@ internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, ask: () ->
         if (!state.fullDepth || !shortRepeatsRow(e)) {
             Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
         }
+        if (e.rows.isNotEmpty()) ShahSuggestionChip(stringResource(if (state.fullDepth) R.string.cm_less else R.string.cm_more), vm::toggleDepth)
         if (state.fullDepth) ExplanationRows(e, vm::showSan)
-        ChipRow {
-            if (e.rows.isNotEmpty()) ShahSuggestionChip(stringResource(if (state.fullDepth) R.string.cm_less else R.string.cm_more), vm::toggleDepth)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
             for (l in e.lines) ShahSuggestionChip(l.title, onClick = { vm.playLine(l.kind) })
             if (p.owner && e.verdict != null && (e.verdict!!.isError || e.verdict == io.miro.shah.core.coach.coachmode.Verdict.GREAT ||
                     e.verdict == io.miro.shah.core.coach.coachmode.Verdict.BRILLIANT)) ShahSuggestionChip(stringResource(R.string.cm_quiz_me), vm::quizMe)
@@ -107,15 +110,16 @@ private fun MoveHeader(ply: ReviewPly) {
 }
 
 /** Depth 2: the reasoning rows, each with its label pill, then tap-to-define terms. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ExplanationRows(e: MoveExplanation, onSan: (String) -> Unit) {
+internal fun ExplanationRows(e: MoveExplanation, onSan: ((String) -> Unit)?) {
     var openTerm by rememberSaveable(e.moveText) { mutableStateOf<String?>(null) }
     val density = LocalDensity.current
-    val stackLabels = density.fontScale > 1.3f
+    val stackLabels = density.fontScale >= 1.3f
     val labelStyle = ShahTheme.type.label
     val measurer = rememberTextMeasurer()
     val labels = e.rows.map { rowLabel(it.kind) }
-    // Align the label column across rows at normal font scales; at large font scales (> 1.3x), stack the pill
+    // Align the label column across rows at normal font scales; at large font scales (1.3x and above), stack the pill
     // above the body text so labels never clip or crowd the explanation column.
     val sharedLabelWidth = if (stackLabels) null else remember(labels, labelStyle, density) {
         val maxTextPx = labels.maxOfOrNull { measurer.measure(it, labelStyle, maxLines = 1).size.width } ?: 0
@@ -124,7 +128,7 @@ internal fun ExplanationRows(e: MoveExplanation, onSan: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         for (i in e.rows.indices) RowView(e.rows[i], labels[i], sharedLabelWidth, onSan)
         if (e.terms.isNotEmpty()) {
-            ChipRow {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
                 for (t in e.terms) ShahSuggestionChip(stringResource(R.string.cm_term, t.word), onClick = { openTerm = if (openTerm == t.word) null else t.word })
             }
             e.terms.firstOrNull { it.word == openTerm }?.let { t ->
@@ -146,7 +150,7 @@ private fun rowLabel(kind: RowKind): String = when (kind) {
 }
 
 @Composable
-private fun RowView(row: CoachRow, label: String, sharedLabelWidth: Dp?, onSan: (String) -> Unit) {
+private fun RowView(row: CoachRow, label: String, sharedLabelWidth: Dp?, onSan: ((String) -> Unit)?) {
     val c = ShahTheme.colors
     val (fill, ink) = when (row.kind) {
         RowKind.WHY -> c.dangerContainer to c.onDangerContainer
