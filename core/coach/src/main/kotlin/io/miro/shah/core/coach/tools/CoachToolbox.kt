@@ -1,5 +1,10 @@
 package io.miro.shah.core.coach.tools
 
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.coach.coachmode.MoveExplainer
+import io.miro.shah.core.coach.coachmode.followUps
+import io.miro.shah.core.coach.coachmode.verifiedLines
+
 import io.miro.shah.core.analysis.EngineFact
 import io.miro.shah.core.analysis.Fact
 import io.miro.shah.core.analysis.Finding
@@ -81,7 +86,8 @@ class CoachToolbox(
             props = mapOf("fen" to str("Position in FEN"), "lines" to int("Number of best lines, 1-3 (default 3)")), required = listOf("fen")),
         spec("explain_move", "Explain one move played from a position: the engine's class for it (best/mistake/blunder...), " +
             "board-verified facts (hanging piece, fork, pin, missed threat, missed mate...), the better move and a plain-language explanation.",
-            props = mapOf("fen" to str("Position before the move, in FEN"), "move" to str("The move, in SAN (e.g. Nf3) or UCI (g1f3)")),
+            props = mapOf("fen" to str("Position before the move, in FEN"), "move" to str("The move, in SAN (e.g. Nf3) or UCI (g1f3)"),
+                "student_plays" to str("The colour the student plays, \"white\" or \"black\" (from the attached note); default white")),
             required = listOf("fen", "move")),
         spec("get_game", "Get one of the student's finished games: players, result, all moves, accuracy and the moves classed as errors.",
             props = mapOf("game_id" to str("Game id from list_recent_games")), required = listOf("game_id")),
@@ -135,7 +141,8 @@ class CoachToolbox(
         } ?: call.input
         val raw = when (call.name) {
             "analyse_position" -> analysePosition(input.reqString("fen"), input.optInt("lines", 3, 1..3), ledger)
-            "explain_move" -> explainMove(input.reqString("fen"), input.reqString("move"), ledger)
+            "explain_move" -> explainMove(input.reqString("fen"), input.reqString("move"), ledger,
+                (input["student_plays"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
             "get_game" -> getGame(input.reqString("game_id"), ledger)
             "list_recent_games" -> listRecent(input.optInt("limit", 10, 1..20), ledger)
             "get_key_moments" -> keyMoments(input.reqString("game_id"), ledger)
@@ -191,7 +198,7 @@ class CoachToolbox(
         }
     }
 
-    private suspend fun explainMove(fen: String, move: String, ledger: EvidenceLedger): JsonObject {
+    private suspend fun explainMove(fen: String, move: String, ledger: EvidenceLedger, studentPlays: String? = null): JsonObject {
         val e = facts.explain(fen, move)
         val parent = Position.fromFen(e.fenBefore)
         ledger.addPosition(parent.fen)
@@ -204,8 +211,13 @@ class CoachToolbox(
             e.analysis?.let { m -> moveNumbers(m, ledger) }
             put("facts", factsJson(e.facts, ledger))
             put("findings", findingsJson(e.findings, ledger))
-            e.analysis?.let { put("plain_explanation", templates.move(it)) }
-                ?: e.facts.firstOrNull()?.let { put("plain_explanation", templates.fact(it, mover = e.side)) }
+            e.analysis?.let { m ->
+                put("plain_explanation", templates.move(m))
+                val you = io.miro.shah.core.coach.coachmode.Perspective.you(studentPlays)
+                put("student_plays", you.name.lowercase())
+                put("by", if (m.side == you) "student" else "opponent")
+                coachExplanation(m, you, ledger)
+            } ?: e.facts.firstOrNull()?.let { put("plain_explanation", templates.fact(it, mover = e.side)) }
             if (!e.engineChecked) put("note", "No engine: facts are board-verified candidates, no class or evaluation available.")
         }
     }
@@ -272,6 +284,7 @@ class CoachToolbox(
                         moveNumbers(m, ledger)
                         put("facts", factsJson(m.facts, ledger))
                         put("plain_explanation", templates.move(m, you))
+                        coachExplanation(m, you, ledger)
                     }
                 }
             }
@@ -417,6 +430,32 @@ class CoachToolbox(
         r.opening?.let { put("opening", it) }
         r.userAccuracy?.let { ledger.addPercent(it); put("student_accuracy_pct", it.roundToInt()) }
         put("analysed", r.analysed)
+    }
+
+    /**
+     * R18: the full verified explanation (the template coach's layers, in the student's language, second person for
+     * [you]) plus the lines to step through on the board and follow-up ideas. Every line and number in it is
+     * registered in the ledger, so the model may quote them; it expands this, it does not replace it.
+     */
+    private fun kotlinx.serialization.json.JsonObjectBuilder.coachExplanation(m: MoveAnalysis, you: io.miro.shah.core.chess.Side, ledger: EvidenceLedger) {
+        val e = runCatching { MoveExplainer(templates).explain(MoveContext.of(m, you)) }.getOrNull() ?: return
+        for (l in e.verifiedLines()) ledger.addLine(l)
+        // Win chances live in the "win…"/"only" facts; every other number is material points.
+        for (g in e.grounds.values) g.numbers.forEach { n -> if (g.id.startsWith("win") || g.id.startsWith("only")) ledger.addPercent(n.toDouble()) else ledger.addMaterial(n) }
+        putJsonObject("coach_explanation") {
+            put("verdict_line", e.short.text)
+            for (r in e.rows) put(r.kind.name.lowercase(), r.sentences.joinToString(" ") { it.text })
+        }
+        putJsonArray("lines_on_board") {
+            e.lines.forEach { l ->
+                addJsonObject {
+                    put("title", l.title)
+                    put("moves", Notation.numbered(Position.fromFen(l.startFen), l.steps.map { it.san }))
+                    l.result?.let { put("result", it.text) }
+                }
+            }
+        }
+        put("follow_up_ideas", JsonArray(e.followUps(templates).map(::JsonPrimitive)))
     }
 
     private fun kotlinx.serialization.json.JsonObjectBuilder.moveNumbers(m: MoveAnalysis, ledger: EvidenceLedger) {

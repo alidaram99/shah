@@ -19,8 +19,11 @@ internal fun PvMotif.claimWord(): MotifWord = when (this) {
     else -> MotifWord.valueOf(name)
 }
 
-/** The most plies of an engine line a sentence quotes: the loss or gain is said in words, the line only starts. */
-internal const val QUOTED_PLIES = 4
+/**
+ * The most plies of an engine line a sentence quotes (R18): the loss or gain is said in words, the line only starts,
+ * and the whole line is stepped on the board (ShownLine) instead of being read as text.
+ */
+const val QUOTED_PLIES = 3
 
 private val moveNumber = Regex("""(\d+\.(?:\.\.)?) """)
 

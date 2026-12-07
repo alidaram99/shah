@@ -206,7 +206,8 @@ object MajlisLogic {
     /** "Blunder: This allows …" → "This allows …": the home already colours the move by its class. Moves (digits) stay. */
     fun withoutVerdictPrefix(text: String): String {
         val head = text.substringBefore(": ", "")
-        return if (head.isNotEmpty() && head.length <= 24 && head.none { it.isDigit() }) text.substringAfter(": ").trim() else text.trim()
+        // wave22: the verdict line goes on in lower case after the colon ("Blunder: you lose …"); it starts the card here.
+        return if (head.isNotEmpty() && head.length <= 24 && head.none { it.isDigit() }) text.substringAfter(": ").trim().replaceFirstChar { it.uppercase() } else text.trim()
     }
 
     fun suggestions(

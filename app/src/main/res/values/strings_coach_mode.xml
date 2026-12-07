@@ -6,6 +6,7 @@
     <string name="cm_row_why">Why</string>
     <string name="cm_row_opponent">Opponent</string>
     <string name="cm_row_better">Better</string>
+    <string name="cm_row_plan">Plan</string>
     <string name="cm_row_think">Thinking</string>
     <string name="cm_preparing">Preparing the explanation…</string>
     <string name="cm_checked">Every sentence here comes from the engine and the board</string>

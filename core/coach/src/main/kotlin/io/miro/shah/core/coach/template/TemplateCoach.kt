@@ -16,6 +16,7 @@ import io.miro.shah.core.analysis.SacrificeFact
 import io.miro.shah.core.analysis.PvCauseFact
 import io.miro.shah.core.analysis.TacticFact
 import io.miro.shah.core.coach.coachmode.sentences
+import io.miro.shah.core.coach.coachmode.shortLine
 import io.miro.shah.core.analysis.Theme
 import io.miro.shah.core.analysis.Understanding
 import io.miro.shah.core.analysis.Thresholds
@@ -50,7 +51,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     // ------------------------------------------------------------------ facts
 
-    fun fact(f: Fact, you: Side? = null, mover: Side? = null): String = when (f) {
+    fun fact(f: Fact, you: Side? = null, mover: Side? = null): String = factText(f, you, mover).replace("….", "…")
+
+    private fun factText(f: Fact, you: Side?, mover: Side?): String = when (f) {
         is TacticFact -> tactic(f, you)
         is PvCauseFact -> f.sentences(this, you).joinToString(" ")
         is HangingPieceFact -> hanging(f, you)
@@ -72,7 +75,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     private fun tactic(f: TacticFact, you: Side?): String {
         val who = f.side
         val motif = motifName(f)
-        val line = n(f.line.text)
+        val line = shortLine(f.line)
         val head = when (f.role) {
             Role.PLAYED -> when {
                 you == who -> t("Well done! You played $motif: $line.", "أحسنت! لعبت $motif: $line.", "عفية! لعبت $motif: $line.")
@@ -117,8 +120,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     }
 
     private fun result(f: TacticFact): String? {
-        val mate = f.mateIn
-        val gain = f.materialGain ?: 0
+        // Some threats store no mate distance although their line ends in checkmate (a king "won" in a short search).
+        val mate = f.mateIn ?: Notation.walk(Position.fromFen(f.line.startFen), f.line.uci).lastOrNull()?.takeIf { it.isCheckmate }?.let { (f.line.size + 1) / 2 }
+        val gain = (f.materialGain ?: 0).takeIf { it < 100 } ?: 0
         return when {
             mate != null -> t("It is checkmate in ${movesEn(mate)}.", "النتيجة: كش مات في ${movesAr(mate)}.",
                 "والنتيجة: كش مات بـ${movesAr(mate)}.")
@@ -131,7 +135,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val owner = f.piece.side
         val taker = owner.opposite
         val p = piece(f.piece, you)
-        val cap = n(f.capture.text)
+        val cap = shortLine(f.capture)
         val cost = f.materialLost
         return if (f.role == Role.MISSED) {
             t("${cap(p)} was free to take: $cap would have won ${pointsEn(cost)}.",
@@ -153,8 +157,8 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     private fun missedThreat(f: MissedThreatFact, you: Side?): String {
         val who = f.threat.side
-        val before = n(f.before.text)
-        val now = n(f.threat.line.text)
+        val before = shortLine(f.before)
+        val now = shortLine(f.threat.line)
         val head = when {
             you != null && you != who -> t("Your opponent was already threatening $before.", "كان خصمك يهدد بـ$before.", "خصمك چان يهدد بـ$before.")
             you == who -> t("You were already threatening $before.", "كنت تهدد بـ$before.", "چنت تهدد بـ$before.")
@@ -198,7 +202,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val who = f.piece.side
         val p = piece(f.piece, you)
         val pts = f.invested
-        val line = n(f.line.text)
+        val line = shortLine(f.line)
         return when {
             you == who -> t("A real sacrifice! You gave up $p (${pointsEn(pts)}) for the attack: $line.",
                 "تضحية حقيقية! ضحّيت بـ$p (${pointsAr(pts)}) من أجل الهجوم: $line.",
@@ -397,7 +401,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
                 else -> t("The engine's best move for ${sideEn(mover)} is $first.", "أفضل نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.",
                     "أحسن نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.")
             }
-            if (l.line.san.size > 1) parts += t("A likely continuation: ${n(l.line.text)}.", "استمرار محتمل: ${n(l.line.text)}.")
+            if (l.line.san.size > 1) parts += t("A likely continuation: ${shortLine(l.line)}", "استمرار محتمل: ${shortLine(l.line)}") + if (l.line.size > io.miro.shah.core.coach.coachmode.QUOTED_PLIES) "" else "."
         }
         val hanging = Side.entries.associateWith { side ->
             Understanding.features(a.position)[side].hanging.mapNotNull { sq -> a.position[sq]?.let { p -> p.kind to Squares.name(sq) } }

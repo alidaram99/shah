@@ -91,6 +91,8 @@ class MajlisLogicTest {
         assertEquals("ترك القطعة بلا حماية.", MajlisLogic.withoutVerdictPrefix("خطأ فادح: ترك القطعة بلا حماية."))
         assertEquals("14. Kh1: the king walks away.", MajlisLogic.withoutVerdictPrefix("14. Kh1: the king walks away."))
         assertEquals("No prefix here.", MajlisLogic.withoutVerdictPrefix("No prefix here."))
+        // wave22 (R18): the verdict line leads with the loss in lower case; the card starts it with a capital.
+        assertEquals("You lose your queen on h4 for nothing (9 points).", MajlisLogic.withoutVerdictPrefix("Blunder: you lose your queen on h4 for nothing (9 points)."))
     }
 
     @Test fun homeStatesFollowTheData() = runTest {
