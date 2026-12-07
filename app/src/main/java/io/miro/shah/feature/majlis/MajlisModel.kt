@@ -199,7 +199,7 @@ object MajlisLogic {
             ))
         }.getOrNull()
         val threat = explanation?.threatUci ?: engine?.reply?.uci?.firstOrNull()
-        return DecisiveMoment(m, after, label, explanation?.short?.text?.let(::withoutVerdictPrefix)?.takeIf { it.isNotBlank() }, threat,
+        return DecisiveMoment(m, after, label, explanation?.short?.text?.let(::withoutVerdictPrefix)?.takeIf { line -> line.any(Char::isLetterOrDigit) }, threat,
             explanation?.keySquares.orEmpty())
     }
 

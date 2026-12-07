@@ -127,4 +127,5 @@
     <string name="mem_rem_body_moment">From your own games: can you find the better move?</string>
     <string name="mem_rem_title_idea">An idea for today</string>
     <string name="mem_rem_body_idea_open">%1$s. A few puzzles whenever you are ready.</string>
+    <string name="majlis_line_position">There is a position from this game you can practise.</string>
 </resources>

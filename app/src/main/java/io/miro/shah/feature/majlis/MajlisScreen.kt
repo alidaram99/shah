@@ -296,6 +296,10 @@ private fun nadeemLine(g: HomeGame, m: DecisiveMoment?): AnnotatedString {
         append(first)
         append("\n")
         if (m == null) { append(tr(R.string.majlis_line_clean)); return@buildAnnotatedString }
+        if (m.moment.playedSan == null) {
+            append(tr(R.string.majlis_line_position))
+            return@buildAnnotatedString
+        }
         val move = ltrIsolate(m.moveNumber.toString())
         val reason = HomeLineText.shortenMoveList(m.nadeemShort ?: hookText(m.moment.hook))
         val template = tr(if (g.outcome == Outcome.WIN) R.string.majlis_line_costliest else R.string.majlis_line_turned, "\u0000", reason)

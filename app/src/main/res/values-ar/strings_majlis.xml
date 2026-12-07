@@ -127,4 +127,5 @@
     <string name="mem_rem_body_moment">من مبارياتك أنت: هل تجد النقلة الأفضل؟</string>
     <string name="mem_rem_title_idea">فكرة لليوم</string>
     <string name="mem_rem_body_idea_open">%1$s. بعض الألغاز متى كنت جاهزًا.</string>
+    <string name="majlis_line_position">في هذه المباراة موقف يمكنك التدرّب عليه.</string>
 </resources>
