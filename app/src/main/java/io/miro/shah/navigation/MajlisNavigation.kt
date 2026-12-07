@@ -36,7 +36,7 @@ internal fun MajlisRoute(
     val updates = container.updater.state.map {
         it is UpdateState.Available || it is UpdateState.ReadyToInstall || it is UpdateState.Downloading
     }
-    val vm: MajlisViewModel = viewModel(factory = MajlisViewModel.factory(container.data, container::effectiveCoachSettings, updates, flowOf(false)))
+    val vm: MajlisViewModel = viewModel(factory = MajlisViewModel.factory(container.data, container::effectiveCoachSettings, updates, flowOf(false), container.courses))
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(state) {
         val ready = state as? MajlisUi.Ready
@@ -62,6 +62,7 @@ internal fun MajlisRoute(
             playEngine = { nav.navigate(ShellRoutes.PLAY) },
             sync = { nav.navigate(ShellRoutes.LIBRARY) },
             update = { nav.navigate(SettingsPage.UPDATES.route) },
+            lesson = { nav.navigate(ShellRoutes.lesson(it)) },
         ),
         updateNotes = updateNotes,
     )

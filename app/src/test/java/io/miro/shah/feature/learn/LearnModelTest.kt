@@ -99,10 +99,32 @@ class LearnModelTest {
     }
 
     @Test fun hisWeaknessSuggestsTheCourseThatTrainsIt() {
-        val s = LearnModel.build(catalog, emptyMap(), weaknesses = listOf("TIME_PRESSURE" to 9, "HANGING_PIECE" to 4)).suggestion!!
+        // Nothing in the partial stage trains the clock, so the next weakness leads.
+        val s = LearnModel.build(partial, emptyMap(), weaknesses = listOf("TIME_PRESSURE" to 9, "HANGING_PIECE" to 4)).suggestion!!
         assertEquals("HANGING_PIECE", s.pattern)
         assertEquals("S1.T1", s.courseId)
         assertNull(LearnModel.build(catalog, emptyMap()).suggestion)
+    }
+
+    @Test fun theHomeContinuesTheLessonHeLeftHalfDoneElseTheCurrentOne() {
+        val fresh = LearnModel.continueLesson(catalog, emptyMap())!!
+        assertEquals("S1.C1.L01", fresh.lessonId)
+        assertEquals(false, fresh.started)
+        // His games lead when he has not started anything.
+        assertEquals("S1.T1.L01", LearnModel.continueLesson(catalog, emptyMap(), listOf("HANGING_PIECE" to 3))!!.lessonId)
+        // After a finished lesson: the next one of that course.
+        val next = LearnModel.continueLesson(catalog, done("S1.O1.L01"))!!
+        assertEquals("S1.O1.L02", next.lessonId)
+        assertEquals(2, next.number)
+        assertEquals(10, next.total)
+        // A half-done lesson wins, even one opened out of order.
+        val open = done("S1.O1.L01") + ("S1.T2.L05" to LessonProgress("S1.T2.L05", step = 2, updatedAt = 500))
+        val resume = LearnModel.continueLesson(catalog, open)!!
+        assertEquals("S1.T2.L05", resume.lessonId)
+        assertTrue(resume.started)
+        // Everything written is done: nothing to offer.
+        val all = catalog.courses.values.flatMap { it.lessons }.map { it.id }.toTypedArray()
+        assertNull(LearnModel.continueLesson(catalog, done(*all)))
     }
 
     @Test fun tracksCountTheStageLessons() {

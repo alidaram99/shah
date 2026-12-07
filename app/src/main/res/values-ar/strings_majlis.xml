@@ -43,6 +43,9 @@
     <string name="majlis_let_me_try">خلّيني أجرّب</string>
     <string name="majlis_play_from_here">العب من هنا</string>
     <string name="majlis_rail_title">نديم يقترح بعدها</string>
+    <string name="majlis_tile_course">كورسك</string>
+    <string name="majlis_tile_course_resume">أكمل درسك</string>
+    <string name="majlis_tile_course_sub">%1$s · %2$d من %3$d</string>
     <string name="majlis_tile_pattern">خصمك المتكرر</string>
     <string name="majlis_tile_pattern_sub">ظهر في %1$s</string>
     <string name="majlis_tile_moment">لحظة ثانية</string>

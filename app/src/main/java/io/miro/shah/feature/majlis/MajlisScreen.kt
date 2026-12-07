@@ -74,6 +74,7 @@ import io.miro.shah.feature.games.dayLabel
 import io.miro.shah.feature.games.opponentName
 import io.miro.shah.feature.memory.patternName
 import io.miro.shah.feature.today.hookText
+import io.miro.shah.feature.today.isArabicUi
 import io.miro.shah.feature.today.opponentLine
 import io.miro.shah.feature.today.themeName
 import io.miro.shah.feature.today.tr
@@ -96,6 +97,7 @@ data class MajlisActions(
     val playEngine: () -> Unit,
     val sync: () -> Unit,
     val update: () -> Unit,
+    val lesson: (lessonId: String) -> Unit,
 )
 
 @Composable
@@ -190,6 +192,8 @@ private fun Welcome(s: MajlisUi.Welcome, actions: MajlisActions) {
         ShahButton(tr(R.string.majlis_add_games), actions.addGames, variant = if (s.linked) ButtonVariant.Primary else ButtonVariant.Secondary, fullWidth = true)
         ShahButton(tr(R.string.majlis_play_engine), actions.playEngine, variant = ButtonVariant.Ghost, fullWidth = true)
     }
+    // Learning does not need an account or games.
+    s.course?.let { Rail(listOf(Suggestion.Course(it)), actions) }
 }
 
 @Composable
@@ -309,6 +313,7 @@ private fun metaLine(g: HomeGame, moveNumber: Int?): String = listOfNotNull(
 @Composable
 private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
     if (items.isEmpty()) return
+    val arabic = isArabicUi()
     Text(tr(R.string.majlis_rail_title), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary,
         modifier = Modifier.padding(horizontal = ShahLayout.screenPadding).padding(top = ShahSpace.md).semantics { heading() })
     Row(
@@ -317,6 +322,12 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
     ) {
         items.forEach { s ->
             when (s) {
+                is Suggestion.Course -> RailTile(
+                    title = s.next.lesson.get(arabic), onClick = { actions.lesson(s.next.lessonId) },
+                    kicker = tr(if (s.next.started) R.string.majlis_tile_course_resume else R.string.majlis_tile_course),
+                    subtitle = tr(R.string.majlis_tile_course_sub, s.next.course.get(arabic), s.next.number, s.next.total),
+                    icon = ShahIcons.BookOpen,
+                )
                 is Suggestion.Pattern -> RailTile(
                     title = patternName(s.key), onClick = { actions.pattern(s.key) }, kicker = tr(R.string.majlis_tile_pattern),
                     subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.KeyMoment,

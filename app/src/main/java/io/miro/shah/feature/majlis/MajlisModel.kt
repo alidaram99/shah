@@ -17,6 +17,9 @@ import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.JobStatus
 import io.miro.shah.core.data.learning.LearningDay
+import io.miro.shah.feature.learn.ContinueUi
+import io.miro.shah.feature.learn.CourseRepository
+import io.miro.shah.feature.learn.LearnModel
 import io.miro.shah.feature.review.MoveLabel
 import io.miro.shah.feature.review.ReviewBuilder
 import io.miro.shah.feature.review.labelForLoss
@@ -35,10 +38,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 /*
@@ -83,6 +90,8 @@ data class DecisiveMoment(
 
 /** A "Nadeem suggests next" tile. Each opens its place in one tap; none of them counts anything. */
 sealed interface Suggestion {
+    /** "Continue my course": the lesson resumes where he left it. */
+    data class Course(val next: ContinueUi) : Suggestion
     /** The pattern that keeps coming back in his games (from the player model). */
     data class Pattern(val key: String, val games: Int) : Suggestion
     /** Another moment from his games for the trainer. */
@@ -99,7 +108,7 @@ sealed interface MajlisUi {
     data object Loading : MajlisUi
     data object Failed : MajlisUi
     /** No games yet: link Chess.com or add games. [linked] = an account is set (the first sync is on its way). */
-    data class Welcome(val linked: Boolean, val syncing: Boolean) : MajlisUi
+    data class Welcome(val linked: Boolean, val syncing: Boolean, val course: ContinueUi? = null) : MajlisUi
     /** Games are here but none is analysed yet: the first-sync / first-analysis progress, on the board. */
     data class Preparing(val latest: HomeGame?, val progress: AnalysisProgress, val suggestions: List<Suggestion>) : MajlisUi
     data class Ready(
@@ -139,6 +148,8 @@ interface MajlisPort {
     fun observeHasCards(): Flow<Boolean>
     fun observePuzzleTheme(): Flow<String?>
     fun observeUpdateAvailable(): Flow<Boolean>
+    /** The lesson to continue, null when there is none. */
+    fun observeCourse(): Flow<ContinueUi?> = flowOf(null)
 }
 
 object MajlisLogic {
@@ -205,7 +216,10 @@ object MajlisLogic {
         dueNow: Boolean,
         hasCards: Boolean,
         theme: String?,
+        course: ContinueUi? = null,
     ): List<Suggestion> = buildList {
+        // First in the rail, so it is one tap without scrolling.
+        course?.let { add(Suggestion.Course(it)) }
         pattern?.let { add(Suggestion.Pattern(it.first, it.second)) }
         next.firstOrNull { it.key != exclude }?.let { add(Suggestion.NextMoment(it)) }
         if (hasCards) add(Suggestion.Review(dueNow))
@@ -228,9 +242,14 @@ class MajlisViewModel(
     private val suggestionsInputs = combine(
         port.observeTopPattern(), port.observeNextMoments(), port.observeDueNow(), port.observeHasCards(), port.observePuzzleTheme(),
     ) { p, n, d, h, t -> SuggestionInputs(p, n, d, h, t) }
+        // The home must not wait for the course files, and must not fail with them.
+        .combine(port.observeCourse().onStart { emit(null) }.catch { e -> if (e is CancellationException) throw e; emit(null) }) { s, c ->
+            s.copy(course = c)
+        }
 
     private data class SuggestionInputs(
         val pattern: Pair<String, Int>?, val next: List<TrainingMoment>, val due: Boolean, val hasCards: Boolean, val theme: String?,
+        val course: ContinueUi? = null,
     )
 
     val state: StateFlow<MajlisUi> = retry.flatMapLatest {
@@ -262,12 +281,12 @@ class MajlisViewModel(
     private suspend fun build(i: Inputs): MajlisUi {
         val mine = MajlisLogic.studiedNewestFirst(i.items, i.studied)
         val progress = MajlisLogic.progress(i.items.filter { it.game.key in i.studied })
-        if (mine.isEmpty()) return MajlisUi.Welcome(linked = !i.username.isNullOrBlank(), syncing = i.syncing)
+        if (mine.isEmpty()) return MajlisUi.Welcome(linked = !i.username.isNullOrBlank(), syncing = i.syncing, course = i.sug.course)
         val analysed = mine.firstOrNull { it.shownAnalysis != null }
         val sug = i.sug
         if (analysed == null) {
             return MajlisUi.Preparing(MajlisLogic.game(mine.first()), progress,
-                MajlisLogic.suggestions(sug.pattern, sug.next, null, sug.due, sug.hasCards, sug.theme))
+                MajlisLogic.suggestions(sug.pattern, sug.next, null, sug.due, sug.hasCards, sug.theme, sug.course))
         }
         val latest = MajlisLogic.game(analysed)
         if (seenLatest.value == null) seenLatest.value = latest.key
@@ -276,7 +295,7 @@ class MajlisViewModel(
         return MajlisUi.Ready(
             latest = latest, moment = moment,
             recent = mine.take(MajlisLogic.RECENT).map(MajlisLogic::game),
-            suggestions = MajlisLogic.suggestions(sug.pattern, sug.next, moment?.key, sug.due, sug.hasCards, sug.theme),
+            suggestions = MajlisLogic.suggestions(sug.pattern, sug.next, moment?.key, sug.due, sug.hasCards, sug.theme, sug.course),
             progress = progress,
         )
     }
@@ -290,10 +309,12 @@ class MajlisViewModel(
     }
 
     companion object {
-        fun factory(data: ShahData, settings: () -> CoachSettings, updateAvailable: Flow<Boolean>, syncing: Flow<Boolean>): ViewModelProvider.Factory =
+        fun factory(
+            data: ShahData, settings: () -> CoachSettings, updateAvailable: Flow<Boolean>, syncing: Flow<Boolean>, courses: CourseRepository,
+        ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    MajlisViewModel(ShahMajlisPort(data, updateAvailable, syncing)) { settings().let { TemplateCoach(it.language, it.dialect) } }
+                    MajlisViewModel(ShahMajlisPort(data, updateAvailable, syncing, courses)) { settings().let { TemplateCoach(it.language, it.dialect) } }
                 }
             }
     }
@@ -304,6 +325,7 @@ class ShahMajlisPort(
     private val data: ShahData,
     private val update: Flow<Boolean>,
     private val syncing: Flow<Boolean>,
+    private val courses: CourseRepository? = null,
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : MajlisPort {
@@ -341,4 +363,14 @@ class ShahMajlisPort(
     override fun observeHasCards(): Flow<Boolean> = data.reviews.observeCards().map { c -> c.any { !it.suspended } }.distinctUntilChanged()
     override fun observePuzzleTheme(): Flow<String?> = data.profile.observePuzzleRecommendation().map { it.theme }.distinctUntilChanged()
     override fun observeUpdateAvailable(): Flow<Boolean> = update
+
+    override fun observeCourse(): Flow<ContinueUi?> = flow {
+        val catalog = courses?.catalog() ?: return@flow
+        emitAll(
+            combine(
+                data.lessons.observe(),
+                data.playerModel.observeModel(dueLimit = 0).map { m -> m.weaknesses.take(5).map { it.key to it.games } },
+            ) { progress, weaknesses -> LearnModel.continueLesson(catalog, progress, weaknesses) }.distinctUntilChanged(),
+        )
+    }
 }

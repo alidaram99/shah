@@ -352,7 +352,7 @@ class LessonViewModelTest {
     }
 
     @Test fun unwrittenAndBrokenLessonsSayWhichTheyAre() = runTest {
-        val missing = vm("S1.T2.L01", FakePorts())
+        val missing = vm("S1.T2.L01", FakePorts(Catalog(BundledCourses.catalog.map, BundledCourses.catalog.courses - "S1.T2")))
         advanceUntilIdle()
         assertEquals(LessonPhase.MISSING, missing.ui.phase)
         assertEquals("Knight forks", missing.ui.title.en)

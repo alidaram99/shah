@@ -76,7 +76,42 @@ data class LadderUi(
     val course: CourseUi? get() = courses.firstOrNull { it.id == courseId }
 }
 
+/** The one lesson the home offers to continue ("continue my course", one tap). */
+data class ContinueUi(
+    val lessonId: String,
+    val lesson: LText,
+    val course: LText,
+    val number: Int,
+    val total: Int,
+    /** He is part-way through it: it resumes at the step he left. */
+    val started: Boolean,
+)
+
 object LearnModel {
+
+    /**
+     * The lesson he left half done (the latest one); otherwise the next one in the course he last worked in (also a
+     * course he opened ahead of its prerequisite); otherwise the current lesson of the course the ladder would show.
+     * Null when there is nothing written left to do. It only points; it never holds anything back.
+     */
+    fun continueLesson(catalog: Catalog, progress: Map<String, LessonProgress>, weaknesses: List<Pair<String, Int>> = emptyList()): ContinueUi? {
+        val open = progress.values.filter { it.started && !it.done && catalog.lesson(it.lessonId) != null }.maxByOrNull { it.updatedAt }
+        val id = open?.lessonId
+            ?: nextInLastCourse(catalog, progress)
+            ?: build(catalog, progress, weaknesses = weaknesses).course?.nodes?.firstOrNull { it.state == NodeState.CURRENT }?.lessonId
+            ?: return null
+        val lesson = catalog.lesson(id) ?: return null
+        val course = catalog.mapCourse(lesson.courseId) ?: return null
+        val ids = course.lessons.map { it.id }
+        return ContinueUi(id, lesson.title, course.title, ids.indexOf(id) + 1, ids.size, started = open != null)
+    }
+
+    private fun nextInLastCourse(catalog: Catalog, progress: Map<String, LessonProgress>): String? {
+        val last = progress.values.filter { catalog.lesson(it.lessonId) != null }.maxByOrNull { it.updatedAt }?.lessonId ?: return null
+        val ids = catalog.mapCourse(last.substringBeforeLast('.'))?.lessons?.map { it.id } ?: return null
+        val left = ids.filter { catalog.lesson(it) != null && progress[it]?.done != true }
+        return left.firstOrNull { ids.indexOf(it) > ids.indexOf(last) } ?: left.firstOrNull()
+    }
 
     fun build(
         catalog: Catalog,
