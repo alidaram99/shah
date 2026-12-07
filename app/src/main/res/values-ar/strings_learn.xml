@@ -160,4 +160,6 @@
         <item quantity="other">%1$s موقف من هذا الدرس صار في مراجعتك.</item>
     </plurals>
     <string name="lesson_ask_nadeem">اسأل نديم</string>
+    <string name="opening_library_title">مكتبة الافتتاحيات</string>
+    <string name="opening_library_summary">العب خطوط الافتتاح وتدرّب على الردود</string>
 </resources>

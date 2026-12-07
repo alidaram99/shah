@@ -156,4 +156,6 @@
         <item quantity="other">%1$s positions from this lesson are in your reviews.</item>
     </plurals>
     <string name="lesson_ask_nadeem">Ask Nadeem</string>
+    <string name="opening_library_title">Opening Library</string>
+    <string name="opening_library_summary">Play opening lines and practise your replies</string>
 </resources>

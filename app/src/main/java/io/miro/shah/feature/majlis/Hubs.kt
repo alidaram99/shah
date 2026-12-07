@@ -239,7 +239,14 @@ private fun PuzzlesCard(onPuzzles: (String?) -> Unit) = HubCard(
 // ------------------------------------------------------------------------------------------------ Learn
 
 @Composable
-fun LearnHub(vm: HubsViewModel, actions: LearnActions, progress: @Composable () -> Unit = {}, personalCourse: @Composable () -> Unit = {}, ladder: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_learn), vm) { f ->
+fun LearnHub(
+    vm: HubsViewModel,
+    actions: LearnActions,
+    openingLibrary: @Composable () -> Unit,
+    progress: @Composable () -> Unit = {},
+    personalCourse: @Composable () -> Unit = {},
+    ladder: @Composable () -> Unit = {},
+) = HubFrame(tr(R.string.tab_learn), vm) { f ->
     val line = HubsLogic.learnLine(f)
     val text = when (line) {
         is LearnLine.Pattern -> {
@@ -254,6 +261,7 @@ fun LearnHub(vm: HubsViewModel, actions: LearnActions, progress: @Composable () 
     val askPrompt = tr(R.string.hub_ask_learn_prompt)
     HubNadeem(text, tr(R.string.hub_learn_kicker), onAsk = if (f.hasGames) ({ actions.ask(askPrompt) }) else null)
 
+    openingLibrary()
     personalCourse()
 
     // The courses (stage ladder and the current course's path); his own positions and puzzles follow.
@@ -403,7 +411,12 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions, progress: @Composable () ->
 // ------------------------------------------------------------------------------------------------ Openings
 
 @Composable
-fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions, progress: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_openings), vm) { f ->
+fun OpeningsHub(
+    vm: HubsViewModel,
+    actions: OpeningsActions,
+    openingLibrary: @Composable () -> Unit,
+    progress: @Composable () -> Unit = {},
+) = HubFrame(tr(R.string.tab_openings), vm) { f ->
     val line = HubsLogic.openingsLine(f.openingsWhite, f.openingsBlack)
     val focus = when (line) { is OpeningsLine.Hardest -> line.record; is OpeningsLine.Most -> line.record; OpeningsLine.Empty -> null }
     val text = when (line) {
@@ -425,6 +438,7 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions, progress: @Composab
     val askPrompt = focus?.let { tr(R.string.hub_ask_open_prompt, ltrIsolate(it.name), asColor(it.color)) }
     HubNadeem(text, tr(R.string.hub_open_kicker), onAsk = askPrompt?.let { p -> { actions.ask(p) } })
 
+    openingLibrary()
     progress()
     if (line == OpeningsLine.Empty) {
         HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_open_empty_sub),
