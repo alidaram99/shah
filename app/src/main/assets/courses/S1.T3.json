@@ -1,0 +1,3236 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.T3",
+ "stage": "S1",
+ "track": "tactics",
+ "title": {
+  "ar": "أنماط الكش مات 1",
+  "en": "Mate patterns I"
+ },
+ "prerequisites": [
+  "S1.T1"
+ ],
+ "patterns": [
+  "BACK_RANK",
+  "ALLOWED_MATE",
+  "MISSED_MATE"
+ ],
+ "summary": {
+  "ar": "المات الذي يحسم مباريات ما دون 1000: الصف الأخير، والوزير المسنود، والحافة، والملك المخنوق.",
+  "en": "The mates that decide games below 1000: the back rank, the supported queen, the edge and the smothered king."
+ },
+ "lessons": [
+  {
+   "id": "S1.T3.L01",
+   "minutes": 9,
+   "title": {
+    "ar": "مات الصف الأخير",
+    "en": "Back-rank mate"
+   },
+   "goal": {
+    "ar": "ترى الملك المحبوس خلف بيادقه، من الجهتين.",
+    "en": "You see a king shut in behind its own pawns, from both sides."
+   },
+   "patterns": [
+    "BACK_RANK",
+    "ALLOWED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الملك المبيّت خلف ثلاثة بيادق لم تتحرك لا يستطيع التقدم. رخ أو وزير يصل إلى صفه، ولا شيء يسده أو يأخذه، يعني المات.",
+      "en": "A castled king behind three unmoved pawns cannot step forward. One rook or queen arriving on its row, with nothing to block or take it, is mate."
+     },
+     "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "d1",
+       "to": "d8",
+       "kind": "idea"
+      }
+     ],
+     "highlights": [
+      {
+       "square": "f7",
+       "kind": "mark"
+      },
+      {
+       "square": "g7",
+       "kind": "mark"
+      },
+      {
+       "square": "h7",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "مات في حركة.",
+      "en": "Mate in one."
+     },
+     "solution": [
+      "d1d8"
+     ],
+     "accept": {
+      "moves": [
+       "d1d8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}. البيادق الثلاثة التي تحمي الملك هي جدرانه أيضاً.",
+      "en": "{sol0}. The three pawns that protect the king are also its walls."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "5r2/pQR2ppk/3p4/8/8/8/4q1PP/5R1K w - - 2 28",
+     "orientation": "black",
+     "setup_move": "c7f7",
+     "prompt": {
+      "ar": "أنت بالأسود. ينقصهم مدافع عن الصف الأول.",
+      "en": "You are Black. They have one defender of the first row too few."
+     },
+     "solution": [
+      "e2f1",
+      "f7f1",
+      "f8f1"
+     ],
+     "accept": {
+      "moves": [
+       "e2f1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أعطِ الوزير: من يسترجع، وماذا يقف خلفه عندك؟",
+        "en": "Give the queen: what takes back, and what do you have behind it?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "e2"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تأخذ الرخ، وبعد أن يسترجع الرخ الآخر تأتي {sol2} مات. العدّ: قطعتان ثقيلتان لك مقابل واحدة له.",
+      "en": "{sol0} takes the rook, and after the other rook takes back, {sol2} is mate. Count: two of your heavy pieces against one of theirs."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "2oqW0",
+      "rating": 923,
+      "themes": [
+       "backRankMate",
+       "endgame",
+       "mate",
+       "mateIn2",
+       "short",
+       "xRayAttack"
+      ],
+      "game": "https://lichess.org/game/nhbD5dWt#55",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "4r1k1/2R2ppp/3n4/8/8/4BQ2/5PPP/1q4K1 w - - 1 24",
+     "orientation": "black",
+     "setup_move": "c7c1",
+     "prompt": {
+      "ar": "الفكرة نفسها والمدافع فيل.",
+      "en": "The same idea with a bishop as the defender."
+     },
+     "solution": [
+      "b1c1",
+      "e3c1",
+      "e8e1"
+     ],
+     "accept": {
+      "moves": [
+       "b1c1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تزيل الرخ؛ يضطر الفيل للاسترجاع ولا يعود قادراً على حراسة e1: {sol2}.",
+      "en": "{sol0} removes the rook; the bishop must take back, and it cannot return to guard e1: {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "popOX",
+      "rating": 979,
+      "themes": [
+       "backRankMate",
+       "endgame",
+       "mate",
+       "mateIn2",
+       "sacrifice",
+       "short"
+      ],
+      "game": "https://lichess.org/game/N8tvZ6pv#47",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "k2r4/pp3p2/2p2Q2/8/8/8/PPqNrP2/K2R3R b - - 2 32",
+     "orientation": "white",
+     "setup_move": "e2d2",
+     "prompt": {
+      "ar": "الدور للأبيض. اخترق على d8.",
+      "en": "White to move. Break through on d8."
+     },
+     "solution": [
+      "f6d8",
+      "d2d8",
+      "d1d8"
+     ],
+     "accept": {
+      "moves": [
+       "f6d8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تستحق: الرخ الذي يأخذ وزيرك يأخذه رخك مع مات.",
+      "en": "{sol0} is worth it: the rook that takes your queen is taken by your rook with mate."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "NOqyH",
+      "rating": 908,
+      "themes": [
+       "backRankMate",
+       "endgame",
+       "mate",
+       "mateIn2",
+       "short",
+       "xRayAttack"
+      ],
+      "game": "https://lichess.org/game/FPt6X4u2/black#64",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "5r1k/p3p1bp/4Q1p1/4p3/2Pq4/2N5/PP4PP/5R1K w - - 3 21",
+     "orientation": "black",
+     "setup_move": "f1d1",
+     "prompt": {
+      "ar": "أنت بالأسود. رخ d1 هو الحارس الوحيد.",
+      "en": "You are Black. The rook on d1 is the only guard."
+     },
+     "solution": [
+      "d4d1",
+      "c3d1",
+      "f8f1"
+     ],
+     "accept": {
+      "moves": [
+       "d4d1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تأخذ الحارس؛ يسترجع الحصان ويترك f1 لرخك: {sol2}.",
+      "en": "{sol0} takes the guard; the knight takes back and leaves the f1 square to your rook: {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "O5i7y",
+      "rating": 934,
+      "themes": [
+       "backRankMate",
+       "endgame",
+       "mate",
+       "mateIn2",
+       "sacrifice",
+       "short"
+      ],
+      "game": "https://lichess.org/game/Oy1KV0l3#41",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L02",
+   "minutes": 8,
+   "title": {
+    "ar": "فتحة للملك: متى وأي بيدق",
+    "en": "Luft: when, and which pawn"
+   },
+   "goal": {
+    "ar": "تعطي ملكك مربع هروب آمناً حقاً.",
+    "en": "You give your king an escape square that is really safe."
+   },
+   "patterns": [
+    "BACK_RANK",
+    "ALLOWED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "«الفتحة» هي حركة بيدق واحدة تمنح الملك المبيّت مربعاً يهرب إليه. لكن انظر أولاً إلى ما يهاجم ذلك المربع. مربع هروب يغطيه فيلهم ليس مهرباً.",
+      "en": "\"Luft\" is air: one pawn move that gives the castled king a square to step to. But look first at what already attacks that square. An escape square their bishop covers is not an escape."
+     },
+     "fen": "3r2k1/5ppp/2b5/8/8/8/1R3PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "d8",
+       "to": "d1",
+       "kind": "idea"
+      },
+      {
+       "from": "c6",
+       "to": "g2",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "3r2k1/5ppp/2b5/8/8/8/1R3PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "فيل الأسود يصوّب على جهة ملكك. المس كل مربع يهاجمه.",
+      "en": "Black's bishop is aiming at your king's side. Tap every square it attacks."
+     },
+     "answer": {
+      "rule": "attacks_from",
+      "from": "c6",
+      "squares": [
+       "a4",
+       "a8",
+       "b5",
+       "b7",
+       "d5",
+       "d7",
+       "e4",
+       "e8",
+       "f3",
+       "g2"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "القطر الطويل ينتهي في g2. إن حركت بيدق g صار g2 هو المربع الذي يحتاجه ملكك، والفيل يغطيه أصلاً.",
+      "en": "The long diagonal ends on g2. If you move the g-pawn, g2 is the square your king would need, and the bishop already covers it."
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q2",
+     "fen": "3r2k1/5ppp/2b5/8/8/8/1R3PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "g2g3",
+       "answer": "unsafe",
+       "text": {
+        "ar": "تجعل g2 المخرج الوحيد والفيل يغطيه: الرخ يعطي المات على d1.",
+        "en": "This makes g2 the only way out and the bishop covers it: the rook mates on d1."
+       },
+       "refutation": [
+        "g2g3",
+        "d8d1"
+       ]
+      },
+      {
+       "candidate": "h2h3",
+       "answer": "safe",
+       "text": {
+        "ar": "بعد الكش على d1 يمشي الملك إلى h2، مربع لا يهاجمه شيء.",
+        "en": "After a check on d1 the king walks to h2, a square nothing attacks."
+       }
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "3r2k1/5ppp/2b5/8/8/8/1R3PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "افتح مخرجاً آمناً.",
+      "en": "Make a safe escape square."
+     },
+     "solution": [
+      "h2h3"
+     ],
+     "accept": {
+      "moves": [
+       "h2h3",
+       "h2h4",
+       "g1f1",
+       "f2f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 4
+      }
+     },
+     "refutations": [
+      {
+       "move": "g2g3",
+       "line": [
+        "g2g3",
+        "d8d1"
+       ],
+       "text": {
+        "ar": "الفتحة على g2 والفيل يملكها: {ref.1}.",
+        "en": "The air is on g2, and the bishop owns it: {ref.1}."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: صار h2 حراً ولا تصل إليه قطعة سوداء. ولو دفعت بيدق g لخسرت فوراً.",
+      "en": "{sol0}: now h2 is free and no black piece reaches it. Pushing the g-pawn would have lost at once."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q3",
+     "prompt": {
+      "ar": "متى تستحق الفتحة حركة؟",
+      "en": "When is a luft move worth a turn?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "حين تستطيع قطعهم الثقيلة بلوغ صفك الأخير ولا قطعة لك تغطيه",
+        "en": "When heavy pieces can reach your back row and no piece of yours covers it"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "دائماً في الحركة الخامسة",
+        "en": "Always on move 5"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "فقط بعد أن تخسر قطعة",
+        "en": "Only after you have lost a piece"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "ليست عاجلة ما دام رخاك يحرسان الصف. تصير عاجلة حين يغادران أو يُبدَّلان.",
+      "en": "It is not urgent while your rooks guard the row. It becomes urgent when they leave or get traded."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L03",
+   "minutes": 8,
+   "title": {
+    "ar": "الدفاع عن الصف الأخير بالعدّ",
+    "en": "Back-rank defence by counting"
+   },
+   "goal": {
+    "ar": "تعدّ من يهاجم ومن يدافع عن مربع الدخول قبل أن تبعد رخاً.",
+    "en": "You count who attacks and who defends the entry square before you move a rook away."
+   },
+   "patterns": [
+    "BACK_RANK",
+    "ALLOWED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "اختر المربع الذي سيدخلون منه. عدّ رخاخهم ووزيرهم الواصلين إليه، ثم قطعك القادرة على الاسترجاع. إن زادوا بواحد سقط صفك الأخير.",
+      "en": "Pick the square where they would enter. Count their rooks and queen that reach it, then yours that can take back. If they have one more, your back rank falls."
+     },
+     "fen": "3r2k1/3r1ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "d7",
+       "to": "d1",
+       "kind": "idea"
+      },
+      {
+       "from": "d8",
+       "to": "d1",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "3r2k1/3r1ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود: رخان مقابل رخ. أنهِ الأمر.",
+      "en": "You are Black: two rooks against one. Finish it."
+     },
+     "solution": [
+      "d7d1"
+     ],
+     "accept": {
+      "moves": [
+       "d7d1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: لا شيء آخر يسترجع على d1 والملك بلا فتحة.",
+      "en": "{sol0} is mate: nothing else can take back on d1 and the king has no air."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "2r3k1/5ppp/8/8/8/8/2R2PPP/2R3K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الآن الرخ الزائد لك.",
+      "en": "Now you have the extra rook."
+     },
+     "solution": [
+      "c2c8"
+     ],
+     "accept": {
+      "moves": [
+       "c2c8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: رخان لك يصلان c8 ولا يقف هناك إلا رخ واحد لهم.",
+      "en": "{sol0}: two of your rooks reach c8, only one of theirs stands there."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "3r2k1/3r1ppp/8/8/8/8/2R2PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ضاعفوا رخيهم على العمود d. حل المشكلة وابحث عن أفضل طريقة.",
+      "en": "They have doubled on the d-file. Solve it, and look for the best way."
+     },
+     "solution": [
+      "d1d7"
+     ],
+     "accept": {
+      "moves": [
+       "d1d7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تزيل المهاجم الأمامي قبل أن يدخل. بل لا يستطيع الأسود الاسترجاع: إن أخذ رخه الآخر على d7 ذهب رخك من c2 إلى c8 وأعطى المات.",
+      "en": "{sol0} removes the front attacker before it can enter. Black cannot even take back: if the other rook captures on d7, your rook on c2 runs to c8 and mates."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "قبل أن تأخذ شيئاً بعيداً بالرخ الذي يحرس صفك الأول، ماذا تفحص؟",
+      "en": "Before taking something far away with the rook that guards your first row, what do you check?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "هل يستطيع رخهم أو وزيرهم بعدها دخول الصف بكش",
+        "en": "Whether their rook or queen can then enter that row with check"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "هل قيمته أكبر من بيدق",
+        "en": "Whether the thing is worth more than a pawn"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "هل تحرك وزيرك",
+        "en": "Whether your queen has moved"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "أغلب خسائر الصف الأخير تبدأ بخروج آخر حارس ليجمع شيئاً.",
+      "en": "Most back-rank losses start with the last guard walking off to collect something."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L04",
+   "minutes": 8,
+   "title": {
+    "ar": "مات الوزير المسنود",
+    "en": "Supported queen mate"
+   },
+   "goal": {
+    "ar": "تجد المات حين تحمي قطعة أخرى وزيرك الملاصق للملك.",
+    "en": "You find mates where another piece protects your queen next to the king."
+   },
+   "patterns": [
+    "MISSED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الوزير الملاصق للملك يغطي أغلب المهارب. السؤال الوحيد: هل يستطيع الملك أخذه؟ فابحث عن مربع تحميه قطعة من قطعك أصلاً.",
+      "en": "A queen right beside the king covers almost every escape. The only question is whether the king can take it, so look for a square that one of your pieces already protects."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r2qk2r/pp1nbpp1/2p1pn1p/8/3PN2B/2PB1Q2/PP4PP/R4RK1 b kq - 3 12",
+     "orientation": "white",
+     "setup_move": "f6e4",
+     "prompt": {
+      "ar": "ماذا يحمي f7 من بعيد؟",
+      "en": "What protects f7 from far away?"
+     },
+     "solution": [
+      "f3f7"
+     ],
+     "accept": {
+      "moves": [
+       "f3f7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "انظر إلى رخك.",
+        "en": "Look at your rook."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f3"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: رخ f1 ينظر على العمود المفتوح فلا يستطيع الملك أخذ الوزير.",
+      "en": "{sol0} is mate: the rook on f1 looks up the open file, so the king cannot take the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "2RYR1",
+      "rating": 882,
+      "themes": [
+       "attackingF2F7",
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove"
+      ],
+      "game": "https://lichess.org/game/OVXQCFOf/black#24",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "2kr1q1r/pbpp2pp/1pn2P2/2bN2B1/2B5/6Q1/PPP2PPP/R4RK1 b - - 0 14",
+     "orientation": "white",
+     "setup_move": "g7f6",
+     "prompt": {
+      "ar": "حصان يسند الوزير.",
+      "en": "A knight supports the queen."
+     },
+     "solution": [
+      "g3c7"
+     ],
+     "accept": {
+      "moves": [
+       "g3c7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g3"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات؛ حصان d5 يحمي c7.",
+      "en": "{sol0} is mate; the knight on d5 protects c7."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "cVJhU",
+      "rating": 946,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove",
+       "queensideAttack"
+      ],
+      "game": "https://lichess.org/game/gKoIwrK2/black#28",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r2q1b1r/ppp1kB1p/2np1p2/6N1/4P1Q1/8/P4PPP/RN3RK1 b - - 0 11",
+     "orientation": "white",
+     "setup_move": "f6g5",
+     "prompt": {
+      "ar": "فيل يسند الوزير.",
+      "en": "A bishop supports the queen."
+     },
+     "solution": [
+      "g4e6"
+     ],
+     "accept": {
+      "moves": [
+       "g4e6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات؛ فيل f7 يحمي e6.",
+      "en": "{sol0} is mate; the bishop on f7 protects e6."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "F88Hg",
+      "rating": 938,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove"
+      ],
+      "game": "https://lichess.org/game/BGoz2oHI/black#22",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r3r2k/1p2PBp1/2pQ3p/p7/4Pp1n/P5qP/1P4P1/R3R1K1 w - - 3 32",
+     "orientation": "black",
+     "setup_move": "f7e8",
+     "prompt": {
+      "ar": "أنت بالأسود. أي مربع عندهم يسنده حصانك؟",
+      "en": "You are Black. Which of their squares is supported by your knight?"
+     },
+     "solution": [
+      "g3g2"
+     ],
+     "accept": {
+      "moves": [
+       "g3g2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g3"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: حصان h4 يحمي g2.",
+      "en": "{sol0} is mate: the knight on h4 protects g2."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "8q5aI",
+      "rating": 990,
+      "themes": [
+       "kingsideAttack",
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove"
+      ],
+      "game": "https://lichess.org/game/QvY55JjQ#63",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "r1bq1r1k/pp2np1n/2pp1P1Q/2b1p3/2B1P3/2NP1N2/PPP3PP/R4R1K b - - 0 14",
+     "orientation": "white",
+     "setup_move": "e7g8",
+     "prompt": {
+      "ar": "بيدق واحد يكفي للإسناد.",
+      "en": "A single pawn is enough support."
+     },
+     "solution": [
+      "h6g7"
+     ],
+     "accept": {
+      "moves": [
+       "h6g7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: بيدق f6 يحمي g7.",
+      "en": "{sol0} is mate: the pawn on f6 protects g7."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "zG7G6",
+      "rating": 862,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove"
+      ],
+      "game": "https://lichess.org/game/cEt91nZ8/black#28",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L05",
+   "minutes": 10,
+   "title": {
+    "ar": "قبلة الموت",
+    "en": "Kiss of death"
+   },
+   "goal": {
+    "ar": "تعطي المات بالملك والوزير دون أن تقع في البات.",
+    "en": "You mate with king and queen without ever stalemating."
+   },
+   "patterns": [
+    "MISSED_MATE",
+    "STALEMATE_BLUNDER"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "قبلة الموت: وزيرك يحط ملاصقاً لملك الخصم، محمياً بملكك. لا يمكن أخذه ويأخذ كل المربعات.",
+      "en": "The kiss of death: your queen lands right next to the enemy king, protected by your own king. It cannot be taken and it takes every square."
+     },
+     "fen": "4k3/8/4K3/8/7Q/8/8/8 w - - 0 1",
+     "orientation": "white",
+     "highlights": [
+      {
+       "square": "e7",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "4k3/8/4K3/8/7Q/8/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "اطبع القبلة.",
+      "en": "Give the kiss."
+     },
+     "solution": [
+      "h4e7"
+     ],
+     "accept": {
+      "moves": [
+       "h4e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: ملكك على e6 يحمي الوزير.",
+      "en": "{sol0} is mate: your king on e6 protects the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "مات في حركة. وهناك حركة وزير قريبة منها تعادل: احذر.",
+      "en": "Mate in one. One queen move beside it is a draw: be careful."
+     },
+     "solution": [
+      "g1g7"
+     ],
+     "accept": {
+      "moves": [
+       "g1g7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "refutations": [
+      {
+       "move": "g1g6",
+       "line": [
+        "g1g6"
+       ],
+       "text": {
+        "ar": "هذا بات: الملك ليس في كش ولا حركة له. تنتهي المباراة بالتعادل.",
+        "en": "That is stalemate: the king is not in check and has no move. The game is drawn."
+       },
+       "claim": {
+        "kind": "stalemate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: ملاصق للملك ومحمي بملكك.",
+      "en": "{sol0}: next to the king and protected by yours."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "2k1R3/ppb3qp/2p5/2P2p2/PPQr1p2/5P2/5NPP/5K2 b - - 1 25",
+     "orientation": "white",
+     "setup_move": "c8d7",
+     "prompt": {
+      "ar": "الشكل نفسه في مباراة حقيقية.",
+      "en": "The same shape in a real game."
+     },
+     "solution": [
+      "c4e6"
+     ],
+     "accept": {
+      "moves": [
+       "c4e6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: الوزير يلامس الملك ورخ e8 يحميه.",
+      "en": "{sol0} is mate: the queen touches the king and the rook on e8 protects it."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "6FooS",
+      "rating": 839,
+      "themes": [
+       "endgame",
+       "master",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "triangleMate"
+      ],
+      "game": "https://lichess.org/game/foD9PF1J/black#50",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "tablebase": "longest_resistance"
+     },
+     "goal": {
+      "type": "mate",
+      "max_moves": 20,
+      "max_takebacks": 2
+     },
+     "coach": {
+      "on_success": {
+       "ar": "مات بلا بات. ادفع الملك أولاً إلى الحافة بالوزير، ثم قرّب ملكك، ثم القبلة.",
+       "en": "Mate, and no stalemate. First push the king to the edge with the queen, then bring your king, then kiss."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L06",
+   "minutes": 8,
+   "title": {
+    "ar": "مات الراعي: العبه وأوقفه",
+    "en": "Scholar's mate: play it and stop it"
+   },
+   "goal": {
+    "ar": "تعرف مات الحركات الأربع ولن تخسر به أبداً.",
+    "en": "You know the four-move mate and will never lose to it again."
+   },
+   "patterns": [
+    "ALLOWED_MATE",
+    "OPENING_PHASE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الوزير والفيل يصوّبان على f7 الذي لا يحميه إلا ملك الأسود. إن لم ينتبه الأسود أخذ الوزير على f7 وانتهى بالمات.",
+      "en": "Queen and bishop both aim at f7, which only the black king defends. If Black does not see it, the queen takes on f7 and it is mate."
+     },
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "h5",
+       "to": "f7",
+       "kind": "idea"
+      },
+      {
+       "from": "c4",
+       "to": "f7",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود فاته التهديد. عاقبه.",
+      "en": "Black missed the threat. Punish it."
+     },
+     "solution": [
+      "h5f7"
+     ],
+     "accept": {
+      "moves": [
+       "h5f7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الفيل يحمي الوزير.",
+      "en": "{sol0}: the bishop protects the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت الآن بالأسود. أوقفه.",
+      "en": "Now you are Black. Stop it."
+     },
+     "solution": [
+      "g7g6"
+     ],
+     "accept": {
+      "moves": [
+       "g7g6",
+       "d8e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 8
+      }
+     },
+     "refutations": [
+      {
+       "move": "g8f6",
+       "line": [
+        "g8f6",
+        "h5f7"
+       ],
+       "text": {
+        "ar": "تهاجم الوزير لكنها تترك f7: {ref.1}.",
+        "en": "It attacks the queen but leaves f7: {ref.1}."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تقطع طريق الوزير إلى f7 وتطرده. و⁦Qe7⁩ تدافع أيضاً.",
+      "en": "{sol0} blocks the queen's path to f7 and chases it. Qe7 also defends."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bqkbnr/pppp1p1p/2n3p1/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الأبيض يجدد التهديد من f3. سدّه وأنت تطوّر.",
+      "en": "White renews the threat from f3. Block it while developing."
+     },
+     "solution": [
+      "g8f6"
+     ],
+     "accept": {
+      "moves": [
+       "g8f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تضع حصاناً بين الوزير وf7. الأسود متقدم في التطوير الآن.",
+      "en": "{sol0} puts a knight between the queen and f7. Black is already ahead in development."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الحيلة نفسها بـ ⁦Qf3⁩. جد الدفاع.",
+      "en": "The same trick with Qf3. Find the defence."
+     },
+     "solution": [
+      "g8f6"
+     ],
+     "accept": {
+      "moves": [
+       "g8f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تسد العمود إلى f7 فوراً.",
+      "en": "{sol0} blocks the file to f7 at once."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "هل تلعب أنت طلباً لمات الراعي؟",
+      "en": "Should you play for Scholar's mate yourself?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "لا: أمام دفاع صحيح يُطارَد الوزير وتتأخر أنت",
+        "en": "No: against a correct defence the queen is chased and you fall behind"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "نعم: يكسب قسرياً",
+        "en": "Yes: it wins by force"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا ينجح إلا إذا لم ينظر الخصم. تعلّمه لتراه قادماً.",
+      "en": "It only works if the opponent does not look. Learn it so that you see it coming."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L07",
+   "minutes": 9,
+   "title": {
+    "ar": "مدخل إلى المات المخنوق",
+    "en": "Smothered mate: an introduction"
+   },
+   "goal": {
+    "ar": "ترى ملكاً دفنته قطعه ويستطيع حصان أن يميته.",
+    "en": "You spot a king buried by its own pieces that a knight can mate."
+   },
+   "patterns": [
+    "MISSED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الحصان يقفز فوق القطع، فالملك المحاط بجيشه لا ملجأ له منه: لا مربع يذهب إليه ولا شيء يسد به. هذا هو المات المخنوق.",
+      "en": "A knight jumps over pieces, so a king surrounded by its own army has no shelter from it: no square to go to and nothing to block with. That is a smothered mate."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rn1qkb1r/pp2pppp/2p3b1/8/1n1PN1P1/5N1P/PPP1QPB1/R1B1K2R b KQkq - 3 10",
+     "orientation": "white",
+     "setup_move": "b8d7",
+     "prompt": {
+      "ar": "انظر كم الملك الأسود محشور.",
+      "en": "Look at how crowded the black king is."
+     },
+     "solution": [
+      "e4d6"
+     ],
+     "accept": {
+      "moves": [
+       "e4d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: كل مربع حول الملك فيه قطعة من قطعه، وبيدق e مثبّت بوزيرك فلا يأخذ الحصان.",
+      "en": "{sol0} is mate: every square around the king holds one of its own pieces, and the e-pawn is pinned by your queen so it cannot take the knight."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "Zc3CY",
+      "rating": 994,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "opening",
+       "pin",
+       "smotheredMate"
+      ],
+      "game": "https://lichess.org/game/mfIhpssQ/black#20",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkbnr/pppp1p1p/2n5/3NP1p1/3P1p2/5NP1/PPP1Q2P/R1B1KB1R b KQkq - 0 9",
+     "orientation": "white",
+     "setup_move": "g8e7",
+     "prompt": {
+      "ar": "ملك مدفون آخر.",
+      "en": "Another buried king."
+     },
+     "solution": [
+      "d5f6"
+     ],
+     "accept": {
+      "moves": [
+       "d5f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات وسط جيشه.",
+      "en": "{sol0} is mate in the middle of their own army."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "XGAUD",
+      "rating": 951,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "opening",
+       "smotheredMate"
+      ],
+      "game": "https://lichess.org/game/wMIvx7TR/black#18",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bq1rk1/ppppbppp/5n2/4p3/1nP1P3/2NP4/PP1BNPPP/R2QKB1R w KQ - 1 8",
+     "orientation": "black",
+     "setup_move": "c3d5",
+     "prompt": {
+      "ar": "أنت بالأسود.",
+      "en": "You are Black."
+     },
+     "solution": [
+      "b4d3"
+     ],
+     "accept": {
+      "moves": [
+       "b4d3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات: قطع الأبيض نفسها سدت كل مهرب.",
+      "en": "{sol0} is mate: White's own pieces took every escape."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "E1XIL",
+      "rating": 961,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "opening",
+       "smotheredMate"
+      ],
+      "game": "https://lichess.org/game/0rOtSDuS#15",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r1bq1r1k/ppp1n1np/3p1b1Q/3Pp1B1/2P1Pp1N/2NB3P/PP3P2/2KR2R1 b - - 7 16",
+     "orientation": "white",
+     "setup_move": "e7g8",
+     "prompt": {
+      "ar": "الملك يختبئ في الزاوية.",
+      "en": "The king hides in the corner."
+     },
+     "solution": [
+      "h4g6"
+     ],
+     "accept": {
+      "moves": [
+       "h4g6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: بيدق h7 مثبّت بوزيرك فلا شيء يأخذ الحصان.",
+      "en": "{sol0}: the h7 pawn is pinned by your queen, so nothing can take the knight."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "M040k",
+      "rating": 984,
+      "themes": [
+       "master",
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove",
+       "pin",
+       "smotheredMate"
+      ],
+      "game": "https://lichess.org/game/KjzxrHSL/black#32",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "5r1k/6pp/7N/3Q4/8/8/6PP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "النسخة الشهيرة: ضحِّ بالوزير لتدفن الملك.",
+      "en": "The famous version: give the queen to bury the king."
+     },
+     "solution": [
+      "d5g8",
+      "f8g8",
+      "h6f7"
+     ],
+     "accept": {
+      "moves": [
+       "d5g8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أجبر الرخ على سد آخر مربع للملك.",
+        "en": "Force the rook to take away the king's last square."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d5"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! لا يستطيع الملك الأخذ لأن الحصان يحمي g8، فيأخذ الرخ. وهكذا لا يبقى للملك مربع وتأتي {sol2} مات.",
+      "en": "{sol0}! The king cannot take, because the knight protects g8, so the rook must. Now the king has no square left and {sol2} is mate."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L08",
+   "minutes": 8,
+   "title": {
+    "ar": "مات الرخ والملك على الحافة",
+    "en": "Mate with rook and king on the edge"
+   },
+   "goal": {
+    "ar": "تتعرف على الصورة الأخيرة لمات الرخ وأخواتها في النهايات.",
+    "en": "You recognise the final picture of the rook mate and its cousins in real endings."
+   },
+   "patterns": [
+    "MISSED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الرخ يقطع خطاً كاملاً. حين يكون ملك الخصم على الحافة وملكك يقابله، يكون كش الرخ على طول الحافة مات.",
+      "en": "The rook cuts off a whole line. When the enemy king is on the edge and your king faces it, a rook check along the edge is mate."
+     },
+     "fen": "4k3/8/4K3/8/8/8/8/7R w - - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "h1",
+       "to": "h8",
+       "kind": "idea"
+      }
+     ],
+     "highlights": [
+      {
+       "square": "d7",
+       "kind": "mark"
+      },
+      {
+       "square": "e7",
+       "kind": "mark"
+      },
+      {
+       "square": "f7",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "4k3/8/4K3/8/8/8/8/7R w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "مات في حركة.",
+      "en": "Mate in one."
+     },
+     "solution": [
+      "h1h8"
+     ],
+     "accept": {
+      "moves": [
+       "h1h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "h1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: ملكك يغطي d7 وe7 وf7، والرخ يغطي الصف الثامن كله.",
+      "en": "{sol0}: your king covers d7, e7 and f7, the rook covers the whole eighth rank."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "8/8/2p5/k7/P1K1pr2/8/2P5/4R3 b - - 1 33",
+     "orientation": "white",
+     "setup_move": "a5a4",
+     "prompt": {
+      "ar": "الحافة قد تكون عموداً أيضاً.",
+      "en": "The edge can be a file too."
+     },
+     "solution": [
+      "e1a1"
+     ],
+     "accept": {
+      "moves": [
+       "e1a1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الملك على a4 على الحافة وملكك يأخذ مربعات العمود b.",
+      "en": "{sol0}: the king on a4 is on the edge and your king takes the b-file squares."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "T2Eha",
+      "rating": 886,
+      "themes": [
+       "endgame",
+       "master",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "rookEndgame"
+      ],
+      "game": "https://lichess.org/game/dTySJZKE/black#66",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "8/8/8/5R2/5P2/6k1/2r5/6K1 w - - 1 59",
+     "orientation": "black",
+     "setup_move": "f5f8",
+     "prompt": {
+      "ar": "أنت بالأسود. ملكهم على الحافة.",
+      "en": "You are Black. Their king is on the last row for you."
+     },
+     "solution": [
+      "c2c1"
+     ],
+     "accept": {
+      "moves": [
+       "c2c1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: ملكك يقابل ملكهم ويغطي مربعات الصف الثاني.",
+      "en": "{sol0}: your king faces theirs and covers the second rank squares."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "rTI7M",
+      "rating": 874,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "rookEndgame"
+      ],
+      "game": "https://lichess.org/game/nPadfCRW#117",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "1r6/8/P4k1K/4p3/R6P/8/8/8 w - - 1 47",
+     "orientation": "black",
+     "setup_move": "a6a7",
+     "prompt": {
+      "ar": "سباق بيادق، لكن هناك ما هو أسرع.",
+      "en": "A pawn race, but there is something faster."
+     },
+     "solution": [
+      "b8h8"
+     ],
+     "accept": {
+      "moves": [
+       "b8h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} مات قبل أن يهم بيدقهم: الملك على h6 على الحافة.",
+      "en": "{sol0} is mate before their pawn matters: the king on h6 is on the edge."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "Uuvm0",
+      "rating": 928,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "rookEndgame"
+      ],
+      "game": "https://lichess.org/game/FhkVEwnR#93",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "R7/7k/5KP1/p7/3n4/2b5/8/8 b - - 0 52",
+     "orientation": "white",
+     "setup_move": "h7h6",
+     "prompt": {
+      "ar": "مات في حركة.",
+      "en": "Mate in one."
+     },
+     "solution": [
+      "a8h8"
+     ],
+     "accept": {
+      "moves": [
+       "a8h8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "a8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: ملكك يمسك g5 وg7، والبيدق يمسك h7، والرخ يأخذ العمود h.",
+      "en": "{sol0}: your king holds g5 and g7, the pawn holds h7 and the rook takes the h-file."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "IXgaF",
+      "rating": 721,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn1",
+       "oneMove"
+      ],
+      "game": "https://lichess.org/game/qYIMNoQI/black#104",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L09",
+   "minutes": 11,
+   "title": {
+    "ar": "مات في حركتين: الكشوف أولاً",
+    "en": "Mate in two: checks first"
+   },
+   "goal": {
+    "ar": "تنظر في كل كش قبل أي شيء، وتتبعه حركة أبعد.",
+    "en": "You look at every check before anything else, and follow it one move deeper."
+   },
+   "patterns": [
+    "MISSED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "لتجد مات في حركتين جرّب كل كش واسأل: ما ردودهم، وهل أعطي المات بعد كل رد؟ الكشوف قليلة فالأمر سريع.",
+      "en": "To find a mate in two, try each check and ask: what are their replies, and do I mate after every one? There are only a few checks, so this is quick."
+     },
+     "fen": "2r2rk1/pp3pp1/3p4/3Nn3/2P1P3/6P1/PP2BR2/4K3 w - - 1 28",
+     "orientation": "white"
+    },
+    {
+     "type": "select_moves",
+     "id": "q1",
+     "fen": "2r2rk1/pp3pp1/3p4/3Nn3/2P1P3/6P1/PP2BR2/4K3 w - - 1 28",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب كل كش متاح للأبيض، واحداً تلو الآخر.",
+      "en": "Play every check White has, one by one."
+     },
+     "answer": {
+      "rule": "all_checks",
+      "moves": [
+       "d5e7",
+       "d5f6"
+      ]
+     },
+     "judge": "exact_set"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r4rk1/pp3pp1/3p4/3Nn3/2P1P3/6P1/PP2BR2/4K3 b - - 0 27",
+     "orientation": "white",
+     "setup_move": "a8c8",
+     "prompt": {
+      "ar": "أحدها يقود إلى المات.",
+      "en": "One of them leads to mate."
+     },
+     "solution": [
+      "d5e7",
+      "g8h7",
+      "f2h2"
+     ],
+     "accept": {
+      "moves": [
+       "d5e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تدفع الملك إلى h7، ثم {sol2} مات بانتقال الرخ إلى العمود h.",
+      "en": "{sol0} drives the king to h7, and {sol2} is mate with the rook sliding to the h-file."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "su5D2",
+      "rating": 990,
+      "themes": [
+       "anastasiaMate",
+       "endgame",
+       "fork",
+       "mate",
+       "mateIn2",
+       "short"
+      ],
+      "game": "https://lichess.org/game/W8SCx3Sf/black#54",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "5rk1/5ppp/p1R5/1p1r4/1P1B1n2/P3P3/5PP1/5RK1 w - - 3 25",
+     "orientation": "black",
+     "setup_move": "c6a6",
+     "prompt": {
+      "ar": "أنت بالأسود.",
+      "en": "You are Black."
+     },
+     "solution": [
+      "f4e2",
+      "g1h1",
+      "d5h5"
+     ],
+     "accept": {
+      "moves": [
+       "f4e2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} ترسل الملك إلى الزاوية ثم {sol2} مات: الحصان يغطي المخرج.",
+      "en": "{sol0} sends the king to the corner and {sol2} mates: the knight covers the way out."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "CTA6y",
+      "rating": 948,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn2",
+       "short"
+      ],
+      "game": "https://lichess.org/game/RfZkSfY2#49",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r5rk/pp1n1pbp/3pp3/5p2/3P1q2/2P4P/PP5P/R1B1QNK1 w - - 3 20",
+     "orientation": "black",
+     "setup_move": "c1f4",
+     "prompt": {
+      "ar": "أنت بالأسود. ابدأ بأخذ يعطي كشاً.",
+      "en": "You are Black. Start with a capture that checks."
+     },
+     "solution": [
+      "g7d4",
+      "g1h1",
+      "g8g1"
+     ],
+     "accept": {
+      "moves": [
+       "g7d4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تجبر الملك على h1 ثم {sol2} مات.",
+      "en": "{sol0} forces the king to h1 and {sol2} is mate."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "OK4vR",
+      "rating": 921,
+      "themes": [
+       "discoveredCheck",
+       "doubleCheck",
+       "kingsideAttack",
+       "mate",
+       "mateIn2",
+       "middlegame",
+       "operaMate",
+       "short"
+      ],
+      "game": "https://lichess.org/game/jsbuRkzQ#39",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "5k1r/ppr1bppp/8/1B3P2/5P2/6P1/P6P/1K1RR3 b - - 6 22",
+     "orientation": "white",
+     "setup_move": "a7a6",
+     "prompt": {
+      "ar": "قد تعطي رخاً.",
+      "en": "A rook can be given."
+     },
+     "solution": [
+      "d1d8",
+      "e7d8",
+      "e1e8"
+     ],
+     "accept": {
+      "moves": [
+       "d1d8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! يضطر الفيل للأخذ فيترك e8 لرخك الآخر: {sol2}.",
+      "en": "{sol0}! The bishop must take, which leaves e8 to your other rook: {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "IC6Hy",
+      "rating": 959,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn2",
+       "operaMate",
+       "sacrifice",
+       "short"
+      ],
+      "game": "https://lichess.org/game/xYCZQUu4/black#44",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m5",
+     "fen": "r4rk1/1b3pp1/pq2p1np/1pb1P3/3pN3/3Q3N/PPB2PPP/2RR2K1 b - - 3 19",
+     "orientation": "white",
+     "setup_move": "g6e5",
+     "prompt": {
+      "ar": "افتح الطريق إلى h7.",
+      "en": "Open the h7 square."
+     },
+     "solution": [
+      "e4f6",
+      "g7f6",
+      "d3h7"
+     ],
+     "accept": {
+      "moves": [
+       "e4f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! بعد أن يأخذ البيدق يصل الوزير والفيل إلى h7: {sol2}.",
+      "en": "{sol0}! After the pawn takes, the queen and bishop reach h7: {sol2}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "cDA2S",
+      "rating": 961,
+      "themes": [
+       "clearance",
+       "kingsideAttack",
+       "mate",
+       "mateIn2",
+       "middlegame",
+       "sacrifice",
+       "short"
+      ],
+      "game": "https://lichess.org/game/uzzK0LHy/black#38",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.T3.L10",
+   "minutes": 12,
+   "title": {
+    "ar": "اختبار أنماط المات",
+    "en": "Mate patterns test"
+   },
+   "goal": {
+    "ar": "تجد المات، وما قد يقع عليك منه، بلا مساعدة.",
+    "en": "You find the mates, and the one that would hit you, without help."
+   },
+   "kind": "test",
+   "patterns": [
+    "MISSED_MATE",
+    "BACK_RANK"
+   ],
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "steps": [
+    {
+     "type": "find_move",
+     "id": "t1",
+     "fen": "4rrk1/pp4p1/2p1R1Qp/3p4/3qn3/2N5/PPP2PPP/4R1K1 w - - 1 22",
+     "orientation": "black",
+     "setup_move": "e6e8",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "d4f2",
+      "g1h1",
+      "f2e1"
+     ],
+     "accept": {
+      "moves": [
+       "d4f2"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "XnuiS",
+      "rating": 960,
+      "themes": [
+       "backRankMate",
+       "fork",
+       "mate",
+       "mateIn2",
+       "middlegame",
+       "short"
+      ],
+      "game": "https://lichess.org/game/cfiChlJS#43",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t2",
+     "fen": "2rqkb1r/1p1nnpp1/p3p2p/6P1/3PNB1P/5N2/PP3P2/R2QK2R b KQk - 0 14",
+     "orientation": "white",
+     "setup_move": "h6g5",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "e4d6"
+     ],
+     "accept": {
+      "moves": [
+       "e4d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "tzjwe",
+      "rating": 985,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "middlegame",
+       "oneMove",
+       "smotheredMate"
+      ],
+      "game": "https://lichess.org/game/Ck6EgqKV/black#28",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t3",
+     "fen": "5rk1/pp2B1pp/2p5/3p1b1Q/2q1p3/2N5/PPP3PP/5R1K w - - 8 22",
+     "orientation": "black",
+     "setup_move": "f1f5",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "c4f1",
+      "f5f1",
+      "f8f1"
+     ],
+     "accept": {
+      "moves": [
+       "c4f1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "oKxDI",
+      "rating": 942,
+      "themes": [
+       "backRankMate",
+       "endgame",
+       "mate",
+       "mateIn2",
+       "sacrifice",
+       "short",
+       "xRayAttack"
+      ],
+      "game": "https://lichess.org/game/Rkrx6gOr#43",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t4",
+     "fen": "8/4R3/3P3r/4p3/6R1/5k2/3r4/6K1 w - - 3 54",
+     "orientation": "black",
+     "setup_move": "g4g5",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "d2d1"
+     ],
+     "accept": {
+      "moves": [
+       "d2d1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "6tUbW",
+      "rating": 929,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "rookEndgame"
+      ],
+      "game": "https://lichess.org/game/ZTqSoxpT#107",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t5",
+     "fen": "2kr2nr/pp1nq1p1/2p1p1p1/5pN1/1bBP1BP1/5Q1P/PPP5/R4RK1 b - - 1 15",
+     "orientation": "white",
+     "setup_move": "g8f6",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "f3c6",
+      "b7c6",
+      "c4a6"
+     ],
+     "accept": {
+      "moves": [
+       "f3c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f3"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "zzpMK",
+      "rating": 944,
+      "themes": [
+       "bodenMate",
+       "mate",
+       "mateIn2",
+       "middlegame",
+       "queensideAttack",
+       "sacrifice",
+       "short"
+      ],
+      "game": "https://lichess.org/game/SIbQC0W0/black#30",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t6",
+     "fen": "r1b1kb1r/pp1p1ppp/2n1p3/4P3/5Pn1/2Q4P/PPPP1qP1/RNB1KBNR w KQkq - 1 8",
+     "orientation": "black",
+     "setup_move": "e1d1",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "f2f1"
+     ],
+     "accept": {
+      "moves": [
+       "f2f1"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "f2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "Gmneq",
+      "rating": 847,
+      "themes": [
+       "hangingPiece",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "opening"
+      ],
+      "game": "https://lichess.org/game/GVLang5B#15",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t7",
+     "fen": "2R5/8/4p3/4Pb2/r1kB2p1/2P1K3/8/8 b - - 7 51",
+     "orientation": "white",
+     "setup_move": "c4d5",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "c8c5"
+     ],
+     "accept": {
+      "moves": [
+       "c8c5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "DRbE9",
+      "rating": 955,
+      "themes": [
+       "endgame",
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "operaMate"
+      ],
+      "game": "https://lichess.org/game/swLfJRA9/black#102",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t8",
+     "fen": "Bqb1k2r/p2pppb1/1pp2np1/1P5p/3Pn2P/2P3P1/4PP2/RNBQK1NR w KQk - 1 12",
+     "orientation": "black",
+     "setup_move": "f2f3",
+     "prompt": {
+      "ar": "الدور للأسود.",
+      "en": "Black to move."
+     },
+     "solution": [
+      "b8g3",
+      "e1f1",
+      "g3f2"
+     ],
+     "accept": {
+      "moves": [
+       "b8g3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "pjlrA",
+      "rating": 927,
+      "themes": [
+       "master",
+       "mate",
+       "mateIn2",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/5jxhAF0R#23",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "t9",
+     "fen": "r1bqkb1r/pp1pnppp/2n5/2pN4/4P3/5N2/PPP2PPP/R1BQKB1R b KQkq - 0 6",
+     "orientation": "white",
+     "setup_move": "g7g6",
+     "prompt": {
+      "ar": "الدور للأبيض.",
+      "en": "White to move."
+     },
+     "solution": [
+      "d5f6"
+     ],
+     "accept": {
+      "moves": [
+       "d5f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}.",
+      "en": "{sol0}."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "sKtLa",
+      "rating": 872,
+      "themes": [
+       "mate",
+       "mateIn1",
+       "oneMove",
+       "opening",
+       "smotheredMate"
+      ],
+      "game": "https://lichess.org/game/g2sVYslw/black#12",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "t10",
+     "fen": "3r2k1/5ppp/2b5/8/8/8/1R3PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "g2g3",
+       "answer": "unsafe",
+       "text": {
+        "ar": "الفيل يغطي g2: مات على d1.",
+        "en": "The bishop covers g2: mate on d1."
+       },
+       "refutation": [
+        "g2g3",
+        "d8d1"
+       ]
+      },
+      {
+       "candidate": "h2h3",
+       "answer": "safe",
+       "text": {
+        "ar": "h2 مهرب حقيقي.",
+        "en": "h2 is a real escape square."
+       }
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    }
+   ]
+  }
+ ]
+}
