@@ -222,7 +222,8 @@ private fun Prompt(s: LessonUi, arabic: Boolean) {
         else -> null
     }
     // The goal of the lesson introduces its first step.
-    if (s.stepIndex == 0 && (s.status != StepStatus.DONE || s.stepType == StepType.CONCEPT)) {
+    // A play-out states its own goal line above.
+    if (s.stepIndex == 0 && s.playout == null && (s.status != StepStatus.DONE || s.stepType == StepType.CONCEPT)) {
         Text(s.goal.get(arabic), style = ShahTheme.type.bodySmall, color = c.textSecondary)
     }
     if (text != null) Text(text, style = ShahTheme.type.body, color = c.textPrimary)

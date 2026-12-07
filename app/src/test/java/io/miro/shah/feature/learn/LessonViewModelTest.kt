@@ -167,6 +167,8 @@ class LessonViewModelTest {
         assertEquals(2, again.ui.stepIndex)
         playThrough(again)
         assertTrue(ports.saved["S1.T1.L01"]!!.done)
+        val positions = BundledCourses.catalog.lesson("S1.T1.L01")!!.steps.count { it.drill?.fsrsCard == true }
+        assertEquals("positions answered before the resume count too", positions, again.ui.summary!!.cards)
 
         val replay = vm("S1.T1.L01", ports)
         advanceUntilIdle()

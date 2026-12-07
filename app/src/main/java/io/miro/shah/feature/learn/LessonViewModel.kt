@@ -60,7 +60,6 @@ class LessonViewModel(
     private var index = 0
     private val credits = LinkedHashMap<String, Double>()
     private val skipped = LinkedHashSet<String>()
-    private var cards = 0
 
     // ---- the current step ----
     private var position: Position = Position.START
@@ -106,7 +105,7 @@ class LessonViewModel(
                 lesson = found
                 steps = expand(found)
                 val saved = ports.progress(lessonId)
-                credits.clear(); skipped.clear(); cards = 0
+                credits.clear(); skipped.clear()
                 val resume = saved?.step?.takeIf { it in 1 until steps.size } ?: 0
                 if (resume > 0) saved?.credits?.forEach { (k, v) -> if (steps.take(resume).any { it.key == k }) credits[k] = v }
                 val mapCourse = catalog.mapCourse(course.id)
@@ -821,7 +820,6 @@ class LessonViewModel(
         if (s.type != StepType.CONCEPT) credits[key] = credit
         persist()
         if (s.type == StepType.FIND_MOVE && s.drill?.fsrsCard == true) {
-            cards++
             val rating = Ratings.fromAttempt(found = credit > 0.0, hintUsed = hintsUsed > 0, revealed = revealed, retried = wrongTries > 0)
             val ref = steps[index].ref
             viewModelScope.launch { safely { ports.grade(ref, lesson.patterns.firstOrNull(), rating) } }
@@ -865,6 +863,8 @@ class LessonViewModel(
         // A test counts first tries only (credit is 1 or 0 there).
         val firstTry = if (graded.isEmpty()) 1.0 else clean.toDouble() / graded.size
         val passed = if (isTest) (firstTry * 100).roundToInt() >= (mark * 100).roundToInt() else skipped.isEmpty()
+        // Counted from the run's credits, so steps answered before a resume are included.
+        val cards = steps.count { it.step.type == StepType.FIND_MOVE && it.step.drill?.fsrsCard == true && it.key in credits }
         val summary = LessonSummary(graded.size, clean, if (isTest) firstTry else score, isTest, passed, mark, skipped.size,
             catalog.nextLesson(lessonId)?.id, cards)
         _state.update { it.copy(phase = LessonPhase.SUMMARY, summary = summary) }
@@ -897,7 +897,7 @@ class LessonViewModel(
     /** The whole lesson again, now. */
     fun restartLesson() {
         if (steps.isEmpty()) return
-        credits.clear(); skipped.clear(); cards = 0
+        credits.clear(); skipped.clear()
         start(0)
     }
 

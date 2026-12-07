@@ -3,7 +3,7 @@
 <resources>
     <string name="learn_ladder_intro">5 مراحل من 600 إلى 2000+. امشِ بالترتيب، أو افتح أي درس تريده. لا يوجد حدّ يومي.</string>
     <string name="learn_ladder_title">الكورسات</string>
-    <string name="learn_stage_cd">مرحلة %1$s، %2$s: أُنجز %3$s من %4$s دروس</string>
+    <string name="learn_stage_cd">مرحلة %1$s، %2$s: الدروس المنجزة %3$s من %4$s</string>
     <string name="learn_course_progress">أُنجز %1$s من %2$s</string>
     <string name="learn_course_written">المكتوب حتى الآن: %1$s من %2$s درساً</string>
     <string name="learn_course_unwritten">هذه الدروس لم تُكتب بعد. هذا ما ستغطيه.</string>
@@ -27,7 +27,7 @@
     <string name="learn_proof_proven">ثبتت: جاء الموقف وتصرفت صح. افتح المباراة</string>
     <string name="learn_proof_repeated">تكرر الخطأ في مباراة. افتح اللحظة</string>
     <string name="learn_suggest_kicker">نديم · من مبارياتك</string>
-    <string name="learn_suggest_line">«%1$s» تكرر في %2$s. كورس «%3$s» يدرّبه.</string>
+    <string name="learn_suggest_line">«%1$s» يتكرر عندك (%2$s). كورس «%3$s» يدرّبه.</string>
     <string name="learn_suggest_open">أرني الكورس</string>
     <string name="learn_tracks_title">مساراتك في هذه المرحلة</string>
     <string name="learn_error_title">لم تُحمَّل الكورسات</string>
