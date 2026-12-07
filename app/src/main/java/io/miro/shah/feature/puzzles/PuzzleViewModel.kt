@@ -141,13 +141,15 @@ class PuzzleViewModel(
                 baseRating = repository.baseRating()
                 deviations = repository.deviations()
                 val rating = estimate()
-                val selected = if (mode != PuzzleMode.DAILY && filter.theme == null && filter.puzzleIds.isEmpty() &&
+                // Themes are matched to the player's level too; a theme with nothing there opens up to the full range.
+                val selected = if (mode != PuzzleMode.DAILY && filter.puzzleIds.isEmpty() &&
                     filter.minRating == 400 && filter.maxRating == 1600) {
                     filter.copy(minRating = (rating - 200).coerceIn(400, 1400),
                         maxRating = (rating + 200).coerceIn(600, 1600))
                 } else filter
                 batchIsExplicit = filter.puzzleIds.isNotEmpty()
                 puzzles = repository.positions(selected, 12).mapNotNull(::validate)
+                    .ifEmpty { if (selected == filter) emptyList() else repository.positions(filter, 12).mapNotNull(::validate) }
                 mutable.update { it.copy(themes = themes, total = puzzles.size, rating = rating, previousRating = rating) }
                 if (puzzles.isEmpty()) mutable.update { it.copy(phase = PuzzlePhase.EMPTY) } else show(0)
             } catch (e: CancellationException) { throw e }

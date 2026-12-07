@@ -156,6 +156,13 @@ class PuzzleViewModelTest {
         assertFalse(vm.state.value.ended)
     }
 
+    @Test fun themePracticeStartsAtThePlayersLevel() = runTest {
+        val repo = Repo()
+        PuzzleViewModel(repo, PuzzleFilter("fork"))
+        advanceUntilIdle()
+        assertEquals(PuzzleFilter("fork", 600, 1000), repo.filter)
+    }
+
     private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6", private val saveDelay: Long = 0) : PuzzleTrainingRepository {
         private val puzzle = PuzzleEntity("demo", Position.START.fen, moves, 900, 60, 80, 20, "fork")
         var filter: PuzzleFilter? = null

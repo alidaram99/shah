@@ -3,6 +3,19 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.3
+### ar
+- مركز الألغاز: ألغاز مصنّفة على مستواك، وحسب الموضوع، ومن مبارياتك، وسباق 3 دقائق، والبقاء، ولغز اليوم. بلا أي حدّ يومي.
+- الرقعة حرة داخل اللغز: حرّك لك أو لخصمك، وتبقى محاولاتك تفريعاتٍ مع تصنيفها وتقييمها.
+- عند الخطأ ترى رد خصمك وشرح المدرّب، والتلميح على ثلاث خطوات: القطعة، ثم النقلة، ثم الحل.
+- حدود هذه النسخة: لا يوجد بعد رسم لتطوّر التصنيف، ولا أفضل نتيجة في السباق والبقاء، ولا نسبة لكل موضوع.
+
+### en
+- Puzzles hub: rated puzzles at your level, by theme, from your games, a 3-minute sprint, survival and a daily puzzle. No daily limit.
+- The board is free inside a puzzle: move for either side, and your tries stay as branches with a class and evaluation.
+- A wrong move shows your opponent's reply and the coach's explanation. Hints come in three steps: the piece, the move, then the solution.
+- Not in this version yet: a rating chart, personal bests for sprint and survival, and a score per theme.
+
 ## 0.4.2
 ### ar
 - التفريعات لم تعد تُمحى عند العودة إلى المباراة أو الدرس: تبقى في قائمة النقلات، وتضغط على أي نقلة لترجع إليها.
