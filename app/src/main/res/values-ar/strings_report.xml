@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Game report (wave 13, design-majlis `report`). Same keys in values/ and values-ar/. -->
+<resources>
+    <string name="report_title">مراجعة المباراة</string>
+    <string name="report_accuracy_you">دقّتك</string>
+    <string name="report_accuracy_opponent">دقّة %1$s</string>
+    <string name="report_not_analysed">لم تُحلَّل هذه المباراة بعد. افتح المراجعة لتحلّلها على هاتفك.</string>
+    <string name="report_phases">الأداء حسب المرحلة</string>
+    <string name="report_table_hint">اضغط على أي صف لترى أول مثال في المباراة.</string>
+    <string name="report_row_open">أرِني أول مثال</string>
+    <string name="report_row_cd">%1$s: أنت %2$d، والخصم %3$d</string>
+    <string name="report_phase_cd">%1$s: أنت %2$s، والخصم %3$s</string>
+    <string name="report_from_start">من البداية</string>
+    <string name="report_from_decisive">ابدأ من اللحظة الحاسمة</string>
+    <string name="report_open_review">افتح المراجعة</string>
+    <string name="report_summary_accuracy">دقّتك كانت %1$s.</string>
+</resources>

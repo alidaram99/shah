@@ -71,6 +71,8 @@ import io.miro.shah.core.designsystem.components.BannerKind
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
 import io.miro.shah.core.designsystem.components.InlineBanner
+import io.miro.shah.core.designsystem.components.NadeemAvatar
+import io.miro.shah.core.designsystem.components.NadeemState
 import io.miro.shah.core.designsystem.components.ProgressRing
 import io.miro.shah.core.designsystem.components.RingSize
 import io.miro.shah.core.designsystem.components.ShahButton
@@ -163,7 +165,9 @@ private fun WelcomeStep(state: OnboardingState, onLanguage: (AppLanguage) -> Uni
             .padding(horizontal = ShahSpace.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(ShahSpace.x6))
+        Spacer(Modifier.height(ShahSpace.lg))
+        LabelledSteps(0)
+        Spacer(Modifier.height(ShahSpace.x4))
         BrandMark(96.dp, description = stringResource(R.string.app_name))
         Spacer(Modifier.height(ShahSpace.lg))
         Wordmark(stringResource(R.string.app_name))
@@ -215,13 +219,34 @@ private fun LanguageCard(label: String, selected: Boolean, modifier: Modifier, o
 
 @Composable
 private fun OnboardingTopBar(stepIndex: Int?, onBack: (() -> Unit)?, skipLabel: String?, onSkip: (() -> Unit)?) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().height(ShahLayout.topBarHeight).padding(horizontal = ShahSpace.xs),
-        verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) ShahIconButton(ShahIcons.Back, stringResource(DsR.string.action_back), onBack)
-        else Spacer(Modifier.width(ShahSpace.md))
-        if (stepIndex != null) StepDots(stepIndex, 3, Modifier.padding(horizontal = ShahSpace.sm))
-        Spacer(Modifier.weight(1f))
-        if (skipLabel != null && onSkip != null) ShahButton(skipLabel, onSkip, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().height(ShahLayout.topBarHeight).padding(horizontal = ShahSpace.xs),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) ShahIconButton(ShahIcons.Back, stringResource(DsR.string.action_back), onBack)
+            else Spacer(Modifier.width(ShahSpace.md))
+            Spacer(Modifier.weight(1f))
+            if (skipLabel != null && onSkip != null) ShahButton(skipLabel, onSkip, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+        }
+        if (stepIndex != null) LabelledSteps(stepIndex, Modifier.padding(horizontal = ShahLayout.screenPadding))
+    }
+}
+
+/** First open (design `onboard`): Language · Your account · First game, as three bars (done = success, current = primary). */
+@Composable
+private fun LabelledSteps(current: Int, modifier: Modifier = Modifier) {
+    val c = ShahTheme.colors
+    val labels = listOf(R.string.onb_step_language, R.string.onb_step_account, R.string.onb_step_game)
+    Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        labels.forEachIndexed { i, label ->
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.fillMaxWidth().height(4.dp).background(
+                    when { i < current -> c.success; i == current -> c.primary; else -> c.outline }, ShahShape.chip))
+                Spacer(Modifier.height(ShahSpace.xs))
+                Text(stringResource(label), style = ShahTheme.type.caption,
+                    color = if (i == current) c.textPrimary else c.textSecondary, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 
@@ -233,13 +258,27 @@ private fun OnboardingTopBar(stepIndex: Int?, onBack: (() -> Unit)?, skipLabel: 
 private fun UsernameStep(state: OnboardingState, machine: OnboardingMachine, onBack: () -> Unit, showSkip: Boolean) {
     val c = ShahTheme.colors
     val status = state.usernameStatus
+    val firstRun = showSkip
+    val found = status as? UsernameStatus.Found
     Column(Modifier.fillMaxSize().imePadding()) {
-        OnboardingTopBar(if (showSkip) 0 else null, onBack, if (showSkip) stringResource(R.string.onb_skip) else null, machine::skipUsername)
+        OnboardingTopBar(if (firstRun) 1 else null, onBack, null, null)
         PageColumn(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(ShahSpace.lg))
-            Text(stringResource(R.string.onb_username_title), style = ShahTheme.type.headline, color = c.textPrimary, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(ShahSpace.sm))
-            Text(stringResource(R.string.onb_username_body), style = ShahTheme.type.body, color = c.textSecondary)
+            if (firstRun) {
+                // Nadeem introduces himself (design `onboard`).
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    NadeemAvatar(size = 88.dp, contentDescription = null)
+                    Spacer(Modifier.height(ShahSpace.md))
+                    Text(stringResource(R.string.onb_nadeem_title), style = ShahTheme.type.headline, color = c.textPrimary,
+                        textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+                    Spacer(Modifier.height(ShahSpace.sm))
+                    Text(stringResource(R.string.onb_nadeem_body), style = ShahTheme.type.body, color = c.textSecondary, textAlign = TextAlign.Center)
+                }
+            } else {
+                Text(stringResource(R.string.onb_username_title), style = ShahTheme.type.headline, color = c.textPrimary, modifier = Modifier.semantics { heading() })
+                Spacer(Modifier.height(ShahSpace.sm))
+                Text(stringResource(R.string.onb_username_body), style = ShahTheme.type.body, color = c.textSecondary)
+            }
             Spacer(Modifier.height(ShahSpace.xxl))
             val error = when (status) {
                 UsernameStatus.NotFound -> stringResource(R.string.onb_username_not_found)
@@ -253,6 +292,7 @@ private fun UsernameStep(state: OnboardingState, machine: OnboardingMachine, onB
                 placeholder = stringResource(R.string.onb_username_placeholder),
                 error = error,
                 ltr = true,
+                enabled = !(firstRun && found != null),
                 onImeAction = { if (state.canContinueUsername || status is UsernameStatus.Unreachable) machine.submitUsername() },
             )
             Spacer(Modifier.height(ShahSpace.md))
@@ -260,7 +300,7 @@ private fun UsernameStep(state: OnboardingState, machine: OnboardingMachine, onB
                 is UsernameStatus.Checking -> if (status.slow) {
                     Text(stringResource(R.string.onb_username_checking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
                 }
-                is UsernameStatus.Found -> FoundCard(status)
+                is UsernameStatus.Found -> FoundCard(status, ask = firstRun)
                 is UsernameStatus.Unreachable -> InlineBanner(stringResource(R.string.onb_username_unreachable), kind = BannerKind.Warning)
                 else -> Unit
             }
@@ -271,34 +311,47 @@ private fun UsernameStep(state: OnboardingState, machine: OnboardingMachine, onB
                 Text(stringResource(R.string.onb_username_privacy), style = ShahTheme.type.caption, color = c.textSecondary)
             }
         }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(ShahLayout.screenPadding)) {
-            ShahButton(
-                stringResource(R.string.onb_continue), machine::submitUsername,
-                size = ButtonSize.Large, fullWidth = true,
-                enabled = state.canContinueUsername || status is UsernameStatus.Unreachable,
-                loading = status is UsernameStatus.Checking,
-            )
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+            if (firstRun && found != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+                    ShahButton(stringResource(R.string.onb_found_no), machine::rejectIdentity, variant = ButtonVariant.Secondary, size = ButtonSize.Large, fullWidth = true, modifier = Modifier.weight(0.8f))
+                    ShahButton(stringResource(R.string.onb_found_yes), machine::confirmIdentity, size = ButtonSize.Large, fullWidth = true, modifier = Modifier.weight(1.2f))
+                }
+            } else {
+                ShahButton(
+                    stringResource(R.string.onb_continue), machine::submitUsername,
+                    size = ButtonSize.Large, fullWidth = true,
+                    enabled = state.canContinueUsername || status is UsernameStatus.Unreachable,
+                    loading = status is UsernameStatus.Checking,
+                )
+                if (firstRun) ShahButton(stringResource(R.string.onb_browse), machine::skipUsername, variant = ButtonVariant.Ghost, fullWidth = true)
+            }
         }
     }
 }
 
+/** The account found by name. At first open it asks «Is this you?» (rating, games, country); the answer is the two buttons below. */
 @Composable
-private fun FoundCard(found: UsernameStatus.Found) {
+private fun FoundCard(found: UsernameStatus.Found, ask: Boolean) {
     val c = ShahTheme.colors
     ShahCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            InitialAvatar(found.username)
+            InitialAvatar(found.username, size = if (ask) 52.dp else 40.dp)
             Spacer(Modifier.width(ShahSpace.md))
             Column(Modifier.weight(1f)) {
-                Text(ltrIsolate(found.username), style = ShahTheme.type.titleSmall, color = c.textPrimary)
+                if (ask) Text(stringResource(R.string.onb_found_question), style = ShahTheme.type.titleSmall, color = c.textPrimary,
+                    modifier = Modifier.semantics { heading() })
+                Text(ltrIsolate(found.username), style = if (ask) ShahTheme.type.body else ShahTheme.type.titleSmall, color = c.textPrimary)
                 val kind = found.kind
-                if (found.rating != null && kind != null) {
-                    Text(stringResource(R.string.onb_found_rating, stringResource(kind.label()), found.rating), style = ShahTheme.type.bodySmall, color = c.textSecondary)
-                } else {
-                    Text(stringResource(R.string.onb_found_no_rating), style = ShahTheme.type.bodySmall, color = c.textSecondary)
-                }
+                val parts = listOfNotNull(
+                    if (found.rating != null && kind != null) stringResource(R.string.onb_found_rating, stringResource(kind.label()), found.rating) else null,
+                    if (ask) found.games?.let { stringResource(R.string.onb_found_games, it) } else null,
+                    if (ask) found.country?.let { ltrIsolate(it) } else null,
+                )
+                Text(if (parts.isEmpty()) stringResource(R.string.onb_found_no_rating) else parts.joinToString(" · "),
+                    style = ShahTheme.type.bodySmall, color = c.textSecondary)
             }
-            Icon(ShahIcons.CheckCircle, stringResource(R.string.onb_found_a11y), tint = c.success, modifier = Modifier.size(24.dp))
+            if (!ask) Icon(ShahIcons.CheckCircle, stringResource(R.string.onb_found_a11y), tint = c.success, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -319,7 +372,7 @@ private fun ImportStep(state: OnboardingState, machine: OnboardingMachine, vm: O
     val phase = state.phase
     Column(Modifier.fillMaxSize()) {
         OnboardingTopBar(
-            if (showStepDots) 1 else null,
+            if (showStepDots) 2 else null,
             onBack.takeIf { !state.running && phase !is ImportPhase.Finished },
             if (showStepDots && phase == ImportPhase.Choose) stringResource(R.string.onb_skip) else null,
             machine::finish,
@@ -426,7 +479,9 @@ private fun ColumnScope.ImportProgress(phase: ImportPhase, onLeave: () -> Unit, 
                 }
             }
             is ImportPhase.Syncing -> {
-                Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) { BrandMark(56.dp) }
+                Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+                    if (firstRun) NadeemAvatar(size = 88.dp, state = NadeemState.Talking, contentDescription = null) else BrandMark(56.dp)
+                }
                 Spacer(Modifier.height(ShahSpace.lg))
                 Text(stringResource(R.string.onb_syncing), style = ShahTheme.type.title, color = c.textPrimary, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(ShahSpace.md))

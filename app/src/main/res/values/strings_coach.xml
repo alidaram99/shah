@@ -21,4 +21,8 @@
     <string name="coach_input">Ask about chess…</string>
     <string name="coach_stop">Stop</string>
     <string name="coach_send">Send</string>
+    <string name="coach_close">Close</string>
+    <string name="coach_sees_screen">Looking at: %1$s</string>
+    <string name="coach_sees_move">Looking at: your game · move %1$d</string>
+    <string name="coach_sees_position">Looking at: a position you chose</string>
 </resources>

@@ -21,4 +21,8 @@
     <string name="coach_input">اسأل عن الشطرنج…</string>
     <string name="coach_stop">إيقاف</string>
     <string name="coach_send">أرسل</string>
+    <string name="coach_close">إغلاق</string>
+    <string name="coach_sees_screen">يرى الآن: %1$s</string>
+    <string name="coach_sees_move">يرى الآن: مباراتك · النقلة %1$d</string>
+    <string name="coach_sees_position">يرى الآن: وضعية اخترتها</string>
 </resources>

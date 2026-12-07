@@ -247,7 +247,7 @@ object ShahIcons {
     val Takeback: ImageVector by lazy {
         stroke("takeback", autoMirror = true) { moveTo(9f, 5f); lineTo(4f, 10f); lineTo(9f, 15f); moveTo(4f, 10f); lineTo(14f, 10f); curveTo(17.3f, 10f, 20f, 12.7f, 20f, 16f); lineTo(20f, 19f) }
     }
-    val Play: ImageVector by lazy { fill("play") { moveTo(7f, 4.5f); lineTo(19.5f, 12f); lineTo(7f, 19.5f); close() } }
+    val Play: ImageVector by lazy { fill("play", autoMirror = true) { moveTo(7f, 4.5f); lineTo(19.5f, 12f); lineTo(7f, 19.5f); close() } }
     val Copy: ImageVector by lazy {
         stroke("copy") { moveTo(8f, 8f); lineTo(20f, 8f); lineTo(20f, 20f); lineTo(8f, 20f); close(); moveTo(16f, 4f); lineTo(4f, 4f); lineTo(4f, 16f) }
     }
@@ -378,8 +378,8 @@ object ShahIcons {
             )
         }.build()
 
-    private fun fill(name: String, block: PathBuilder.() -> Unit): ImageVector =
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+    private fun fill(name: String, autoMirror: Boolean = false, block: PathBuilder.() -> Unit): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = autoMirror).apply {
             path(fill = SolidColor(Color.Black), pathFillType = PathFillType.NonZero, pathBuilder = block)
         }.build()
 }

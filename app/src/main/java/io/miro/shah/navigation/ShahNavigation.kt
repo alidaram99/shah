@@ -81,6 +81,8 @@ import io.miro.shah.onboarding.OnboardingMode
 import io.miro.shah.onboarding.OnboardingViewModel
 import io.miro.shah.settings.SettingsPage
 import io.miro.shah.settings.SettingsScreen
+import io.miro.shah.feature.report.ReportScreen
+import io.miro.shah.feature.report.ReportViewModel
 import io.miro.shah.update.UpdateSheet
 import io.miro.shah.update.InstalledUpdateNotes
 
@@ -89,7 +91,7 @@ private data class Tab(val route: String, val label: Int, val icon: androidx.com
 /** Screens that show the bottom navigation (tab roots and their light companions); full-screen flows hide it. */
 private val NAV_VISIBLE = setOf(
     ShellRoutes.HOME, ShellRoutes.PLAY_HUB, ShellRoutes.LEARN, ShellRoutes.OPENINGS,
-    ShellRoutes.ME, ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES, ShellRoutes.MEMORY, ShellRoutes.COACH,
+    ShellRoutes.ME, ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES, ShellRoutes.MEMORY,
 )
 
 @Composable
@@ -110,7 +112,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     val back: () -> Unit = { nav.popBackStack() }
     val openPlay: () -> Unit = { nav.navigate(ShellRoutes.PLAY) }
     val openImport: () -> Unit = { nav.navigate(SettingsPage.IMPORT.route) }
-    val openReview: (String, Int?) -> Unit = { id, ply -> nav.navigate(ShellRoutes.review(id, ply)) }
+    // A game opens on its report; a moment of a game (a ply) opens the review at that move.
+    val openReview: (String, Int?) -> Unit = { id, ply -> nav.navigate(ShellRoutes.game(id, ply)) }
     val openMoment: (MomentKey) -> Unit = { nav.navigate(ShellRoutes.moment(it)) }
     val memoryActions = MemoryActions(
         onBack = back, onOpenPattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, onOpenGame = openReview,
@@ -131,9 +134,13 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     }
     // The centre Nadeem button opens the coach with the context of where he is (the home's deciding moment, if any).
     var homeContext by remember { mutableStateOf<CoachAttachment?>(null) }
+    val coachSheet = remember { CoachSheetState() }
+    val openCoach: (CoachAttachment?, String?) -> Unit = { attachment, prompt ->
+        coachSheet.open(CoachRequest(attachment, prompt, screen = tabLabel(selectedTab)))
+    }
     val openNadeem: () -> Unit = {
         val ctx = homeContext.takeIf { destination == ShellRoutes.HOME }
-        nav.navigate(ShellRoutes.coach(ctx)) { launchSingleTop = true }
+        openCoach(ctx, null)
     }
     @Composable fun items(list: List<Tab>) = list.map { tab ->
         BottomNavItem(
@@ -145,7 +152,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     Scaffold(bottomBar = {
         if (atRoot) ShahBottomNav(
             start = items(startTabs), end = items(endTabs), centreLabel = stringResource(R.string.tab_nadeem),
-            onCentre = openNadeem, centreSelected = destination == ShellRoutes.COACH,
+            onCentre = openNadeem, centreSelected = coachSheet.isOpen,
         )
     }) { padding ->
         NavHost(nav, start, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
@@ -175,7 +182,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openMoment = openMoment, review = { nav.navigate(ShellRoutes.PRACTICE) },
                     pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
                     memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                    ask = { nav.navigate(ShellRoutes.coach(prompt = it)) },
+                    ask = { openCoach(null, it) },
                 ))
             }
             composable(ShellRoutes.OPENINGS) {
@@ -183,7 +190,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openGames = { opening, color -> nav.navigate(ShellRoutes.games(io.miro.shah.feature.me.MeGameFilter(opening = opening, color = color))) },
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
                     importGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                    ask = { nav.navigate(ShellRoutes.coach(prompt = it)) },
+                    ask = { openCoach(null, it) },
                 ))
             }
             composable(ShellRoutes.PRACTICE) {
@@ -219,7 +226,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onOpenGame = openReview,
                     onOpenPuzzles = openPuzzles,
                     onAskCoach = { fen, label ->
-                        nav.navigate(ShellRoutes.coach(CoachAttachment(fen = fen, label = label)))
+                        openCoach(CoachAttachment(fen = fen, label = label), null)
                     },
                 )
             }
@@ -248,7 +255,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onOpenGames = { nav.openTab(ShellRoutes.games(it), restore = false) },
                     onOpenMoment = openMoment,
                     onOpenPuzzles = { openPuzzles(it, null, null) },
-                    onAskCoach = { nav.navigate(ShellRoutes.coach(prompt = it)) },
+                    onAskCoach = { openCoach(null, it) },
                     onOpenSettings = { nav.navigate(SettingsPage.MAIN.route) },
                     onImportHistory = openImport,
                     memoryEntry = {
@@ -263,6 +270,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val key = requireNotNull(it.arguments.text("key"))
                 PatternDetailScreen(viewModel(key = "memory-pattern-$key", factory = PatternDetailViewModel.factory(key, container.data)), key, memoryActions)
             }
+            // Nadeem is a sheet. These routes only exist for links (shah://coach?fen=…): they open the sheet over what is
+            // below them and leave the back stack.
             listOf(ShellRoutes.COACH, ShellRoutes.COACH_PUSHED, ShellRoutes.COACH_POSITION).forEach { route ->
                 val arguments = when (route) {
                     ShellRoutes.COACH_POSITION -> fenArgument() + optionalStrings(ShellRoutes.coachArgs)
@@ -270,18 +279,22 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     else -> emptyList()
                 }
                 composable(route, arguments = arguments) {
-                    CoachChatScreen(
-                        viewModel(factory = CoachChatViewModel.factory(container.data, container.coach,
-                            ShellRoutes.attachment(it.arguments::text), it.arguments.text("prompt"),
-                            container::effectiveCoachSettings, container.coachPorts)),
-                        onOpenAiSettings = { nav.navigate(SettingsPage.AI.route) },
-                        reports = container.autoReports.store.reports.collectAsStateWithLifecycle().value,
-                        onOpenBoard = { fen, line -> nav.navigate(ShellRoutes.position(fen, line)) },
-                        onOpenGame = openReview,
-                        onOpenPuzzles = { theme, ids -> nav.navigate(ShellRoutes.puzzles(theme, ids = ids)) },
-                        onBack = back.takeUnless { route == ShellRoutes.COACH },
-                    )
+                    val attachment = ShellRoutes.attachment(it.arguments::text)
+                    val prompt = it.arguments.text("prompt")
+                    LaunchedEffect(Unit) {
+                        openCoach(attachment, prompt)
+                        nav.popBackStack()
+                    }
                 }
+            }
+            composable(ShellRoutes.REPORT, arguments = listOf(navArgument("gameId") { type = NavType.StringType })) {
+                val id = requireNotNull(it.arguments.text("gameId"))
+                val config = container.effectiveCoachSettings()
+                ReportScreen(
+                    viewModel(key = "report-$id", factory = ReportViewModel.factory(id, container.data, TemplateCoach(config.language, config.dialect))),
+                    openReview = { ply -> nav.navigate(ShellRoutes.review(id, ply)) },
+                    onBack = back,
+                )
             }
             composable(ShellRoutes.REVIEW, arguments = listOf(
                 navArgument("gameId") { type = NavType.StringType },
@@ -317,7 +330,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                         }
                     },
                     onAskCoach = { fen, label ->
-                        nav.navigate(ShellRoutes.coach(CoachAttachment(fen, id, vm.state.value.index, label)))
+                        openCoach(CoachAttachment(fen, id, vm.state.value.index, label), null)
                     },
                 )
             }
@@ -383,6 +396,23 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
     }
     UpdateSheet(container.updater, atRoot || entry?.destination?.route == SettingsPage.UPDATES.route,
         manual = entry?.destination?.route == SettingsPage.UPDATES.route)
+    CoachSheetHost(
+        coachSheet, container,
+        openBoard = { fen, line -> nav.navigate(ShellRoutes.position(fen, line)) },
+        openGame = openReview,
+        openPuzzles = { theme, ids -> nav.navigate(ShellRoutes.puzzles(theme, ids = ids)) },
+        openAiSettings = { nav.navigate(SettingsPage.AI.route) },
+    )
+}
+
+/** The name of the screen a tab root belongs to (what Nadeem says he is looking at); null for screens with no tab. */
+@androidx.annotation.StringRes
+private fun tabLabel(tab: String?): Int? = when (tab) {
+    ShellRoutes.HOME -> R.string.tab_majlis
+    ShellRoutes.PLAY_HUB -> R.string.tab_play
+    ShellRoutes.LEARN -> R.string.tab_learn
+    ShellRoutes.OPENINGS -> R.string.tab_openings
+    else -> null
 }
 
 private fun NavHostController.openTab(route: String, restore: Boolean = true) {
