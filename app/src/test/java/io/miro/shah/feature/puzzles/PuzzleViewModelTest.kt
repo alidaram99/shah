@@ -1,11 +1,19 @@
 package io.miro.shah.feature.puzzles
 
+import io.miro.shah.core.analysis.EngineEval
+import io.miro.shah.core.analysis.PvLine
+import io.miro.shah.core.analysis.Score
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.db.PuzzleAttemptEntity
 import io.miro.shah.core.data.db.PuzzleEntity
 import io.miro.shah.feature.MainDispatcherRule
+import io.miro.shah.feature.learn.LabEval
+import io.miro.shah.feature.learn.LessonLab
+import io.miro.shah.feature.learn.lessonExplanation
 import io.miro.shah.feature.today.BoardMotion
+import io.miro.shah.feature.today.MomentKey
+import io.miro.shah.feature.today.TrainingMoment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
@@ -163,8 +171,174 @@ class PuzzleViewModelTest {
         assertEquals(PuzzleFilter("fork", 600, 1000), repo.filter)
     }
 
-    private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6", private val saveDelay: Long = 0) : PuzzleTrainingRepository {
-        private val puzzle = PuzzleEntity("demo", Position.START.fen, moves, 900, 60, 80, 20, "fork")
+    // After the setup move a2a3 Black has two mates in one: Rd1# and Re1#.
+    private val twoRooks = "3rr1k1/8/8/8/8/8/P4PPP/6K1 w - - 0 1"
+    private val mateInOne = "a2a3 d8d1"
+    private val longer = "a2a3 g8h8 a3a4 d8d1"
+    private fun after(fen: String, vararg moves: String) = moves.fold(Position.fromFen(fen)) { p, m -> p.play(m) }
+
+    @Test fun anotherMateInOneSolvesARatedPuzzle() = runTest {
+        val start = after(twoRooks, "a2a3")
+        assertTrue(start.play("d8d1").isCheckmate)
+        assertTrue(start.play("e8e1").isCheckmate)
+        val repo = Repo(mateInOne, fen = twoRooks)
+        val vm = PuzzleViewModel(repo)
+        runCurrent()
+        vm.move("e8e1")
+        advanceUntilIdle()
+        val s = vm.state.value
+        assertEquals(PuzzlePhase.RESULT, s.phase)
+        assertFalse(s.wrong)
+        assertTrue(s.alternativeMate)
+        assertEquals(start.play("e8e1").fen, s.board.fen)
+        assertEquals("e8e1", s.board.lastMoveUci)
+        assertEquals(BoardMotion.USER, s.board.motion)
+        assertFalse(s.board.interactive)
+        assertEquals(start.play("e8e1").fen, s.exploration!!.fen)
+        assertEquals(1, s.solved)
+        assertTrue(s.rating > s.previousRating)
+        assertEquals(listOf(true to false), repo.saved)
+        vm.next()
+        runCurrent()
+        assertFalse(vm.state.value.alternativeMate)
+    }
+
+    @Test fun theStoredMateIsNotReportedAsAnAlternative() = runTest {
+        val vm = PuzzleViewModel(Repo(mateInOne, fen = twoRooks))
+        runCurrent()
+        vm.move("d8d1")
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, vm.state.value.phase)
+        assertFalse(vm.state.value.alternativeMate)
+    }
+
+    @Test fun anotherMateOnTheFinalStepOfALongerPuzzleSolvesIt() = runTest {
+        val repo = Repo(longer, fen = twoRooks)
+        val vm = PuzzleViewModel(repo)
+        runCurrent()
+        vm.move("g8h8")
+        advanceUntilIdle()
+        vm.move("e8e1")
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, vm.state.value.phase)
+        assertTrue(vm.state.value.alternativeMate)
+        assertEquals(after(twoRooks, "a2a3", "g8h8", "a3a4", "e8e1").fen, vm.state.value.board.fen)
+        assertEquals(listOf(true to false), repo.saved)
+    }
+
+    @Test fun aMateBeforeTheStoredLineEndsSolvesWithNoReply() = runTest {
+        val repo = Repo(longer, fen = twoRooks)
+        val vm = PuzzleViewModel(repo)
+        runCurrent()
+        vm.move("d8d1")
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, vm.state.value.phase)
+        assertEquals("d8d1", vm.state.value.board.lastMoveUci)
+        assertEquals(after(twoRooks, "a2a3", "d8d1").fen, vm.state.value.exploration!!.fen)
+        assertEquals(listOf(true to false), repo.saved)
+    }
+
+    @Test fun aMoveThatDoesNotMateIsStillWrong() = runTest {
+        val repo = Repo(mateInOne, fen = twoRooks)
+        val vm = PuzzleViewModel(repo)
+        runCurrent()
+        vm.move("e8e2")
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.WRONG, vm.state.value.phase)
+        assertTrue(vm.state.value.wrong)
+        assertFalse(vm.state.value.alternativeMate)
+        assertTrue(repo.saved.isEmpty())
+    }
+
+    @Test fun anotherMateAfterAHintOrAMissIsRecordedLikeTheStoredMove() = runTest {
+        val hinted = Repo(mateInOne, fen = twoRooks)
+        val first = PuzzleViewModel(hinted)
+        runCurrent()
+        first.hint()
+        first.move("e8e1")
+        advanceUntilIdle()
+        assertEquals(listOf(true to true), hinted.saved)
+        assertEquals(0, first.state.value.solved)
+
+        val missed = Repo(mateInOne, fen = twoRooks)
+        val second = PuzzleViewModel(missed)
+        runCurrent()
+        second.move("e8e2")
+        advanceUntilIdle()
+        second.backToPuzzle()
+        second.move("e8e1")
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, second.state.value.phase)
+        assertEquals(listOf(false to false), missed.saved)
+    }
+
+    @Test fun anotherMateCountsInSprintSurvivalThemeAndDaily() = runTest {
+        for (mode in listOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL, PuzzleMode.THEME, PuzzleMode.DAILY)) {
+            val clock = object : io.miro.shah.feature.today.TodayClock by io.miro.shah.feature.today.TodayClock.System {
+                override fun now() = testScheduler.currentTime
+            }
+            val repo = Repo(mateInOne, fen = twoRooks)
+            val vm = PuzzleViewModel(repo, clock = clock, mode = mode)
+            runCurrent()
+            vm.move("e8e1")
+            runCurrent()
+            assertEquals(mode.name, listOf(true to false), repo.saved)
+            assertEquals(mode.name, 0, vm.state.value.misses)
+            if (mode == PuzzleMode.SPRINT) advanceTimeBy(180_001)
+        }
+    }
+
+    @Test fun personalAlternativeFromTheGameStillSolvesAndAMateNotListedAlsoDoes() = runTest {
+        fun personal(fen: String, solutions: List<String>, move: String): Pair<PuzzleViewModel, Repo> {
+            val moment = TrainingMoment(MomentKey("g", 1), "synthetic", fen, null, solutions.first(), solutions, listOf(solutions.first()),
+                "MISTAKE", "MISTAKE", 20.0, emptyList(), emptyList(), "Example", 900, "rapid", 100, Position.fromFen(fen).sideToMove)
+            val repo = Repo(solutions.first(), fen = fen, personal = PersonalPuzzle(1, moment))
+            val vm = PuzzleViewModel(repo, mode = PuzzleMode.PERSONAL)
+            runCurrent()
+            vm.move(move)
+            advanceUntilIdle()
+            return vm to repo
+        }
+        val (listed, first) = personal(Position.START.fen, listOf("e2e4", "d2d4"), "d2d4")
+        assertEquals(PuzzlePhase.RESULT, listed.state.value.phase)
+        assertEquals(Position.START.play("d2d4").fen, listed.state.value.board.fen)
+        assertFalse(listed.state.value.alternativeMate)
+        assertEquals(listOf(true to false), first.saved)
+
+        val (mated, second) = personal(after(twoRooks, "a2a3").fen, listOf("d8d1"), "e8e1")
+        assertEquals(PuzzlePhase.RESULT, mated.state.value.phase)
+        assertTrue(mated.state.value.alternativeMate)
+        assertEquals(listOf(true to false), second.saved)
+    }
+
+    @Test fun theExplanationOfAnotherMateDoesNotCallItAMistake() = runTest {
+        // Like the real engine: it prefers the stored mate, and a finished position has no line to read.
+        val lab = object : LessonLab {
+            override suspend fun read(fen: String, you: Side, threat: Boolean): LabEval {
+                val p = Position.fromFen(fen)
+                if (p.legalMoves().isEmpty()) return LabEval(fen)
+                val best = if (p.isLegal("d8d1")) "d8d1" else p.legalMoves().first().uci
+                return LabEval(fen, record = EngineEval(fen, listOf(PvLine(1, Score.Mate(-1), listOf(best), 20))))
+            }
+        }
+        val vm = PuzzleViewModel(Repo(mateInOne, fen = twoRooks), lab = lab)
+        runCurrent()
+        vm.move("e8e1")
+        advanceUntilIdle()
+        val context = requireNotNull(vm.state.value.exploration!!.tried!!.context)
+        assertEquals("e8e1", context.uci)
+        assertEquals(io.miro.shah.core.coach.coachmode.Verdict.BEST, context.verdict)
+        for (arabic in listOf(false, true)) {
+            val explanation = lessonExplanation(context, arabic)
+            val text = (listOf(explanation.short.text) + explanation.rows.flatMap { r -> r.sentences.map { it.text } }).joinToString("\n")
+            assertFalse(text, "Rd1" in text)
+        }
+    }
+
+    private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6", private val saveDelay: Long = 0, fen: String = Position.START.fen,
+        private val personal: PersonalPuzzle? = null) : PuzzleTrainingRepository {
+        private val puzzle = PuzzleEntity("demo", fen, moves, 900, 60, 80, 20, "fork")
+        override suspend fun positions(filter: PuzzleFilter, limit: Int) = load(filter, limit).map { PuzzlePosition(it, personal) }
         var filter: PuzzleFilter? = null
         val saved = mutableListOf<Pair<Boolean, Boolean>>()
         override suspend fun themes() = listOf("fork", "pin")

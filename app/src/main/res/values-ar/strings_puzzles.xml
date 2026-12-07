@@ -59,6 +59,7 @@
     <string name="puzzle_hint_move">العب السهم.</string>
     <string name="puzzle_show_solution">أرني الحل</string>
     <string name="puzzle_solved">حللته!</string>
+    <string name="puzzle_also_mate">كش مات أيضاً، صحيح ✓</string>
     <string name="puzzle_solved_hint">حللته بمساعدة تلميح.</string>
     <string name="puzzle_missed">ليس هذه المرة. هذا هو الحل.</string>
     <string name="puzzle_rating_change">تقييم الألغاز %1$s ← %2$s</string>

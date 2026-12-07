@@ -384,6 +384,60 @@ class LessonViewModelTest {
         assertEquals(StepStatus.DONE, vm.ui.status)
     }
 
+    /** One made-up step in place of a bundled lesson; Black can mate with Qh4# while the step asks for Nc6. */
+    private fun TestScope.oneStep(step: Step): Pair<LessonViewModel, FakePorts> {
+        val base = BundledCourses.catalog
+        val course = base.courses.getValue("S1.T1")
+        val lesson = course.lessons.first().copy(steps = listOf(step))
+        assertEquals(emptyList<String>(), CourseRules.problems(course, lesson))
+        val ports = FakePorts(Catalog(base.map, mapOf("S1.T1" to course.copy(lessons = listOf(lesson)))))
+        val vm = vm(lesson.id, ports, judge = null)
+        advanceUntilIdle()
+        return vm to ports
+    }
+
+    private val mateOpen = "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2"
+    private val words = LText(ar = "نص", en = "Text")
+
+    @Test fun aMatingMoveSolvesAFindMoveStepEvenWhenOnlyTheWrittenMoveCounts() = runTest {
+        val (vm, ports) = oneStep(Step(StepType.FIND_MOVE, "x", fen = mateOpen, orientation = "black", prompt = words,
+            solution = listOf("b8c6"), accept = Accept(rule = AcceptRule(judge = "exact"))))
+        vm.onMove("d8h4"); advanceUntilIdle()
+        assertEquals(StepStatus.DONE, vm.ui.status)
+        assertEquals(NoteKind.ALSO_GOOD, (vm.ui.messages.first() as LessonMessage.Note).kind)
+        assertEquals(1, vm.ui.stepCount)
+        assertEquals("d8h4", vm.ui.board.lastMoveUci)
+    }
+
+    @Test fun aMatingMoveSolvesAPlanStep() = runTest {
+        val (vm, _) = oneStep(Step(StepType.FIND_PLAN, "x", fen = mateOpen, orientation = "black", prompt = words,
+            options = listOf(ChoiceOption("a", words, true, listOf("b8c6")), ChoiceOption("b", words, false))))
+        vm.choose("a")
+        vm.onMove("d8h4"); advanceUntilIdle()
+        assertEquals(StepStatus.DONE, vm.ui.status)
+        assertEquals(NoteKind.ALSO_GOOD, (vm.ui.messages.first() as LessonMessage.Note).kind)
+        assertEquals(Tone.GOOD, vm.ui.messages.first().tone)
+    }
+
+    @Test fun aMatingGuessScoresInFullWithoutAnEngine() = runTest {
+        val (vm, _) = oneStep(Step(StepType.GUESS_MOVE, "x", orientation = "black", prompt = words,
+            game = ModelGame("A", "B", pgn = "1. f3 e5 2. g4 Nc6 *"), askPlies = listOf(3)))
+        vm.onMove("d8h4"); advanceUntilIdle()
+        assertEquals(StepStatus.DONE, vm.ui.status)
+        assertEquals(NoteKind.GUESS_AS_GOOD, (vm.ui.messages.first() as LessonMessage.Note).kind)
+    }
+
+    /** "Select every capture" is a set question: no bundled one may leave a mate in one outside the set. */
+    @Test fun noSelectMovesStepLeavesAMateOutsideItsAnswers() {
+        for (lesson in BundledCourses.catalog.courses.values.flatMap { it.lessons }) {
+            for (step in lesson.steps.filter { it.type == StepType.SELECT_MOVES }) {
+                val start = CourseRules.start(step)
+                val mates = start.legalMoves().filter { start.play(it).isCheckmate }.map { it.uci }
+                assertTrue("${lesson.id}/${step.id}: $mates", step.answer!!.moves.containsAll(mates))
+            }
+        }
+    }
+
     private fun own(pattern: String, ply: Int, end: Long) = OwnPosition(
         "g$ply", ply, "r1bqkb1r/pppp1ppp/5n2/4n3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5", io.miro.shah.core.chess.Side.WHITE,
         "Qe2", listOf("f3e5"), "Rival", 5, setOf(pattern), end,

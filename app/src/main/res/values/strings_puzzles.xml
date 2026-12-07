@@ -60,6 +60,7 @@
     <string name="puzzle_hint_move">Play the arrow.</string>
     <string name="puzzle_show_solution">Show solution</string>
     <string name="puzzle_solved">Solved!</string>
+    <string name="puzzle_also_mate">Also checkmate — correct ✓</string>
     <string name="puzzle_solved_hint">Solved with a hint.</string>
     <string name="puzzle_missed">Not this time. Here is the solution.</string>
     <!-- "Puzzle rating 812 → 826" -->
