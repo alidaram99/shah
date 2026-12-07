@@ -6,31 +6,30 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewModelScope
 import io.miro.shah.AppContainer
 import io.miro.shah.core.coach.config.CoachSettings
-import io.miro.shah.core.coach.llm.ChatItem
+import io.miro.shah.core.coach.config.Provider
+import io.miro.shah.core.coach.course.CourseDesigner
 import io.miro.shah.core.coach.llm.LlmClientFactory
-import io.miro.shah.core.coach.llm.LlmEvent
-import io.miro.shah.core.coach.llm.LlmRequest
-import io.miro.shah.core.coach.llm.StopReason
+import io.miro.shah.core.coach.trust.CoachPrices
+import io.miro.shah.core.coach.trust.formatUsd
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 internal class PersonalCourseViewModel(
     private val source: PersonalCourseSource,
-    private val ai: CourseWording,
+    private val settings: () -> CoachSettings,
+    private val clients: LlmClientFactory,
 ) : ViewModel() {
     private val current = MutableStateFlow<PersonalCourse?>(null)
     val course = current.asStateFlow()
     private val failure = MutableStateFlow(false)
     val failed = failure.asStateFlow()
-    private val wordingStatus = MutableStateFlow<WordingStatus?>(null)
-    val wording = wordingStatus.asStateFlow()
+    private val designState = MutableStateFlow(CourseDesignState.IDLE)
+    val designing = designState.asStateFlow()
     private var loading: Job? = null
+    private var designingJob: Job? = null
 
     init { retry() }
 
@@ -42,105 +41,63 @@ internal class PersonalCourseViewModel(
                 source.observe().collect { next ->
                     val former = current.value
                     current.value = if (former?.plan == next.plan) next.copy(alternate = former.alternate) else next
+                    if (next.design != null && designState.value != CourseDesignState.LOADING) designState.value = CourseDesignState.DESIGNED
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failure.value = true
-            }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { failure.value = true }
         }
     }
 
     fun open(item: CourseItem, navigate: (CourseItem) -> Unit) {
         viewModelScope.launch {
-            try {
-                source.remember(item)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // The native player is still available if the resume pointer could not be saved.
-            }
+            try { source.remember(item) } catch (_: Exception) { /* navigation remains available */ }
             navigate(item)
         }
     }
 
-    fun rephrase() {
-        val original = current.value ?: return
-        if (wordingStatus.value == WordingStatus.LOADING) return
-        wordingStatus.value = WordingStatus.LOADING
-        viewModelScope.launch {
-            val chosen = ai.choose(original.plan.items)
-            val latest = current.value
-            if (chosen != null && latest != null && latest.plan == original.plan) {
-                current.value = latest.copy(alternate = chosen)
-                wordingStatus.value = WordingStatus.APPLIED
-            } else {
-                wordingStatus.value = WordingStatus.UNAVAILABLE
-            }
+    fun isAiConfigured(coachSettings: CoachSettings = settings()): Boolean =
+        coachSettings.provider != Provider.NONE && coachSettings.sharing.profile &&
+            coachSettings.sharing.allows(coachSettings.provider) && clients.hasKey(coachSettings.provider)
+
+    fun approximateCost(coachSettings: CoachSettings = settings()): String {
+        if (coachSettings.provider == Provider.NONE) return formatUsd(0)
+        return formatUsd(CoachPrices.estimate(coachSettings.provider, coachSettings.model, 3_000, 1_000).micros)
+    }
+
+    fun design() {
+        val base = current.value ?: return
+        if (designingJob?.isActive == true) return
+        designState.value = CourseDesignState.LOADING
+        designingJob = viewModelScope.launch {
+            try {
+                val coachSettings = settings()
+                val client = clients.create(coachSettings)
+                if (!isAiConfigured(coachSettings) || client == null) {
+                    designState.value = CourseDesignState.FALLBACK
+                    return@launch
+                }
+                val designed = CourseDesigner(client, coachSettings).design(source.factPack(base)).course
+                if (designed == null) designState.value = CourseDesignState.FALLBACK
+                else {
+                    current.value = source.persistDesign(base, designed)
+                    designState.value = CourseDesignState.DESIGNED
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { designState.value = CourseDesignState.FALLBACK }
         }
     }
 
     companion object {
         fun factory(container: AppContainer) = viewModelFactory {
             initializer {
-                PersonalCourseViewModel(PersonalCourseSource(container.data, container.courses, container.progress),
-                    CourseWording(container::effectiveCoachSettings, container.llmClients))
+                PersonalCourseViewModel(
+                    PersonalCourseSource(container.data, container.courses, container.progress),
+                    container::effectiveCoachSettings,
+                    container.llmClients,
+                )
             }
         }
     }
 }
 
-internal enum class WordingStatus { LOADING, APPLIED, UNAVAILABLE }
-
-/** The provider picks between two locally written rationales per item. No model prose reaches the course. */
-internal class CourseWording(
-    private val settings: () -> CoachSettings,
-    private val clients: LlmClientFactory,
-) {
-    suspend fun choose(items: List<CourseItem>): Set<String>? {
-        val options = items.filter { it.kind != CourseItemKind.MOMENT }.take(8)
-        if (options.isEmpty()) return null
-        return try {
-            val current = settings()
-            if (!current.sharing.profile || !current.sharing.allows(current.provider) || !clients.hasKey(current.provider)) return null
-            val client = clients.create(current) ?: return null
-            // Only coarse rationale categories and request-local slot numbers leave the device.
-            val menu = options.mapIndexed { index, item ->
-                val evidence = when {
-                    item.skillSamples != null || item.games != null -> "recorded practice"
-                    item.rating != null -> "difficulty fit"
-                    else -> "foundation"
-                }
-                "$index ${item.kind.name.lowercase()} supported by $evidence"
-            }.joinToString("\n")
-            val request = LlmRequest(
-                system = "Select the items whose explanations should lead with what the learner will do. " +
-                    "For other items, the explanation leads with the evidence. " +
-                    "Reply with a comma-separated list of slot numbers or NONE. Do not write explanations.",
-                items = listOf(ChatItem.User(menu)), tools = emptyList(), settings = current, allowTools = false,
-                maxOutputTokens = minOf(current.maxOutputTokens, 256),
-            )
-            val answer = withTimeoutOrNull(20_000) {
-                client.stream(request).filterIsInstance<LlmEvent.Completed>().lastOrNull()
-            } ?: return null
-            if (answer.stopReason != StopReason.END_TURN || answer.toolCalls.isNotEmpty() || answer.invalidToolCalls.isNotEmpty()) return null
-            val latest = settings()
-            if (latest.provider != current.provider || !latest.sharing.profile || !latest.sharing.allows(latest.provider)) return null
-            parseWordingSlots(answer.text, options)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
-    }
-}
-
-internal fun parseWordingSlots(text: String, items: List<CourseItem>): Set<String>? {
-    val answer = text.trim()
-    if (answer == "NONE") return emptySet()
-    if (answer.length > 40 || !Regex("[0-9]+( *, *[0-9]+)*").matches(answer)) return null
-    return answer.split(',').map { token ->
-        val index = token.trim().toIntOrNull() ?: return null
-        items.getOrNull(index)?.key ?: return null
-    }.toSet()
-}
+internal enum class CourseDesignState { IDLE, LOADING, DESIGNED, FALLBACK }

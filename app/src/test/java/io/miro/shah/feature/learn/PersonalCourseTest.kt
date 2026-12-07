@@ -6,6 +6,9 @@ import io.miro.shah.core.data.profile.SkillKind
 import io.miro.shah.core.data.profile.SkillSample
 import io.miro.shah.core.data.profile.SkillSource
 import io.miro.shah.core.data.profile.SkillStatus
+import io.miro.shah.core.coach.course.DesignedChapter
+import io.miro.shah.core.coach.course.DesignedCourse
+import io.miro.shah.core.coach.course.DesignedItem
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,12 +69,14 @@ class PersonalCourseTest {
         assertTrue(next.none { item -> first.any { it.key == item.key } })
     }
 
-    @Test fun aiCanChooseOnlyNumberedSlots() {
-        val menu = listOf(lesson, puzzle)
-        assertEquals(setOf(lesson.key, puzzle.key), parseWordingSlots("1, 0", menu))
-        assertEquals(emptySet<String>(), parseWordingSlots("NONE", menu))
-        assertNull(parseWordingSlots("0, 2", menu))
-        assertNull(parseWordingSlots("0, play Qh7+", menu))
-        assertNull(parseWordingSlots("0\nYou lost ten points.", menu))
+    @Test fun validatedDesignReordersExistingItemsAndKeepsUnchosenItems() {
+        val design = DesignedCourse("Fix the scan", listOf("f1"), listOf(
+            DesignedChapter("Start", listOf("f1"), listOf(
+                DesignedItem("puzzle:puzzle", "It matches", "Scan", "Solve", listOf("f1")),
+                DesignedItem("lesson:S1.C1.L01", "Build it", "Scan", "Solve", listOf("f1")),
+            )),
+        ))
+        val plan = PersonalPlan(false, listOf(lesson, moment, puzzle), 800, "fork")
+        assertEquals(listOf(puzzle, lesson, moment), applyDesignedOrder(plan, design).items)
     }
 }

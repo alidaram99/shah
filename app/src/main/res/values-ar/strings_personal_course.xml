@@ -24,7 +24,13 @@
     <string name="personal_course_reason_puzzle">تدرّب على %1$s في موقف آخر بمستوى صعوبة قريب من مستواك الحالي في الألغاز.</string>
     <string name="personal_course_action_lesson">طبّق هذا الدرس على الرقعة.</string>
     <string name="personal_course_action_puzzle">اعثر على النقلة وأكمل اللعب على الرقعة.</string>
-    <string name="personal_course_ai">حسّن صياغة الشرح بالذكاء الاصطناعي</string>
-    <string name="personal_course_ai_loading">أحسّن صياغة الشرح…</string>
-    <string name="personal_course_ai_fallback">دورتك جاهزة بشرح نديم المحلي.</string>
+    <string name="personal_course_ai_design">نديم صمّم دورتك</string>
+    <string name="personal_course_ai_loading">نديم يصمّم دورتك…</string>
+    <string name="personal_course_ai_fallback">تعذّر التحقق من التصميم، لذلك بقيت دورتك المحلية فعّالة.</string>
+    <string name="personal_course_ai_key_note">أضف مفتاح الذكاء الاصطناعي واسمح بمشاركة ملفك حتى يصمّم نديم دورتك.</string>
+    <string name="personal_course_ai_settings">افتح إعدادات نديم</string>
+    <string name="personal_course_ai_cost">الكلفة التقريبية لهذا التصميم: %1$s. الفاتورة الفعلية لدى مزوّدك هي المرجع.</string>
+    <string name="personal_course_ai_goal">هدف نديم لك: %1$s</string>
+    <string name="personal_course_ai_watch">عادة التفكير: %1$s</string>
+    <string name="personal_course_ai_mastery">فحص الإتقان: %1$s</string>
 </resources>

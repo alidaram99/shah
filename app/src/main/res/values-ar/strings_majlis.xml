@@ -77,6 +77,7 @@
     <string name="hub_learn_line_pattern">تكرّر نمط «%1$s» في %2$s. ابدأ بالمواقف التي حدث فيها، ثم ألغاز على الفكرة نفسها.</string>
     <string name="hub_learn_line_moments">اخترت لك مواقف من مبارياتك غيّرت فيها نقلة واحدة مجرى المباراة. جد النقلة الأفضل في كل منها.</string>
     <string name="hub_learn_line_reading">ما زلت أقرأ مبارياتك (%1$s من %2$s). الألغاز جاهزة في الأثناء.</string>
+    <string name="hub_learn_line_ready">أنهيت قراءة مبارياتك. تدريبك جاهز.</string>
     <string name="hub_learn_line_empty">أضف بعض مبارياتك وسأبني تدريبك من مواقفك أنت. الألغاز متاحة الآن.</string>
     <string name="hub_ask_learn_prompt">على ماذا أعمل أولاً؟</string>
     <string name="hub_ask_open_prompt">كيف ألعب %1$s %2$s بشكل أفضل؟</string>

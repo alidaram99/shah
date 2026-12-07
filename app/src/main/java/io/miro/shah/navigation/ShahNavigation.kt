@@ -208,7 +208,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     val coachPrefs by container.coachSettings.settings.collectAsStateWithLifecycle()
                     PersonalCourseCard(
                         viewModel(factory = PersonalCourseViewModel.factory(container)),
-                        aiAvailable = coachPrefs.sharing.profile && coachPrefs.sharing.allows(coachPrefs.provider),
+                        coachSettings = coachPrefs,
+                        openCoachSettings = { nav.navigate(SettingsPage.AI.route) },
                         open = { item ->
                             when (item.kind) {
                                 CourseItemKind.LESSON -> nav.navigate(ShellRoutes.lesson(item.ref))

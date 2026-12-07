@@ -4,6 +4,7 @@ import io.miro.shah.core.data.learning.PatternKeys
 import io.miro.shah.core.data.profile.PatternStat
 import io.miro.shah.core.data.profile.SkillEstimate
 import io.miro.shah.core.data.profile.SkillKind
+import io.miro.shah.core.coach.course.DesignedCourse
 import io.miro.shah.feature.today.MomentKey
 import kotlinx.serialization.Serializable
 
@@ -42,10 +43,25 @@ internal data class PersonalCourse(
     val started: Set<String>,
     val alternate: Set<String> = emptySet(),
     val lastOpened: String? = null,
+    val design: DesignedCourse? = null,
 ) {
     val next get() = plan.items.firstOrNull { it.key == lastOpened && it.key !in done }
         ?: plan.items.firstOrNull { it.key in started && it.key !in done }
         ?: plan.items.firstOrNull { it.key !in done }
+}
+
+/** Keep the model's chosen order, but never allow it to create or resurrect an unavailable item. */
+internal fun applyDesignedOrder(base: PersonalPlan, design: DesignedCourse?): PersonalPlan {
+    if (design == null) return base
+    val byCandidate = base.items.associateBy { item ->
+        when (item.kind) {
+            CourseItemKind.LESSON -> "lesson:${item.ref}"
+            CourseItemKind.MOMENT -> "moment:${item.ref}:${item.ply}"
+            CourseItemKind.PUZZLE -> "puzzle:${item.ref}"
+        }
+    }
+    val ordered = design.chapters.flatMap { it.items }.mapNotNull { byCandidate[it.candidateId] }.distinctBy { it.key }
+    return base.copy(items = (ordered + base.items).distinctBy { it.key })
 }
 
 internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternStat?, val defaultTheme: String) {
