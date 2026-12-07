@@ -76,6 +76,15 @@ class PerspectiveTest {
         }
     }
 
+    @Test fun aFinishedPositionIsToldToYouToo() {
+        val mated = listOf("f3", "e5", "g4", "Qh4").fold(Position.START) { p, san -> p.playSan(san) }   // White is mated
+        for (end in listOf("checkmate", "stalemate")) for (c in all) for (you in Side.entries) {
+            val text = c.positionAnswer(PositionAnalysis(mated, emptyList(), null, end, emptyMap()), you)
+            assertFalse(text, listOf("White", "Black", "الأبيض", "الأسود", "الخصم").any { it in text })
+            assertEquals(text, you != mated.sideToMove, "opponent" in text || "خصمك" in text)
+        }
+    }
+
     @Test fun aliAsBlack_hisOwnBlunderIsYours() = ownMove(blackBlunder, Side.BLACK, "h4")
 
     @Test fun aliAsWhite_hisOwnBlunderIsYours() = ownMove(whiteBlunder, Side.WHITE, "g4")

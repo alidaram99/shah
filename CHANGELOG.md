@@ -8,13 +8,13 @@
 - «تعلّم»: سلّم دروس تفاعلية على الرقعة؛ المرحلة الأولى 70 درساً من 71، ومعها 7 دروس من المرحلة الثالثة، وزر «تابع الدورة» في الصفحة الرئيسية، و«اسأل نديم» داخل الدرس
 - الرقعة حرة في المراجعة ووضع المدرّب والدروس: حرّك أي قطعة، لك أو لخصمك، ويقيّم المحرّك نقلتك مباشرة، مع زر للعودة إلى المباراة أو الدرس
 - عند الخطأ في الدرس ترى رد خصمك على الرقعة وسبب الخطأ مرة واحدة، ثم تعيد المحاولة أو تأخذ تلميحاً أو تجرّب بحرية
-- أسهم خاصة بخصمك (أفضل رد له وتهديده)، ونديم يخاطبك أنت دائماً، وشرحه المبني على المحرّك صار أقصر
+- أسهم خاصة بخصمك (أفضل رد له وتهديده)، ونديم يخاطبك أنت ويسمّي الطرف الآخر خصمك، وشرحه المبني على المحرّك صار أقصر
 - حدود هذه النسخة: جُرّبت على المحاكي فقط وليس على هاتف حقيقي. الدورات الشخصية التي يصمّمها الذكاء الاصطناعي، والتقدّم الموحّد، ومركز الألغاز ليست فيها بعد
 ### en
 - Learn: a ladder of interactive lessons on the board; 70 of the 71 Stage 1 lessons plus 7 from Stage 3, a "Continue my course" tile on the home, and Ask Nadeem inside a lesson
 - The board is free in Review, Coach mode and lessons: move any piece, yours or your opponent's, the engine judges the move live, and one button takes you back to the game or lesson
 - A wrong try in a lesson shows your opponent's reply on the board and why, once; then try again, take a hint or explore
-- Arrows for your opponent too (best reply and threat), Nadeem always speaks to you, and the engine-based "why" is shorter
+- Arrows for your opponent too (best reply and threat), Nadeem speaks to you and calls the other side your opponent, and the engine-based "why" is shorter
 - Known limits: tested on the emulator only, not on a real phone. AI-designed personal courses, unified progress and the puzzles hub are not in yet
 
 ## 0.3.0

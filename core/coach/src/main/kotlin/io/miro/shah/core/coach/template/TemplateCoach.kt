@@ -369,6 +369,18 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     fun positionAnswer(a: io.miro.shah.core.coach.tools.PositionAnalysis, you: Side? = null): String {
         val mover = a.position.sideToMove
         a.terminal?.let { end ->
+            if (you != null) {
+                val mine = mover == you
+                return if (end == "checkmate") {
+                    if (mine) t("This is checkmate: you have been mated.", "هذا كش مات: أنت المغلوب.", "هذا كش مات: إنت انمتت.")
+                    else t("This is checkmate: your opponent has been mated.", "هذا كش مات: خصمك هو المغلوب.", "هذا كش مات: خصمك انمات.")
+                } else {
+                    if (mine) t("This is stalemate: you have no legal move but are not in check, so it is a draw.",
+                        "هذا تعادل بالجمود: لا نقلة قانونية لك وأنت لست في كش.", "هذا تعادل بالجمود: ما عندك نقلة قانونية وإنت مو مكشوش.")
+                    else t("This is stalemate: your opponent has no legal move but is not in check, so it is a draw.",
+                        "هذا تعادل بالجمود: لا نقلة قانونية لخصمك وهو ليس في كش.", "هذا تعادل بالجمود: ما عند خصمك نقلة قانونية وما مكشوش.")
+                }
+            }
             return if (end == "checkmate") t("This is checkmate: ${sideEn(mover)} has been mated.", "هذا كش مات: تم مات ${sideAr(mover)}.", "هذا كش مات: ${sideAr(mover)} انمات.")
             else t("This is stalemate: ${sideEn(mover)} has no legal move but is not in check, so it is a draw.",
                 "هذا تعادل بالجمود: لا نقلة قانونية لـ${sideAr(mover)} وهو ليس في كش.", "هذا تعادل بالجمود: ما عند ${sideAr(mover)} نقلة قانونية وما مكشوش.")
