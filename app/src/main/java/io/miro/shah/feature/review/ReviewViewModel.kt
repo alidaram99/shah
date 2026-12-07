@@ -1004,7 +1004,7 @@ object CoachContext {
             }
             is ReviewMode.Explore -> {
                 val v = m.v
-                val from = if (s.index == 0) null else g.plies[s.index - 1]
+                val from = g.plies.getOrNull(g.branchIndex(v) - 1)
                 parts += (if (arabic) "أجرّب خطاً من عندي" else "I am trying my own line") +
                     (from?.let { p -> (if (arabic) " بعد " else " after ") + numberedMove(p.fenBefore, p.san) } ?: "")
                 // A line with a passed turn is not one legal game: write it part by part and say where the turn passed.

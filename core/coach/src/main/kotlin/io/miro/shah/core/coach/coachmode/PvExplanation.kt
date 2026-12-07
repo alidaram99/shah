@@ -22,9 +22,15 @@ internal fun PvMotif.claimWord(): MotifWord = when (this) {
 /** The most plies of an engine line a sentence quotes: the loss or gain is said in words, the line only starts. */
 internal const val QUOTED_PLIES = 4
 
-/** [line] cut to [QUOTED_PLIES], numbered and isolated for Arabic; "…" says that it goes on. */
+private val moveNumber = Regex("""(\d+\.(?:\.\.)?) """)
+
+/**
+ * [line] cut to [QUOTED_PLIES], numbered and isolated for Arabic; "…" says that it goes on. A wrap never parts a move
+ * number (or the "…") from its move (no-break spaces).
+ */
 internal fun TemplateCoach.shortLine(line: VerifiedLine): String = n(
-    Notation.numbered(Position.fromFen(line.startFen), line.san.take(QUOTED_PLIES)) + if (line.size > QUOTED_PLIES) " …" else "",
+    Notation.numbered(Position.fromFen(line.startFen), line.san.take(QUOTED_PLIES)).replace(moveNumber, "$1 ") +
+        if (line.size > QUOTED_PLIES) " …" else "",
 )
 
 /** The sentence that quotes [line] after the words (no full stop after a cut line's "…"). */

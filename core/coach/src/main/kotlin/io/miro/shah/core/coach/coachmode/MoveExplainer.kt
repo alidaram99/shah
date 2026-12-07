@@ -164,7 +164,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 else -> {
                     // No board-proven cause: what the engine's punishment line costs, in words, then how it starts.
                     if (reply != null) {
-                        val walk = LineWalk.material(reply, mover)
+                        // Counted from before the move: what the move itself took is part of the balance.
+                        val walk = LineWalk.material(VerifiedLine.of(parent, listOf(ctx.uci) + reply.uci) ?: reply, mover)
                         val id = g.add("reply") { line(reply); number(-walk.net) }
                         why += Sentence(if (walk.net < 0 && !mine) t("Your opponent loses ${pts(-walk.net)} of material here.",
                             "يخسر خصمك هنا ${pts(-walk.net)} من القطع.", "خصمك يخسر هنا ${pts(-walk.net)} من القطع.")

@@ -523,7 +523,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             is ReviewMode.Retry -> ModeBar(stringResource(R.string.review_mode_retry), vm::backToGame)
             is ReviewMode.Line -> ModeBar(stringResource(R.string.cm_line_title_board), vm::backToGame)
             is ReviewMode.Dialog -> ModeBar(stringResource(R.string.cm_mode_dialog), vm::backToGame)
-            is ReviewMode.Explore -> ModeBar(exploreTitle(game, state.index), vm::backToGame, prominent = true)
+            is ReviewMode.Explore -> ModeBar(exploreTitle(game, game.branchIndex(m.v)), vm::backToGame, prominent = true)
         }
         Box(Modifier.fillMaxWidth().padding(start = ShahLayout.screenPadding, end = ShahLayout.screenPadding, top = ShahLayout.screenPadding, bottom = ShahLayout.screenPadding + ShahSpace.md)) {
             when (val m = state.mode) {

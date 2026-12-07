@@ -44,7 +44,8 @@ class WhyWordingTest {
     @Test fun aLongEngineLineIsSaidInWordsFirstAndOnlyItsStartIsQuoted() {
         val text = en.fact(cause(Role.ALLOWED, Side.BLACK), you = Side.WHITE)
         assertTrue(text, text.startsWith("You lose 3 points of material here."))
-        assertTrue(text, text.contains("The engine's line begins 1. e4 e5 2. Nf3 Nc6 …"))
+        // No-break spaces keep a move number and the "…" on the line of their move.
+        assertTrue(text, text.contains("The engine's line begins 1. e4 e5 2. Nf3 Nc6 …"))
         assertFalse("only the first four plies: $text", text.contains("Bb5") || text.contains("O-O"))
         val arabic = ar.fact(cause(Role.ALLOWED, Side.BLACK), you = Side.WHITE)
         assertTrue(arabic, arabic.startsWith("تخسر هنا 3 نقاط من القطع."))
@@ -73,6 +74,15 @@ class WhyWordingTest {
             assertFalse("only the first four plies: $why", why.joinToString().contains("Bc5"))
             assertTrue(ClaimVerifier.check(e, Side.WHITE).toString(), ClaimVerifier.check(e, Side.WHITE).isEmpty())
         }
+    }
+
+    @Test fun whatTheMoveItselfTookIsPartOfTheLoss() {
+        // 4. Bxf7+ takes a pawn; after Kxf7 5. Nxe5+ Ke8 it is a bishop for two pawns: one point down, not three or two.
+        val parent = listOf("e4", "e5", "Nf3", "Nc6", "Bc4", "Nd4").fold(Position.START) { p, san -> p.playSan(san) }
+        val reply = line(parent.playSan("Bxf7+"), "Kxf7", "Nxe5+", "Ke8")
+        val facts = listOf(EngineFact(60.0, 40.0, 20.0, null, reply, null, null))
+        val e = MoveExplainer(en).explain(MoveContext(parent.fen, "c4f7", Verdict.MISTAKE, facts, you = Side.WHITE))
+        assertEquals("You lose 1 point of material here.", e.rows.first { it.kind == RowKind.WHY }.sentences.first().text)
     }
 
     // ------------------------------------------------------------------ whose better move

@@ -168,6 +168,8 @@ class ReviewExploreTest {
         assertTrue(v.current!!.passed)
         assertEquals(Position.START.fen, v.startFen)
         assertNotNull(v.current!!.label)
+        assertEquals("the line leaves before the asked move", 0, vm.state.value.game!!.branchIndex(v))
+        assertEquals("back to the game returns to the move", 1, vm.state.value.index)
     }
 
     @Test fun whileRetryWaitsTheOtherColourOpensAFreeTry() = withReview { vm ->

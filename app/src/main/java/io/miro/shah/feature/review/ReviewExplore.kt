@@ -76,6 +76,12 @@ data class Variation(val anchor: Int, val startFen: String, val moves: List<VarM
     }
 }
 
+/**
+ * The game position [v] leaves from, for "your line after …". A try inside a question starts before the move on screen,
+ * so this can be earlier than [Variation.anchor] (where "back to the game" returns).
+ */
+fun ReviewGame.branchIndex(v: Variation): Int = (v.anchor downTo 0).firstOrNull { fenAt(it) == v.startFen } ?: v.anchor
+
 /** What the engine said about one position of a variation (live, cached by FEN). */
 data class PositionEval(
     val fen: String,
