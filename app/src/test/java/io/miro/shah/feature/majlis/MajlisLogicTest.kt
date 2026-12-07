@@ -86,6 +86,14 @@ class MajlisLogicTest {
         assertEquals(io.miro.shah.feature.review.MoveLabel.BLUNDER, d.label)
     }
 
+    @Test fun decisiveMomentWithoutRecordedMoveKeepsThePositionBeforeTheMove() {
+        val m = moment("g", 3, loss = 35.0).copy(playedUci = null)
+        val d = MajlisLogic.decisiveMoment(m, TemplateCoach(io.miro.shah.core.coach.config.CoachLanguage.AR))
+        assertEquals(m.fen, d.fenAfter)
+        assertNull(d.nadeemShort)
+        assertNull(d.moment.playedSan)
+    }
+
     @Test fun verdictPrefixIsDroppedButMovesAreKept() {
         assertEquals("This allows a free piece.", MajlisLogic.withoutVerdictPrefix("Blunder: This allows a free piece."))
         assertEquals("ترك القطعة بلا حماية.", MajlisLogic.withoutVerdictPrefix("خطأ فادح: ترك القطعة بلا حماية."))
