@@ -3,6 +3,20 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.3.0
+### ar
+- «المجلس» صار الصفحة الرئيسية: سطر من نديم ورقعة من مبارياتك، مع صفحات جديدة للتعلّم واللعب والافتتاحيات؛ وحُذفت جلسة اليوم
+- بلا حدود للتعلّم: لا دقائق يومية، ولا عدد محدود من اللحظات، ولا سلاسل أيام؛ الحدّ الوحيد هو إنفاق الذكاء الاصطناعي على مفتاحك، ويمكن جعله «بلا حد»
+- تقرير المباراة: ملخّص نديم، رسم التقييم، دقة الطرفين، جدول التصنيفات العشرة، واللحظات المهمة؛ الضغط على صفّ يفتح المراجعة عند أول مثال
+- نديم صار ورقة تُفتح فوق أي شاشة، ويشرح الموقف بالمحرّك حتى من دون مفتاح ذكاء اصطناعي
+- أول فتح جديد بخطوات واضحة وسؤال «هذا أنت؟» قبل مزامنة حساب Chess.com. حدود هذه النسخة: جُرّبت على المحاكي فقط، والنصوص العراقية لم تُراجع بعد
+### en
+- «Majlis» is the new home: a line from Nadeem and a board from your games, with new Learn, Play and Openings pages; the Today session is gone
+- No learning limits: no daily minutes, no cap on moments, no streaks; the only limit is AI spending on your own key, and it can be set to "No limit"
+- Game Report: Nadeem's summary, the evaluation graph, both accuracies, the ten move-class table and the key moments; tap a row to open Review at its first example
+- Nadeem is now a sheet over any screen, and explains the position with the engine even without an AI key
+- A new first open with clear steps and an "Is this you?" check before syncing a Chess.com account. Known limits: tested on the emulator only, and the Iraqi wording is not reviewed yet
+
 ## 0.2.0
 ### ar
 - وضع المدرّب: يسألك عن اللحظة المهمة ويعطيك تلميحات قبل الجواب، ثم يشرح بثلاثة مستويات (سطر قصير، شرح كامل، والخط على الرقعة)، مع مسرد للمصطلحات
