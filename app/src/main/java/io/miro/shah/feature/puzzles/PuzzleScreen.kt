@@ -112,6 +112,9 @@ fun PuzzleScreen(
                 ShahCard(Modifier.fillMaxWidth(), style = CardStyle.Hero) {
                     Text(tr(feedback), style = ShahTheme.type.titleSmall,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    if (state.alternativeMate && state.phase in setOf(PuzzlePhase.SAVING, PuzzlePhase.RESULT)) {
+                        Text(tr(R.string.puzzle_also_mate), style = ShahTheme.type.body)
+                    }
                     when (state.phase) {
                         PuzzlePhase.WRONG -> {
                             ShahButton(tr(R.string.puzzle_back_line), viewModel::backToPuzzle)

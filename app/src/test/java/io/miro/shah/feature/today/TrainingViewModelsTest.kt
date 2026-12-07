@@ -103,6 +103,24 @@ class TrainingViewModelsTest {
         assertTrue(repo.attempts.value.last().revealed)
     }
 
+    @Test fun trainerAcceptsAnyMateAtOnceEvenWhenTheEngineCannotCheck() = runTest {
+        // Black to move with two mates in one: Rd1# (stored) and Re1#.
+        val mate = TrainingMoment(MomentKey("mate", 1), "synthetic", "3rr1k1/8/8/8/8/P7/5PPP/6K1 b - - 0 1", "g8h8", "d8d1",
+            listOf("d8d1"), listOf("d8d1"), "MISS", "MISS", 20.0, emptyList(), emptyList(), "Example", 900, "rapid", 100, Side.BLACK)
+        val repo = Repo(listOf(mate))
+        val judge = object : MoveJudge {
+            override suspend fun judge(fen: String, uci: String): MoveVerdict = error("no engine")
+        }
+        val vm = MomentTrainerViewModel(repo, judge, { CoachSettings() }, mate.key, clock = clock)
+        runCurrent()
+        vm.onMove("e8e1")
+        advanceUntilIdle()
+        assertEquals(TrainerPhase.SOLVED, vm.state.value.phase)
+        assertEquals(MomentFeedback.Correct("Re1#", true, null), vm.state.value.feedback)
+        assertEquals("e8e1", vm.state.value.board.lastMoveUci)
+        assertTrue(repo.attempts.value.single().found)
+    }
+
     private fun moment(id: String) = TrainingMoment(MomentKey(id, 1), "synthetic", Position.START.fen, "d2d4", "e2e4",
         listOf("e2e4"), listOf("e2e4"), "MISTAKE", "MISTAKE", 20.0, emptyList(), emptyList(), "Example",
         900, "rapid", 100, Side.WHITE)

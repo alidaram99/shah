@@ -62,7 +62,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val verdict = ctx.verdict
 
         val engine = ctx.facts.filterIsInstance<EngineFact>().firstOrNull()
-        val best = (engine?.best ?: VerifiedLine.of(parent, ctx.bestLine.take(8)))?.takeIf { it.uci.first() != ctx.uci }
+        // Nothing is stronger than a mate on the board: another mate is never offered as the better move.
+        val best = (engine?.best ?: VerifiedLine.of(parent, ctx.bestLine.take(8)))?.takeIf { it.uci.first() != ctx.uci && !child.isCheckmate }
         val reply = engine?.reply ?: replyFromFacts(ctx.facts, child)
         val causes = ctx.facts.filter { it !is EngineFact && it !is OnlyMoveFact }
 

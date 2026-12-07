@@ -79,6 +79,8 @@ data class PuzzleUi(
     val secondsLeft: Int? = null,
     val misses: Int = 0,
     val ended: Boolean = false,
+    /** Solved by a checkmate other than the stored move. */
+    val alternativeMate: Boolean = false,
 )
 
 class PuzzleViewModel(
@@ -202,7 +204,7 @@ class PuzzleViewModel(
             it.copy(phase = PuzzlePhase.PLAY, puzzle = line.puzzle, side = line.positions[0].sideToMove,
                 index = index, personal = line.source.personal, board = BoardUi(line.positions[0].fen,
                     line.puzzle.moves.substringBefore(' ').takeIf { line.source.personal?.moment == null }, interactive = true),
-                hintLevel = 0, usedHint = false, wrong = false, continued = false, revealed = false)
+                hintLevel = 0, usedHint = false, wrong = false, continued = false, revealed = false, alternativeMate = false)
         }
         explorer.open(line.positions.first().fen)
     }
@@ -220,18 +222,23 @@ class PuzzleViewModel(
             return
         }
         val line = puzzles[s.index]
+        val after = tried.from.play(uci)
+        // The Lichess rule: any move that mates solves the puzzle, whatever the stored line says.
+        val mate = uci != line.moves[step] && after.isCheckmate
         val alternative = step == 0 && uci != line.moves.first() && line.source.personal?.moment?.solutions?.contains(uci) == true
-        if (uci != line.moves[step] && !alternative) {
+        // Either way the stored line was left, so the puzzle ends on the move played.
+        val offLine = mate || alternative
+        if (uci != line.moves[step] && !offLine) {
             mutable.update { it.copy(phase = PuzzlePhase.WRONG, wrong = true) }
             explorer.play(uci, engineReply = true)
             return
         }
         step++
-        mutable.value = s.copy(phase = PuzzlePhase.REPLY, hintLevel = 0,
-            board = BoardUi(if (alternative) tried.from.play(uci).fen else line.positions[step].fen, uci, BoardMotion.USER, s.board.version + 1))
+        mutable.value = s.copy(phase = PuzzlePhase.REPLY, hintLevel = 0, alternativeMate = mate,
+            board = BoardUi(if (offLine) after.fen else line.positions[step].fen, uci, BoardMotion.USER, s.board.version + 1))
         explorer.play(uci, engineReply = false)
         solveNode = requireNotNull(state.value.exploration).model.currentId
-        if (alternative || step == line.moves.size) {
+        if (offLine || step == line.moves.size) {
             saveResult()
         } else viewModelScope.launch {
             delay(replyDelayMs)

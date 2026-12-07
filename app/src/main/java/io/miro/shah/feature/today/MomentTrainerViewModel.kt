@@ -177,7 +177,8 @@ class MomentTrainerViewModel(
                     interactive = false, arrows = emptyList(), hintSquare = null),
             )
         }
-        if (uci in m.solutions) { solved(m, uci, san, best = true); return }
+        // A move that mates is as good as a move can be: no need to ask the engine.
+        if (uci in m.solutions || after.isCheckmate) { solved(m, uci, san, best = true); return }
         _state.update { it.copy(phase = TrainerPhase.CHECKING, feedback = MomentFeedback.Checking) }
         judging = viewModelScope.launch {
             val verdict = try {
