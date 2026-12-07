@@ -189,7 +189,7 @@ private fun CoursePath(course: CourseUi, arabic: Boolean, openLesson: (String) -
     // Later stages have no Arabic lesson titles yet: show what the course covers rather than a list in another language.
     val untranslated = arabic && course.nodes.any { it.title.ar == null }
     if (course.written == 0) Text(tr(R.string.learn_course_unwritten), style = ShahTheme.type.bodySmall, color = c.textSecondary, modifier = pad)
-    if (course.written == 0 && (untranslated || course.nodes.all { it.title.ar == null })) {
+    if (course.written == 0 && untranslated) {
         Column(pad, verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
             course.nodes.mapNotNull { it.chapter }.forEach { Text("• " + it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary) }
         }
