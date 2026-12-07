@@ -239,7 +239,7 @@ private fun PuzzlesCard(onPuzzles: (String?) -> Unit) = HubCard(
 // ------------------------------------------------------------------------------------------------ Learn
 
 @Composable
-fun LearnHub(vm: HubsViewModel, actions: LearnActions, progress: @Composable () -> Unit = {}, ladder: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_learn), vm) { f ->
+fun LearnHub(vm: HubsViewModel, actions: LearnActions, progress: @Composable () -> Unit = {}, personalCourse: @Composable () -> Unit = {}, ladder: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_learn), vm) { f ->
     val line = HubsLogic.learnLine(f)
     val text = when (line) {
         is LearnLine.Pattern -> {
@@ -253,6 +253,8 @@ fun LearnHub(vm: HubsViewModel, actions: LearnActions, progress: @Composable () 
     }
     val askPrompt = tr(R.string.hub_ask_learn_prompt)
     HubNadeem(text, tr(R.string.hub_learn_kicker), onAsk = if (f.hasGames) ({ actions.ask(askPrompt) }) else null)
+
+    personalCourse()
 
     // The courses (stage ladder and the current course's path); his own positions and puzzles follow.
     HubSection(tr(R.string.learn_ladder_title))

@@ -1,0 +1,49 @@
+package io.miro.shah.feature.learn
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class PersonalCourseTest {
+    private val lesson = CourseItem(CourseItemKind.LESSON, "S1.C1.L01")
+    private val moment = CourseItem(CourseItemKind.MOMENT, "game", ply = 8)
+    private val puzzle = CourseItem(CourseItemKind.PUZZLE, "puzzle")
+    private val replacement = CourseItem(CourseItemKind.PUZZLE, "replacement")
+
+    @Test fun refreshKeepsFinishedAndStartedItemsWithoutRestoringOldRecommendations() {
+        val original = PersonalPlan(false, listOf(lesson, moment, puzzle), 800, "fork")
+        val revised = PersonalPlan(false, listOf(replacement), 900, "pin")
+        val result = refreshCourse(original, revised, setOf(moment.key), setOf(lesson.key), original.items.map { it.key }.toSet())
+        assertEquals(listOf(replacement, lesson, moment), result.items)
+        assertEquals(lesson, PersonalCourse(result, setOf(moment.key), setOf(lesson.key)).next)
+    }
+
+    @Test fun freshRationaleWinsForStableItemAndRemovedSourceIsNotRestored() {
+        val original = PersonalPlan(false, listOf(lesson, moment), 800, "fork")
+        val updatedLesson = lesson.copy(rating = 950)
+        val revised = PersonalPlan(false, listOf(updatedLesson), 900, "pin")
+        val result = refreshCourse(original, revised, setOf(lesson.key, moment.key), emptySet(), setOf(lesson.key))
+        assertEquals(listOf(updatedLesson), result.items)
+        assertNull(PersonalCourse(result, setOf(lesson.key, moment.key), emptySet()).next)
+    }
+
+    @Test fun starterAndLevelUseWrittenPlayableLessons() {
+        val focus = CourseFocus(null, null, "fork")
+        val catalog = BundledCourses.catalog
+        org.junit.Assert.assertTrue(focus.starter)
+        val beginner = focus.written(catalog, null)
+        assertEquals(2, beginner.size)
+        org.junit.Assert.assertTrue(beginner.all { it.ref.startsWith("S1.") })
+        org.junit.Assert.assertTrue(focus.written(catalog, 1400).first().ref.startsWith("S3."))
+    }
+
+    @Test fun aiCanChooseOnlyNumberedSlots() {
+        val menu = listOf(lesson, puzzle)
+        assertEquals(setOf(lesson.key, puzzle.key), parseWordingSlots("1, 0", menu))
+        assertEquals(emptySet<String>(), parseWordingSlots("NONE", menu))
+        assertNull(parseWordingSlots("0, 2", menu))
+        assertNull(parseWordingSlots("0, play Qh7+", menu))
+        assertNull(parseWordingSlots("0\nYou lost ten points.", menu))
+    }
+}
+

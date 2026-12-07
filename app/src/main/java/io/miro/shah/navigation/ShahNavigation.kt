@@ -53,6 +53,10 @@ import io.miro.shah.feature.majlis.OpeningsHub
 import io.miro.shah.feature.majlis.PlayHub
 import io.miro.shah.feature.majlis.HubsViewModel
 import io.miro.shah.feature.majlis.LearnActions
+import io.miro.shah.feature.learn.CourseItemKind
+import io.miro.shah.feature.learn.PersonalCourseCard
+import io.miro.shah.feature.learn.PersonalCourseViewModel
+import io.miro.shah.feature.puzzles.PuzzleFilter
 import io.miro.shah.feature.learn.LearnLadder
 import io.miro.shah.feature.learn.LearnViewModel
 import io.miro.shah.feature.learn.LessonScreen
@@ -200,6 +204,22 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     ask = { openCoach(null, it) },
                 ), progress = {
                     ProgressCard(container.progress, ProgressSection.TRACKS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
+                }, personalCourse = {
+                    val coachPrefs by container.coachSettings.settings.collectAsStateWithLifecycle()
+                    PersonalCourseCard(
+                        viewModel(factory = PersonalCourseViewModel.factory(container)),
+                        aiAvailable = coachPrefs.sharing.profile && coachPrefs.sharing.allows(coachPrefs.provider),
+                        open = { item ->
+                            when (item.kind) {
+                                CourseItemKind.LESSON -> nav.navigate(ShellRoutes.lesson(item.ref))
+                                CourseItemKind.MOMENT -> openMoment(item.momentKey())
+                                CourseItemKind.PUZZLE -> nav.navigate(ShellRoutes.puzzleSolve(
+                                    PuzzleMode.THEME, PuzzleFilter(theme = item.theme, puzzleIds = listOf(item.ref)),
+                                ))
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
+                    )
                 }) {
                     LearnLadder(
                         viewModel(factory = LearnViewModel.factory(container.data, container.courses)),

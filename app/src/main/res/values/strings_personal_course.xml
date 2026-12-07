@@ -1,0 +1,30 @@
+<resources>
+    <string name="personal_course_title">Your course with Nadeem</string>
+    <string name="personal_course_starter">Starter course. There is still too little evidence to identify a recurring weakness.</string>
+    <string name="personal_course_intro">I picked these from your training record and analysed games. You can open any item.</string>
+    <string name="personal_course_loading">Putting your course together…</string>
+    <string name="personal_course_failed">Your course could not load.</string>
+    <string name="personal_course_retry">Try again</string>
+    <string name="personal_course_show">View course</string>
+    <string name="personal_course_hide">Hide course</string>
+    <string name="personal_course_continue">Continue course</string>
+    <string name="personal_course_progress">%1$d of %2$d finished</string>
+    <string name="personal_course_done">Finished</string>
+    <string name="personal_course_started">In progress</string>
+    <string name="personal_course_lesson">Lesson</string>
+    <string name="personal_course_moment">Your game · move %1$d</string>
+    <string name="personal_course_puzzle">%1$s puzzle %2$d</string>
+    <string name="personal_course_reason_skill">Your training record points to %1$s as an area to work on, based on %2$d recorded samples.</string>
+    <string name="personal_course_reason_pattern">This lesson covers %1$s, which showed up in %2$d of your analysed games.</string>
+    <string name="personal_course_reason_level">This lesson gives you a foundation at the stage selected for your rating of %1$d.</string>
+    <string name="personal_course_reason_base">Start with a foundation lesson while I learn more about your play.</string>
+    <string name="personal_course_reason_foundation">Work through a written lesson to build the foundations alongside your practice.</string>
+    <string name="personal_course_reason_game">Try a better move at a mistake found in your game analysis.</string>
+    <string name="personal_course_reason_opponent">Try a better move from your analysed game against %1$s.</string>
+    <string name="personal_course_reason_puzzle">Practise %1$s in another position, at a difficulty close to your current puzzle level.</string>
+    <string name="personal_course_action_lesson">Work through this lesson on the board.</string>
+    <string name="personal_course_action_puzzle">Find the move and play the follow-up on the board.</string>
+    <string name="personal_course_ai">Ask AI to refine the explanations</string>
+    <string name="personal_course_ai_loading">Refining the explanations…</string>
+    <string name="personal_course_ai_fallback">The course is ready with Nadeem’s offline explanations.</string>
+</resources>

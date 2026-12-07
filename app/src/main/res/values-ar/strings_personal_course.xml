@@ -1,0 +1,30 @@
+<resources>
+    <string name="personal_course_title">دورتك مع نديم</string>
+    <string name="personal_course_starter">دورة بداية. لا توجد أدلة كافية بعد لتحديد نقطة ضعف متكررة.</string>
+    <string name="personal_course_intro">اخترت لك هذه التمارين من سجل تدريبك ومبارياتك المحلّلة. يمكنك فتح أي تمرين.</string>
+    <string name="personal_course_loading">أرتّب دورتك…</string>
+    <string name="personal_course_failed">تعذّر تحميل دورتك.</string>
+    <string name="personal_course_retry">حاول مرة أخرى</string>
+    <string name="personal_course_show">عرض الدورة</string>
+    <string name="personal_course_hide">إخفاء الدورة</string>
+    <string name="personal_course_continue">تابع الدورة</string>
+    <string name="personal_course_progress">أكملت %1$d من %2$d</string>
+    <string name="personal_course_done">مكتمل</string>
+    <string name="personal_course_started">قيد التقدّم</string>
+    <string name="personal_course_lesson">درس</string>
+    <string name="personal_course_moment">من مباراتك · النقلة %1$d</string>
+    <string name="personal_course_puzzle">لغز %2$d · %1$s</string>
+    <string name="personal_course_reason_skill">يشير سجل تدريبك إلى أن %1$s يستحق التدريب، استنادًا إلى %2$d من نتائجك المسجّلة.</string>
+    <string name="personal_course_reason_pattern">يدرّبك هذا الدرس على %1$s، وهو نمط ظهر في %2$d من مبارياتك المحلّلة.</string>
+    <string name="personal_course_reason_level">يعطيك هذا الدرس أساسًا في المرحلة المختارة لتقييمك البالغ %1$d.</string>
+    <string name="personal_course_reason_base">ابدأ بدرس في الأساسيات ريثما تتّضح صورة أدائك.</string>
+    <string name="personal_course_reason_foundation">تدرّب على الأساسيات في درس مكتوب إلى جانب تمارينك العملية.</string>
+    <string name="personal_course_reason_game">جرّب نقلة أفضل في موقف كشف فيه التحليل خطأً في مباراتك.</string>
+    <string name="personal_course_reason_opponent">جرّب نقلة أفضل في موقف من مباراتك المحلّلة ضد %1$s.</string>
+    <string name="personal_course_reason_puzzle">تدرّب على %1$s في موقف آخر بمستوى صعوبة قريب من مستواك الحالي في الألغاز.</string>
+    <string name="personal_course_action_lesson">طبّق هذا الدرس على الرقعة.</string>
+    <string name="personal_course_action_puzzle">اعثر على النقلة وأكمل اللعب على الرقعة.</string>
+    <string name="personal_course_ai">حسّن صياغة الشرح بالذكاء الاصطناعي</string>
+    <string name="personal_course_ai_loading">أحسّن صياغة الشرح…</string>
+    <string name="personal_course_ai_fallback">دورتك جاهزة بشرح نديم المحلي.</string>
+</resources>
