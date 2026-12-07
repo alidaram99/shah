@@ -38,8 +38,8 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "الشوكة قطعة واحدة تهاجم هدفين. للخصم حركة واحدة فلا ينقذ إلا أحدهما. والحصان أبرع من يصنعها: حركته لا تشبه حركة أي قطعة أخرى، فمن يهاجمه الحصان لا يستطيع غالباً الرد عليه.",
-      "en": "A fork is one piece attacking two targets. The opponent has one move, so they can save only one. The knight is the best forker: it attacks without being attacked back by the king, queen's lines or rooks the same way."
+      "ar": "الشوكة قطعة واحدة تهاجم هدفين. للخصم حركة واحدة فلا ينقذ إلا أحدهما. والحصان أبرع من يصنعها: حركته لا تشبه حركة أي قطعة أخرى، فالملك أو الوزير أو الرخ أو الفيل الذي يهاجمه الحصان لا يهاجمه في المقابل.",
+      "en": "A fork is one piece attacking two targets. The opponent has one move, so they can save only one. The knight is the best forker: no other piece moves like it, so a king, queen, rook or bishop that it attacks is not attacking it back."
      },
      "fen": "r3k3/8/8/3N4/8/8/6P1/4K3 w q - 0 1",
      "orientation": "white",
@@ -1342,8 +1342,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تدفع الملك إلى c1، والآن {sol2} تعطيه كشاً وتهاجم رخ g1.",
-      "en": "{sol0} pushes the king to c1, and now {sol2} checks it while attacking the rook on g1."
+      "ar": "{sol0} كش. إن ذهب الملك إلى c1 أعطته {sol2} كشاً وهاجمت رخ g1. وردود الأبيض الأخرى ليست أفضل.",
+      "en": "{sol0} is check. If the king goes to c1, {sol2} checks it again and attacks the rook on g1. White's other replies are no better."
      },
      "drill": {
       "fsrs_card": true
@@ -1478,8 +1478,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تسحب الملك إلى h7. ثم {sol2} تعطي كشاً، وبعد تراجع الملك: {sol4} تأخذ الوزير على f7.",
-      "en": "{sol0} drags the king to h7. Then {sol2} gives check and attacks the queen on f7 once the king steps back: {sol4}."
+      "ar": "{sol0} تسحب الملك إلى h7. ثم {sol2} تعطي كشاً وتهاجم وزير f7 معاً؛ وبعد تراجع الملك تأخذه {sol4}.",
+      "en": "{sol0} drags the king to h7. Then {sol2} gives check and also attacks the queen on f7; when the king steps back, {sol4} takes it."
      },
      "drill": {
       "fsrs_card": true
@@ -1560,8 +1560,8 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "التثبيت: فيلك أو رخك أو وزيرك يهاجم قطعة، وخلفها ما هو أهم. وإن كان خلفها الملك فالقطعة المثبّتة ممنوعة قانوناً من الحركة.",
-      "en": "A pin: your bishop, rook or queen attacks a piece, and behind it stands something more important. If behind it is the king, the pinned piece may not legally move."
+      "ar": "التثبيت: فيلك أو رخك أو وزيرك يهاجم قطعة، وخلفها ما هو أهم. وإن كان خلفها الملك فالقطعة المثبّتة ممنوعة قانوناً من مغادرة ذلك الخط (لا تتحرك إلا عليه، كأن تأخذ المهاجم).",
+      "en": "A pin: your bishop, rook or queen attacks a piece, and behind it stands something more important. If behind it is the king, the pinned piece may not legally leave that line (it can only move along it, for example to take the attacker)."
      },
      "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 3 4",
      "orientation": "white",
@@ -1962,8 +1962,8 @@
       {
        "id": "a",
        "text": {
-        "ar": "المطلق: الحركة غير قانونية. النسبي: قانونية لكنها مكلفة",
-        "en": "Absolute: moving is illegal. Relative: moving is legal but costly"
+        "ar": "المطلق: مغادرة الخط غير قانونية. النسبي: الحركة قانونية لكنها مكلفة",
+        "en": "Absolute: leaving the line is illegal. Relative: moving is legal but costly"
        },
        "correct": true
       },
@@ -1985,8 +1985,8 @@
       }
      ],
      "explain": {
-      "ar": "حين يكون الملك خلفها تمنع القواعد الحركة. وحين يكون غيره عليك أن تفحص ماذا يكسبون إن تحركوا.",
-      "en": "With the king behind, the rules forbid the move. With anything else behind, you must still check what they get if they move."
+      "ar": "حين يكون الملك خلفها تمنع القواعد مغادرة الخط. وحين يكون غيره عليك أن تفحص ماذا يكسبون إن تحركوا.",
+      "en": "With the king behind, the rules forbid leaving the line. With anything else behind, you must still check what they get if they move."
      }
     }
    ]
@@ -2123,8 +2123,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تهاجم الفيل المثبّت: وزيرك على g4 يمنعه من مغادرة العمود g. وعلى الأسود أن يدفع أكثر بكثير من بيدق.",
-      "en": "{sol0} attacks the pinned bishop: your queen on g4 keeps it from moving off the g-file. Black has to give up far more than a pawn."
+      "ar": "{sol0} تهاجم الفيل المثبّت: وزيرك على g4 يثبّته أمام الملك فلا يستطيع الحركة أبداً. وعلى الأسود أن يدفع أكثر بكثير من بيدق.",
+      "en": "{sol0} attacks the pinned bishop: your queen on g4 pins it to the king, so it cannot move at all. Black has to give up far more than a pawn."
      },
      "drill": {
       "fsrs_card": true
@@ -2313,8 +2313,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تُبعد الملك عن العمود e فيتحرر الحصان، ويدخل الرخ اللعب. وخطوة الملك إلى d2 أو d1 تنفع أيضاً.",
-      "en": "{sol0} takes the king off the e-file, so the knight is free to move again, and the rook comes into play. Stepping the king to d2 or d1 also works."
+      "ar": "{sol0} تُبعد الملك عن العمود e فيتحرر الحصان، ويدخل الرخ اللعب. وإبعاد الملك عن العمود e بطريقة أخرى ينفع أيضاً.",
+      "en": "{sol0} takes the king off the e-file, so the knight is free to move again, and the rook comes into play. Stepping the king off the e-file another way also works."
      },
      "drill": {
       "fsrs_card": true
@@ -2326,8 +2326,8 @@
      "fen": "r2qkb1r/ppp2ppp/2np1n2/4p3/2B1P1b1/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "الفيل على g4 يثبّت حصانك أمام الوزير. اطرح عليه سؤالاً.",
-      "en": "The bishop on g4 pins your knight to the queen. Ask it a question."
+      "ar": "الفيل على g4 يثبّت حصانك أمام الوزير. تعامل مع الأمر بهدوء، ويمكنك مساءلة الفيل.",
+      "en": "The bishop on g4 pins your knight to the queen. Handle it calmly; you may question the bishop."
      },
      "solution": [
       "h2h3"
@@ -2372,8 +2372,8 @@
      "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
      "orientation": "white",
      "prompt": {
-      "ar": "حصانك c3 مثبّت أمام الملك. ادعمه بهدوء.",
-      "en": "Your c3 knight is pinned to the king. Support it calmly."
+      "ar": "حصانك c3 مثبّت أمام الملك. تعامل مع التثبيت بهدوء.",
+      "en": "Your c3 knight is pinned to the king. Meet the pin calmly."
      },
      "solution": [
       "d1c2"
@@ -2428,7 +2428,7 @@
       {
        "id": "b",
        "text": {
-        "ar": "تضع قطعة بين المهاجم وما خلف",
+        "ar": "تضع قطعة بين المهاجم والقطعة التي في الخلف",
         "en": "Put a piece between the attacker and the one behind"
        },
        "correct": false

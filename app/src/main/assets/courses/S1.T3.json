@@ -222,8 +222,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تزيل الرخ؛ يضطر الفيل للاسترجاع ولا يعود قادراً على حراسة e1: {sol2}.",
-      "en": "{sol0} removes the rook; the bishop must take back, and it cannot return to guard e1: {sol2}."
+      "ar": "{sol0} تزيل الرخ مع كش. وحين يسترجع الفيل لا يبقى للأبيض ما يأخذ أو يسد على الصف الأول: {sol2}.",
+      "en": "{sol0} removes the rook with check. When the bishop takes back, nothing of White's can capture or block on the first row: {sol2}."
      },
      "drill": {
       "fsrs_card": true
@@ -444,8 +444,8 @@
       }
      ],
      "explain": {
-      "ar": "القطر الطويل ينتهي في g2. إن حركت بيدق g صار g2 هو المربع الذي يحتاجه ملكك، والفيل يغطيه أصلاً.",
-      "en": "The long diagonal ends on g2. If you move the g-pawn, g2 is the square your king would need, and the bishop already covers it."
+      "ar": "قطر الفيل الطويل يمتد حتى بيدقك على g2. إن حركت بيدق g صار g2 هو المربع الذي يحتاجه ملكك، والفيل يغطيه أصلاً.",
+      "en": "The bishop's long diagonal runs as far as your pawn on g2. If you move the g-pawn, g2 is the square your king would need, and the bishop already covers it."
      }
     },
     {
@@ -746,8 +746,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تزيل المهاجم الأمامي قبل أن يدخل. بل لا يستطيع الأسود الاسترجاع: إن أخذ رخه الآخر على d7 ذهب رخك من c2 إلى c8 وأعطى المات.",
-      "en": "{sol0} removes the front attacker before it can enter. Black cannot even take back: if the other rook captures on d7, your rook on c2 runs to c8 and mates."
+      "ar": "{sol0} تزيل المهاجم الأمامي قبل أن يدخل. بل لا يستطيع الأسود الاسترجاع: إن أخذ رخه الآخر على d7 أعطى رخك كشاً من c8، فلا يملك إلا أن يعود رخه ليسد على d8، وأخذه مات.",
+      "en": "{sol0} removes the front attacker before it can enter. Black cannot even take back: if the other rook captures on d7, your rook checks on c8, the black rook can only come back to block on d8, and taking it is mate."
      },
      "drill": {
       "fsrs_card": true
@@ -812,11 +812,18 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "الوزير الملاصق للملك يغطي أغلب المهارب. السؤال الوحيد: هل يستطيع الملك أخذه؟ فابحث عن مربع تحميه قطعة من قطعك أصلاً.",
-      "en": "A queen right beside the king covers almost every escape. The only question is whether the king can take it, so look for a square that one of your pieces already protects."
+      "ar": "الوزير الملاصق للملك يغطي أغلب المهارب. ثم اسأل: هل يستطيع الملك أو أي قطعة أخرى أخذه؟ فابحث عن مربع تحميه قطعة من قطعك ولا تستطيع قطعهم الأخذ عليه بأمان.",
+      "en": "A queen right beside the king covers almost every escape. Then ask: can the king, or any other piece, take it? Look for a square that your piece protects and none of theirs can safely capture on."
      },
-     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-     "orientation": "white"
+     "fen": "r2qk2r/pp1nbpp1/2p1p2p/8/3Pn2B/2PB1Q2/PP4PP/R4RK1 w kq - 0 13",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "f1",
+       "to": "f7",
+       "kind": "idea"
+      }
+     ]
     },
     {
      "type": "find_move",
@@ -1146,8 +1153,8 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "قبلة الموت: وزيرك يحط ملاصقاً لملك الخصم، محمياً بملكك. لا يمكن أخذه ويأخذ كل المربعات.",
-      "en": "The kiss of death: your queen lands right next to the enemy king, protected by your own king. It cannot be taken and it takes every square."
+      "ar": "قبلة الموت: وزيرك يحط ملاصقاً لملك الخصم، محمياً بملكك. لا يمكن أخذه، وحين يكون ملكهم على الحافة يغطي كل مهاربه.",
+      "en": "The kiss of death: your queen lands right next to the enemy king, protected by your own king. It cannot be taken, and with their king on the edge it covers every escape."
      },
      "fen": "4k3/8/4K3/8/7Q/8/8/8 w - - 0 1",
      "orientation": "white",
@@ -1626,11 +1633,21 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "الحصان يقفز فوق القطع، فالملك المحاط بجيشه لا ملجأ له منه: لا مربع يذهب إليه ولا شيء يسد به. هذا هو المات المخنوق.",
-      "en": "A knight jumps over pieces, so a king surrounded by its own army has no shelter from it: no square to go to and nothing to block with. That is a smothered mate."
+      "ar": "الحصان يقفز فوق القطع فلا يمكن سد كشه. فإن كان الملك محاصراً بجيشه ولا شيء يستطيع أخذ الحصان فهو مات. هذا هو المات المخنوق.",
+      "en": "A knight jumps over pieces, so its check cannot be blocked. If the king is walled in by its own army and nothing can take the knight, it is mate. That is a smothered mate."
      },
-     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-     "orientation": "white"
+     "fen": "5r1k/6pp/7N/3Q4/8/8/6PP/6K1 w - - 0 1",
+     "orientation": "white",
+     "highlights": [
+      {
+       "square": "g7",
+       "kind": "mark"
+      },
+      {
+       "square": "h7",
+       "kind": "mark"
+      }
+     ]
     },
     {
      "type": "find_move",
@@ -2346,8 +2363,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تدفع الملك إلى h7، ثم {sol2} مات بانتقال الرخ إلى العمود h.",
-      "en": "{sol0} drives the king to h7, and {sol2} is mate with the rook sliding to the h-file."
+      "ar": "{sol0} لا تترك للملك إلا h7 أو h8، وفي الحالتين {sol2} مات بانتقال الرخ إلى العمود h.",
+      "en": "{sol0} leaves the king only h7 or h8, and either way {sol2} is mate as the rook slides to the h-file."
      },
      "drill": {
       "fsrs_card": true
@@ -2409,8 +2426,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} ترسل الملك إلى الزاوية ثم {sol2} مات: الحصان يغطي المخرج.",
-      "en": "{sol0} sends the king to the corner and {sol2} mates: the knight covers the way out."
+      "ar": "{sol0} تدفع الملك إلى العمود h ثم {sol2} مات: الحصان يغطي المخرج.",
+      "en": "{sol0} drives the king to the h-file, and {sol2} mates there: the knight covers the way out."
      },
      "drill": {
       "fsrs_card": true
@@ -2566,7 +2583,7 @@
      "setup_move": "g6e5",
      "prompt": {
       "ar": "افتح الطريق إلى h7.",
-      "en": "Open the h7 square."
+      "en": "Open the way to h7."
      },
      "solution": [
       "e4f6",
@@ -2598,8 +2615,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}! بعد أن يأخذ البيدق يصل الوزير والفيل إلى h7: {sol2}.",
-      "en": "{sol0}! After the pawn takes, the queen and bishop reach h7: {sol2}."
+      "ar": "{sol0}! يغادر الحصان e4 بكش فيفتح طريق وزيرك وفيلك إلى h7. وبعد {sol1} (أو إن ذهب الملك إلى h8) تأتي {sol2} مات.",
+      "en": "{sol0}! The knight leaves e4 with check and opens the road for your queen and bishop to h7. After {sol1} (or if the king steps to h8), {sol2} is mate."
      },
      "drill": {
       "fsrs_card": true

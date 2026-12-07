@@ -439,8 +439,8 @@
      "type": "choose",
      "id": "q1",
      "prompt": {
-      "ar": "كلا الحصانين خرج من b1. أيهما أفضل موقعاً؟",
-      "en": "Both knights moved from b1. Which one stands better?"
+      "ar": "حصانان غادرا بيتهما. أيهما أفضل موقعاً؟",
+      "en": "Two knights have left home. Which one stands better?"
      },
      "options": [
       {
