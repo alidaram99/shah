@@ -123,12 +123,13 @@ class LessonExplorer(
         set(null)
     }
 
-    fun play(uci: String) {
+    fun play(uci: String, engineReply: Boolean? = null, byEngine: Boolean = false) {
         val x = get() ?: return
-        val next = x.play(uci) ?: return
+        val next = x.play(uci, byEngine) ?: return
         val move = next.current!!
         val mine = Position.fromFen(move.fenBefore).sideToMove == you()
-        show(next, BoardMotion.USER, answer = autoReply && mine && next.cursor == next.moves.size)
+        show(next, if (byEngine) BoardMotion.OPPONENT else BoardMotion.USER,
+            answer = engineReply ?: (autoReply && mine && next.cursor == next.moves.size))
     }
 
     fun back() = step(-1)

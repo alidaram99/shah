@@ -260,7 +260,7 @@ private fun evalText(e: Evaluation, mate: Boolean, you: Side): String {
 }
 
 @Composable
-private fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false) {
+internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false) {
     if (context == null) return
     var expanded by rememberSaveable(context.fenBefore, context.uci) { mutableStateOf(false) }
     val preview = hideAnswer && !expanded
@@ -642,7 +642,7 @@ private fun ColumnScope.SummaryContent(s: LessonUi, vm: LessonViewModel, onBack:
 }
 
 @Composable
-private fun LessonBranchMoves(x: ExploreUi, active: Boolean, onSelect: (Int) -> Unit) {
+internal fun LessonBranchMoves(x: ExploreUi, active: Boolean, onSelect: (Int) -> Unit) {
     if (x.rows().isNotEmpty()) VariationMoveList(
         moves = x.rows().map { row ->
             val m = row.node.move!!
