@@ -514,7 +514,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
         // In a decided position (a mate on the board, or ≥ 97 % either way) a slow plan is noise.
         val mateNext = reply != null && reply.size >= 2 && Notation.walk(child, reply.uci.take(2)).lastOrNull()?.isCheckmate == true
         if (decided || mateNext) return if (out.isEmpty()) null else CoachRow(RowKind.PLAN, out)
-        val plans = Understanding.plans(child)
+        // Plans and castling rights hold after the expected reply: Kxf7 ends castling.
+        val answer = reply?.takeIf { it.startFen.split(' ').take(4) == child.fen.split(' ').take(4) }
+            ?.let { Move.parse(it.uci.first()) }?.takeIf { child.isLegal(it) }
+        val after = answer?.let { child.play(it) } ?: child
+        if (after.legalMoves().isEmpty()) return if (out.isEmpty()) null else CoachRow(RowKind.PLAN, out)
+        val plans = Understanding.plans(after)
         val sides = if (you != null) listOf(you, you.opposite) else listOf(mover, mover.opposite)
         val dev = sides.map { s -> plans.filter { it.side == s }.maxByOrNull { it.weight }?.takeIf { it.code == FindingCode.FINISH_DEVELOPMENT } }
         if (dev.all { it != null }) {
@@ -528,8 +533,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
         }
         for (s in sides) {
             val f = plans.filter { it.side == s }.maxByOrNull { it.weight } ?: continue
-            val text = planText(f, child) ?: continue
-            val pid = g.add("plan") { squares(f.squares); piecesAt(child, f.squares) }
+            val text = planText(f, after) ?: continue
+            val pid = g.add("plan") { squares(f.squares); piecesAt(after, f.squares) }
             val forYou = if (you != null) s == you else s == mover
             out += Sentence(if (forYou) t("A natural plan for you from here: $text.", "خطة طبيعية لك من هنا: $text.", "خطة طبيعية إلك من هنا: $text.")
                 else t("Your opponent's natural plan: $text.", "وخطة خصمك الطبيعية: $text.", "وخطة خصمك الطبيعية: $text."), listOf(pid))
@@ -714,12 +719,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val id = g.add("replyMove") { line(reply.copy(uci = reply.uci.take(1), san = reply.san.take(1))) }
         val first = n(Notation.numbered(child, reply.san.take(1)))
         val opp = whoOpp(child.sideToMove, you)
+        val toOpp = if (you != null) "ل$opp" else "لـ$opp"
         // R16: when the answer is Ali's own (his opponent erred), it is "your strongest answer", never "you's".
         if (isYou(child.sideToMove, you)) return Sentence(if (does != null) t("Your strongest answer is $first: ${does.text}.", "أقوى رد لك هو $first: ${does.text}.",
             "أقوى رد عندك هو $first: ${does.text}.") else t("Your strongest answer is $first.", "أقوى رد لك هو $first.", "أقوى رد عندك هو $first."),
             listOfNotNull(id, does?.ref))
-        return Sentence(if (does != null) t("${cap(opp)}'s strongest answer is $first: ${does.text}.", "أقوى رد لـ$opp هو $first: ${does.text}.",
-            "أقوى رد عند $opp هو $first: ${does.text}.") else t("${cap(opp)}'s strongest answer is $first.", "أقوى رد لـ$opp هو $first.", "أقوى رد عند $opp هو $first."),
+        return Sentence(if (does != null) t("${cap(opp)}'s strongest answer is $first: ${does.text}.", "أقوى رد $toOpp هو $first: ${does.text}.",
+            "أقوى رد عند $opp هو $first: ${does.text}.") else t("${cap(opp)}'s strongest answer is $first.", "أقوى رد $toOpp هو $first.", "أقوى رد عند $opp هو $first."),
             listOfNotNull(id, does?.ref))
     }
 
@@ -808,6 +814,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
             }
             main is TacticFact || main is HangingPieceFact -> t("Every move, look first at checks, captures and threats — for you.",
                 "في كل نقلة انظر أولاً إلى الكش والأخذ والتهديد — لصالحك.", "كل نقلة شوف أول شي: الكش، الأخذ، التهديد — إلك إنت.")
+            ctx.parent.inCheck -> t("When you are in check, find every way out first (take the checking piece, block it, move the king), then compare them.",
+                "عندما يكون ملكك في كش، اعرف أولاً كل طرق الخروج (أخذ القطعة المهاجمة، أو الحجب، أو تحريك الملك) ثم قارن بينها.",
+                "من يكون ملكك بكش، طلّع أول شي كل طرق الخلاص (تاخذ القطعة، تسد، تحرك الملك) وبعدين قارن بينها.")
+            Board.isCapture(ctx.parent, ctx.move) || ctx.parent.play(ctx.move).inCheck -> t("Before a capture or a check, ask: what is my opponent's best answer, and what do I have after it?",
+                "قبل أي أخذ أو كش اسأل: ما أفضل رد لخصمك، وماذا يبقى لك بعده؟",
+                "قبل أي أخذ أو كش اسأل: شنو أحسن رد لخصمك، وشنو يبقالك بعده؟")
             else -> t("In quiet positions, pick 2–3 candidate moves and compare what each one leaves undefended.",
                 "في المواقف الهادئة اختر 2–3 نقلات مرشحة وقارن ماذا تترك كل منها بلا حماية.",
                 "بالمواقف الهادئة طلّع 2–3 نقلات مرشحة وقارن شنو تخلّي كل وحدة بلا حماية.")
