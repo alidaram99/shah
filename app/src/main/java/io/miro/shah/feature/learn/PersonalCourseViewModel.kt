@@ -51,6 +51,19 @@ internal class PersonalCourseViewModel(
         }
     }
 
+    fun open(item: CourseItem, navigate: (CourseItem) -> Unit) {
+        viewModelScope.launch {
+            try {
+                source.remember(item)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The native player is still available if the resume pointer could not be saved.
+            }
+            navigate(item)
+        }
+    }
+
     fun rephrase() {
         val original = current.value ?: return
         if (wordingStatus.value == WordingStatus.LOADING) return

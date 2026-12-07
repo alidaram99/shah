@@ -50,13 +50,13 @@ internal fun PersonalCourseCard(vm: PersonalCourseViewModel, aiAvailable: Boolea
         ShahButton(tr(if (expanded) R.string.personal_course_hide else R.string.personal_course_show),
             { expanded = !expanded }, size = ButtonSize.Small, variant = ButtonVariant.Secondary)
         ready.next?.takeIf { expanded || it.key in ready.started || ready.plan.items.any { item -> item.key in ready.done } }?.let { item ->
-            ShahButton(tr(R.string.personal_course_continue), { open(item) }, size = ButtonSize.Small)
+            ShahButton(tr(R.string.personal_course_continue), { vm.open(item, open) }, size = ButtonSize.Small)
         }
         if (expanded) {
             var puzzleNumber = 0
             ready.plan.items.forEach { item ->
                 val number = if (item.kind == CourseItemKind.PUZZLE) ++puzzleNumber else 0
-                ShahCard(Modifier.fillMaxWidth(), onClick = { open(item) }) {
+                ShahCard(Modifier.fillMaxWidth(), onClick = { vm.open(item, open) }) {
                     val arabic = LocalContext.current.resources.configuration.locales[0].language == "ar"
                     val title = when (item.kind) {
                         CourseItemKind.LESSON -> item.title?.get(arabic) ?: tr(R.string.personal_course_lesson)

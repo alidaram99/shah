@@ -29,6 +29,8 @@ internal class PersonalCourseSource(
     private val json = Json { ignoreUnknownKeys = true }
     private val store get() = data.db.sync()
 
+    suspend fun remember(item: CourseItem) = store.put(KvEntity(LAST_OPENED, item.key))
+
     fun observe() = flow {
         val catalog = catalogSource.catalog()
         var previous = store.get(KEY)?.let { runCatching { json.decodeFromString<PersonalPlan>(it) }.getOrNull() }
@@ -49,7 +51,8 @@ internal class PersonalCourseSource(
             val started = lessons.values.filter { it.step > 0 }.mapTo(mutableSetOf()) { CourseItem(CourseItemKind.LESSON, it.lessonId).key }
             Triple(done, started, puzzles)
         }
-        combine(evidence, own, results) { (focus, rating), moments, (done, started, attempts) ->
+        combine(evidence, own, results, store.observe(LAST_OPENED)) { (focus, rating), moments, (done, lessonStarts, attempts), lastOpened ->
+            val started = lessonStarts + listOfNotNull(lastOpened)
             val target = ProfileAggregates.puzzleRating(attempts, rating, data.puzzles.attemptedDeviations()::get).let { (it / 100) * 100 }
             val lessons = focus.written(catalog, rating)
             val ranked = moments.sortedWith(compareBy<CourseItem>(
@@ -80,7 +83,7 @@ internal class PersonalCourseSource(
                 store.put(KvEntity(KEY, json.encodeToString(PersonalPlan.serializer(), revised)))
                 previous = revised
             }
-            PersonalCourse(revised, done, started)
+            PersonalCourse(revised, done, started, lastOpened = lastOpened)
         }.distinctUntilChanged().collect { emit(it) }
     }.flowOn(Dispatchers.Default)
 
@@ -117,6 +120,7 @@ internal class PersonalCourseSource(
 
     companion object {
         private const val KEY = "personal_course_v1"
+        private const val LAST_OPENED = "personal_course_last_opened_v1"
         private val mistakes = setOf(MoveLabel.BLUNDER, MoveLabel.MISTAKE, MoveLabel.MISS)
     }
 }

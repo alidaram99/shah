@@ -41,8 +41,10 @@ internal data class PersonalCourse(
     val done: Set<String>,
     val started: Set<String>,
     val alternate: Set<String> = emptySet(),
+    val lastOpened: String? = null,
 ) {
-    val next get() = plan.items.firstOrNull { it.key in started && it.key !in done }
+    val next get() = plan.items.firstOrNull { it.key == lastOpened && it.key !in done }
+        ?: plan.items.firstOrNull { it.key in started && it.key !in done }
         ?: plan.items.firstOrNull { it.key !in done }
 }
 

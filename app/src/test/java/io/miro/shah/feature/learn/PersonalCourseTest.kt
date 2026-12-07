@@ -18,6 +18,12 @@ class PersonalCourseTest {
         assertEquals(lesson, PersonalCourse(result, setOf(moment.key), setOf(lesson.key)).next)
     }
 
+    @Test fun continuePrefersTheLastOpenedUnfinishedItem() {
+        val plan = PersonalPlan(true, listOf(lesson, puzzle), 800, "fork")
+        assertEquals(puzzle, PersonalCourse(plan, emptySet(), setOf(lesson.key), lastOpened = puzzle.key).next)
+        assertEquals(lesson, PersonalCourse(plan, setOf(puzzle.key), setOf(lesson.key), lastOpened = puzzle.key).next)
+    }
+
     @Test fun freshRationaleWinsForStableItemAndRemovedSourceIsNotRestored() {
         val original = PersonalPlan(false, listOf(lesson, moment), 800, "fork")
         val updatedLesson = lesson.copy(rating = 950)
