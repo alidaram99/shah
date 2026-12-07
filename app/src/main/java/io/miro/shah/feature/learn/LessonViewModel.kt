@@ -97,7 +97,13 @@ class LessonViewModel(
     private var bestShown = false
     private val explorer = LessonExplorer(
         viewModelScope, lab,
-        get = { _state.value.explore }, set = { x -> _state.update { it.copy(explore = x) } },
+        get = { _state.value.explore },
+        set = { x ->
+            _state.update { s ->
+                s.copy(explore = x, branches = if (x == null) s.branches else s.branches + (x.startFen to x))
+            }
+        },
+        saved = { _state.value.branches[it] },
         you = { _state.value.orientation }, hideMine = ::givesAway, replyDelayMs = replyDelayMs,
     )
 
@@ -177,7 +183,7 @@ class LessonViewModel(
         index = i
         ply = 0; wrongTries = 0; partial = false; revealed = false; replays = 0; hintsUsed = 0; askedCoach = false
         found.clear(); safeRight = 0; guessScores.clear(); playout = null; planChosen = false
-        explorer.close(); tryJob?.cancel(); opponentJob?.cancel(); attempt++; bestShown = false; trail.clear()
+        explorer.close(); _state.update { it.copy(branches = emptyMap()) }; tryJob?.cancel(); opponentJob?.cancel(); attempt++; bestShown = false; trail.clear()
         val s = current
         val side = if (s.orientation == "black") Side.BLACK else Side.WHITE
         val keep = _state.value
@@ -938,6 +944,8 @@ class LessonViewModel(
     fun exploreForward() = explorer.forward()
     fun exploreStart() = explorer.toStart()
     fun exploreGoToNode(nodeId: Int) = _state.value.explore?.let { explorer.selectNode(nodeId) }
+    fun reopenBranch(branch: ExploreUi, nodeId: Int) = explorer.reopen(branch, nodeId)
+
     fun explorePlayBest() = explorer.playBest()
     fun toggleAutoReply() = explorer.toggleAutoReply()
 

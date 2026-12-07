@@ -131,6 +131,29 @@ class ReviewExploreTest {
         assertTrue(merged.moves.first().passed)
     }
 
+    @Test fun returningToGameKeepsGradedSiblingBranchesAtTheirAnchor() = withReview { vm ->
+        vm.goTo(1)
+        vm.onBoardMove("d7d5")
+        val first = vm.state.value.branches.values.single()
+        val label = first.current!!.label
+        assertNotNull(label)
+        vm.backToGame()
+        assertEquals(ReviewMode.Browse, vm.state.value.mode)
+        assertEquals(1, vm.state.value.index)
+        vm.goTo(2)
+        assertEquals(first, vm.state.value.branches.values.single())
+        vm.goTo(1)
+        vm.onBoardMove("c7c5")
+        vm.backToGame()
+        val branch = vm.state.value.branches.values.single()
+        assertEquals(setOf("d7d5", "c7c5"), branch.rows().mapNotNull { it.node.move?.uci }.toSet())
+        val old = branch.rows().single { it.node.move?.uci == "d7d5" }.node
+        vm.reopenBranch(branch, old.id)
+        val reopened = (vm.state.value.mode as ReviewMode.Explore).v
+        assertEquals(old.move!!.fenAfter, reopened.fen)
+        assertEquals(label, reopened.current!!.label)
+    }
+
     @Test fun theGamesOwnNextMoveJustFollowsTheGame() = withReview { vm ->
         vm.goTo(1)
         vm.onBoardMove("e7e5")

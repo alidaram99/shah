@@ -192,6 +192,12 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk
         return
     }
 
+    for (branch in s.branches.values) {
+        Column(pad.fillMaxWidth()) {
+            LessonBranchMoves(branch, active = false) { vm.reopenBranch(branch, it) }
+        }
+    }
+
     Column(
         pad.fillMaxWidth().clip(ShahShape.card).background(c.coachSurface).border(1.dp, c.coachEdge, ShahShape.card).padding(ShahLayout.cardPadding),
         verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
@@ -312,26 +318,7 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
         if (x.current?.byEngine != false && x.evaluation != null) {
             Text(evalText(x.evaluation, position.isCheckmate, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         }
-        if (x.moves.isNotEmpty()) VariationMoveList(
-            moves = x.rows().map { row ->
-                val m = row.node.move!!
-                VariationMoveItem(
-                    id = row.node.id,
-                    ply = plyOfLesson(m.fenBefore),
-                    san = m.san,
-                    quality = m.quality,
-                    evaluation = m.evaluation?.shortLabel(),
-                    pending = !m.judged && x.judging,
-                    passed = m.passed,
-                    depth = row.depth,
-                    branch = row.branch,
-                    current = row.node.id == x.model.currentId,
-                    pendingLabel = tr(R.string.lesson_x_thinking),
-                    passedLabel = tr(R.string.lesson_x_passed),
-                )
-            },
-            onSelect = vm::exploreGoToNode,
-        )
+        LessonBranchMoves(x, active = true, vm::exploreGoToNode)
         if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
         Buttons {
@@ -652,4 +639,28 @@ private fun ColumnScope.SummaryContent(s: LessonUi, vm: LessonViewModel, onBack:
     }
     if (!retake) ShahButton(tr(R.string.lesson_again), vm::restartLesson, pad, variant = ButtonVariant.Secondary, fullWidth = true)
     ShahButton(tr(R.string.lesson_back_path), onBack, pad, variant = ButtonVariant.Ghost, fullWidth = true)
+}
+
+@Composable
+private fun LessonBranchMoves(x: ExploreUi, active: Boolean, onSelect: (Int) -> Unit) {
+    if (x.rows().isNotEmpty()) VariationMoveList(
+        moves = x.rows().map { row ->
+            val m = row.node.move!!
+            VariationMoveItem(
+                id = row.node.id,
+                ply = plyOfLesson(m.fenBefore),
+                san = m.san,
+                quality = m.quality,
+                evaluation = m.evaluation?.shortLabel(),
+                pending = !m.judged && active && x.judging,
+                passed = m.passed,
+                depth = row.depth,
+                branch = row.branch,
+                current = active && row.node.id == x.model.currentId,
+                pendingLabel = tr(R.string.lesson_x_thinking),
+                passedLabel = tr(R.string.lesson_x_passed),
+            )
+        },
+        onSelect = onSelect,
+    )
 }

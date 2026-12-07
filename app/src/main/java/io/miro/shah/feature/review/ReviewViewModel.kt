@@ -184,10 +184,15 @@ data class ReviewUiState(
     val exploreThinking: Boolean = false,
     /** R17: show the opponent's arrows (expected reply, threat); a toggle in the board menu. */
     val showOpponentArrows: Boolean = true,
+    /** Tried variations indexed by the game ply and exact starting position. */
+    val branches: Map<Pair<Int, String>, Variation> = emptyMap(),
     /** The opponent's verified threat in the position after [index] when the student is to move (ply → UCI). */
     val browseThreat: Pair<Int, String>? = null,
 ) {
     val game: ReviewGame? get() = (load as? ReviewLoad.Ready)?.game
+    fun withBranch(v: Variation): ReviewUiState =
+        copy(mode = ReviewMode.Explore(v), branches = branches + ((v.anchor to v.startFen) to v))
+
     val currentPly: ReviewPly? get() = game?.plies?.getOrNull(index - 1)
 
     val canShowBest: Boolean get() = currentPly?.let { it.bestLine.isNotEmpty() || it.bestUci != null || engineAvailable } == true
@@ -667,6 +672,7 @@ class ReviewViewModel(
         val g = state.value.game ?: return
         val ply = (state.value.mode as? ReviewMode.Dialog)?.forPly ?: return
         val gameUci = g.plies.getOrNull(ply - 1)?.uci
+        rememberTry(turn.fen, uci)
         _state.update { it.copy(dialogTried = uci, dialogReply = null, dialogTriedLabel = null, dialogJudging = true) }
         engineJob = viewModelScope.launch {
             val target = d.target
@@ -679,6 +685,7 @@ class ReviewViewModel(
                 Judgement.Kind.WRONG -> labelForLoss(j.loss) ?: MoveLabel.MISTAKE
                 Judgement.Kind.NOT_BEST_UNCHECKED -> null
             }
+            rememberTry(turn.fen, uci, label)
             _state.update { it.copy(dialogJudging = false, dialogTriedLabel = label, dialogReply = if (j.kind == Judgement.Kind.WRONG) j.replyUci else null) }
             onTurn(d.tried(j.toTry(uci, gameUci, reason)))
         }
@@ -778,9 +785,11 @@ class ReviewViewModel(
         val san = start.uciToSan(uci)
         val after = start.play(uci).fen
         val gamePly = state.value.game?.plies?.getOrNull(m.forPly - 1)
+        rememberTry(m.startFen, uci)
         _state.update { it.copy(mode = m.copy(fen = after, tried = uci, judging = true, attempts = m.attempts + 1)) }
         engineJob = viewModelScope.launch {
             val j = judge.judge(m.startFen, uci, m.bestUci)
+            rememberTry(m.startFen, uci, j.loss?.let(::labelForLoss))
             val you = state.value.game?.header?.me
             val feedback = when (j.kind) {
                 Judgement.Kind.FOUND -> RetryFeedback.Found(san)
@@ -808,16 +817,29 @@ class ReviewViewModel(
 
     // ------------------------------------------------------------------ R15 free exploration
 
+    private fun variationAt(s: ReviewUiState, startFen: String): Variation {
+        val anchor = (s.index downTo 0).firstOrNull { s.game?.fenAt(it) == startFen } ?: s.index
+        return s.branches[anchor to startFen]?.selectCursor(0) ?: Variation(anchor, startFen, emptyList(), 0)
+    }
+
+    private fun rememberTry(startFen: String, uci: String, label: MoveLabel? = null) {
+        _state.update { s ->
+            val v = variationAt(s, startFen).play(uci) ?: return@update s
+            val graded = if (label == null) v else v.withLabel(label)
+            s.copy(branches = s.branches + ((v.anchor to v.startFen) to graded))
+        }
+    }
+
     /** Starts a free variation from [startFen] after [prefix] (moves already on the board), with [uci]. */
     private fun exploreFrom(startFen: String, prefix: List<String>, uci: String) {
-        var v: Variation? = Variation(state.value.index, startFen, emptyList(), 0)
+        var v: Variation? = variationAt(state.value, startFen)
         for (u in prefix) v = v?.play(u)
         v = v?.play(uci) ?: return
         val wasDialog = state.value.mode as? ReviewMode.Dialog
         if (wasDialog != null) { asked += wasDialog.forPly; moment = null }
         cancelEngineWork()
         lineJob?.cancel()
-        _state.update { it.copy(mode = ReviewMode.Explore(v), dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null,
+        _state.update { it.withBranch(v).copy(dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null,
             dialogJudging = false) }
         refreshExplore()
     }
@@ -825,7 +847,7 @@ class ReviewViewModel(
     private fun exploreMove(uci: String) {
         val m = state.value.mode as? ReviewMode.Explore ?: return
         val v = m.v.play(uci) ?: return
-        _state.update { it.copy(mode = ReviewMode.Explore(v)) }
+        _state.update { it.withBranch(v) }
         refreshExplore()
     }
 
@@ -847,6 +869,11 @@ class ReviewViewModel(
     fun exploreGoToNode(nodeId: Int) {
         val m = state.value.mode as? ReviewMode.Explore ?: return
         _state.update { it.copy(mode = ReviewMode.Explore(m.v.selectNode(nodeId))) }
+        refreshExplore()
+    }
+
+    fun reopenBranch(branch: Variation, nodeId: Int) {
+        _state.update { it.copy(index = branch.anchor).withBranch(branch.selectNode(nodeId)) }
         refreshExplore()
     }
 
@@ -890,9 +917,15 @@ class ReviewViewModel(
         viewModelScope.launch {
             val judged = withContext(compute) { VariationJudge.judge(m.v, evals, me, coachExplainer) }
             _state.update { s ->
-                val cur = s.mode as? ReviewMode.Explore ?: return@update s
+                val key = m.v.anchor to m.v.startFen
+                val cur = (s.mode as? ReviewMode.Explore)?.v
                 // Keep the student's cursor and any moves played meanwhile.
-                s.copy(mode = ReviewMode.Explore(cur.v.withJudgements(judged)), exploreThinking = false)
+                if (cur != null && (cur.anchor to cur.startFen) == key) {
+                    s.withBranch(cur.withJudgements(judged))
+                } else {
+                    val saved = s.branches[key] ?: return@update s
+                    s.copy(branches = s.branches + (key to saved.withJudgements(judged)))
+                }
             }
         }
     }

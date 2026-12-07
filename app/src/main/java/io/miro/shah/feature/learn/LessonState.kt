@@ -147,6 +147,7 @@ data class LessonUi(
     val threatOn: Boolean = false,
     val noThreat: Boolean = false,
     /** The free board, when it is open. The lesson underneath stays as it was. */
+    val branches: Map<String, ExploreUi> = emptyMap(),
     val explore: ExploreUi? = null,
 )
 

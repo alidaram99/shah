@@ -53,30 +53,7 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
     val cur = v.current
     var full by rememberSaveable(v.fen) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-        if (v.moves.isNotEmpty()) {
-            val cd = stringResource(R.string.review_explore_cd_strip)
-            VariationMoveList(
-                moves = v.rows().map { row ->
-                    val m = row.node.move!!
-                    VariationMoveItem(
-                        id = row.node.id,
-                        ply = plyOf(m.fenBefore),
-                        san = m.san,
-                        quality = m.label?.let(GameLabels::quality),
-                        evaluation = state.evals[m.fenAfter]?.evaluation?.shortLabel(),
-                        pending = m.label == null && state.exploreThinking,
-                        passed = m.passed,
-                        depth = row.depth,
-                        branch = row.branch,
-                        current = row.node.id == v.model.currentId,
-                        pendingLabel = stringResource(R.string.review_explore_pending),
-                        passedLabel = stringResource(if (m.side == me) R.string.review_explore_passed_yours_short else R.string.review_explore_passed_theirs_short),
-                    )
-                },
-                onSelect = vm::exploreGoToNode,
-                modifier = Modifier.semantics { contentDescription = cd },
-            )
-        }
+        ReviewBranchMoves(state, game, v, active = true, onSelect = vm::exploreGoToNode)
         if (cur == null) {
             Text(stringResource(R.string.review_explore_start), style = ShahTheme.type.body, color = c.textPrimary)
         } else {
@@ -146,4 +123,35 @@ internal fun plyOf(fen: String): Int {
     val full = parts.getOrNull(5)?.toIntOrNull() ?: 1
     val black = parts.getOrNull(1) == "b"
     return (full - 1) * 2 + (if (black) 2 else 1)
+}
+
+@Composable
+internal fun ReviewBranchMoves(
+    state: ReviewUiState, game: ReviewGame, v: Variation, active: Boolean, onSelect: (Int) -> Unit,
+) {
+    val me = game.header.me
+    if (v.rows().isNotEmpty()) {
+        val cd = stringResource(R.string.review_explore_cd_strip)
+        VariationMoveList(
+            moves = v.rows().map { row ->
+                val m = row.node.move!!
+                VariationMoveItem(
+                    id = row.node.id,
+                    ply = plyOf(m.fenBefore),
+                    san = m.san,
+                    quality = m.label?.let(GameLabels::quality),
+                    evaluation = state.evals[m.fenAfter]?.evaluation?.shortLabel(),
+                    pending = m.label == null && active && state.exploreThinking,
+                    passed = m.passed,
+                    depth = row.depth,
+                    branch = row.branch,
+                    current = active && row.node.id == v.model.currentId,
+                    pendingLabel = stringResource(R.string.review_explore_pending),
+                    passedLabel = stringResource(if (m.side == me) R.string.review_explore_passed_yours_short else R.string.review_explore_passed_theirs_short),
+                )
+            },
+            onSelect = onSelect,
+            modifier = Modifier.semantics { contentDescription = cd },
+        )
+    }
 }

@@ -519,10 +519,18 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         StripFor(game, bottomSide, me, captured, compact = exploring)
       }
         when (val m = state.mode) {
-            ReviewMode.Browse -> MoveStrip(
-                moves = game.plies.map { MoveItem(it.ply, it.san, it.label?.let(GameLabels::quality)) },
-                currentPly = state.index, onSelectPly = vm::goTo,
-            )
+            ReviewMode.Browse -> {
+                MoveStrip(
+                    moves = game.plies.map { MoveItem(it.ply, it.san, it.label?.let(GameLabels::quality)) },
+                    currentPly = state.index, onSelectPly = vm::goTo,
+                )
+                for (branch in state.branches.values.sortedBy { it.anchor }) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding)) {
+                        Text(exploreTitle(game, branch.anchor), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
+                        ReviewBranchMoves(state, game, branch, active = false) { vm.reopenBranch(branch, it) }
+                    }
+                }
+            }
             is ReviewMode.BestLine -> ModeBar(stringResource(R.string.review_mode_best_line), vm::backToGame)
             is ReviewMode.Retry -> ModeBar(stringResource(R.string.review_mode_retry), vm::backToGame)
             is ReviewMode.Line -> ModeBar(stringResource(R.string.cm_line_title_board), vm::backToGame)

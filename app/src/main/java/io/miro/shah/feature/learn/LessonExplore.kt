@@ -102,13 +102,15 @@ class LessonExplorer(
     /** True when drawing his best move at this position would give the step away. */
     private val hideMine: (Position) -> Boolean,
     private val replyDelayMs: Long,
+    private val saved: (String) -> ExploreUi? = { null },
 ) {
     private var job: Job? = null
     private var autoReply = true
 
     /** Opens the free board on [startFen]; [line] are the moves already on the lesson board after it. */
     fun open(startFen: String, line: List<String> = emptyList()) {
-        var x = ExploreUi(startFen, autoReply = autoReply, version = get()?.version ?: 0)
+        var x = saved(startFen)?.selectNode(VariationTree.ROOT_ID)?.copy(autoReply = autoReply)
+            ?: ExploreUi(startFen, autoReply = autoReply, version = get()?.version ?: 0)
         for (uci in line) {
             val mover = Position.fromFen(x.fen).sideToMove
             x = x.play(uci, byEngine = mover != you()) ?: break
@@ -134,6 +136,10 @@ class LessonExplorer(
     fun selectNode(nodeId: Int) {
         get()?.let { show(it.selectNode(nodeId), BoardMotion.STEP) }
     }
+    fun reopen(branch: ExploreUi, nodeId: Int) {
+        show(branch.selectNode(nodeId).copy(autoReply = autoReply), BoardMotion.STEP)
+    }
+
     fun toStart() { get()?.let { show(it.withModel(it.model.selectDepth(0), BoardMotion.UNDO), BoardMotion.UNDO) } }
 
     private fun step(delta: Int) {

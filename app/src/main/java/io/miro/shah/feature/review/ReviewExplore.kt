@@ -83,6 +83,9 @@ data class Variation(
         return withModel(model.play(m) { a, b -> a.uci == b.uci && a.passed == b.passed })
     }
 
+    fun withLabel(label: MoveLabel): Variation =
+        withModel(model.mapNodeMove(model.currentId) { it.copy(label = it.label ?: label) })
+
     fun step(delta: Int): Variation = withModel(model.step(delta))
 
     fun selectNode(id: Int): Variation = withModel(model.select(id))
