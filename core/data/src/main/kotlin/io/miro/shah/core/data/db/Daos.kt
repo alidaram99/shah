@@ -43,7 +43,7 @@ interface GameDao {
      * [includeImported] (they gain evals and moments beside the kept chesskey labels). Games whose job failed
      * [maxAttempts] times are left out. Synced games first, newest first.
      *
-     * Only studied games are queued in the background (`StudyFilter`): no bot games (D6), no example, imported
+     * Studied games and completed Shah practice games with moves are queued. No external bot games or examples, imported
      * files only when declared as the user's own (F18), Chess.com games only of [timeClasses] (D4). Every other
      * game can still be analysed on request from Review.
      */
@@ -51,8 +51,8 @@ interface GameDao {
         """
         SELECT g.* FROM games g
         WHERE g.pgn IS NOT NULL AND g.result IN ('1-0', '0-1', '1/2-1/2')
-          AND g.origin NOT IN ('example', 'shah-play')
-          AND (g.human IS NULL OR g.human = 1)
+          AND g.origin != 'example'
+          AND ((g.origin = 'shah-play' AND g.plies > 0) OR (g.origin != 'shah-play' AND (g.human IS NULL OR g.human = 1)))
           AND (g.origin NOT IN ('pgn-file', 'pgn-paste') OR g.declaredSource = 'own')
           AND (g.origin NOT IN ('chesscom-sync', 'chesskey-import') OR g.timeClass IS NULL OR g.timeClass IN (:timeClasses))
           AND NOT EXISTS (SELECT 1 FROM analyses a WHERE a.gameKey = g.`key` AND a.source = 'shah-engine')

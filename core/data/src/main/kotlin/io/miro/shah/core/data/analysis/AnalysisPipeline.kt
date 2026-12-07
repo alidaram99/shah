@@ -78,7 +78,7 @@ class AnalysisPipeline(
 
     suspend fun upgradeImported(): Boolean = db.sync().get(Keys.KV_UPGRADE_IMPORTED)?.toBooleanStrictOrNull() ?: true
 
-    /** The background queue: studied games only (see `GameDao.needingAnalysis`). */
+    /** The background queue: studied games and completed Shah practice games (see `GameDao.needingAnalysis`). */
     suspend fun pending(limit: Int = 1000): List<GameEntity> =
         db.games().needingAnalysis(
             upgradeImported(), maxAttempts, limit,

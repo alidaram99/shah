@@ -43,6 +43,8 @@ enum class ReviewSource {
     USER,
     /** "Did it repeat?": a trained pattern came back in a real game (AGAIN) or was handled correctly (GOOD). */
     GAME,
+    LESSON,
+    PUZZLE,
 }
 
 /**

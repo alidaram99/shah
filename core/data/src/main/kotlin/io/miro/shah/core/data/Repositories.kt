@@ -29,7 +29,13 @@ import io.miro.shah.core.sources.chesscom.ChessComClient
 import io.miro.shah.core.sources.chesscom.ChessComProfile
 import io.miro.shah.core.sources.chesscom.ChessComStats
 import io.miro.shah.core.sources.http.SourceResult
+import io.miro.shah.core.data.learning.LessonProgressRepository
+import io.miro.shah.core.data.profile.SkillEvidence
+import io.miro.shah.core.data.profile.SkillLesson
+import io.miro.shah.core.data.profile.SkillProfile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -117,6 +123,21 @@ class ProfileRepository internal constructor(
         val keys = games.mapTo(HashSet()) { it.key }
         ProfileAggregates.summary(games, analyses.filter { it.gameKey in keys }, moves.filter { it.gameKey in keys })
     }.conflate()
+
+    /** Shared skill projection for the coach and the academy screens. One consistent Room read per update. */
+    fun observeSkills(catalog: Map<String, SkillLesson>): Flow<SkillProfile> = db.invalidationTracker.createFlow(
+        "games", "analyses", "moves", "puzzles", "puzzle_attempts", "review_cards", "review_logs", "recurrence_events", "kv",
+    ).conflate().map {
+        db.transaction {
+            SkillEvidence.derive(
+                db.games().all(), db.analyses().all(), db.analyses().ownerMoves(),
+                db.puzzles().attempts(), db.puzzles().attemptedPuzzles().associate { it.id to it.themes },
+                db.learning().cards(), db.learning().allLogs(), db.learning().recurrences(),
+                LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values,
+                catalog, StudyFilter(TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES))), clock(),
+            )
+        }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     /** The "3 key moments to train today" (recomputed when moments, games or attempts change). */
     fun observeTodayMoments(count: Int = 3): Flow<List<MomentEntity>> = combine(

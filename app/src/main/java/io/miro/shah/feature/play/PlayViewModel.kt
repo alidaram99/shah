@@ -15,6 +15,7 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.TimeControl
 import io.miro.shah.core.data.ShahData
+import io.miro.shah.core.data.analysis.AnalysisScheduler
 import io.miro.shah.core.data.db.GameEntity
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.SearchLimit
@@ -249,7 +250,7 @@ class PlayViewModel(
             termination = reason.name.lowercase(), timeClass = settings.time?.let { if (it.baseSeconds >= 1800) "classical" else "rapid" },
             timeControl = settings.time?.pgn, rated = false, startFen = settings.startFen,
             plies = session.moves.size, endTimeMs = end, createdAt = session.started, updatedAt = end,
-            human = false, // D6: a game against the engine never counts in the profile
+            human = false, // Keep human-game and rating statistics separate from practice.
         )
         mutableState.update { it.copy(session = session.copy(result = finished), elapsedMs = 0) }
         save()
@@ -282,9 +283,11 @@ class PlayViewModel(
 
 class PlayViewModelFactory(data: ShahData, engine: Engine) : ViewModelProvider.Factory by viewModelFactory({
     initializer {
+        val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
         PlayViewModel(engine, PlayGameStore { game ->
             val dao = data.db.games()
             if (dao.get(game.key) == null) dao.insert(game)
+            if (app != null && (game.plies ?: 0) > 0 && data.account.backgroundAnalysisAllowed()) AnalysisScheduler.runSoon(app)
         }, playerName = { data.account.username() })
     }
 })

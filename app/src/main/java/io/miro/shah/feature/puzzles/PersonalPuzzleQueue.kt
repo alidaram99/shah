@@ -4,6 +4,7 @@ import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.db.CardKind
 import io.miro.shah.core.data.db.PuzzleEntity
 import io.miro.shah.core.data.db.Rating
+import io.miro.shah.core.data.db.ReviewSource
 import io.miro.shah.core.data.db.transaction
 import io.miro.shah.core.data.learning.PatternKeys
 import io.miro.shah.feature.today.MomentKey
@@ -61,7 +62,7 @@ internal class PersonalPuzzleQueue(private val data: ShahData) {
                 val theme = data.reviews.card(personal.cardId)?.patternKey?.let(PatternKeys::puzzleTheme)
                 data.puzzles.recordAttempt(puzzle, theme, solved, hintLevel > 0, elapsedMs, PuzzleMode.PERSONAL.name, hintLevel)
             }
-            data.reviews.review(personal.cardId, grade)
+            data.reviews.review(personal.cardId, grade, source = if (moment == null) ReviewSource.PUZZLE else ReviewSource.USER)
         }
     }
 }

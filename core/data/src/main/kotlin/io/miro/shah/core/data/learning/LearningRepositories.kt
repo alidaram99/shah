@@ -136,11 +136,11 @@ class ReviewRepository internal constructor(
      * Answers a card: FSRS v5 with the current retention target; stores the new state and a log. A USER review of a
      * card with a pattern marks that pattern as trained (see [PlayerModelRepository.markTrained]).
      */
-    suspend fun review(cardId: Long, rating: Rating, now: Long = clock()): ScheduleResult {
+    suspend fun review(cardId: Long, rating: Rating, now: Long = clock(), source: ReviewSource = ReviewSource.USER): ScheduleResult {
         val s = scheduler()
         return db.transaction {
             val card = dao.card(cardId) ?: throw IllegalArgumentException("no card $cardId")
-            val r = s.schedule(card, rating, now)
+            val r = s.schedule(card, rating, now, source)
             dao.updateCard(r.card)
             dao.insertLog(r.log)
             card.patternKey?.let { markTrainedLocked(db, it, now) }

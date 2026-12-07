@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.db.CardKind
 import io.miro.shah.core.data.db.Rating
+import io.miro.shah.core.data.db.ReviewSource
 import io.miro.shah.core.data.db.RecurrenceEventEntity
 import io.miro.shah.core.data.learning.LessonProgress
 import io.miro.shah.core.data.learning.PatternKeys
@@ -107,7 +108,7 @@ class ShahLessonPorts(private val data: ShahData, private val courses: CourseRep
         val card = data.reviews.ensureCard(CardKind.LESSON, ref, pattern)
         // Replaying a lesson must not push a card further away than a real review would: only grade it when it is new or
         // due, or when he got it wrong.
-        if (card.reps == 0 || rating == Rating.AGAIN || card.due <= System.currentTimeMillis()) data.reviews.review(card.id, rating)
+        if (card.reps == 0 || rating == Rating.AGAIN || card.due <= System.currentTimeMillis()) data.reviews.review(card.id, rating, source = ReviewSource.LESSON)
     }
 
     override suspend fun markTrained(pattern: String) {
