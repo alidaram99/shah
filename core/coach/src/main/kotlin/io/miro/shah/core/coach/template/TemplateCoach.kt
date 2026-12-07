@@ -334,6 +334,27 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         Theme.TIME_PRESSURE -> t("Time trouble", "ضيق الوقت")
     }
 
+    /** R16: with [you] known the verdict is about "you" or "your opponent", never about a colour. */
+    fun assessment(a: io.miro.shah.core.coach.tools.Assessment, you: Side): String {
+        val side = when (a) {
+            io.miro.shah.core.coach.tools.Assessment.WHITE_WINNING, io.miro.shah.core.coach.tools.Assessment.WHITE_CLEARLY_BETTER,
+            io.miro.shah.core.coach.tools.Assessment.WHITE_SLIGHTLY_BETTER -> Side.WHITE
+            io.miro.shah.core.coach.tools.Assessment.EQUAL -> return assessment(a)
+            else -> Side.BLACK
+        }
+        val mine = side == you
+        val en = if (mine) "You are" else "Your opponent is"
+        val who = if (mine) "أنت" else "خصمك"
+        val whoIq = if (mine) "إنت" else "خصمك"
+        return when (a) {
+            io.miro.shah.core.coach.tools.Assessment.WHITE_WINNING, io.miro.shah.core.coach.tools.Assessment.BLACK_WINNING ->
+                t("$en winning.", "$who فائز.", "$whoIq رابح.")
+            io.miro.shah.core.coach.tools.Assessment.WHITE_CLEARLY_BETTER, io.miro.shah.core.coach.tools.Assessment.BLACK_CLEARLY_BETTER ->
+                t("$en clearly better.", "$who أفضل بوضوح.", "$whoIq أحسن بوضوح.")
+            else -> t("$en a little better.", "$who أفضل قليلاً.", "$whoIq أحسن شوية.")
+        }
+    }
+
     fun assessment(a: io.miro.shah.core.coach.tools.Assessment): String = when (a) {
         io.miro.shah.core.coach.tools.Assessment.WHITE_WINNING -> t("White is winning.", "الأبيض فائز.", "الأبيض رابح.")
         io.miro.shah.core.coach.tools.Assessment.WHITE_CLEARLY_BETTER -> t("White is clearly better.", "الأبيض أفضل بوضوح.", "الأبيض أحسن بوضوح.")
@@ -353,7 +374,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
                 "هذا تعادل بالجمود: لا نقلة قانونية لـ${sideAr(mover)} وهو ليس في كش.", "هذا تعادل بالجمود: ما عند ${sideAr(mover)} نقلة قانونية وما مكشوش.")
         }
         val parts = ArrayList<String>()
-        a.assessment?.let { parts += assessment(it) }
+        a.assessment?.let { parts += if (you != null) assessment(it, you) else assessment(it) }
         a.lines.firstOrNull()?.let { l ->
             val first = n(Notation.numbered(a.position, l.line.san.take(1)))
             parts += when {

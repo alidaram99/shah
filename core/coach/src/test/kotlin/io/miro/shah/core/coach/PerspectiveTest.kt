@@ -23,6 +23,8 @@ import io.miro.shah.core.coach.llm.StopReason
 import io.miro.shah.core.coach.llm.Usage
 import io.miro.shah.core.coach.prompt.CoachPrompts
 import io.miro.shah.core.coach.template.TemplateCoach
+import io.miro.shah.core.coach.tools.Assessment
+import io.miro.shah.core.coach.tools.PositionAnalysis
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -59,6 +61,20 @@ class PerspectiveTest {
     /** Wording that would call Ali the opponent, or speak about "you" with the wrong verb. */
     private val brokenEn = listOf("You's", "you was", "You was", "You takes", "you takes", "Your opponent's strongest answer is", "your move left")
     private val brokenAr = listOf("الخصم", "لـأنت", "أنت يأخذه", "إنت ياخذه", "كان أنت", "أنت چان")
+
+    /** "Explain this position" with no AI key (Nadeem from a lesson or a game): the verdict names you, not a colour. */
+    @Test fun theNoKeyPositionVerdictNamesYouAndYourOpponent() {
+        val white = PositionAnalysis(Position.START, emptyList(), Assessment.WHITE_WINNING, null, emptyMap())
+        assertTrue(en.positionAnswer(white, Side.BLACK), en.positionAnswer(white, Side.BLACK).startsWith("Your opponent is winning."))
+        assertTrue(en.positionAnswer(white, Side.WHITE).startsWith("You are winning."))
+        assertTrue(ar.positionAnswer(white, Side.BLACK).startsWith("خصمك فائز."))
+        assertTrue(ar.positionAnswer(white, Side.WHITE).startsWith("أنت فائز."))
+        assertTrue(en.positionAnswer(white).startsWith("White is winning."))          // nobody's colour is known
+        for (c in all) for (a in Assessment.entries) for (you in Side.entries) {
+            val text = c.assessment(a, you)
+            assertFalse(text, listOf("White", "Black", "الأبيض", "الأسود", "الخصم").any { it in text })
+        }
+    }
 
     @Test fun aliAsBlack_hisOwnBlunderIsYours() = ownMove(blackBlunder, Side.BLACK, "h4")
 
