@@ -82,25 +82,33 @@ class MoveExplainer(private val coach: TemplateCoach) {
             return MoveExplanation(Verdict.FORCED, numbered, short, emptyList(), emptyList(), emptyList(), g.map, emptyList(), null, null)
         }
 
+        // What the move itself does (rules-verified), said first: the coach acknowledges the idea before the problem.
+        // For an error, a fork or pin on the board is not claimed as its idea: the line shows it does not work.
+        val own = ideaOf(parent, move, you, g, "moveIdea", max = 2, plainOnly = verdict?.isError == true)
+
         if (verdict?.isError == true) {
             // ---------------------------------------------------------------- errors: cause first
             // Older stored analyses can have a reply but no recorded cause.
             val main = causes.firstOrNull() ?: engine?.reply?.takeIf { it.startFen == child.fen }
                 ?.let { PvWalker.refutationCause(parent, move, it.uci) }
             val why = ArrayList<Sentence>()
+            var gist: Sentence? = null
             var punishment: VerifiedLine? = null
+            if (own != null) why += Sentence(t("What ${n(san)} does: ${own.text}.", "ما تفعله ${n(san)}: ${own.text}.", "شنو تسوي ${n(san)}: ${own.text}."), listOf(played, own.ref))
             when (main) {
                 is MissedThreatFact -> {
-                    val id = g.add("threat") { line(main.before); line(main.threat.line); pieces(main.threat.targets); piece(main.threat.attacker); motif(MotifWord.THREAT); motifOf(main.threat.motif); number(*listOfNotNull(main.threat.materialGain, main.threat.mateIn).toIntArray()) }
+                    val mate = mateIn(main.threat)
+                    val id = g.add("threat") { line(main.before); line(main.threat.line); pieces(main.threat.targets); piece(main.threat.attacker); motif(MotifWord.THREAT); motifOf(main.threat.motif); number(*listOfNotNull(main.threat.materialGain, main.threat.mateIn).toIntArray()); if (mate != null) motif(MotifWord.MATE) }
                     val opp = whoOpp(main.threat.side, you)
-                    why += Sentence(if (isYou(main.threat.side, you)) t("You were already threatening ${n(main.before.text)}, and ${n(san)} did nothing about it.",
-                        "كنت تهدد بـ${n(main.before.text)}، و${n(san)} لم توقف التهديد.",
-                        "چنت تهدد بـ${n(main.before.text)}، و${n(san)} ما وقّفت التهديد.")
-                    else t("${cap(opp)} was already threatening ${n(main.before.text)}, and ${n(san)} did nothing about it.",
-                        "كان $opp يهدد بـ${n(main.before.text)}، و${n(san)} لم توقف التهديد.",
-                        "$opp چان يهدد بـ${n(main.before.text)}، و${n(san)} ما وقّفت التهديد."), listOf(played, id))
+                    why += Sentence(if (isYou(main.threat.side, you)) t("You were already threatening ${q(main.before)}, and ${n(san)} did nothing about it.",
+                        "كنت تهدد بـ${q(main.before)}، و${n(san)} لم توقف التهديد.",
+                        "چنت تهدد بـ${q(main.before)}، و${n(san)} ما وقّفت التهديد.")
+                    else t("${cap(opp)} was already threatening ${q(main.before)}, and ${n(san)} did nothing about it.",
+                        "كان $opp يهدد بـ${q(main.before)}، و${n(san)} لم توقف التهديد.",
+                        "$opp چان يهدد بـ${q(main.before)}، و${n(san)} ما وقّفت التهديد."), listOf(played, id))
                     mechanism(main.threat, you)?.let { why += Sentence(it, listOf(id)) }
                     why += Sentence(resultOf(main.threat, you), listOf(id))
+                    gist = Sentence(lossClause(mine, mate, main.threat.materialGain?.takeIf { mate == null && it < DECISIVE }, threatWord = true), listOf(id))
                     punishment = main.threat.line
                     keySquares += main.threat.targets.map { it.square }
                     threatUci = main.before.uci.first()
@@ -113,35 +121,38 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     else Sentence(t("After ${n(san)}, $p is attacked ${main.attackers.size} times and defended only ${main.defenders.size}.",
                         "بعد ${n(san)} أصبح $p مهاجَماً ${main.attackers.size} مرات ومحمياً ${main.defenders.size} فقط.",
                         "بعد ${n(san)}، $p مهجوم عليه ${main.attackers.size} مرات ومحمي ${main.defenders.size} بس."), listOf(played, id))
-                    why += Sentence(if (isYou(main.piece.side.opposite, you)) t("You can take it: ${n(main.capture.text)}. That wins you ${pts(main.materialLost)}.",
-                        "تستطيع أخذه: ${n(main.capture.text)}، وهذا يكسبك ${pts(main.materialLost)}.",
-                        "تگدر تاخذه: ${n(main.capture.text)}، وهذا يربّحك ${pts(main.materialLost)}.")
-                    else t("${cap(whoOpp(main.piece.side.opposite, you))} takes it: ${n(main.capture.text)}. That costs ${pts(main.materialLost)}.",
-                        "${whoOpp(main.piece.side.opposite, you)} يأخذه: ${n(main.capture.text)}، وهذا يكلّف ${pts(main.materialLost)}.",
-                        "${whoOpp(main.piece.side.opposite, you)} ياخذه: ${n(main.capture.text)}، وهذا يكلّف ${pts(main.materialLost)}."), listOf(id))
+                    why += Sentence(if (isYou(main.piece.side.opposite, you)) t("You can take it: ${q(main.capture)}. That wins you ${pts(main.materialLost)}.",
+                        "تستطيع أخذه: ${q(main.capture)}، وهذا يكسبك ${pts(main.materialLost)}.",
+                        "تگدر تاخذه: ${q(main.capture)}، وهذا يربّحك ${pts(main.materialLost)}.")
+                    else t("${cap(whoOpp(main.piece.side.opposite, you))} takes it: ${q(main.capture)}. That costs ${pts(main.materialLost)}.",
+                        "${whoOpp(main.piece.side.opposite, you)} يأخذه: ${q(main.capture)}، وهذا يكلّف ${pts(main.materialLost)}.",
+                        "${whoOpp(main.piece.side.opposite, you)} ياخذه: ${q(main.capture)}، وهذا يكلّف ${pts(main.materialLost)}."), listOf(id))
+                    gist = Sentence(lostPieceClause(mine, main.piece, main.materialLost, you), listOf(id))
                     punishment = main.capture
                     keySquares += main.piece.square
                     threatUci = main.capture.uci.first()
-                } else missed(main, you, g, why, keySquares).also { punishment = null }
+                } else { gist = missed(main, you, g, why, keySquares, mine, best); punishment = null }
                 is TacticFact -> if (main.role == Role.ALLOWED) {
-                    val id = g.add("tactic") { line(main.line); piece(main.attacker); pieces(main.targets); motifOf(main.motif); number(*listOfNotNull(main.materialGain, main.mateIn).toIntArray()) }
+                    val mate = mateIn(main)
+                    val id = g.add("tactic") { line(main.line); piece(main.attacker); pieces(main.targets); motifOf(main.motif); number(*listOfNotNull(main.materialGain, main.mateIn).toIntArray()); if (mate != null) motif(MotifWord.MATE) }
                     val opp = whoOpp(main.side, you)
                     why += Sentence(when {
-                        isYou(main.side, you) && main.mateIn != null -> t("This lets you mate: ${n(main.line.text)}.", "هذه النقلة تسمح لك بكش مات: ${n(main.line.text)}.",
-                            "هالنقلة تخليك تسوي كش مات: ${n(main.line.text)}.")
-                        isYou(main.side, you) -> t("This allows you ${motifEn(main.motif)}: ${n(main.line.text)}.", "هذه النقلة تسمح لك بـ${motifAr(main.motif)}: ${n(main.line.text)}.",
-                            "هالنقلة تخليك تلعب ${motifAr(main.motif)}: ${n(main.line.text)}.")
-                        main.mateIn != null -> t("This lets $opp mate: ${n(main.line.text)}.", "هذه النقلة تسمح لـ$opp بكش مات: ${n(main.line.text)}.",
-                            "هالنقلة تخلي $opp يسوي كش مات: ${n(main.line.text)}.")
-                        else -> t("This allows ${motifEn(main.motif)} for $opp: ${n(main.line.text)}.", "هذه النقلة تسمح لـ$opp بـ${motifAr(main.motif)}: ${n(main.line.text)}.",
-                            "هالنقلة تخلي $opp يلعب ${motifAr(main.motif)}: ${n(main.line.text)}.")
+                        isYou(main.side, you) && mate != null -> t("This lets you mate: ${q(main.line)}.", "هذه النقلة تسمح لك بكش مات: ${q(main.line)}.",
+                            "هالنقلة تخليك تسوي كش مات: ${q(main.line)}.")
+                        isYou(main.side, you) -> t("This allows you ${motifEn(main.motif)}: ${q(main.line)}.", "هذه النقلة تسمح لك بـ${motifAr(main.motif)}: ${q(main.line)}.",
+                            "هالنقلة تخليك تلعب ${motifAr(main.motif)}: ${q(main.line)}.")
+                        mate != null -> t("This lets $opp mate: ${q(main.line)}.", "هذه النقلة تسمح لـ$opp بكش مات: ${q(main.line)}.",
+                            "هالنقلة تخلي $opp يسوي كش مات: ${q(main.line)}.")
+                        else -> t("This allows ${motifEn(main.motif)} for $opp: ${q(main.line)}.", "هذه النقلة تسمح لـ$opp بـ${motifAr(main.motif)}: ${q(main.line)}.",
+                            "هالنقلة تخلي $opp يلعب ${motifAr(main.motif)}: ${q(main.line)}.")
                     }, listOf(played, id))
                     mechanism(main, you)?.let { why += Sentence(it, listOf(id)) }
                     why += Sentence(resultOf(main, you), listOf(id))
+                    gist = Sentence(lossClause(mine, mate, main.materialGain?.takeIf { mate == null && it < DECISIVE }, motif = main.motif), listOf(id))
                     punishment = main.line
                     keySquares += main.targets.map { it.square }
                     threatUci = main.line.uci.first()
-                } else missed(main, you, g, why, keySquares)
+                } else gist = missed(main, you, g, why, keySquares, mine, best)
                 is PvCauseFact -> {
                     val id = g.add("pvCause") {
                         line(main.line)
@@ -157,12 +168,17 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     why += main.sentences(coach, you).map { Sentence(it, listOf(id)) }
                     keySquares += main.hit?.targets.orEmpty().map { it.square }
                     if (main.role == Role.ALLOWED) {
+                        gist = Sentence(lossClause(mine, main.mateInLine?.let { 1 }, main.materialGain, inLine = true), listOf(id))
                         punishment = VerifiedLine.of(child, main.line.uci.drop(1))
                         threatUci = punishment?.uci?.first()
+                    } else {
+                        val bid = best?.let { b -> g.add("bestFirst") { line(b.copy(uci = b.uci.take(1), san = b.san.take(1))) } }
+                        gist = Sentence(missClause(mine, main.mateInLine != null, main.materialGain, best?.let { numberedFirst(it) }, null), listOfNotNull(id, bid))
                     }
                 }
                 else -> {
                     // No board-proven cause: what the engine's punishment line costs, in words, then how it starts.
+                    var lost: Int? = null
                     if (reply != null) {
                         // Counted from before the move: what the move itself took is part of the balance.
                         val walk = LineWalk.material(VerifiedLine.of(parent, listOf(ctx.uci) + reply.uci) ?: reply, mover)
@@ -176,11 +192,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
                         else t("No material is lost yet, but your position gets worse.",
                             "لا خسارة قطع بعد، لكن موقفك يصبح أسوأ.", "بعد ما خسرت قطع، بس موقفك يصير أسوأ."), listOf(id))
                         why += Sentence(coach.lineStart(reply), listOf(id))
+                        if (walk.net < 0) { lost = -walk.net; gist = Sentence(lossClause(mine, null, lost, inLine = true), listOf(id)) }
                         punishment = reply
                         threatUci = reply.uci.first()
                     }
-                    why += Sentence(t("The tactical cause is unverified.", "سبب الخطأ التكتيكي غير مؤكّد.",
-                        "سبب الغلط التكتيكي بعده مو مؤكّد."), listOf(played))
+                    why += Sentence(t("The tactical cause is unverified: no single trick explains it, so step through the line on the board.",
+                        "سبب الخطأ التكتيكي غير مؤكّد: لا توجد ضربة واحدة تشرحه، فتابع الخط نقلة نقلة على الرقعة.",
+                        "سبب الغلط التكتيكي بعده مو مؤكّد: ماكو ضربة وحدة تشرحه، فمشّي الخط نقلة نقلة على الرقعة."), listOf(played))
                     if (ctx.winBest != null && ctx.winPlayed != null && why.isEmpty().not()) {
                         val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
                         val id = g.add("win") { number(a, b) }
@@ -188,6 +206,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
                             "انخفضت فرص الفوز من $a% إلى $b%.", "فرصة الفوز نزلت من $a% إلى $b%.")
                         else t("Your opponent's winning chances went from $a% to $b%.",
                             "انخفضت فرص فوز خصمك من $a% إلى $b%.", "فرصة فوز خصمك نزلت من $a% إلى $b%."), listOf(id))
+                        val cid = g.add("winDrop") { number(a, b); lost?.let { number(it) } }
+                        gist = Sentence(chancesClause(mine, a, b, lost), listOf(cid))
                     }
                 }
             }
@@ -220,10 +240,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     else t("It keeps your opponent $a% winning chances; the move played left $b%.",
                         "تُبقي لخصمك فرص فوز $a%، والنقلة الملعوبة تركت $b%.", "تخلّي لخصمك فرصة فوز $a%، ونقلته خلّتها $b%."), listOf(wid))
                 }
-                lines += line(LineKind.BEST, parent, best, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
+                lines += line(LineKind.BEST, parent, best, you = you, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
             }
             if (betterRow.isNotEmpty()) rows += CoachRow(RowKind.BETTER, betterRow)
-            rows += CoachRow(RowKind.THINK, listOf(if (mine) thinking(ctx, main, g) else opponentThinking(main, g)))
+            plan(child, reply, you, mover, g, decided = ctx.winPlayed?.let { it >= 97 || it <= 3 } == true)?.let { rows += it }
+            val think = arrayListOf(if (mine) thinking(ctx, main, g) else opponentThinking(main, g))
+            applyHabit(main, san, punishment ?: reply, best, mine, verdict == Verdict.MISS, g, played)?.let { think += it }
+            rows += CoachRow(RowKind.THINK, think)
 
             // Punishment line: the played move, then the opponent's answer.
             val pun = punishment ?: reply.takeIf { verdict != Verdict.MISS }
@@ -239,41 +262,48 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     else if (Position.fromFen(full.startFen).let { Notation.walk(it, full.uci).lastOrNull()?.isCheckmate } == true)
                         Sentence(t("End of the line: checkmate.", "نهاية الخط: كش مات.", "بنهاية الخط: كش مات."), listOf(rid.also { g.addMotif(it, MotifWord.MATE) }))
                     else null
-                    lines.add(0, line(LineKind.PUNISHMENT, parent, full, verdictOfFirst = verdict, title = t("Show the punishment", "أرني العقاب", "وريني العقاب"), result = res))
+                    lines.add(0, line(LineKind.PUNISHMENT, parent, full, you = you, verdictOfFirst = verdict, title = t("Show the punishment", "أرني العقاب", "وريني العقاب"), result = res))
                 }
             }
-            short = shortForError(verdict, san, main, rows, best, g, played, mine)
+            short = shortForError(verdict, gist, rows, best, g, played, mine)
         } else {
             // ---------------------------------------------------------------- good moves: what it does and why it is right
             val why = ArrayList<Sentence>()
+            var gist: Sentence? = null
             val sac = causes.filterIsInstance<SacrificeFact>().firstOrNull()
             val tactic = causes.filterIsInstance<TacticFact>().firstOrNull { it.role == Role.PLAYED }
             if (sac != null && verdict == Verdict.BRILLIANT) {
                 val id = g.add("sacrifice") { piece(sac.piece); line(sac.line); motif(MotifWord.SACRIFICE); number(sac.invested) }
-                val giver = if (you == null || you == mover) t("You gave up", "ضحّيت بـ", "ضحّيت بـ") else t("Your opponent gave up", "ضحّى خصمك بـ", "خصمك ضحّى بـ")
-                why += Sentence(t("$giver ${coach.piece(sac.piece, you)} (${pts(sac.invested)}) on purpose.",
-                    "$giver${coach.piece(sac.piece, you)} (${pts(sac.invested)}) عن قصد.", "$giver${coach.piece(sac.piece, you)} (${pts(sac.invested)}) عن قصد."), listOf(played, id))
-                why += Sentence(t("If it is taken: ${n(sac.line.text)}.", "إذا أُخذ: ${n(sac.line.text)}.", "إذا انأخذ: ${n(sac.line.text)}."), listOf(id))
+                // R16: "you gave up your queen" / "your opponent gave up their queen" (never "your opponent's queen" twice).
+                val piece = if (mine) coach.piece(sac.piece, you) else theirPiece(sac.piece)
+                val giver = if (mine) t("You gave up", "ضحّيت بـ", "ضحّيت بـ") else t("Your opponent gave up", "ضحّى خصمك بـ", "خصمك ضحّى بـ")
+                why += Sentence(t("$giver $piece (${pts(sac.invested)}) on purpose.",
+                    "$giver$piece (${pts(sac.invested)}) عن قصد.", "$giver$piece (${pts(sac.invested)}) عن قصد."), listOf(played, id))
+                why += Sentence(t("If it is taken: ${q(sac.line)}.", "إذا أُخذ: ${q(sac.line)}.", "إذا انأخذ: ${q(sac.line)}."), listOf(id))
                 val end = Notation.walk(Position.fromFen(sac.line.startFen), sac.line.uci).lastOrNull()
-                if (end?.isCheckmate == true) { g.addMotif(id, MotifWord.MATE); why += Sentence(t("The line ends in checkmate.", "والخط ينتهي بكش مات.", "والخط يخلص بكش مات."), listOf(id)) }
+                val mates = end?.isCheckmate == true
+                if (mates) { g.addMotif(id, MotifWord.MATE); why += Sentence(t("The line ends in checkmate.", "والخط ينتهي بكش مات.", "والخط يخلص بكش مات."), listOf(id)) }
                 else why += Sentence(t("The attack is worth more than the piece: the engine keeps this as its first choice.",
                     "الهجوم يساوي أكثر من القطعة: المحرّك يختار هذه النقلة أولاً.", "الهجوم يسوى أكثر من القطعة: المحرّك يختار هالنقلة أول شي."), listOf(id))
+                gist = Sentence(sacClause(mine, piece, sac.invested, mates), listOf(played, id))
                 keySquares += sac.piece.square
-                lines += line(LineKind.PLAYED, parent, sac.line, verdictOfFirst = verdict, title = t("Play it out", "شغّل الخط", "شغّل الخط"))
+                lines += line(LineKind.PLAYED, parent, sac.line, you = you, verdictOfFirst = verdict, title = t("Play it out", "شغّل الخط", "شغّل الخط"))
             } else if (tactic != null) {
-                val id = g.add("tactic") { line(tactic.line); piece(tactic.attacker); pieces(tactic.targets); motifOf(tactic.motif); number(*listOfNotNull(tactic.materialGain, tactic.mateIn).toIntArray()) }
-                val mine = you == null || you == tactic.side
-                why += Sentence(if (mine && you != null) t("You played ${motifEn(tactic.motif)}: ${n(tactic.line.text)}.",
-                    "لعبت ${motifAr(tactic.motif)}: ${n(tactic.line.text)}.", "لعبت ${motifAr(tactic.motif)}: ${n(tactic.line.text)}.")
-                else t("${cap(whoMe(tactic.side, you))} played ${motifEn(tactic.motif)}: ${n(tactic.line.text)}.",
-                    "لعب ${whoMe(tactic.side, you)} ${motifAr(tactic.motif)}: ${n(tactic.line.text)}.",
-                    "${whoMe(tactic.side, you)} لعب ${motifAr(tactic.motif)}: ${n(tactic.line.text)}."), listOf(played, id))
+                val mate = mateIn(tactic)
+                val id = g.add("tactic") { line(tactic.line); piece(tactic.attacker); pieces(tactic.targets); motifOf(tactic.motif); number(*listOfNotNull(tactic.materialGain, tactic.mateIn).toIntArray()); if (mate != null) motif(MotifWord.MATE) }
+                val mineT = you == null || you == tactic.side
+                why += Sentence(if (mineT && you != null) t("You played ${motifEn(tactic.motif)}: ${q(tactic.line)}.",
+                    "لعبت ${motifAr(tactic.motif)}: ${q(tactic.line)}.", "لعبت ${motifAr(tactic.motif)}: ${q(tactic.line)}.")
+                else t("${cap(whoMe(tactic.side, you))} played ${motifEn(tactic.motif)}: ${q(tactic.line)}.",
+                    "لعب ${whoMe(tactic.side, you)} ${motifAr(tactic.motif)}: ${q(tactic.line)}.",
+                    "${whoMe(tactic.side, you)} لعب ${motifAr(tactic.motif)}: ${q(tactic.line)}."), listOf(played, id))
                 mechanism(tactic, you)?.let { why += Sentence(it, listOf(id)) }
                 why += Sentence(resultOf(tactic, you), listOf(id))
+                gist = gainClause(mineT, mate, tactic.materialGain?.takeIf { mate == null && it < DECISIVE }, tactic.motif)?.let { Sentence(it, listOf(id)) }
                 keySquares += tactic.targets.map { it.square }
-                lines += line(LineKind.PLAYED, parent, tactic.line, verdictOfFirst = verdict, title = t("Play it out", "شغّل الخط", "شغّل الخط"))
-            } else {
-                ideaOf(parent, move, you, g, "idea", max = 2)?.let { why += Sentence(t("${n(san)}: ${it.text}.", "${n(san)}: ${it.text}.", "${n(san)}: ${it.text}."), listOf(played, it.ref)) }
+                lines += line(LineKind.PLAYED, parent, tactic.line, you = you, verdictOfFirst = verdict, title = t("Play it out", "شغّل الخط", "شغّل الخط"))
+            } else if (own != null) {
+                why += Sentence(t("${n(san)}: ${own.text}.", "${n(san)}: ${own.text}.", "${n(san)}: ${own.text}."), listOf(played, own.ref))
             }
             if (verdict == Verdict.BOOK) {
                 val oid = g.add("opening") { san(san) }
@@ -282,16 +312,18 @@ class MoveExplainer(private val coach: TemplateCoach) {
             }
             if (why.isNotEmpty()) rows += CoachRow(RowKind.WHY, why)
 
-            // The opponent's threat before the move and whether this move answered it.
+            // The opponent's threat before the move and whether this move answered it; then the best answer to it.
+            val oppRow = ArrayList<Sentence>()
             if (threat != null) {
                 val tid = g.add("threatBefore") { line(threat.line); pieces(threat.targets); motif(MotifWord.THREAT); motifOf(threat.motif) }
                 val opp = whoOpp(threat.side, you)
-                val s1 = Sentence(if (isYou(threat.side, you)) t("You were threatening ${n(threat.line.text)}.", "كنت تهدد بـ${n(threat.line.text)}.", "چنت تهدد بـ${n(threat.line.text)}.")
-                    else t("${cap(opp)} was threatening ${n(threat.line.text)}.", "كان $opp يهدد بـ${n(threat.line.text)}.", "$opp چان يهدد بـ${n(threat.line.text)}."), listOf(tid))
-                val s2 = if (threatStill == false) Sentence(t("${n(san)} takes care of it.", "و${n(san)} تعالج هذا التهديد.", "و${n(san)} تعالج هالتهديد."), listOf(played, tid)) else null
-                rows += CoachRow(RowKind.OPPONENT, listOfNotNull(s1, s2))
+                oppRow += Sentence(if (isYou(threat.side, you)) t("You were threatening ${q(threat.line)}.", "كنت تهدد بـ${q(threat.line)}.", "چنت تهدد بـ${q(threat.line)}.")
+                    else t("${cap(opp)} was threatening ${q(threat.line)}.", "كان $opp يهدد بـ${q(threat.line)}.", "$opp چان يهدد بـ${q(threat.line)}."), listOf(tid))
+                if (threatStill == false) oppRow += Sentence(t("${n(san)} takes care of it.", "و${n(san)} تعالج هذا التهديد.", "و${n(san)} تعالج هالتهديد."), listOf(played, tid))
                 if (threatUci == null && threatStill == false) threatUci = threat.line.uci.first()
             }
+            if (!child.isCheckmate) opponentAnswer(child, reply, you, g)?.let { oppRow += it }
+            if (oppRow.isNotEmpty()) rows += CoachRow(RowKind.OPPONENT, oppRow)
 
             // Why the best is best: the only-move gap, or the engine's choice when it differs from the move.
             val better = ArrayList<Sentence>()
@@ -305,8 +337,9 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 only.second?.let { s2 ->
                     if (s2.size >= 2) better += Sentence(t("For example ${n(s2.san[0])}? runs into ${n(s2.san[1])}.",
                         "مثلاً ${n(s2.san[0])} يُقابَل بـ${n(s2.san[1])}.", "مثلاً ${n(s2.san[0])} ينرد عليها بـ${n(s2.san[1])}."), listOf(oid))
-                    lines += line(LineKind.NEXT_BEST, parent, s2, verdictOfFirst = null, title = t("Why not the other move?", "لماذا ليس الأخرى؟", "ليش مو الثانية؟"))
+                    lines += line(LineKind.NEXT_BEST, parent, s2, you = you, verdictOfFirst = null, title = t("Why not the other move?", "لماذا ليس الأخرى؟", "ليش مو الثانية؟"))
                 }
+                if (gist == null) gist = Sentence(onlyClause(mine, a, b), listOf(oid))
             } else if (best != null && verdict != Verdict.BOOK) {
                 val bestMove = Move.parse(best.uci.first())!!
                 val bid = g.add("best") { line(best.copy(uci = best.uci.take(1), san = best.san.take(1))) }
@@ -319,30 +352,250 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     else -> t("The engine's first choice$forOppEn was ${n(best.san.first())}.", "اختيار المحرّك الأول$forOppAr كان ${n(best.san.first())}.",
                         "اختيار المحرّك الأول$forOppAr چان ${n(best.san.first())}.")
                 }, listOfNotNull(bid, does?.ref))
-                lines += line(LineKind.BEST, parent, best, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
+                if (ctx.winBest != null && ctx.winPlayed != null && ctx.winBest.roundToInt() != ctx.winPlayed.roundToInt()) {
+                    val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
+                    val wid = g.add("winKeep") { number(a, b) }
+                    if (gist == null && (verdict == Verdict.EXCELLENT || verdict == Verdict.GOOD)) {
+                        val gid = g.add("winGist") { number(a, b); line(best.copy(uci = best.uci.take(1), san = best.san.take(1))) }
+                        val bf = numberedFirst(best)
+                        gist = Sentence(if (mine) t("you keep $b% winning chances; $bf kept $a%", "تحافظ على فرص فوز $b%، و$bf كانت تُبقي $a%", "تخلّي فرصة فوزك $b%، و$bf چانت تخلّيها $a%")
+                            else t("your opponent keeps $b% winning chances; $bf kept $a%", "يحافظ خصمك على فرص فوز $b%، و$bf كانت تُبقي $a%", "خصمك يخلّي فرصة فوزه $b%، و$bf چانت تخلّيها $a%"), listOf(gid))
+                    }
+                    better += Sentence(if (mine) t("The difference is small: $a% against $b% winning chances.", "الفرق صغير: $a% مقابل $b% من فرص الفوز.",
+                        "الفرق صغير: $a% مقابل $b% من فرصة الفوز.")
+                    else t("The difference is small: $a% against $b% winning chances for your opponent.", "الفرق صغير: $a% مقابل $b% من فرص فوز خصمك.",
+                        "الفرق صغير: $a% مقابل $b% من فرصة فوز خصمك."), listOf(wid))
+                }
+                lines += line(LineKind.BEST, parent, best, you = you, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
             }
             if (better.isNotEmpty()) rows += CoachRow(RowKind.BETTER, better)
-            rows += CoachRow(RowKind.THINK, listOf(habit(tactic?.motif, sac != null, threat != null && threatStill == false, g, mine)))
-            short = shortForGood(verdict, san, why, g, played)
+            plan(child, reply, you, mover, g, decided = ctx.winPlayed?.let { it >= 97 || it <= 3 } == true)?.let { rows += it }
+            val think = arrayListOf(habit(tactic?.motif, sac != null, threat != null && threatStill == false, g, mine))
+            goodHabitHere(tactic, san, mine, played)?.let { think += it }
+            rows += CoachRow(RowKind.THINK, think)
+            short = shortForGood(verdict, gist, why, g, played)
         }
 
-        val all = (listOf(short) + rows.flatMap { it.sentences } + lines.mapNotNull { it.result }).joinToString(" ") { it.text }
+        // A cut line ends with "…": no full stop after it.
+        fun Sentence.tidy() = copy(text = text.replace("….", "…"))
+        val tidyRows = rows.map { r -> r.copy(sentences = r.sentences.map { it.tidy() }) }
+        val tidyShort = short.tidy()
+        val all = (listOf(tidyShort) + tidyRows.flatMap { it.sentences } + lines.mapNotNull { it.result }).joinToString(" ") { it.text }
         val bestUci = best?.uci?.first()
-        return MoveExplanation(verdict, numbered, short, rows, lines, Glossary.termsIn(all, coach), g.map, keySquares.toList(), bestUci, threatUci)
+        return MoveExplanation(verdict, numbered, tidyShort, tidyRows, lines, Glossary.termsIn(all, coach), g.map, keySquares.toList(), bestUci, threatUci)
+    }
+
+    // ------------------------------------------------------------------ R18: the verdict line leads with the gain or loss
+
+    /** A quoted engine line: at most [QUOTED_PLIES] plies, the rest is played on the board (ShownLine). */
+    private fun q(l: VerifiedLine) = coach.shortLine(l)
+
+    private fun numberedFirst(l: VerifiedLine) = n(Notation.numbered(Position.fromFen(l.startFen), l.san.take(1)))
+
+    /** Mate in N for a tactic: the stored distance, or the line itself ends in checkmate (some threats store none). */
+    private fun mateIn(f: TacticFact): Int? = f.mateIn ?: if (endsInMate(f.line)) (f.line.size + 1) / 2 else null
+
+    private fun endsInMate(l: VerifiedLine) = Notation.walk(Position.fromFen(l.startFen), l.uci).lastOrNull()?.isCheckmate == true
+
+    private fun named(m: Motif?) = m != null && m != Motif.WINS_MATERIAL && m != Motif.HANGING_PIECE
+
+    /** What an error costs, in words ([mine] = Ali made the error; otherwise his opponent did, and Ali gains). */
+    private fun lossClause(mine: Boolean, mate: Int?, material: Int?, threatWord: Boolean = false, motif: Motif? = null, inLine: Boolean = false): String {
+        val mates = mate != null
+        val m = motif?.takeIf { named(it) }
+        return if (mine) when {
+            mates && threatWord -> t("your opponent's threat still works and ends in checkmate", "تهديد خصمك ما زال قائماً وينتهي بكش مات عليك")
+            mates -> t("this lets your opponent checkmate you", "هذه النقلة تسمح لخصمك بكش مات عليك")
+            material != null && threatWord -> t("your opponent's threat still works: you lose ${pts(material)}", "تهديد خصمك ما زال قائماً: تخسر ${pts(material)}")
+            material != null && m != null -> t("this allows ${motifEn(m)} and costs you ${pts(material)}", "هذه النقلة تسمح لخصمك بـ${motifAr(m)} وتكلّفك ${pts(material)}")
+            material != null && inLine -> t("you lose ${pts(material)} of material in the engine's line", "تخسر ${pts(material)} من القطع في خط المحرّك")
+            material != null -> t("this costs you ${pts(material)}", "هذه النقلة تكلّفك ${pts(material)}")
+            threatWord -> t("your opponent's threat still works", "تهديد خصمك ما زال قائماً")
+            m != null -> t("this allows ${motifEn(m)} against you", "هذه النقلة تسمح لخصمك بـ${motifAr(m)}")
+            else -> t("this makes your position worse", "هذه النقلة تُضعف موقفك")
+        } else when {
+            mates && threatWord -> t("your threat still works and ends in checkmate", "تهديدك ما زال قائماً وينتهي بكش مات على خصمك")
+            mates -> t("this lets you checkmate your opponent", "هذه النقلة تسمح لك بكش مات على خصمك")
+            material != null && threatWord -> t("your threat still works: your opponent loses ${pts(material)}", "تهديدك ما زال قائماً: يخسر خصمك ${pts(material)}")
+            material != null && m != null -> t("this allows you ${motifEn(m)} that wins ${pts(material)}", "هذه النقلة تسمح لك بـ${motifAr(m)} يكسب ${pts(material)}")
+            material != null && inLine -> t("your opponent loses ${pts(material)} of material in the engine's line", "يخسر خصمك ${pts(material)} من القطع في خط المحرّك")
+            material != null -> t("this costs your opponent ${pts(material)}", "هذه النقلة تكلّف خصمك ${pts(material)}")
+            threatWord -> t("your threat still works", "تهديدك ما زال قائماً")
+            m != null -> t("this allows you ${motifEn(m)}", "هذه النقلة تسمح لك بـ${motifAr(m)}")
+            else -> t("this makes your opponent's position worse", "هذه النقلة تُضعف موقف خصمك")
+        }
+    }
+
+    /** A piece left for nothing: "you lose your queen on c3 for nothing (9 points)". */
+    private fun lostPieceClause(mine: Boolean, piece: PieceOn, points: Int, you: Side?): String {
+        val losesYou = if (you == null) mine else piece.side == you
+        return if (losesYou) t("you lose ${coach.piece(piece, you)} for nothing (${pts(points)})", "تخسر ${coach.piece(piece, you)} بلا مقابل (${pts(points)})")
+        else t("your opponent loses ${theirPiece(piece)} for nothing (${pts(points)})", "يخسر خصمك ${theirPiece(piece)} بلا مقابل (${pts(points)})")
+    }
+
+    /** A chance not taken: "you could have won 3 points with 26... Rxc5". */
+    private fun missClause(mine: Boolean, mates: Boolean, material: Int?, bestText: String?, motif: Motif?): String {
+        val withEn = bestText?.let { " with $it" }.orEmpty()
+        val withAr = bestText?.let { " بـ$it" }.orEmpty()
+        val m = motif?.takeIf { named(it) }
+        return if (mine) when {
+            mates -> t("you had checkmate$withEn", "كان لديك كش مات$withAr")
+            material != null && m != null -> t("you had ${motifEn(m)}$withEn that wins ${pts(material)}", "كان لديك ${motifAr(m)}$withAr يكسب ${pts(material)}")
+            material != null -> t("you could have won ${pts(material)}$withEn", "كان بإمكانك أن تكسب ${pts(material)}$withAr")
+            else -> t("you had a stronger move$withEn", "كانت لديك نقلة أقوى$withAr")
+        } else when {
+            mates -> t("your opponent had checkmate$withEn", "كان لدى خصمك كش مات$withAr")
+            material != null && m != null -> t("your opponent had ${motifEn(m)}$withEn that wins ${pts(material)}", "كان لدى خصمك ${motifAr(m)}$withAr يكسب ${pts(material)}")
+            material != null -> t("your opponent could have won ${pts(material)}$withEn", "كان بإمكان خصمك أن يكسب ${pts(material)}$withAr")
+            else -> t("your opponent had a stronger move$withEn", "كانت لدى خصمك نقلة أقوى$withAr")
+        }
+    }
+
+    /** No named cause: the winning chances, and the material when the engine's line loses some. */
+    private fun chancesClause(mine: Boolean, a: Int, b: Int, lost: Int?): String = if (mine) {
+        if (lost != null) t("you lose ${pts(lost)} and your winning chances drop from $a% to $b%", "تخسر ${pts(lost)} وتنخفض فرص فوزك من $a% إلى $b%")
+        else t("your winning chances drop from $a% to $b%", "تنخفض فرص فوزك من $a% إلى $b%")
+    } else {
+        if (lost != null) t("your opponent loses ${pts(lost)} and their winning chances drop from $a% to $b%", "يخسر خصمك ${pts(lost)} وتنخفض فرص فوزه من $a% إلى $b%")
+        else t("your opponent's winning chances drop from $a% to $b%", "تنخفض فرص فوز خصمك من $a% إلى $b%")
+    }
+
+    private fun sacClause(mine: Boolean, piece: String, invested: Int, mates: Boolean): String = if (mine) {
+        if (mates) t("you give up $piece (${pts(invested)}) and the line ends in checkmate", "تتخلى عن $piece (${pts(invested)}) وينتهي الخط بكش مات")
+        else t("you give up $piece (${pts(invested)}) for an attack worth more", "تتخلى عن $piece (${pts(invested)}) مقابل هجوم يساوي أكثر")
+    } else {
+        if (mates) t("your opponent gives up $piece (${pts(invested)}) and the line ends in checkmate", "يتخلى خصمك عن $piece (${pts(invested)}) وينتهي الخط بكش مات")
+        else t("your opponent gives up $piece (${pts(invested)}) for an attack worth more", "يتخلى خصمك عن $piece (${pts(invested)}) مقابل هجوم يساوي أكثر")
+    }
+
+    /** What a good tactical move gains. Null when there is nothing concrete to say (the idea row speaks instead). */
+    private fun gainClause(mine: Boolean, mate: Int?, material: Int?, motif: Motif?): String? {
+        val m = motif?.takeIf { named(it) }
+        return when {
+            mate != null && mine -> t("you give checkmate in ${movesEn(mate)}", "تفرض كش مات في ${movesAr(mate)}")
+            mate != null -> t("your opponent gives checkmate in ${movesEn(mate)}", "يفرض خصمك كش مات في ${movesAr(mate)}")
+            material != null && m != null && mine -> t("you win ${pts(material)} with ${motifEn(m)}", "تكسب ${pts(material)} بـ${motifAr(m)}")
+            material != null && m != null -> t("your opponent wins ${pts(material)} with ${motifEn(m)}", "يكسب خصمك ${pts(material)} بـ${motifAr(m)}")
+            material != null && mine -> t("you win ${pts(material)}", "تكسب ${pts(material)}")
+            material != null -> t("your opponent wins ${pts(material)}", "يكسب خصمك ${pts(material)}")
+            else -> null
+        }
+    }
+
+    private fun onlyClause(mine: Boolean, a: Int, b: Int) = if (mine)
+        t("the only move that keeps your winning chances at $a%; the next best drops to $b%", "النقلة الوحيدة التي تُبقي فرص فوزك عند $a%، وثاني أفضل نقلة تهبط إلى $b%")
+    else t("the only move that keeps your opponent's winning chances at $a%; the next best drops to $b%", "النقلة الوحيدة التي تُبقي فرص فوز خصمك عند $a%، وثاني أفضل نقلة تهبط إلى $b%")
+
+    /** The opponent's own piece, without "your opponent's" twice in one sentence. */
+    private fun theirPiece(p: PieceOn): String = t("their ${p.kind.name.lowercase()} on ${n(p.square)}", "ال${kindAr(p.kind)} على ${n(p.square)}")
+
+    // ------------------------------------------------------------------ R18: the plan for both sides
+
+    /**
+     * The plan after the move, for both sides: the mover's next step in the engine's line (after the strongest reply),
+     * then one typical plan per side from verified features ([Understanding.plans], said as a suggestion).
+     */
+    private fun plan(child: Position, reply: VerifiedLine?, you: Side?, mover: Side, g: Grounds, decided: Boolean): CoachRow? {
+        if (child.legalMoves().isEmpty()) return null
+        val out = ArrayList<Sentence>()
+        val moverIsYou = you == null || you == mover
+        if (reply != null && reply.size >= 2 && reply.startFen.split(' ').take(4) == child.fen.split(' ').take(4)) {
+            val r0 = n(Notation.numbered(child, reply.san.take(1)))
+            val pos1 = child.play(Move.parse(reply.uci[0])!!)
+            val m2 = Move.parse(reply.uci[1])!!
+            val r1 = n(Notation.numbered(pos1, reply.san.drop(1).take(1)))
+            val nid = g.add("planLine") { line(reply.copy(uci = reply.uci.take(2), san = reply.san.take(2))) }
+            val idea = ideaOf(pos1, m2, you, g, "planIdea")
+            val tail = idea?.let { ": ${it.text}" }.orEmpty()
+            out += Sentence(if (moverIsYou) t("After $r0, your best next step is $r1$tail.", "بعد $r0، أفضل خطوة تالية لك هي $r1$tail.", "بعد $r0، أحسن خطوة جاية إلك هي $r1$tail.")
+                else t("After $r0, your opponent's best next step is $r1$tail.", "بعد $r0، أفضل خطوة تالية لخصمك هي $r1$tail.", "بعد $r0، أحسن خطوة جاية لخصمك هي $r1$tail."),
+                listOfNotNull(nid, idea?.ref))
+        }
+        // In a decided position (a mate on the board, or ≥ 97 % either way) a slow plan is noise.
+        val mateNext = reply != null && reply.size >= 2 && Notation.walk(child, reply.uci.take(2)).lastOrNull()?.isCheckmate == true
+        if (decided || mateNext) return if (out.isEmpty()) null else CoachRow(RowKind.PLAN, out)
+        val plans = Understanding.plans(child)
+        val sides = if (you != null) listOf(you, you.opposite) else listOf(mover, mover.opposite)
+        val dev = sides.map { s -> plans.filter { it.side == s }.maxByOrNull { it.weight }?.takeIf { it.code == FindingCode.FINISH_DEVELOPMENT } }
+        if (dev.all { it != null }) {
+            // Both sides' first plan is the same: say it once, with both counts.
+            val mineN = dev[0]!!.detail["undeveloped_minor_pieces"]; val theirN = dev[1]!!.detail["undeveloped_minor_pieces"]
+            val pid = g.add("plan") { }
+            out += Sentence(t("The natural plan for both sides is to finish development: you still have $mineN knights and bishops on their first squares, your opponent $theirN.",
+                "الخطة الطبيعية للطرفين هي إكمال التطوير: ما زالت لديك $mineN من الأحصنة والأفيال في مربعاتها الأولى، ولدى خصمك $theirN.",
+                "الخطة الطبيعية للطرفين إكمال التطوير: بعدك عندك $mineN من الأحصنة والأفيال بمربعاتها الأولى، وخصمك $theirN."), listOf(pid))
+            return CoachRow(RowKind.PLAN, out)
+        }
+        for (s in sides) {
+            val f = plans.filter { it.side == s }.maxByOrNull { it.weight } ?: continue
+            val text = planText(f, child) ?: continue
+            val pid = g.add("plan") { squares(f.squares); piecesAt(child, f.squares) }
+            val forYou = if (you != null) s == you else s == mover
+            out += Sentence(if (forYou) t("A natural plan for you from here: $text.", "خطة طبيعية لك من هنا: $text.", "خطة طبيعية إلك من هنا: $text.")
+                else t("Your opponent's natural plan: $text.", "وخطة خصمك الطبيعية: $text.", "وخطة خصمك الطبيعية: $text."), listOf(pid))
+        }
+        return if (out.isEmpty()) null else CoachRow(RowKind.PLAN, out)
+    }
+
+    private fun planText(f: Finding, pos: Position): String? {
+        val canCastle = f.side?.let { if (it == Side.WHITE) pos.castling.whiteKing || pos.castling.whiteQueen else pos.castling.blackKing || pos.castling.blackQueen } == true
+        val sq = f.squares.firstOrNull()?.let(::n)
+        return when (f.code) {
+            FindingCode.PUSH_PASSED_PAWN -> sq?.let { t("push the passed pawn on $it", "دفع البيدق الحر على $it") }
+            FindingCode.TARGET_ISOLATED_PAWN -> sq?.let { t("attack the isolated pawn on $it", "الضغط على البيدق المعزول على $it") }
+            FindingCode.FINISH_DEVELOPMENT -> f.detail["undeveloped_minor_pieces"]?.let { k ->
+                t("finish development: $k knights and bishops are still on their first squares", "إكمال التطوير: ما زالت $k من الأحصنة والأفيال في مربعاتها الأولى") }
+            FindingCode.SECURE_THE_KING -> sq?.let { if (canCastle) t("get the king on $it to safety by castling", "نقل الملك على $it إلى الأمان بالتبييت")
+                else t("get the king on $it to safety", "نقل الملك على $it إلى مكان آمن") }
+            FindingCode.ATTACK_UNCASTLED_KING -> sq?.let { t("attack the king on $it: it has not castled and the files near it are open", "مهاجمة الملك على $it: لم يبيّت والأعمدة القريبة منه مفتوحة") }
+            FindingCode.PAWN_STORM_OPPOSITE_CASTLING -> sq?.let { t("the kings are on opposite wings, so push pawns toward the king on $it", "الملكان في جهتين مختلفتين، فادفع البيادق نحو الملك على $it") }
+            else -> null
+        }
+    }
+
+    // ------------------------------------------------------------------ R18: the habit, applied to this position
+
+    /** The habit of the THINK row, pointed at the concrete move it would have found here. */
+    private fun applyHabit(main: Fact?, san: String, answer: VerifiedLine?, best: VerifiedLine?, mine: Boolean, miss: Boolean, g: Grounds, played: String): Sentence? {
+        fun ground(l: VerifiedLine) = g.add("habitHere") { line(l.copy(uci = l.uci.take(1), san = l.san.take(1))) }
+        if (!mine) {
+            val a = answer ?: return null
+            return Sentence(t("Here it finds ${numberedFirst(a)} for you.", "وهنا يجد لك ${numberedFirst(a)}.", "وهنا يلگيلك ${numberedFirst(a)}."), listOf(ground(a)))
+        }
+        return when {
+            main is MissedThreatFact -> Sentence(t("Here that question finds ${numberedFirst(main.before)}: it was on the board before you played ${n(san)}.",
+                "وهنا كان هذا السؤال سيكشف ${numberedFirst(main.before)} قبل أن تلعب ${n(san)}.", "وهنا چان هالسؤال يكشف ${numberedFirst(main.before)} قبل ما تلعب ${n(san)}."),
+                listOf(ground(main.before), played))
+            miss || (main is HangingPieceFact && main.role == Role.MISSED) || (main is TacticFact && main.role == Role.MISSED) || (main is PvCauseFact && main.role == Role.MISSED) ->
+                best?.let { b -> Sentence(t("Here that look finds ${numberedFirst(b)}.", "وهنا كانت هذه النظرة ستجد ${numberedFirst(b)}.", "وهنا چانت هالنظرة تلگى ${numberedFirst(b)}."), listOf(ground(b))) }
+            main != null -> answer?.let { a -> Sentence(t("Here, after ${n(san)}, that check finds ${numberedFirst(a)}.", "وهنا، بعد ${n(san)}، كان هذا الفحص سيجد ${numberedFirst(a)}.",
+                "وهنا، بعد ${n(san)}، چان هالفحص يلگى ${numberedFirst(a)}."), listOf(ground(a), played)) }
+            else -> best?.let { b -> Sentence(t("Here the two moves to compare were ${n(san)} and ${numberedFirst(b)}.", "وهنا كان عليك أن تقارن بين ${n(san)} و${numberedFirst(b)}.",
+                "وهنا چان لازم تگارن بين ${n(san)} و${numberedFirst(b)}."), listOf(ground(b), played)) }
+        }
+    }
+
+    /** For a good tactical move: the habit found this very move. */
+    private fun goodHabitHere(tactic: TacticFact?, san: String, mine: Boolean, played: String): Sentence? {
+        if (tactic == null) return null
+        return Sentence(if (mine) t("Here that habit finds ${n(san)}.", "وهنا هذه العادة تجد ${n(san)}.", "وهنا هالعادة تلگى ${n(san)}.")
+            else t("Here that habit finds ${n(san)} for your opponent: look for such moves against you too.", "وهنا هذه العادة تجد ${n(san)} لخصمك: ابحث عن مثلها ضدك أيضاً.",
+                "وهنا هالعادة تلگى ${n(san)} لخصمك: دوّر على مثلها ضدك هم."), listOf(played))
     }
 
     // ------------------------------------------------------------------ pieces of text
 
-    private fun shortForError(v: Verdict?, san: String, main: Fact?, rows: List<CoachRow>, best: VerifiedLine?, g: Grounds, played: String, mine: Boolean): Sentence {
+    private fun shortForError(v: Verdict?, gist: Sentence?, rows: List<CoachRow>, best: VerifiedLine?, g: Grounds, played: String, mine: Boolean): Sentence {
         val head = when (v) {
             Verdict.BLUNDER -> t("Blunder", "خطأ فادح", "غلطة كبيرة")
             Verdict.MISTAKE -> t("Mistake", "خطأ", "غلط")
             Verdict.MISS -> if (mine) t("Missed chance", "فرصة ضائعة", "فرصة راحت عليك") else t("Missed chance", "فرصة ضائعة لخصمك", "فرصة راحت على خصمك")
             else -> t("Not precise", "غير دقيقة", "مو دقيقة")
         }
-        // With a named cause, lead with it; without one, lead with the better move and its idea (never "engine prefers").
-        val first = if (main != null) rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.firstOrNull()
-            else rows.firstOrNull { it.kind == RowKind.BETTER }?.sentences?.firstOrNull() ?: rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.firstOrNull()
+        // R18: lead with what the move costs (or, for a miss, what it could have won), in plain words.
+        if (gist != null) return Sentence("$head: ${gist.text}.", gist.refs)
+        // Without a concrete loss, lead with the better move and its idea (never "engine prefers").
+        val first = rows.firstOrNull { it.kind == RowKind.BETTER }?.sentences?.firstOrNull() ?: rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.firstOrNull()
         if (first != null) return Sentence("$head: ${first.text}", first.refs)
         if (best != null) {
             val id = g.add("bestShort") { san(best.san.first()); line(best.copy(uci = best.uci.take(1), san = best.san.take(1))) }
@@ -359,7 +612,19 @@ class MoveExplainer(private val coach: TemplateCoach) {
         else t("$move was your opponent's better move$end", "كانت $move أفضل لخصمك$end", "$move چانت أحسن لخصمك$end")
     }
 
-    private fun shortForGood(v: Verdict?, san: String, why: List<Sentence>, g: Grounds, played: String): Sentence {
+    private fun shortForGood(v: Verdict?, gist: Sentence?, why: List<Sentence>, g: Grounds, played: String): Sentence {
+        if (gist != null) {
+            val text = when (v) {
+                Verdict.BRILLIANT -> t("Brilliant! ${cap(gist.text)}.", "نقلة عبقرية! ${gist.text}.", "نقلة خرافية! ${gist.text}.")
+                Verdict.GREAT -> t("Great move: ${gist.text}.", "نقلة قوية: ${gist.text}.", "نقلة قوية: ${gist.text}.")
+                Verdict.BEST -> t("Best move: ${gist.text}.", "أفضل نقلة: ${gist.text}.", "أحسن نقلة: ${gist.text}.")
+                Verdict.EXCELLENT -> t("Excellent: ${gist.text}.", "ممتازة: ${gist.text}.", "كلش زينة: ${gist.text}.")
+                Verdict.GOOD -> t("Good move: ${gist.text}.", "نقلة جيدة: ${gist.text}.", "نقلة زينة: ${gist.text}.")
+                Verdict.BOOK -> t("Book move: ${gist.text}.", "نقلة كتاب: ${gist.text}.", "نقلة كتاب: ${gist.text}.")
+                else -> "${cap(gist.text)}."
+            }
+            return Sentence(text, gist.refs)
+        }
         val head = when (v) {
             Verdict.BRILLIANT -> t("Brilliant!", "نقلة عبقرية!", "نقلة خرافية!")
             Verdict.GREAT -> t("Great move: the only good one!", "نقلة قوية: الوحيدة الجيدة!", "نقلة قوية: الوحيدة الزينة!")
@@ -367,33 +632,37 @@ class MoveExplainer(private val coach: TemplateCoach) {
             Verdict.EXCELLENT -> t("Excellent, almost the best.", "ممتازة، تقريباً الأفضل.", "كلش زينة، تقريباً الأحسن.")
             Verdict.GOOD -> t("Good move.", "نقلة جيدة.", "نقلة زينة.")
             Verdict.BOOK -> t("Book move.", "نقلة كتاب.", "نقلة كتاب.")
-            else -> n(san)
+            else -> ""
         }
         val first = why.firstOrNull { it.refs.any { r -> r != "opening" } } ?: why.firstOrNull()
-        return if (first != null) Sentence("$head ${first.text}", first.refs) else Sentence(head, listOf(played))
+        return if (first != null) Sentence("$head ${first.text}".trim(), first.refs) else Sentence(head.ifEmpty { "." }, listOf(played))
     }
 
-    /** A MISSED fact: the chance, the line and what it wins. */
-    private fun missed(f: Fact, you: Side?, g: Grounds, why: MutableList<Sentence>, keys: MutableSet<String>) {
-        when (f) {
+    /** A MISSED fact: the chance, the line and what it wins. Returns the verdict line's clause. */
+    private fun missed(f: Fact, you: Side?, g: Grounds, why: MutableList<Sentence>, keys: MutableSet<String>, mine: Boolean, best: VerifiedLine?): Sentence? {
+        val bid = best?.let { b -> g.add("bestFirst") { line(b.copy(uci = b.uci.take(1), san = b.san.take(1))) } }
+        return when (f) {
             is HangingPieceFact -> {
                 val id = g.add("missedFree") { piece(f.piece); pieces(f.attackers); line(f.capture); motif(MotifWord.FREE_PIECE); number(f.materialLost) }
-                why += Sentence(t("${cap(coach.piece(f.piece, you))} was free: ${n(f.capture.text)} wins ${pts(f.materialLost)}.",
-                    "كان ${coach.piece(f.piece, you)} متاحاً بلا مقابل: ${n(f.capture.text)} تكسب ${pts(f.materialLost)}.",
-                    "${coach.piece(f.piece, you)} چان ببلاش: ${n(f.capture.text)} تربّح ${pts(f.materialLost)}."), listOf(id))
+                why += Sentence(t("${cap(coach.piece(f.piece, you))} was free: ${q(f.capture)} wins ${pts(f.materialLost)}.",
+                    "كان ${coach.piece(f.piece, you)} متاحاً بلا مقابل: ${q(f.capture)} تكسب ${pts(f.materialLost)}.",
+                    "${coach.piece(f.piece, you)} چان ببلاش: ${q(f.capture)} تربّح ${pts(f.materialLost)}."), listOf(id))
                 keys += f.piece.square
+                Sentence(missClause(mine, false, f.materialLost, numberedFirst(f.capture), null), listOf(id))
             }
             is TacticFact -> {
-                val id = g.add("missedTactic") { line(f.line); piece(f.attacker); pieces(f.targets); motifOf(f.motif); number(*listOfNotNull(f.materialGain, f.mateIn).toIntArray()) }
-                why += Sentence(if (you != null && you == f.side) t("You had ${motifEn(f.motif)}: ${n(f.line.text)}.", "كان لديك ${motifAr(f.motif)}: ${n(f.line.text)}.",
-                    "چان عندك ${motifAr(f.motif)}: ${n(f.line.text)}.")
-                else t("${cap(whoMe(f.side, you))} had ${motifEn(f.motif)}: ${n(f.line.text)}.", "كان لدى ${whoMe(f.side, you)} ${motifAr(f.motif)}: ${n(f.line.text)}.",
-                    "چان عند ${whoMe(f.side, you)} ${motifAr(f.motif)}: ${n(f.line.text)}."), listOf(id))
+                val mate = mateIn(f)
+                val id = g.add("missedTactic") { line(f.line); piece(f.attacker); pieces(f.targets); motifOf(f.motif); number(*listOfNotNull(f.materialGain, f.mateIn).toIntArray()); if (mate != null) motif(MotifWord.MATE) }
+                why += Sentence(if (you != null && you == f.side) t("You had ${motifEn(f.motif)}: ${q(f.line)}.", "كان لديك ${motifAr(f.motif)}: ${q(f.line)}.",
+                    "چان عندك ${motifAr(f.motif)}: ${q(f.line)}.")
+                else t("${cap(whoMe(f.side, you))} had ${motifEn(f.motif)}: ${q(f.line)}.", "كان لدى ${whoMe(f.side, you)} ${motifAr(f.motif)}: ${q(f.line)}.",
+                    "چان عند ${whoMe(f.side, you)} ${motifAr(f.motif)}: ${q(f.line)}."), listOf(id))
                 mechanism(f, you)?.let { why += Sentence(it, listOf(id)) }
                 why += Sentence(resultOf(f, you), listOf(id))
                 keys += f.targets.map { it.square }
+                Sentence(missClause(mine, mate != null, f.materialGain?.takeIf { mate == null && it < DECISIVE }, numberedFirst(f.line), f.motif), listOf(id))
             }
-            else -> Unit
+            else -> bid?.let { Sentence(missClause(mine, false, null, numberedFirst(best), null), listOf(it)) }
         }
     }
 
@@ -419,21 +688,21 @@ class MoveExplainer(private val coach: TemplateCoach) {
     }
 
     private fun resultOf(f: TacticFact, you: Side?): String {
-        val mate = f.mateIn
-        return resultOf(f, you, mate)
-    }
-
-    private fun resultOf(f: TacticFact, you: Side?, mate: Int?): String = when {
-        mate != null -> t("Result: checkmate in ${movesEn(mate)}.", "النتيجة: كش مات في ${movesAr(mate)}.", "والنتيجة: كش مات بـ${movesAr(mate)}.")
-        (f.materialGain ?: 0) > 0 -> {
-            val g = f.materialGain!!
-            if (you != null && you != f.side && f.role == Role.MISSED) t("Result: it would have won your opponent ${pts(g)}.",
-                "النتيجة: كانت ستكسب خصمك ${pts(g)}.", "والنتيجة: چانت تربّح خصمك ${pts(g)}.")
-            else if (you != null && you != f.side) t("Result: you lose ${pts(g)}.", "النتيجة: تخسر ${pts(g)}.", "والنتيجة: تخسر ${pts(g)}.")
-            else if (you != null && f.role != Role.MISSED) t("Result: you win ${pts(g)}.", "النتيجة: تكسب ${pts(g)}.", "والنتيجة: تربح ${pts(g)}.")
-            else t("Result: it wins ${pts(g)}.", "النتيجة: كسب ${pts(g)}.", "والنتيجة: ربح ${pts(g)}.")
+        val mate = mateIn(f)
+        val gain = f.materialGain ?: 0
+        return when {
+            mate != null -> t("Result: checkmate in ${movesEn(mate)}.", "النتيجة: كش مات في ${movesAr(mate)}.", "والنتيجة: كش مات بـ${movesAr(mate)}.")
+            // A king "captured" in a short search is a mate the line did not show: never a number of points.
+            gain >= DECISIVE -> t("Result: it wins decisive material.", "النتيجة: كسب حاسم في القطع.", "والنتيجة: ربح حاسم بالقطع.")
+            gain > 0 -> {
+                if (you != null && you != f.side && f.role == Role.MISSED) t("Result: it would have won your opponent ${pts(gain)}.",
+                    "النتيجة: كانت ستكسب خصمك ${pts(gain)}.", "والنتيجة: چانت تربّح خصمك ${pts(gain)}.")
+                else if (you != null && you != f.side) t("Result: you lose ${pts(gain)}.", "النتيجة: تخسر ${pts(gain)}.", "والنتيجة: تخسر ${pts(gain)}.")
+                else if (you != null && f.role != Role.MISSED) t("Result: you win ${pts(gain)}.", "النتيجة: تكسب ${pts(gain)}.", "والنتيجة: تربح ${pts(gain)}.")
+                else t("Result: it wins ${pts(gain)}.", "النتيجة: كسب ${pts(gain)}.", "والنتيجة: ربح ${pts(gain)}.")
+            }
+            else -> t("Result: it wins material.", "النتيجة: كسب قطع.", "والنتيجة: ربح قطع.")
         }
-        else -> t("Result: it wins material.", "النتيجة: كسب قطع.", "والنتيجة: ربح قطع.")
     }
 
     /** The opponent's best answer to an error, and what it does on the board. */
@@ -460,11 +729,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
      * What a move does, from VERIFIED findings of [Understanding.move] only (checks, captures, attacks, defence,
      * development, castling, centre). Null when none of these applies.
      */
-    private fun ideaOf(pos: Position, move: Move, you: Side?, g: Grounds, id: String, max: Int = 1): Idea? {
+    private fun ideaOf(pos: Position, move: Move, you: Side?, g: Grounds, id: String, max: Int = 1, plainOnly: Boolean = false): Idea? {
         val side = pos.sideToMove
         val child = pos.play(move)
         val fs = Understanding.move(pos, move, depth = 0).findings
             .filter { it.certainty == FindingCertainty.VERIFIED && it.side == side && it.code in IDEA_CODES }
+            .filter { !plainOnly || it.code in PLAIN_CODES }
             .sortedByDescending { it.weight }
         val texts = ArrayList<String>()
         val b = GroundBuilder(id).san(pos.san(move)).square(Squares.name(move.from)).square(Squares.name(move.to))
@@ -472,7 +742,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
             if (texts.size >= max) break
             // A "pin" of a pawn, or a "skewer" that only wins a pawn, is true but noise for a 600 player.
             if ((f.code == FindingCode.PIN && f.detail["pinned"] == "pawn") || (f.code == FindingCode.SKEWER && f.detail["behind"] == "pawn")) continue
-            val s = phrase(f, child, pos, side, you) ?: continue
+            val s = (if (plainOnly && f.code == FindingCode.CAPTURES) phrase(f.copy(detail = f.detail - "recapturable"), child, pos, side, you) else phrase(f, child, pos, side, you)) ?: continue
             texts += s
             b.squares(f.squares).piecesAt(child, f.squares).piecesAt(pos, f.squares)
             if (f.code == FindingCode.CHECKMATE) b.motif(MotifWord.MATE)
@@ -481,7 +751,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
             if (f.code == FindingCode.SKEWER) b.motif(MotifWord.SKEWER)
             if (f.code == FindingCode.DISCOVERED_ATTACK) b.motif(MotifWord.DISCOVERED)
             if (f.code == FindingCode.ATTACKS_UNDEFENDED || f.code == FindingCode.SECURES_PIECE ||
-                (f.code == FindingCode.CAPTURES && f.detail["recapturable"] == "false")) b.motif(MotifWord.FREE_PIECE)
+                (!plainOnly && f.code == FindingCode.CAPTURES && f.detail["recapturable"] == "false")) b.motif(MotifWord.FREE_PIECE)
         }
         if (texts.isEmpty()) return null
         val ref = g.put(b.build())
@@ -493,7 +763,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val sq = f.squares
         return when (f.code) {
             FindingCode.CHECKMATE -> t("checkmate", "كش مات", "كش مات")
-            FindingCode.CHECK -> t("check to the king", "كش للملك", "كش للملك")
+            FindingCode.CHECK -> t("gives check", "يعطي كش للملك", "ينطي كش للملك")
             FindingCode.CAPTURES -> at(sq.firstOrNull(), pos)?.let { p ->
                 if (f.detail["recapturable"] == "false") t("takes $p for free", "يأخذ $p بلا مقابل", "ياخذ $p ببلاش") else t("takes $p", "يأخذ $p", "ياخذ $p")
             }
@@ -514,7 +784,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
             FindingCode.DEVELOPS -> at(sq.getOrNull(1))?.let { p -> t("brings $p into play", "يُدخل $p إلى اللعب", "يطلّع $p للّعب") }
             FindingCode.INCREASES_CENTRE_CONTROL -> t("controls more of the centre", "يسيطر أكثر على المركز", "يسيطر أكثر على النص")
             FindingCode.ADDS_ATTACKER_NEAR_KING -> if (you != null && you != side) t("brings a piece closer to your king", "يقرّب قطعة من ملكك", "يقرّب قطعة من ملكك")
-                else t("brings a piece closer to the enemy king", "يقرّب قطعة من ملك خصمك", "يقرّب قطعة من ملك خصمك")
+                else if (you == null) t("brings a piece closer to the enemy king", "يقرّب قطعة من ملك الخصم", "يقرّب قطعة من ملك الخصم")
+                else t("brings a piece closer to your opponent's king", "يقرّب قطعة من ملك خصمك", "يقرّب قطعة من ملك خصمك")
             FindingCode.ROOK_ON_OPEN_FILE -> t("puts the rook on an open file", "يضع الرخ على عمود مفتوح", "يحط الرخ على عمود مفتوح")
             else -> null
         }
@@ -575,7 +846,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
 
     // ------------------------------------------------------------------ lines
 
-    private fun line(kind: LineKind, start: Position, l: VerifiedLine, verdictOfFirst: Verdict?, title: String, result: Sentence? = null): ShownLine {
+    private fun line(kind: LineKind, start: Position, l: VerifiedLine, you: Side?, verdictOfFirst: Verdict?, title: String, result: Sentence? = null): ShownLine {
         val steps = ArrayList<LineStep>()
         var pos = start
         for ((i, uci) in l.uci.withIndex()) {
@@ -591,13 +862,25 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     "ياخذ ال${kindAr(cap.kind)} على ${n(cap.square)}")
                 m.promotion != null -> t("promotes", "يرقّي البيدق", "يرقّي البيدق")
                 after.inCheck -> t("check", "كش", "كش")
-                else -> null
+                // R18: every step says what it does (rules-verified), so the line teaches on the board, not as text.
+                else -> stepIdea(before, m, you)
             }
             val badge = if (i == 0) verdictOfFirst else if (kind == LineKind.PUNISHMENT || kind == LineKind.BEST || kind == LineKind.PLAYED) Verdict.BEST else null
             steps += LineStep(uci, l.san[i], Notation.numbered(before, listOf(l.san[i])), after.fen, caption, badge)
             pos = after
         }
         return ShownLine(kind, start.fen, title, steps, result)
+    }
+
+    /** What one step of a shown line does: the strongest verified finding (attacks, defends, develops, …), or null. */
+    private fun stepIdea(pos: Position, move: Move, you: Side?): String? {
+        val side = pos.sideToMove
+        val child = pos.play(move)
+        return Understanding.move(pos, move, depth = 0).findings
+            .filter { it.certainty == FindingCertainty.VERIFIED && it.side == side && it.code in IDEA_CODES }
+            .filterNot { (it.code == FindingCode.PIN && it.detail["pinned"] == "pawn") || (it.code == FindingCode.SKEWER && it.detail["behind"] == "pawn") }
+            .sortedByDescending { it.weight }
+            .firstNotNullOfOrNull { phrase(it, child, pos, side, you) }
     }
 
     private fun replyFromFacts(facts: List<Fact>, child: Position): VerifiedLine? {
@@ -710,6 +993,15 @@ class MoveExplainer(private val coach: TemplateCoach) {
     }
 
     companion object {
+        /** Material gains at or above this are a king in a short search (a mate the fact did not record), never points. */
+        internal const val DECISIVE = 100
+        /**
+         * What an ERROR does, said before its problem: plain facts only. Tactic and "attacks a loose piece" findings are
+         * left out there (the engine line shows they do not work, or the piece is only loose because of a check).
+         */
+        private val PLAIN_CODES = setOf(FindingCode.CHECK, FindingCode.CAPTURES, FindingCode.PROMOTES, FindingCode.CASTLES,
+            FindingCode.SECURES_PIECE, FindingCode.ADDS_DEFENDER, FindingCode.ANSWERS_CHECK, FindingCode.DEVELOPS,
+            FindingCode.INCREASES_CENTRE_CONTROL, FindingCode.ADDS_ATTACKER_NEAR_KING, FindingCode.ROOK_ON_OPEN_FILE)
         private val IDEA_CODES = setOf(
             FindingCode.CHECKMATE, FindingCode.CHECK, FindingCode.CAPTURES, FindingCode.PROMOTES, FindingCode.CASTLES,
             FindingCode.FORK, FindingCode.PIN, FindingCode.SKEWER, FindingCode.DISCOVERED_ATTACK, FindingCode.ATTACKS_UNDEFENDED,

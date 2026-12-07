@@ -37,6 +37,8 @@ class TemplateCoachTest {
     private fun Position.m(san: String) = moveFromSan(san)
     private fun ltr(s: String) = "⁦$s⁩"
 
+    private fun String.sp() = replace(' ', ' ')
+
     private fun assertSane(text: String, tc: TemplateCoach) {
         assertTrue("empty", text.isNotBlank())
         assertFalse("no Arabic-Indic digits (DECISIONS Q3): $text", text.any { it in '٠'..'٩' })
@@ -46,19 +48,20 @@ class TemplateCoachTest {
     }
 
     private fun check(f: Fact, you: Side?, mover: Side? = null, vararg mustContain: Pair<TemplateCoach, String>): List<String> {
+        // Quoted lines keep a move number with its move by a no-break space (wave19); compare with plain spaces.
         val texts = all.map { tc -> tc.fact(f, you, mover).also { assertSane(it, tc) } }
-        for ((tc, s) in mustContain) assertTrue("'$s' missing in: ${tc.fact(f, you, mover)}", tc.fact(f, you, mover).contains(s))
+        for ((tc, s) in mustContain) assertTrue("'$s' missing in: ${tc.fact(f, you, mover)}", tc.fact(f, you, mover).sp().contains(s))
         assertEquals("standard and Iraqi differ", 3, texts.toSet().size)
         return texts
     }
 
     @Test fun hangingPiece_allowed_exactTexts() {
         val f = Detectors.hangingAllowed(Fixtures.AFTER_NF3, Fixtures.AFTER_NF3.m("Qh4"))!!
-        assertEquals("After this move your queen on h4 has no defender. Your opponent can take it: 3. Nxh4. That costs 9 points.", en.fact(f, Side.BLACK))
-        assertEquals("بعد هذه النقلة أصبح وزيرك على ${ltr("h4")} بلا حماية. يستطيع خصمك أخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", ar.fact(f, Side.BLACK))
-        assertEquals("بعد هالنقلة وزيرك على ${ltr("h4")} صار بلا حماية. خصمك يگدر ياخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", iq.fact(f, Side.BLACK))
+        assertEquals("After this move your queen on h4 has no defender. Your opponent can take it: 3. Nxh4. That costs 9 points.", en.fact(f, Side.BLACK).sp())
+        assertEquals("بعد هذه النقلة أصبح وزيرك على ${ltr("h4")} بلا حماية. يستطيع خصمك أخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", ar.fact(f, Side.BLACK).sp())
+        assertEquals("بعد هالنقلة وزيرك على ${ltr("h4")} صار بلا حماية. خصمك يگدر ياخذه: ${ltr("3. Nxh4")}. هذا يكلّف 9 نقاط.", iq.fact(f, Side.BLACK).sp())
         // Neutral (no "you"): colours instead.
-        assertEquals("After this move the black queen on h4 has no defender. White can take it: 3. Nxh4. That costs 9 points.", en.fact(f, null))
+        assertEquals("After this move the black queen on h4 has no defender. White can take it: 3. Nxh4. That costs 9 points.", en.fact(f, null).sp())
         assertTrue(ar.fact(f, null).contains("الوزير الأسود على"))
     }
 

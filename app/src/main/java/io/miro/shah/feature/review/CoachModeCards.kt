@@ -59,7 +59,7 @@ import io.miro.shah.feature.games.GameLabels
 
 /**
  * Coach mode, depth 1 → 3 (COACH-MODE.md §2): the short line always; "Explain more" opens the rows
- * Why · Opponent · Better · Thinking with tap-to-define terms; the line buttons play the punishment / best line /
+ * Why · Opponent · Better · Plan · Thinking with tap-to-define terms; the line buttons play the punishment / best line /
  * the played idea on the board with captions. Errors and good moves are explained alike.
  */
 @Composable
@@ -146,6 +146,7 @@ private fun rowLabel(kind: RowKind): String = when (kind) {
     RowKind.WHY -> stringResource(R.string.cm_row_why)
     RowKind.OPPONENT -> stringResource(R.string.cm_row_your_opponent)
     RowKind.BETTER -> stringResource(R.string.cm_row_better)
+    RowKind.PLAN -> stringResource(R.string.cm_row_plan)
     RowKind.THINK -> stringResource(R.string.cm_row_think)
 }
 
@@ -156,6 +157,7 @@ private fun RowView(row: CoachRow, label: String, sharedLabelWidth: Dp?, onSan: 
         RowKind.WHY -> c.dangerContainer to c.onDangerContainer
         RowKind.OPPONENT -> c.warningContainer to c.onWarningContainer
         RowKind.BETTER -> c.successContainer to c.onSuccessContainer
+        RowKind.PLAN -> c.surfaceSunken to c.textPrimary
         RowKind.THINK -> c.primaryContainer to c.onPrimaryContainer
     }
     val body = coachText(row.sentences.joinToString(" ") { it.text }, onSan)

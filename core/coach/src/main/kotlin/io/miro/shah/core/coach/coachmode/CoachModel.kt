@@ -60,6 +60,16 @@ data class MoveContext(
     val parent: Position get() = Position.fromFen(fenBefore)
     val move: Move get() = requireNotNull(Move.parse(uci))
     val mover: Side get() = parent.sideToMove
+
+    companion object {
+        /** A stored analysed move as the coach reads it (the same reading as Review's coach mode). */
+        fun of(m: io.miro.shah.core.analysis.MoveAnalysis, you: Side?, opening: String? = null) = MoveContext(
+            fenBefore = m.fenBefore, uci = m.uci,
+            verdict = m.moveClass?.let { Verdict.of(it) }?.let { if (m.forced) Verdict.FORCED else it },
+            facts = m.facts + listOfNotNull(m.engine), bestLine = m.engine?.best?.uci.orEmpty(),
+            winBest = m.winBest, winPlayed = m.winPlayed, you = you, opening = opening, spentMs = m.spentMs,
+        )
+    }
 }
 
 /** Words a sentence can claim about the board; each must be backed by a cited fact ([ClaimVerifier]). */
@@ -135,6 +145,8 @@ enum class RowKind {
     OPPONENT,
     /** The better move and its own idea; for a great move: why the others fail. */
     BETTER,
+    /** R18: the plan after the move for both sides: the next step in the engine's line, then one typical plan each. */
+    PLAN,
     /** The question that would have found it (thinking habit). */
     THINK,
 }
