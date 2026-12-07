@@ -163,19 +163,11 @@ object LessonWhy {
         val why = runCatching { MoveExplainer(coach).explain(ctx.copy(facts = facts, bestLine = emptyList())) }.getOrNull()
             ?.rows?.firstOrNull { it.kind == RowKind.WHY }?.sentences?.map { it.text }.orEmpty()
             .filterNot { "unverified" in it || "غير مؤكّد" in it }
-        if (why.isNotEmpty()) return why.take(3).map(::sayWhoGains)
+        if (why.isNotEmpty()) return why.take(3)
         val reply = ctx.facts.filterIsInstance<EngineFact>().firstOrNull()?.reply?.san?.firstOrNull() ?: return emptyList()
         val san = coach.n(reply)
         return listOf(if (arabic) "يرد خصمك بـ$san." else "Your opponent answers $san.")
     }
-
-    private val gainEn = Regex("""The line gains (\d+) material points\.""")
-    private val gainAr = Regex("""مكسب القطع في هذا الخط: (\d+) نقطة\.""")
-
-    /** The shared line summary says "the line gains N points"; after his own bad move the gain is the opponent's. */
-    internal fun sayWhoGains(sentence: String): String = sentence
-        .replace(gainEn) { "Your opponent comes out ${it.groupValues[1]} points of material ahead in this line." }
-        .replace(gainAr) { "يخرج خصمك من هذا الخط متقدماً عليك في القطع بفارق ${it.groupValues[1]}." }
 
     private fun theirs(v: Verdict, arabic: Boolean): String = when {
         v == Verdict.FORCED -> if (arabic) "لم يكن لخصمك غير هذه النقلة." else "Your opponent had no other move."

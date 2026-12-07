@@ -51,12 +51,13 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
     var full by rememberSaveable(v.fen) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         if (v.moves.isNotEmpty()) {
-            val firstPly = plyOf(v.startFen)
+            // Each move's number comes from its own position: after a passed turn it skips one, never repeats.
+            val plies = v.moves.map { plyOf(it.fenBefore) }
             val cd = stringResource(R.string.review_explore_cd_strip)
             MoveStrip(
-                moves = v.moves.mapIndexed { i, m -> MoveItem(firstPly + i, m.san, m.label?.let(GameLabels::quality)) },
-                currentPly = firstPly + v.cursor - 1,
-                onSelectPly = { ply -> vm.exploreGoTo(ply - firstPly + 1) },
+                moves = v.moves.mapIndexed { i, m -> MoveItem(plies[i], m.san, m.label?.let(GameLabels::quality)) },
+                currentPly = plies.getOrNull(v.cursor - 1) ?: (plies.first() - 1),
+                onSelectPly = { ply -> vm.exploreGoTo(plies.indexOf(ply) + 1) },
                 modifier = Modifier.semantics { contentDescription = cd },
             )
         }
@@ -76,6 +77,10 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
             Text(
                 stringResource(if (cur.side == me) R.string.review_explore_yours else R.string.review_explore_theirs),
                 style = ShahTheme.type.caption, color = c.textSecondary,
+            )
+            if (cur.passed) Text(
+                stringResource(if (cur.side == me) R.string.review_explore_passed_theirs else R.string.review_explore_passed_yours),
+                style = ShahTheme.type.bodySmall, color = c.textPrimary,
             )
             val e = cur.explanation
             when {

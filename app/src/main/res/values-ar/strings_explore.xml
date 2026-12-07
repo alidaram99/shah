@@ -23,4 +23,6 @@
     <string name="cm_row_your_opponent">خصمك</string>
     <string name="report_row_cd_yours">%1$s: أنت %2$d، وخصمك %3$d</string>
     <string name="report_phase_cd_yours">%1$s: أنت %2$s، وخصمك %3$s</string>
+    <string name="review_explore_passed_theirs">لُعبت خارج الدور: تخطّينا دور خصمك.</string>
+    <string name="review_explore_passed_yours">لُعبت خارج الدور: تخطّينا دورك.</string>
 </resources>

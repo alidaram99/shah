@@ -23,6 +23,8 @@ import io.miro.shah.core.engine.PvLine
 import io.miro.shah.core.engine.Score
 import io.miro.shah.core.engine.SearchLimit
 import io.miro.shah.core.engine.Side
+import io.miro.shah.feature.anyColourMove
+import io.miro.shah.feature.anyColourMoves
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -118,6 +120,63 @@ class ReviewExploreTest {
         assertTrue(vm.state.value.board()!!.free)
         vm.onBoardMove("g8f6")
         assertEquals(listOf("e2e4", "g8f6"), (vm.state.value.mode as ReviewMode.Explore).v.moves.map { it.uci })
+    }
+
+    // ------------------------------------------------------------------ R15: the side NOT to move can be moved too
+
+    @Test fun thePieceOfTheSideNotToMoveCanBePlayedAndTheLineGoesOnForBothColours() = withReview { vm ->
+        vm.goTo(1)                                                                    // after 1. e4 it is Black's turn
+        vm.onBoardMove("d1h5")                                                        // he plays White's own idea first
+        var v = (vm.state.value.mode as ReviewMode.Explore).v
+        assertTrue("the turn was passed", v.current!!.passed)
+        assertEquals(ChessSide.WHITE, v.current!!.side)
+        assertNotNull("class badge", v.current!!.label)
+        assertNotNull("explanation", v.current!!.explanation)
+        assertEquals(v.current!!.label, vm.state.value.board()!!.badge?.second)
+        assertNotNull("eval bar", vm.state.value.exploreEvaluation())
+        assertTrue("arrows", vm.state.value.board()!!.arrows.isNotEmpty())
+        vm.onBoardMove("g8f6")                                                        // Black, in turn
+        vm.onBoardMove("g1f3")                                                        // White, in turn
+        vm.onBoardMove("d2d4")                                                        // White again: another passed turn
+        v = (vm.state.value.mode as ReviewMode.Explore).v
+        assertEquals(listOf(true, false, false, true), v.moves.map { it.passed })
+        assertTrue("every move is judged and explained", v.moves.all { it.label != null && it.explanation != null })
+        assertEquals(listOf(3, 1), VariationJudge.legalSegments(v.moves).map { it.size })
+        val plies = v.moves.map { plyOf(it.fenBefore) }                               // the strip's keys never repeat
+        assertEquals(plies.sorted().distinct(), plies)
+        vm.prev(); vm.next()
+        assertEquals(4, (vm.state.value.mode as ReviewMode.Explore).v.cursor)
+        val note = vm.coachRequest(arabic = false)!!.second                           // Nadeem gets the whole line
+        assertTrue(note, note.contains("after a passed turn") && note.contains("Qh5") && note.contains("d4"))
+    }
+
+    @Test fun thereIsNoPassWhenInCheck() {
+        // 1. e4 f6 2. Qh5+: Black is in check, so White's pieces cannot be moved.
+        val check = listOf("e4", "f6", "Qh5").fold(Position.START) { p, san -> p.playSan(san) }
+        assertTrue(anyColourMoves(check).all { check[it.from]!!.side == ChessSide.BLACK })
+        assertNull(Variation(0, check.fen, emptyList(), 0).play("g1f3"))
+        assertNull(anyColourMove(check, "h5e8"))
+    }
+
+    @Test fun whileAQuestionWaitsTheOtherColourOpensAFreeTry() = withReview { vm ->
+        vm.openAt(1)                                                                  // "find a better move" for White
+        assertEquals(DialogStep.TRY, vm.state.value.dialog?.step)
+        assertTrue(vm.state.value.board()!!.free)
+        vm.onBoardMove("g8f6")                                                        // a Black piece: not an answer
+        val v = (vm.state.value.mode as ReviewMode.Explore).v
+        assertNull(vm.state.value.dialog)
+        assertTrue(v.current!!.passed)
+        assertEquals(Position.START.fen, v.startFen)
+        assertNotNull(v.current!!.label)
+    }
+
+    @Test fun whileRetryWaitsTheOtherColourOpensAFreeTry() = withReview { vm ->
+        vm.goTo(1)
+        vm.tryBestMove()
+        assertEquals(ChessSide.WHITE, vm.state.value.board()!!.movable)
+        assertTrue(vm.state.value.board()!!.free)
+        vm.onBoardMove("e7e5")
+        assertTrue((vm.state.value.mode as ReviewMode.Explore).v.current!!.passed)
     }
 
     // ------------------------------------------------------------------ R17: the opponent's arrows on the game line

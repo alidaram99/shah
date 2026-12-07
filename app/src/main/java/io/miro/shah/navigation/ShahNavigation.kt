@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
+import io.miro.shah.feature.learn.lessonAttachment
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.designsystem.board.BoardPosition
@@ -208,7 +209,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     // The next lesson takes this one's place, so back always returns to the path.
                     openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
                     // Nadeem opens over the lesson with the position on its board (with or without an AI key).
-                    askNadeem = { fen, label -> openCoach(fen?.let { f -> CoachAttachment(fen = f, label = label) }, null) },
+                    askNadeem = { fen, label, side -> openCoach(lessonAttachment(fen, label, side), null) },
                 )
             }
             composable(ShellRoutes.OPENINGS) {

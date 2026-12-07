@@ -1,5 +1,6 @@
 package io.miro.shah.feature.learn
 
+import io.miro.shah.feature.anyColourMoves
 import io.miro.shah.core.analysis.Bound
 import io.miro.shah.core.analysis.EngineEval
 import io.miro.shah.core.analysis.PvLine
@@ -248,11 +249,6 @@ class LessonExploreTest {
             assertTrue(en, "your opponent" in en)
             assertTrue(why(fen, move, reply, 200 * mover, -150 * mover, you, arabic = true).contains("خصمك"))
         }
-    }
-
-    @Test fun aMaterialSummarySaysThatTheOpponentIsTheOneAhead() {
-        assertEquals("Your opponent comes out 2 points of material ahead in this line.", LessonWhy.sayWhoGains("The line gains 2 material points."))
-        assertTrue("خصمك" in LessonWhy.sayWhoGains("مكسب القطع في هذا الخط: 2 نقطة."))
     }
 
     @Test fun arrowsAreHisBestAndTheThreatOnHisTurnAndTheOpponentsBestOnTheirs() {

@@ -2,11 +2,11 @@ package io.miro.shah.feature.learn
 
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Position
-import io.miro.shah.core.chess.Rules
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.components.Evaluation
+import io.miro.shah.feature.anyColourMove
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BoardMotion
@@ -20,9 +20,6 @@ import kotlinx.coroutines.launch
  * Free board inside a lesson: any legal move of either colour, from the position on the board. It lives beside the
  * lesson state and never touches it: nothing here solves a step, grades a card or moves the resume point.
  */
-
-/** Every move the board accepts: the side to move's, and the other colour's as if the turn were passed. */
-fun anyColourMoves(p: Position): List<Move> = p.legalMoves() + Rules.nullMove(p)?.legalMoves().orEmpty()
 
 data class ExploreMove(
     val uci: String,
@@ -75,10 +72,7 @@ data class ExploreUi(
 
     /** The same move as the next one steps into the line; a different one starts a new branch. Null when illegal. */
     fun play(uci: String, byEngine: Boolean = false): ExploreUi? {
-        val here = Position.fromFen(fen)
-        val move = Move.parse(uci) ?: return null
-        val passed = !here.isLegal(move)
-        val from = if (passed) Rules.nullMove(here)?.takeIf { it.isLegal(move) } ?: return null else here
+        val (from, _, passed) = anyColourMove(Position.fromFen(fen), uci) ?: return null
         val next = moves.getOrNull(cursor)
         if (next != null && next.uci == uci && next.passed == passed) return copy(cursor = cursor + 1)
         val played = ExploreMove(uci, from.uciToSan(uci), from.fen, from.play(uci).fen, passed, byEngine)

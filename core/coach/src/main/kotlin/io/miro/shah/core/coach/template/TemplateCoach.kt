@@ -168,7 +168,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val parts = ArrayList<String>()
         f.best?.let { best ->
             val first = n(firstMove(best))
-            parts += t("The engine's best move was $first.", "أفضل نقلة حسب المحرّك كانت $first.", "أحسن نقلة حسب المحرّك چانت $first.")
+            parts += if (theirs(you, mover)) t("The engine's best move for your opponent was $first.", "أفضل نقلة لخصمك حسب المحرّك كانت $first.",
+                "أحسن نقلة لخصمك حسب المحرّك چانت $first.")
+            else t("The engine's best move was $first.", "أفضل نقلة حسب المحرّك كانت $first.", "أحسن نقلة حسب المحرّك چانت $first.")
         }
         if (f.loss >= Thresholds.INACCURACY) {
             val a = f.winBest.roundToInt(); val b = f.winPlayed.roundToInt()
@@ -188,6 +190,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         }
         return parts.joinToString(" ")
     }
+
+    /** The move in question was played by the user's opponent (both colours known). */
+    private fun theirs(you: Side?, mover: Side?) = you != null && mover != null && you != mover
 
     private fun sacrifice(f: SacrificeFact, you: Side?): String {
         val who = f.piece.side
@@ -231,7 +236,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         if (main != null) parts += fact(main, you, m.side)
         if (cls.isError && main == null) m.engine?.let { parts += engine(it, you, m.side) }
         else if (cls.isError) m.engine?.best?.let { b ->
-            if (b.uci.firstOrNull() != m.uci) parts += t("Better was ${n(firstMove(b))}.", "الأفضل كان ${n(firstMove(b))}.", "الأحسن چان ${n(firstMove(b))}.")
+            if (b.uci.firstOrNull() != m.uci) parts += if (theirs(you, m.side)) t("Your opponent's better move was ${n(firstMove(b))}.",
+                "الأفضل لخصمك كان ${n(firstMove(b))}.", "الأحسن لخصمك چان ${n(firstMove(b))}.")
+            else t("Better was ${n(firstMove(b))}.", "الأفضل كان ${n(firstMove(b))}.", "الأحسن چان ${n(firstMove(b))}.")
         }
         return parts.filter { it.isNotBlank() }.joinToString(" ")
     }

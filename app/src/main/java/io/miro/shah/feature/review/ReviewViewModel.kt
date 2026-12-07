@@ -138,13 +138,16 @@ data class BoardView(
     val lastMove: Move?,
     val arrows: List<ArrowSpec>,
     val badge: Pair<Int, MoveLabel>?,
-    /** Side that may move on the board (retry mode), else null = read only. */
+    /** A question waits for a move: the side whose move answers it, else null. */
     val movable: Side?,
     /** Key squares ringed by the coach (targets, the piece in danger). */
     val circles: List<String> = emptyList(),
     /** Hint ladder H4: the piece to move (pulsing ring). */
     val hint: String? = null,
-    /** R15: any legal move for EITHER side may be played (it starts or continues a free variation). */
+    /**
+     * R15: a piece of EITHER colour may be moved, the side not to move included (the turn is passed). It starts or
+     * continues a free variation, unless it is [movable]'s move answering a question.
+     */
     val free: Boolean = false,
 )
 
@@ -212,8 +215,8 @@ data class ReviewUiState(
                     label?.let { Move.parse(t)!!.to to it }
                 },
                 movable = if (m.awaitingMove) m.side else null,
-                // After the answer the board is free (R15): a move continues as a free variation.
-                free = m.tried != null && !m.judging,
+                // R15: only [movable]'s own move answers; the other colour's (and any move afterwards) is a free try.
+                free = !m.judging,
             )
             is ReviewMode.Line -> {
                 val step = m.play.step
@@ -243,6 +246,7 @@ data class ReviewUiState(
                     )
                     t.step == DialogStep.TRY -> BoardView(t.fen, null, emptyList(), null,
                         movable = if (t.expect == Expect.MOVE && !dialogJudging) sideToMove(t.fen) else null,
+                        free = !dialogJudging,
                         circles = t.marks.filter { it.kind == MarkKind.TARGET }.map { it.square },
                         hint = t.marks.firstOrNull { it.kind == MarkKind.PIECE }?.square)
                     t.step == DialogStep.ASK -> {
@@ -727,7 +731,8 @@ class ReviewViewModel(
         when (val m = s.mode) {
             is ReviewMode.Dialog -> dialogBoardMove(uci, m)
             is ReviewMode.Retry -> when {
-                m.awaitingMove -> retryMove(uci, m)
+                // The other colour's piece does not answer "find the best move": it opens a free try.
+                m.awaitingMove -> if (movesSide(m.startFen, uci) == m.side) retryMove(uci, m) else exploreFrom(m.startFen, emptyList(), uci)
                 !m.judging -> exploreFrom(m.startFen, listOfNotNull(m.tried), uci)
             }
             is ReviewMode.Explore -> exploreMove(uci)
@@ -744,8 +749,12 @@ class ReviewViewModel(
         val s = state.value
         val t = s.dialog ?: return
         val p = s.game?.plies?.getOrNull(m.forPly - 1) ?: return
+        // A question that waits for a move is answered by the side to move only; the other colour's piece is a free try.
+        val asks = s.dialogTried == null && ((t.step == DialogStep.TRY && t.expect == Expect.MOVE) ||
+            (t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP))
         when {
             s.dialogJudging -> Unit
+            asks && movesSide(t.fen, uci) != sideToMove(t.fen) -> exploreFrom(t.fen, emptyList(), uci)
             // "What would you play?": the move answers the question.
             t.step == DialogStep.TRY && t.expect == Expect.MOVE && s.dialogTried == null -> dialogMove(uci)
             // After a wrong try the board shows it with the answer: play on from there.
@@ -757,6 +766,10 @@ class ReviewViewModel(
             else -> exploreFrom(p.fenBefore, listOf(t.shownMove ?: p.uci), uci)
         }
     }
+
+    /** The colour of the piece [uci] moves on the board of [fen]. */
+    private fun movesSide(fen: String, uci: String): Side? =
+        Move.parse(uci)?.let { Position.fromFen(fen)[it.from]?.side }
 
     private fun retryMove(uci: String, m: ReviewMode.Retry) {
         val start = Position.fromFen(m.startFen)
@@ -846,7 +859,9 @@ class ReviewViewModel(
         val me = g.header.me
         exploreJob?.cancel()
         val v = m.v
-        val order = (listOfNotNull(v.fen, v.current?.fenBefore) + listOf(v.startFen) + v.moves.map { it.fenAfter }).distinct()
+        // A passed move is judged from its own position (the turn passed), which no earlier move leads to.
+        val order = (listOfNotNull(v.fen, v.current?.fenBefore) + listOf(v.startFen) +
+            v.moves.flatMap { listOfNotNull(it.fenBefore.takeIf { _ -> it.passed }, it.fenAfter) }).distinct()
         _state.update { it.copy(evals = evalCache.toMap(), exploreThinking = order.any { f -> f !in evalCache }) }
         if (order.none { it !in evalCache }) { judgeVariation(me); return }
         exploreJob = viewModelScope.launch {
@@ -992,7 +1007,12 @@ object CoachContext {
                 val from = if (s.index == 0) null else g.plies[s.index - 1]
                 parts += (if (arabic) "أجرّب خطاً من عندي" else "I am trying my own line") +
                     (from?.let { p -> (if (arabic) " بعد " else " after ") + numberedMove(p.fenBefore, p.san) } ?: "")
-                numberedLine(v.startFen, v.moves.take(v.cursor).map { it.uci }).takeIf { it.isNotBlank() }?.let { parts += it }
+                // A line with a passed turn is not one legal game: write it part by part and say where the turn passed.
+                VariationJudge.legalSegments(v.moves.take(v.cursor)).forEach { part ->
+                    val line = numberedLine(part.first().fenBefore, part.map { it.uci })
+                    if (part.first().passed) parts += (if (arabic) "(بعد تخطّي دور) " else "(after a passed turn) ") + line
+                    else if (line.isNotBlank()) parts += line
+                }
                 v.current?.explanation?.short?.text?.let { parts += it }
             }
             is ReviewMode.Line, is ReviewMode.Dialog -> s.currentPly?.let { p ->

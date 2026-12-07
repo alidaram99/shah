@@ -162,24 +162,24 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     }
                 }
                 else -> {
-                    why += Sentence(t("The tactical cause is unverified.", "سبب الخطأ التكتيكي غير مؤكّد.",
-                        "سبب الغلط التكتيكي بعده مو مؤكّد."), listOf(played))
-                    // No board-proven cause: walk the engine's punishment line and say what it costs, concretely.
+                    // No board-proven cause: what the engine's punishment line costs, in words, then how it starts.
                     if (reply != null) {
                         val walk = LineWalk.material(reply, mover)
                         val id = g.add("reply") { line(reply); number(-walk.net) }
-                        val first = n(Notation.numbered(Position.fromFen(reply.startFen), reply.san.take(1)))
-                        why += Sentence(t("The strongest answer is $first.", "أقوى رد هو $first.", "أقوى رد هو $first."), listOf(id))
-                        why += Sentence(if (walk.net < 0 && !mine) t("In the engine's line ${n(reply.text)} your opponent ends up ${pts(-walk.net)} down.",
-                            "في خط المحرّك ${n(reply.text)} يخسر خصمك ${pts(-walk.net)}.", "بخط المحرّك ${n(reply.text)} خصمك يطلع خسران ${pts(-walk.net)}.")
-                        else if (walk.net < 0) t("In the engine's line ${n(reply.text)} you end up ${pts(-walk.net)} down.",
-                            "في خط المحرّك ${n(reply.text)} تخسر ${pts(-walk.net)}.", "بخط المحرّك ${n(reply.text)} تطلع خسران ${pts(-walk.net)}.")
-                        else t("The engine's line is ${n(reply.text)}: no material is lost yet, but the position gets worse.",
-                            "خط المحرّك ${n(reply.text)}: لا خسارة قطع بعد، لكن الموقف يصبح أسوأ.",
-                            "خط المحرّك ${n(reply.text)}: بعد ما خسرت قطع، بس الموقف يصير أسوأ."), listOf(id))
+                        why += Sentence(if (walk.net < 0 && !mine) t("Your opponent loses ${pts(-walk.net)} of material here.",
+                            "يخسر خصمك هنا ${pts(-walk.net)} من القطع.", "خصمك يخسر هنا ${pts(-walk.net)} من القطع.")
+                        else if (walk.net < 0) t("You lose ${pts(-walk.net)} of material here.",
+                            "تخسر هنا ${pts(-walk.net)} من القطع.", "تخسر هنا ${pts(-walk.net)} من القطع.")
+                        else if (!mine) t("No material is lost yet, but your opponent's position gets worse.",
+                            "لا خسارة قطع بعد، لكن موقف خصمك يصبح أسوأ.", "بعد ما خسر قطع، بس موقف خصمك يصير أسوأ.")
+                        else t("No material is lost yet, but your position gets worse.",
+                            "لا خسارة قطع بعد، لكن موقفك يصبح أسوأ.", "بعد ما خسرت قطع، بس موقفك يصير أسوأ."), listOf(id))
+                        why += Sentence(coach.lineStart(reply), listOf(id))
                         punishment = reply
                         threatUci = reply.uci.first()
                     }
+                    why += Sentence(t("The tactical cause is unverified.", "سبب الخطأ التكتيكي غير مؤكّد.",
+                        "سبب الغلط التكتيكي بعده مو مؤكّد."), listOf(played))
                     if (ctx.winBest != null && ctx.winPlayed != null && why.isEmpty().not()) {
                         val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
                         val id = g.add("win") { number(a, b) }
@@ -205,10 +205,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 val missedTactic = causes.filterIsInstance<TacticFact>().firstOrNull { it.role == Role.MISSED && it.line.uci.first() == best.uci.first() }
                 val bid = g.add("best") { line(best.copy(uci = best.uci.take(1), san = best.san.take(1))); }
                 val does = missedTactic?.let { null } ?: ideaOf(parent, bestMove, you, g, "bestIdea")
-                betterRow += Sentence(when {
-                    does != null -> t("${n(bestSan)} was better: ${does.text}.", "كانت ${n(bestSan)} أفضل: ${does.text}.", "${n(bestSan)} چانت أحسن: ${does.text}.")
-                    else -> t("${n(bestSan)} was better.", "كانت ${n(bestSan)} أفضل.", "${n(bestSan)} چانت أحسن.")
-                }, listOfNotNull(bid, does?.ref))
+                betterRow += Sentence(betterWas(bestSan, mine, does?.text), listOfNotNull(bid, does?.ref))
                 if (threat != null && threatStill == true && !Threats.stillWorks(parent.play(bestMove), threat)) {
                     val tid = g.add("bestStops") { line(threat.line); san(bestSan); motif(MotifWord.THREAT) }
                     betterRow += Sentence(t("It also stops the threat ${n(threat.line.san.first())}.", "وهي توقف التهديد ${n(threat.line.san.first())} أيضاً.",
@@ -313,11 +310,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 val bestMove = Move.parse(best.uci.first())!!
                 val bid = g.add("best") { line(best.copy(uci = best.uci.take(1), san = best.san.take(1))) }
                 val does = ideaOf(parent, bestMove, you, g, "bestIdea")
+                val forOppEn = if (mine) "" else " for your opponent"
+                val forOppAr = if (mine) "" else " لخصمك"
                 better += Sentence(when {
-                    does != null -> t("Even stronger was ${n(best.san.first())}: ${does.text}.", "الأقوى كان ${n(best.san.first())}: ${does.text}.",
-                        "الأقوى چانت ${n(best.san.first())}: ${does.text}.")
-                    else -> t("The engine's first choice was ${n(best.san.first())}.", "اختيار المحرّك الأول كان ${n(best.san.first())}.",
-                        "اختيار المحرّك الأول چان ${n(best.san.first())}.")
+                    does != null -> t("Even stronger$forOppEn was ${n(best.san.first())}: ${does.text}.", "الأقوى$forOppAr كان ${n(best.san.first())}: ${does.text}.",
+                        "الأقوى$forOppAr چانت ${n(best.san.first())}: ${does.text}.")
+                    else -> t("The engine's first choice$forOppEn was ${n(best.san.first())}.", "اختيار المحرّك الأول$forOppAr كان ${n(best.san.first())}.",
+                        "اختيار المحرّك الأول$forOppAr چان ${n(best.san.first())}.")
                 }, listOfNotNull(bid, does?.ref))
                 lines += line(LineKind.BEST, parent, best, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
             }
@@ -346,9 +345,17 @@ class MoveExplainer(private val coach: TemplateCoach) {
         if (first != null) return Sentence("$head: ${first.text}", first.refs)
         if (best != null) {
             val id = g.add("bestShort") { san(best.san.first()); line(best.copy(uci = best.uci.take(1), san = best.san.take(1))) }
-            return Sentence(t("$head: ${n(best.san.first())} was better.", "$head: كانت ${n(best.san.first())} أفضل.", "$head: ${n(best.san.first())} چانت أحسن."), listOf(played, id))
+            return Sentence("$head: ${betterWas(best.san.first(), mine, null)}", listOf(played, id))
         }
         return Sentence("$head.", listOf(played))
+    }
+
+    /** The better move after an error. When the error was the opponent's, so is the better move, and it says so (R16). */
+    private fun betterWas(san: String, mine: Boolean, idea: String?): String {
+        val end = idea?.let { ": $it." } ?: "."
+        val move = n(san)
+        return if (mine) t("$move was better$end", "كانت $move أفضل$end", "$move چانت أحسن$end")
+        else t("$move was your opponent's better move$end", "كانت $move أفضل لخصمك$end", "$move چانت أحسن لخصمك$end")
     }
 
     private fun shortForGood(v: Verdict?, san: String, why: List<Sentence>, g: Grounds, played: String): Sentence {

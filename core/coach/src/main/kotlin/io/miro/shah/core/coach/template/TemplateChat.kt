@@ -178,8 +178,8 @@ class TemplateChat(
         if (pos != null && named != null) {
             return try {
                 val e = facts.explain(pos.fen, named)
-                val text = e.analysis?.let { coach.move(it) }
-                    ?: e.facts.firstOrNull()?.let { coach.fact(it, mover = e.side) }
+                val text = e.analysis?.let { coach.move(it, a.studentSide) }
+                    ?: e.facts.firstOrNull()?.let { coach.fact(it, a.studentSide, e.side) }
                     ?: (coach.keyOffer() + " " + coach.attachHint())
                 basic(text, if (e.engineChecked) emptyList() else listOf(CoachAction.SetUpKey))
             } catch (x: ChessFactsException) {

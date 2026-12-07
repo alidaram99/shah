@@ -21,6 +21,7 @@ import io.miro.shah.core.designsystem.components.Evaluation
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.EngineException
 import io.miro.shah.core.engine.SearchLimit
+import io.miro.shah.feature.anyColourMove
 import io.miro.shah.core.analysis.EngineEval as AnalysisEval
 
 /**
@@ -30,10 +31,13 @@ import io.miro.shah.core.analysis.EngineEval as AnalysisEval
 data class VarMove(
     val uci: String,
     val san: String,
+    /** The position it was played in (with the turn passed when [passed]). */
     val fenBefore: String,
     val fenAfter: String,
     val label: MoveLabel? = null,
     val explanation: MoveExplanation? = null,
+    /** Played out of turn: the other side did nothing first. */
+    val passed: Boolean = false,
 ) {
     val move: Move get() = Move.parse(uci)!!
     val side: Side get() = Position.fromFen(fenBefore).sideToMove
@@ -52,15 +56,15 @@ data class Variation(val anchor: Int, val startFen: String, val moves: List<VarM
     val atEnd: Boolean get() = cursor >= moves.size
 
     /**
-     * Plays [uci] at the cursor: the same move as the next one of the variation just steps into it; a different move
-     * replaces the rest of the variation from here (a new branch). Null when the move is illegal.
+     * Plays [uci] at the cursor, a move of either colour ([anyColourMove]): the same move as the next one of the
+     * variation just steps into it; a different move replaces the rest of the variation from here (a new branch).
+     * Null when the move is legal for neither colour.
      */
     fun play(uci: String): Variation? {
-        val pos = Position.fromFen(fen)
-        if (!pos.isLegal(uci)) return null
+        val (from, _, passed) = anyColourMove(Position.fromFen(fen), uci) ?: return null
         val next = moves.getOrNull(cursor)
-        if (next?.uci == uci) return copy(cursor = cursor + 1)
-        val m = VarMove(uci, pos.uciToSan(uci), pos.fen, pos.play(uci).fen)
+        if (next != null && next.uci == uci && next.passed == passed) return copy(cursor = cursor + 1)
+        val m = VarMove(uci, from.uciToSan(uci), from.fen, from.play(uci).fen, passed = passed)
         return copy(moves = moves.take(cursor) + m, cursor = cursor + 1)
     }
 
@@ -146,13 +150,25 @@ fun Score.toEvaluation(): Evaluation = when (this) {
  * the student tries for his opponent's side is "your opponent", never "you").
  */
 object VariationJudge {
-    fun judge(v: Variation, evals: Map<String, PositionEval>, you: Side, explainer: MoveExplainer): Variation {
-        if (v.moves.isEmpty()) return v
-        val game = runCatching { Game.fromUci(v.moves.map { it.uci }, v.startFen) }.getOrNull() ?: return v
-        val fens = listOf(v.startFen) + v.moves.map { it.fenAfter }
-        val records = fens.map { evals[it]?.record }
-        val analysis = runCatching { GameAnalyzer.analyze(game, records, AnalysisOptions()) }.getOrNull() ?: return v
-        val judged = v.moves.mapIndexed { i, m ->
+    fun judge(v: Variation, evals: Map<String, PositionEval>, you: Side, explainer: MoveExplainer): Variation =
+        v.copy(moves = legalSegments(v.moves).flatMap { judgeSegment(it, evals, you, explainer) })
+
+    /** The line cut before every passed turn: each part is a legal game of its own. */
+    fun legalSegments(moves: List<VarMove>): List<List<VarMove>> {
+        val out = ArrayList<ArrayList<VarMove>>()
+        for (m in moves) {
+            if (out.isEmpty() || m.passed) out.add(ArrayList())
+            out.last().add(m)
+        }
+        return out
+    }
+
+    private fun judgeSegment(moves: List<VarMove>, evals: Map<String, PositionEval>, you: Side, explainer: MoveExplainer): List<VarMove> {
+        val start = moves.first().fenBefore
+        val game = runCatching { Game.fromUci(moves.map { it.uci }, start) }.getOrNull() ?: return moves
+        val records = (listOf(start) + moves.map { it.fenAfter }).map { evals[it]?.record }
+        val analysis = runCatching { GameAnalyzer.analyze(game, records, AnalysisOptions()) }.getOrNull() ?: return moves
+        return moves.mapIndexed { i, m ->
             if (m.label != null && m.explanation != null) return@mapIndexed m
             val a = analysis.moves.getOrNull(i) ?: return@mapIndexed m
             val cls = a.moveClass ?: return@mapIndexed m
@@ -162,7 +178,6 @@ object VariationJudge {
             }
             m.copy(label = label, explanation = runCatching { explainer.explain(context(a, you)) }.getOrNull())
         }
-        return v.copy(moves = judged)
     }
 
     private fun context(a: MoveAnalysis, you: Side): MoveContext {

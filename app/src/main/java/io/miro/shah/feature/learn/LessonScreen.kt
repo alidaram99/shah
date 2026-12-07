@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.R
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
@@ -63,7 +64,6 @@ import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.board.ArrowLegend
 import io.miro.shah.core.designsystem.board.BoardBadge
-import io.miro.shah.core.designsystem.board.LegalMoveProvider
 import io.miro.shah.core.designsystem.components.BoardWithEvalBar
 import io.miro.shah.core.designsystem.components.Evaluation
 import io.miro.shah.core.designsystem.components.shortLabel
@@ -98,7 +98,7 @@ import kotlin.math.roundToInt
 
 /** Full-screen lesson (design-majlis lesson-*): the board is the exercise, Nadeem's card under it. */
 @Composable
-fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit, askNadeem: (fen: String?, label: String) -> Unit) {
+fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit, askNadeem: (fen: String?, label: String, studentSide: Side) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val arabic = isArabicUi()
     val haptics = rememberShahHaptics()
@@ -137,7 +137,7 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
                 }
                 LessonPhase.STEP -> {
                     val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
-                    StepContent(s, vm, arabic) { askNadeem(vm.askAboutPosition(), label) }
+                    StepContent(s, vm, arabic) { askNadeem(vm.askAboutPosition(), label, s.orientation) }
                 }
                 LessonPhase.SUMMARY -> SummaryContent(s, vm, onBack, openLesson, arabic)
             }
@@ -495,11 +495,7 @@ private fun LessonBoard(s: LessonUi, onMove: (String) -> Unit, onTap: (Int) -> U
     val board = if (x == null) s.board else BoardUi(x.fen, x.lastMoveUci, x.motion, x.version, arrows = x.arrows)
     val hidden = x == null && s.hidden
     val position = remember(board.fen) { Position.fromFen(board.fen) }
-    val legal = remember(position) {
-        val byFrom = anyColourMoves(position).groupBy { it.from }
-        val provider: LegalMoveProvider = { from -> byFrom[from].orEmpty() }
-        provider
-    }
+    val legal = remember(position) { anyColourProvider(position) }
     val state = rememberChessBoardState(BoardPosition.fromPosition(position), s.orientation)
     var typing by remember { mutableStateOf(false) }
     if (!hidden) SyncBoard(state, board)

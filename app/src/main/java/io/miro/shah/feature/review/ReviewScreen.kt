@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.R
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
@@ -473,7 +474,11 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
       Column(Modifier.widthIn(max = boardBlockMax).fillMaxWidth().align(Alignment.CenterHorizontally)) {
         StripFor(game, bottomSide.opposite, me, captured)
         val legal = remember(view.fen, view.movable, view.free) {
-            if (view.movable != null || view.free) legalMovesOf(Position.fromFen(view.fen)) else NoLegalMoves
+            when {
+                view.free -> anyColourProvider(Position.fromFen(view.fen))
+                view.movable != null -> legalMovesOf(Position.fromFen(view.fen))
+                else -> NoLegalMoves
+            }
         }
         val decorations = BoardDecorations(
             arrows = view.arrows.map { BoardArrow(it.from, it.to, it.role.kind) },
@@ -498,10 +503,10 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
                 ChessBoard(
                     state = boardState, modifier = Modifier.fillMaxWidth(), legalMoves = legal,
                     onMove = { vm.onBoardMove(it.uci) },
-                    // R15: free board = any legal move for either side (a question that waits for one side keeps it).
-                    interaction = view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
-                        ?: if (view.free && !selecting) BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowArrowDrawing = true)
-                        else BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
+                    // R15: free board = a piece of either colour, also while a question waits for one side's move.
+                    interaction = if (view.free && !selecting) BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowArrowDrawing = true)
+                        else view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
+                            ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
                     decorations = decorations,
                 )
                 if (selecting) SquareTapLayer(state.flipped, vm::onSquareTap, Modifier.matchParentSize())

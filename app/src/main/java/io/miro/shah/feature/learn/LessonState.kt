@@ -1,5 +1,6 @@
 package io.miro.shah.feature.learn
 
+import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
@@ -148,3 +149,7 @@ data class LessonUi(
     /** The free board, when it is open. The lesson underneath stays as it was. */
     val explore: ExploreUi? = null,
 )
+
+/** What Nadeem gets from a lesson: the position, the step, and which colour is the student's (R16). */
+fun lessonAttachment(fen: String?, label: String, studentSide: Side): CoachAttachment? =
+    fen?.let { CoachAttachment(fen = it, label = label, studentSide = studentSide) }
