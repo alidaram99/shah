@@ -3,6 +3,15 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.7
+### ar
+- إصلاح: أي نقلة تعطي كش مات تُحسب حلاً صحيحاً في الألغاز، حتى لو كان الحل المخزّن كش مات آخر، ولا تُسجَّل عليك محاولة فاشلة.
+- القاعدة نفسها في بطاقات المراجعة ولحظات مبارياتك وخطوات الدروس، ولم يعد الشرح يقترح «الأقوى» بعد نقلة أنهت المباراة.
+
+### en
+- Fix: any move that checkmates now solves a puzzle, even when the stored answer is a different mate, and is not recorded as a miss.
+- The same in practice cards, your game moments and lesson steps; the explanation no longer offers a "stronger" move after a mate.
+
 ## 0.4.6
 ### ar
 - نديم يصمّم دورتك بنفسه بمفتاحك (Anthropic أو OpenAI): يختار الدروس والمواقف من أخطائك والألغاز وترتيبها وفصولها، ويكتب لك سبب كل واحد وما تنتبه إليه.
