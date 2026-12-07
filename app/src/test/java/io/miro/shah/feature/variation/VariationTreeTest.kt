@@ -29,6 +29,15 @@ class VariationTreeTest {
         assertTrue(selected.nodes.getValue(parent).children.size == 2)
     }
 
+    @Test fun aLineStaysFlatAndOnlyAnAlternativeIsIndented() {
+        val line = VariationTree<String>().play("e4").play("e5").play("Nf3").play("Nc6")
+        assertEquals(listOf(0, 0, 0, 0), line.rows().map { it.depth })
+
+        val branched = line.select(line.pathNodeIds()[0]).play("c5").play("d4")
+        assertEquals(listOf("e4", "e5", "c5", "d4", "Nf3", "Nc6"), branched.rows().map { it.node.move })
+        assertEquals(listOf(0, 0, 1, 1, 0, 0), branched.rows().map { it.depth })
+    }
+
     @Test fun statusBelongsToTheNodeItWasPlayedOn() {
         data class Mark(val san: String, val status: String? = null)
         val tree = VariationTree<Mark>().play(Mark("e4")).play(Mark("e5"))

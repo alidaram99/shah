@@ -91,6 +91,21 @@ data class Variation(
         return withModel(model.select(ids.getOrNull(cursor - 1) ?: VariationTree.ROOT_ID))
     }
 
+    /**
+     * Takes the judgements of [judged], an older snapshot of this variation, node by node. Moves played and the
+     * node selected while the engine was still working stay as they are.
+     */
+    fun withJudgements(judged: Variation): Variation {
+        if (anchor != judged.anchor || startFen != judged.startFen) return this
+        var next = model
+        for ((id, node) in judged.model.nodes) {
+            val theirs = node.move ?: continue
+            val mine = next.nodes[id]?.move ?: continue
+            if (mine.uci == theirs.uci && mine.fenBefore == theirs.fenBefore) next = next.mapNodeMove(id) { theirs }
+        }
+        return withModel(next)
+    }
+
     fun mapMoves(transform: (VarMove) -> VarMove): Variation {
         val next = model.mapMoves(transform)
         return withModel(next)

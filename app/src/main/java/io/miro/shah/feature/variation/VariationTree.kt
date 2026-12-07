@@ -78,15 +78,21 @@ data class VariationTree<M>(
         return out
     }
 
-    /** Depth-first rows for an indented move list. The first child is the main branch; later children are siblings. */
+    /**
+     * Rows for the move list. A line stays at one depth; only an alternative is indented, and it is listed (with
+     * its own continuation) right under the move it replaces, before the line goes on.
+     */
     fun rows(): List<Row<M>> {
         val out = ArrayList<Row<M>>()
         fun visit(id: Int, depth: Int) {
-            val node = nodes.getValue(id)
-            for ((index, childId) in node.children.withIndex()) {
-                out += Row(nodes.getValue(childId), depth, branch = index > 0)
-                visit(childId, depth + 1)
+            val children = nodes.getValue(id).children
+            val main = children.firstOrNull() ?: return
+            out += Row(nodes.getValue(main), depth, branch = false)
+            for (alternative in children.drop(1)) {
+                out += Row(nodes.getValue(alternative), depth + 1, branch = true)
+                visit(alternative, depth + 1)
             }
+            visit(main, depth)
         }
         visit(ROOT_ID, 0)
         return out

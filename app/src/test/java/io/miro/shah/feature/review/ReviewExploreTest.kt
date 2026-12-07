@@ -115,6 +115,18 @@ class ReviewExploreTest {
         assertEquals("d1g4", (vm.state.value.mode as ReviewMode.Explore).v.current?.uci)
     }
 
+    @Test fun aLateJudgementKeepsTheMoveAndTheNodeChosenMeanwhile() {
+        val asked = Variation.start(0, Position.START_FEN, "e2e4")!!
+        val judged = asked.mapMoves { it.copy(passed = true) }          // any change marks "the judge's answer"
+        val meanwhile = asked.play("e7e5")!!
+
+        val merged = meanwhile.withJudgements(judged)
+
+        assertEquals(listOf("e2e4", "e7e5"), merged.moves.map { it.uci })
+        assertEquals("e7e5", merged.current?.uci)
+        assertTrue(merged.moves.first().passed)
+    }
+
     @Test fun theGamesOwnNextMoveJustFollowsTheGame() = withReview { vm ->
         vm.goTo(1)
         vm.onBoardMove("e7e5")

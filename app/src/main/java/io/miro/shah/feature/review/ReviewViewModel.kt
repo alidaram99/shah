@@ -890,8 +890,8 @@ class ReviewViewModel(
             val judged = withContext(compute) { VariationJudge.judge(m.v, evals, me, coachExplainer) }
             _state.update { s ->
                 val cur = s.mode as? ReviewMode.Explore ?: return@update s
-                // Keep the student's cursor and any moves played meanwhile; judged is keyed by tree node.
-                s.copy(mode = ReviewMode.Explore(judged), exploreThinking = false)
+                // Keep the student's cursor and any moves played meanwhile.
+                s.copy(mode = ReviewMode.Explore(cur.v.withJudgements(judged)), exploreThinking = false)
             }
         }
     }
