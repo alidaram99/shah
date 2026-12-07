@@ -134,4 +134,5 @@
         <item quantity="many">%1$s موقفاً من هذا الدرس صار في مراجعتك.</item>
         <item quantity="other">%1$s موقف من هذا الدرس صار في مراجعتك.</item>
     </plurals>
+    <string name="lesson_ask_nadeem">اسأل نديم</string>
 </resources>

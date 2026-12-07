@@ -82,7 +82,7 @@ import kotlin.math.roundToInt
 
 /** Full-screen lesson (design-majlis lesson-*): the board is the exercise, Nadeem's card under it. */
 @Composable
-fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit) {
+fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit, askNadeem: (fen: String?, label: String) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val arabic = isArabicUi()
     val haptics = rememberShahHaptics()
@@ -116,7 +116,10 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
                     ErrorState(tr(R.string.lesson_broken_title), tr(R.string.lesson_broken_body), vm::load, pad)
                     ShahButton(tr(R.string.lesson_back_path), onBack, pad, variant = ButtonVariant.Ghost, fullWidth = true)
                 }
-                LessonPhase.STEP -> StepContent(s, vm, arabic)
+                LessonPhase.STEP -> {
+                    val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
+                    StepContent(s, vm, arabic) { askNadeem(vm.askAboutPosition(), label) }
+                }
                 LessonPhase.SUMMARY -> SummaryContent(s, vm, onBack, openLesson, arabic)
             }
         }
@@ -124,7 +127,7 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
 }
 
 @Composable
-private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean) {
+private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk: () -> Unit) {
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
     Progress(s)
@@ -144,6 +147,7 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean) {
                         style = ShahTheme.type.bodySmall, color = c.textSecondary)
                 }
             }
+            ShahButton(tr(R.string.lesson_ask_nadeem), onAsk, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
         StepHeader(s)
         Prompt(s, arabic)

@@ -207,6 +207,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onBack = back,
                     // The next lesson takes this one's place, so back always returns to the path.
                     openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
+                    // Nadeem opens over the lesson with the position on its board (with or without an AI key).
+                    askNadeem = { fen, label -> openCoach(fen?.let { f -> CoachAttachment(fen = f, label = label) }, null) },
                 )
             }
             composable(ShellRoutes.OPENINGS) {

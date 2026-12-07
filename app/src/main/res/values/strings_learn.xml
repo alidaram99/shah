@@ -130,4 +130,5 @@
         <item quantity="one">%1$s position from this lesson is in your reviews.</item>
         <item quantity="other">%1$s positions from this lesson are in your reviews.</item>
     </plurals>
+    <string name="lesson_ask_nadeem">Ask Nadeem</string>
 </resources>

@@ -78,6 +78,8 @@ class LessonViewModel(
     private var playout: Playout? = null
     private var planChosen = false
     private var job: Job? = null
+    /** He asked Nadeem about this position before solving it: that is help, like a hint. */
+    private var askedCoach = false
 
     /** A step as played: drills are expanded into the find_move steps they repeat. */
     private data class PlayStep(val key: String, val ref: String, val step: Step)
@@ -138,7 +140,7 @@ class LessonViewModel(
 
     private fun start(i: Int) {
         index = i
-        ply = 0; wrongTries = 0; partial = false; revealed = false; replays = 0; hintsUsed = 0
+        ply = 0; wrongTries = 0; partial = false; revealed = false; replays = 0; hintsUsed = 0; askedCoach = false
         found.clear(); safeRight = 0; guessScores.clear(); playout = null; planChosen = false
         val s = current
         val side = if (s.orientation == "black") Side.BLACK else Side.WHITE
@@ -818,14 +820,26 @@ class LessonViewModel(
         return c
     }
 
-    private fun finishStep(credit: Double) {
+    /**
+     * The position to attach when he opens Nadeem from this step (null: the step has no board). Nothing is blocked,
+     * not even in a test; it only counts as help for a step that is still open.
+     */
+    fun askAboutPosition(): String? {
+        val s = _state.value
+        if (s.phase != LessonPhase.STEP || !s.hasBoard) return null
+        if (s.status != StepStatus.DONE) askedCoach = true
+        return s.board.fen
+    }
+
+    private fun finishStep(earned: Double) {
         val s = current
+        val credit = if (askedCoach) minOf(earned, if (isTest) 0.0 else 0.5) else earned
         val key = steps[index].key
         _state.update { it.copy(status = StepStatus.DONE, canReveal = false) }
         if (s.type != StepType.CONCEPT) credits[key] = credit
         persist()
         if (s.type == StepType.FIND_MOVE && s.drill?.fsrsCard == true) {
-            val rating = Ratings.fromAttempt(found = credit > 0.0, hintUsed = hintsUsed > 0, revealed = revealed, retried = wrongTries > 0)
+            val rating = Ratings.fromAttempt(found = credit > 0.0 || askedCoach, hintUsed = hintsUsed > 0 || askedCoach, revealed = revealed, retried = wrongTries > 0)
             val ref = steps[index].ref
             viewModelScope.launch { safely { ports.grade(ref, lesson.patterns.firstOrNull(), rating) } }
         }

@@ -351,6 +351,36 @@ class LessonViewModelTest {
         assertEquals("S1.T1.L99/m1", ports.graded.single().first)
     }
 
+    @Test fun askingNadeemAttachesTheBoardAndCountsAsHelpWithoutBlocking() = runTest {
+        val ports = FakePorts()
+        ports.saved["S1.T1.L01"] = LessonProgress("S1.T1.L01", step = 2)
+        val vm = vm("S1.T1.L01", ports)
+        advanceUntilIdle()
+        val step = vm.step()
+        assertEquals(CourseRules.start(step).fen, vm.askAboutPosition())
+        vm.onMove(step.solution.first())
+        advanceUntilIdle()
+        assertEquals(0.5, ports.saved["S1.T1.L01"]!!.credits.getValue(step.id), 0.0)
+        assertEquals("S1.T1.L01/${step.id}" to Rating.HARD, ports.graded.single())
+    }
+
+    @Test fun readingNotationAcceptsOnlyTheWrittenMove() = runTest {
+        val ports = FakePorts()
+        val vm = vm("S1.C1.L02", ports)
+        advanceUntilIdle()
+        vm.next()
+        advanceUntilIdle()
+        assertEquals("m1", vm.step().id)
+        // d4 is as good as e4, and the engine would accept it anywhere else.
+        vm.onMove("d2d4")
+        advanceUntilIdle()
+        assertEquals(StepStatus.RETRY, vm.ui.status)
+        vm.retry()
+        vm.onMove("e2e4")
+        advanceUntilIdle()
+        assertEquals(StepStatus.DONE, vm.ui.status)
+    }
+
     @Test fun unwrittenAndBrokenLessonsSayWhichTheyAre() = runTest {
         val missing = vm("S1.T2.L01", FakePorts(Catalog(BundledCourses.catalog.map, BundledCourses.catalog.courses - "S1.T2")))
         advanceUntilIdle()

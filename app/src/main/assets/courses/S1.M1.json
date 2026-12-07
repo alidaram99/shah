@@ -410,8 +410,8 @@
      },
      "per_ply_explain": {
       "16": {
-       "ar": "الفيل يصوّب على h7.",
-       "en": "The bishop takes aim at h7."
+       "ar": "الفيل يصطف نحو h7 من خلف الحصان على e4.",
+       "en": "The bishop lines up toward h7, behind the knight on e4."
       },
       "18": {
        "ar": "ينضم الوزير: الفيل والوزير والحصانان يواجهون الملك الآن.",

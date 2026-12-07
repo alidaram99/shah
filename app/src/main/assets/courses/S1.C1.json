@@ -561,7 +561,7 @@
     {
      "type": "tap_squares",
      "id": "q3",
-     "fen": "k7/8/8/6p1/3B4/2P5/8/7K w - - 0 1",
+     "fen": "k7/8/5p2/8/3B4/2P5/8/7K w - - 0 1",
      "orientation": "white",
      "prompt": {
       "ar": "المس كل المربعات التي يهاجمها الفيل أو يحميها.",
@@ -579,9 +579,7 @@
        "e5",
        "f2",
        "f6",
-       "g1",
-       "g7",
-       "h8"
+       "g1"
       ]
      },
      "judge": "exact_set",
@@ -592,8 +590,8 @@
       }
      ],
      "explain": {
-      "ar": "يمتد الفيل على قطريه حتى يوقفه شيء. يحمي البيدق على c3 ويهاجم البيدق على g5 ولا يرى ما خلفهما.",
-      "en": "The bishop runs along its diagonals until something stops it. It guards the pawn on c3 and attacks the pawn on g5, and sees nothing behind them."
+      "ar": "يمتد الفيل على قطريه حتى يوقفه شيء. يحمي البيدق على c3 ويهاجم البيدق على f6 ولا يرى ما خلفهما.",
+      "en": "The bishop runs along its diagonals until something stops it. It guards the pawn on c3 and attacks the pawn on f6, and sees nothing behind them."
      }
     },
     {
@@ -921,8 +919,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تستعيد البيدق وتطوّر قطعة في الوقت نفسه؛ أما الأخذ ببيدق b فيضر ببيادقك.",
-      "en": "{sol0} wins the pawn back and develops a piece at the same time; taking with the b-pawn would damage your pawns."
+      "ar": "{sol0} تزيل البيدق المتقدم وتطوّر قطعة في الوقت نفسه؛ أما الأخذ ببيدق b فيضر ببيادقك.",
+      "en": "{sol0} removes the advanced pawn and develops a piece at the same time; taking with the b-pawn would damage your pawns."
      },
      "drill": {
       "fsrs_card": true
@@ -1005,8 +1003,8 @@
       }
      ],
      "explain": {
-      "ar": "هذه أهداف تُحفظ في الذهن. لم تضع بعد، لكن أول قطعة تهاجم واحداً منها تكسبه.",
-      "en": "These are the targets to remember. They are not lost yet, but the first piece that attacks one of them wins it."
+      "ar": "هذه أهداف تُحفظ في الذهن. لم تضع بعد، لكن إن هاجمت واحداً منها ولم يستطع الأسود إبعاده أو حمايته كسبته.",
+      "en": "These are the targets to remember. They are not lost yet, but if you attack one and Black cannot move it or defend it, you win it."
      }
     },
     {
@@ -1344,7 +1342,7 @@
      "fen": "r1bqkbnr/2pp1ppp/p1n5/1p2p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود لعب ⁦...b5⁩. المس كل ما صار مهاجَماً من الأبيض.",
+      "ar": "الأسود لعب ⁦...b5⁩. المس كل قطعة أو بيدق أبيض صار مهاجَماً.",
       "en": "Black just played ...b5. Tap every white piece or pawn now attacked."
      },
      "answer": {
