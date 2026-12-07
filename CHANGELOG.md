@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.6
+### ar
+- نديم يصمّم دورتك بنفسه بمفتاحك (Anthropic أو OpenAI): يختار الدروس والمواقف من أخطائك والألغاز وترتيبها وفصولها، ويكتب لك سبب كل واحد وما تنتبه إليه.
+- من تعلّم: «اطلب من نديم تصميم دورتك». تظهر الكلفة التقديرية قبل الطلب، ويمكنك إعادة التصميم متى شئت ضمن حدود الإنفاق التي اخترتها.
+- أول سبعة دروس افتتاحيات: الإيطالي، لندن، الكبد المقلي (للأبيض وللأسود)، كارو-كان، ومصيدتا مات العالِم وبلاكبيرن. من «افتتاحيات» أو «تعلّم».
+- بلا مفتاح تبقى الدورة التي يختارها التطبيق بقواعده.
+- حدود: تصميم النموذج لم يُجرَّب بعد مع مزوّد حقيقي، وإذا فشل أو رُفض ردّه يظهر السبب وتبقى دورتك السابقة.
+
+### en
+- Nadeem designs your course with your own key (Anthropic or OpenAI): he picks the lessons, positions from your mistakes and puzzles, orders them into chapters, and says why and what to watch for.
+- In Learn, ask Nadeem to design your course. The estimated cost shows first, and you can redesign any time within the spending limits you chose.
+- The first seven opening lessons: Italian, London, Fried Liver (both sides), Caro-Kann, and the Scholar's Mate and Blackburne Shilling traps. Find them in Openings or Learn.
+- Without a key you keep the course chosen by the app's own rules.
+- Limits: model design has not yet been tried against a real provider; if it fails or its answer is rejected you see why and keep your previous course.
+
 ## 0.4.5
 ### ar
 - «دورتك مع نديم» في تعلّم: دروس مكتوبة ومواقف من أخطائك وألغاز على نقطة ضعفك، ومع كل تمرين سبب اختياره.
