@@ -108,5 +108,3 @@ private fun courseReason(item: CourseItem, starter: Boolean): String = when (ite
         ?: tr(R.string.personal_course_reason_game)
     CourseItemKind.PUZZLE -> tr(R.string.personal_course_reason_puzzle, themeName(requireNotNull(item.theme)))
 }
-
-

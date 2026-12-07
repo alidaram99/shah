@@ -113,4 +113,3 @@ internal fun refreshCourse(
     val retained = previous?.items.orEmpty().filter { it.key in available && (it.key in done || it.key in started) }
     return fresh.copy(items = (fresh.items + retained).distinctBy { it.key })
 }
-

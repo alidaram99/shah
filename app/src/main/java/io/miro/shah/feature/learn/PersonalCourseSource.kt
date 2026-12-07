@@ -124,4 +124,3 @@ internal class PersonalCourseSource(
         private val mistakes = setOf(MoveLabel.BLUNDER, MoveLabel.MISTAKE, MoveLabel.MISS)
     }
 }
-

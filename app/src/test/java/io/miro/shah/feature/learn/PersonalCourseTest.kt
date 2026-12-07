@@ -67,4 +67,3 @@ class PersonalCourseTest {
         assertNull(parseWordingSlots("0\nYou lost ten points.", menu))
     }
 }
-

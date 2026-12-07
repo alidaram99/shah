@@ -144,4 +144,3 @@ internal fun parseWordingSlots(text: String, items: List<CourseItem>): Set<Strin
         items.getOrNull(index)?.key ?: return null
     }.toSet()
 }
-
