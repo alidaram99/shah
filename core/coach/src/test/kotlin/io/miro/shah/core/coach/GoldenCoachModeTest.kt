@@ -311,6 +311,12 @@ class GoldenCoachModeTest {
         assertTrue(explanation.allSentences.none { "cause is unverified" in it.text })
     }
 
+    @Test fun defenderBehindTheCapturingPieceCounts() {
+        val pos = Position.fromFen("6k1/7p/8/4n3/8/4R3/7K/4r3 b - - 0 1")
+        val explanation = explainWave25(errorWithReply(pos, "g8f8", "e3e5"))
+        assertTrue(explanation.allSentences.toString(), explanation.allSentences.none { "has no defender" in it.text })
+    }
+
     @Test fun arabicDevelopmentCountsReadNaturally() {
         val start = Position.START
         val two = listOf("Nf3", "Nf6", "g3", "g6", "Bg2", "Bg7").fold(start) { pos, san -> pos.playSan(san) }

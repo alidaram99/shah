@@ -555,7 +555,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
         if (reply.startFen != pos.fen) return null
         val move = Move.parse(reply.uci.first())?.takeIf { pos.isLegal(it) } ?: return null
         val target = PieceOn.at(pos, move.to)?.takeIf { it.side != pos.sideToMove } ?: return null
-        val undefended = Board.attackers(pos, move.to, target.side).isEmpty()
+        // Asked after the capture: a defender standing behind the capturing piece only appears once it has moved.
+        val undefended = Board.attackers(pos.play(reply.uci.first()), move.to, target.side).isEmpty()
         val attacker = pos[move.from] ?: return null
         if (!undefended && attacker.kind.value >= target.kind.value) return null
         val id = g.add("directCapture") { piece(target); line(reply); if (undefended) motif(MotifWord.FREE_PIECE) }
