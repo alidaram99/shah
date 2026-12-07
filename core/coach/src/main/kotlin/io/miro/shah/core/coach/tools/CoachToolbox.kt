@@ -253,17 +253,19 @@ class CoachToolbox(
         val g = repo.game(id) ?: throw ToolInputException("no game with id '$id'")
         val a = g.analysis ?: return buildJsonObject { put("game_id", id); put("analysed", false) }
         ledger.addPositions(g.game.start, g.game.uciMoves)
-        val you = g.ref.userSide
+        // R16: one rule for who "you" is (unknown colour = White, as everywhere in the app).
+        val you = io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide)
         return buildJsonObject {
             put("game_id", id)
             put("analysed", true)
+            put("student_plays", you.name.lowercase())
             putJsonArray("moments") {
                 a.keyMoments.forEach { k ->
                     val m = a.moves.getOrNull(k.ply - 1) ?: return@forEach
                     addJsonObject {
                         put("ply", k.ply)
                         put("move", Notation.numbered(Position.fromFen(m.fenBefore), listOf(m.san)))
-                        put("by", if (you == null) m.side.name.lowercase() else if (m.side == you) "student" else "opponent")
+                        put("by", if (m.side == you) "student" else "opponent")
                         put("kind", k.kind.name.lowercase())
                         k.moveClass?.let { put("class", it.name.lowercase()) }
                         put("fen_before", m.fenBefore)

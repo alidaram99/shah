@@ -99,7 +99,7 @@ class TemplateChat(
         }
         val best = analysis.lines.firstOrNull()?.line
         val lines = listOfNotNull(best?.let { CheckedLine(it.text, it, engineBacked = true) })
-        return CoachReply(coach.positionAnswer(analysis), CoachMode.TEMPLATE, lines = lines)
+        return CoachReply(coach.positionAnswer(analysis, a.studentSide), CoachMode.TEMPLATE, lines = lines)
     }
 
     private suspend fun lastGame(gameId: String?): CoachReply {
@@ -107,7 +107,8 @@ class TemplateChat(
         val id = gameId ?: repo.recent(1).firstOrNull()?.id ?: return basic(coach.noGames())
         val g = repo.game(id) ?: return basic(coach.noGames())
         val a = g.analysis ?: return basic(coach.notAnalysed(), listOf(CoachAction.OpenGame(id)))
-        val you = g.ref.userSide ?: return basic(coach.notAnalysed(), listOf(CoachAction.OpenGame(id)))
+        // R16: the one rule for who "you" is (unknown colour = White), as in Review and the home.
+        val you = io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide)
         val first = a.keyMoments.filter { it.side == you }.minByOrNull { it.ply }
         return basic(coach.gameSummary(a, you), listOf(CoachAction.OpenGame(id, first?.ply)))
     }
@@ -169,7 +170,7 @@ class TemplateChat(
         if (a?.gameId != null && a.ply != null) {
             val g = ports.games?.game(a.gameId)
             val m = g?.analysis?.moves?.getOrNull(a.ply - 1)
-            if (m != null) return basic(coach.move(m, g.ref.userSide), listOf(CoachAction.OpenGame(a.gameId, a.ply)))
+            if (m != null) return basic(coach.move(m, io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide)), listOf(CoachAction.OpenGame(a.gameId, a.ply)))
         }
         // A position plus a move named in the question.
         val pos = a?.fen?.let { (Position.parseFen(it) as? FenResult.Ok)?.position }

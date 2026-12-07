@@ -56,7 +56,7 @@ class ReportViewModel(gameId: String, source: ReviewSource, coach: TemplateCoach
 
     private fun ready(game: ReviewGame): ReportUi.Ready {
         val report = ReportModel.of(game)
-        val you = game.header.mySide
+        val you = game.header.me
         // The same sentence the review's summary uses: the first non-engine fact of his first own error.
         val ply = game.moments.filter { it.mine && it.label?.isError == true }.minByOrNull { it.ply }?.let { game.plies[it.ply - 1] }
         val text = ply?.facts?.firstOrNull { it !is EngineFact }?.let { explainer.fact(it, you, ply.side) }

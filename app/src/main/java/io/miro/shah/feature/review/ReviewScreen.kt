@@ -192,6 +192,10 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
             ShahIconButton(ShahIcons.MoreVert, stringResource(DsR.string.action_more), onClick = { menu = true })
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(DsR.string.board_flip)) }, onClick = { menu = false; vm.flip() })
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (state.showOpponentArrows) R.string.review_arrows_opponent_hide else R.string.review_arrows_opponent_show)) },
+                    onClick = { menu = false; vm.toggleOpponentArrows() },
+                )
                 state.game?.let { g ->
                     DropdownMenuItem(text = { Text(stringResource(R.string.review_copy_pgn)) }, onClick = { menu = false; clipboard.setText(AnnotatedString(g.pgn)) })
                     state.board()?.let { b ->
@@ -358,7 +362,7 @@ private fun KeyMomentRow(game: ReviewGame, m: ReviewMoment, onClick: () -> Unit)
 
 @Composable
 internal fun momentReason(m: ReviewMoment): String {
-    val who = if (m.mine) R.string.review_reason_you else R.string.review_reason_opponent
+    val who = if (m.mine) R.string.review_reason_you else R.string.review_reason_your_opponent
     val res = when (m.reason) {
         MomentReason.LEFT_PIECE_HANGING -> R.string.review_reason_hanging
         MomentReason.MISSED_FREE_PIECE -> R.string.review_reason_missed_free
@@ -455,6 +459,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         is ReviewMode.Retry -> m.forPly - 1
         is ReviewMode.Line -> m.play.forPly
         is ReviewMode.Dialog -> m.forPly
+        is ReviewMode.Explore -> state.index
         ReviewMode.Browse -> state.index
     }
     // The explanation sits right under the board (design principle 1), so the board gives way to it: the board
@@ -467,8 +472,8 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
       Column(Modifier.widthIn(max = boardBlockMax).fillMaxWidth().align(Alignment.CenterHorizontally)) {
         StripFor(game, bottomSide.opposite, me, captured)
-        val legal = remember(view.fen, view.movable) {
-            if (view.movable != null) legalMovesOf(Position.fromFen(view.fen)) else NoLegalMoves
+        val legal = remember(view.fen, view.movable, view.free) {
+            if (view.movable != null || view.free) legalMovesOf(Position.fromFen(view.fen)) else NoLegalMoves
         }
         val decorations = BoardDecorations(
             arrows = view.arrows.map { BoardArrow(it.from, it.to, it.role.kind) },
@@ -478,20 +483,25 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         )
         val selecting = state.mode is ReviewMode.Dialog && state.dialog?.expect == io.miro.shah.core.coach.coachmode.Expect.SELECT
         // The design system draws the arrow legend under the board (and leaves out the played move's arrow).
+        val exploring = state.mode is ReviewMode.Explore
         BoardWithEvalBar(
-            evaluation = game.evals.getOrNull(evalIndex),
+            // R15: while exploring, the bar follows the live engine on the explored position.
+            evaluation = if (exploring) state.exploreEvaluation() else game.evals.getOrNull(evalIndex),
             whiteAtBottom = bottomSide == Side.WHITE,
-            showEvalBar = game.hasEvals(),
+            showEvalBar = game.hasEvals() || exploring,
             showNumber = showEvalNumber,
             decorations = decorations,
             lastMove = view.lastMove,
+            legendForSingleKind = true,
         ) { m ->
             Box(m) {
                 ChessBoard(
                     state = boardState, modifier = Modifier.fillMaxWidth(), legalMoves = legal,
                     onMove = { vm.onBoardMove(it.uci) },
+                    // R15: free board = any legal move for either side (a question that waits for one side keeps it).
                     interaction = view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
-                        ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
+                        ?: if (view.free && !selecting) BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowArrowDrawing = true)
+                        else BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
                     decorations = decorations,
                 )
                 if (selecting) SquareTapLayer(state.flipped, vm::onSquareTap, Modifier.matchParentSize())
@@ -508,14 +518,20 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             is ReviewMode.Retry -> ModeBar(stringResource(R.string.review_mode_retry), vm::backToGame)
             is ReviewMode.Line -> ModeBar(stringResource(R.string.cm_line_title_board), vm::backToGame)
             is ReviewMode.Dialog -> ModeBar(stringResource(R.string.cm_mode_dialog), vm::backToGame)
+            is ReviewMode.Explore -> ModeBar(exploreTitle(game, state.index), vm::backToGame, prominent = true)
         }
         Box(Modifier.fillMaxWidth().padding(start = ShahLayout.screenPadding, end = ShahLayout.screenPadding, top = ShahLayout.screenPadding, bottom = ShahLayout.screenPadding + ShahSpace.md)) {
             when (val m = state.mode) {
-                ReviewMode.Browse -> CoachModeCard(state, vm, ask) { CoachLine(state, vm, ask) }
+                ReviewMode.Browse -> Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                    CoachModeCard(state, vm, ask) { CoachLine(state, vm, ask) }
+                    // R15: the board is always free; say so once under the explanation.
+                    Text(stringResource(R.string.review_explore_hint), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
+                }
                 is ReviewMode.BestLine -> BestLineCard(game, m, vm, ask)
                 is ReviewMode.Retry -> RetryCard(game, m, vm, ask)
                 is ReviewMode.Line -> LineCard(m)
                 is ReviewMode.Dialog -> DialogCard(state, vm)
+                is ReviewMode.Explore -> ExploreCard(state, game, m.v, vm, ask)
             }
         }
     }
@@ -565,10 +581,11 @@ internal fun boardBlockMaxWidth(availableHeight: Dp, availableWidth: Dp, evalBar
     return (side + evalBarWidth).coerceAtLeast(MinBoardBlock).coerceAtMost(availableWidth)
 }
 
-private val ArrowRole.kind: ArrowKind get() = when (this) {
+internal val ArrowRole.kind: ArrowKind get() = when (this) {
     ArrowRole.BEST -> ArrowKind.Best
     ArrowRole.THREAT -> ArrowKind.Threat
     ArrowRole.PLAYED -> ArrowKind.Played
+    ArrowRole.OPPONENT_BEST -> ArrowKind.OpponentBest
 }
 
 @Composable
@@ -604,15 +621,22 @@ private fun stripName(name: String?, mine: Boolean): String {
 }
 
 @Composable
-private fun ModeBar(title: String, onBack: () -> Unit) {
+private fun ModeBar(title: String, onBack: () -> Unit, prominent: Boolean = false) {
     Row(
         Modifier.fillMaxWidth().height(ShahLayout.moveStrip).background(ShahTheme.colors.surfaceSunken).padding(horizontal = ShahSpace.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = ShahTheme.type.label, color = ShahTheme.colors.textPrimary, modifier = Modifier.weight(1f))
-        ShahButton(stringResource(DsR.string.moves_back_to_game), onClick = onBack, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+        Text(title, style = ShahTheme.type.label, color = ShahTheme.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 1)
+        // R15: in a free variation "back to the game" is the one clear way home.
+        ShahButton(stringResource(DsR.string.moves_back_to_game), onClick = onBack,
+            variant = if (prominent) ButtonVariant.Secondary else ButtonVariant.Ghost, size = ButtonSize.Small)
     }
 }
+
+@Composable
+private fun exploreTitle(game: ReviewGame, index: Int): String =
+    if (index == 0) stringResource(R.string.review_explore_title_start)
+    else game.plies[index - 1].let { p -> stringResource(R.string.review_explore_title_from, ltrIsolate(numberedMove(p.fenBefore, p.san))) }
 
 @Composable
 private fun CoachLine(state: ReviewUiState, vm: ReviewViewModel, ask: () -> Unit) {
@@ -734,17 +758,20 @@ private fun TransportBar(state: ReviewUiState, vm: ReviewViewModel) {
     val inLine = state.mode as? ReviewMode.BestLine
     val play = (state.mode as? ReviewMode.Line)?.play
     val retry = state.mode is ReviewMode.Retry
+    val explore = (state.mode as? ReviewMode.Explore)?.v
     Row(
         Modifier.fillMaxWidth().height(ShahLayout.transportBar).background(ShahTheme.colors.surface).padding(horizontal = ShahSpace.sm),
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
     ) {
-        val canPrev = when { inLine != null -> inLine.index > 0; play != null -> play.index > 0; else -> state.index > 0 }
-        val canNext = when { inLine != null -> inLine.index < inLine.line.size; play != null -> !play.atEnd; else -> state.index < n }
-        ShahIconButton(FeatureIcons.SkipStart, stringResource(R.string.review_nav_start), vm::first, enabled = !retry && inLine == null && play == null && state.index > 0)
+        val canPrev = when { explore != null -> !explore.atStart; inLine != null -> inLine.index > 0; play != null -> play.index > 0; else -> state.index > 0 }
+        val canNext = when { explore != null -> !explore.atEnd; inLine != null -> inLine.index < inLine.line.size; play != null -> !play.atEnd; else -> state.index < n }
+        val canFirst = if (explore != null) !explore.atStart else !retry && inLine == null && play == null && state.index > 0
+        val canLast = if (explore != null) !explore.atEnd else !retry && inLine == null && play == null && state.index < n
+        ShahIconButton(FeatureIcons.SkipStart, stringResource(R.string.review_nav_start), vm::first, enabled = canFirst)
         ShahIconButton(ShahIcons.ChevronStart, stringResource(R.string.review_nav_prev), vm::prev, enabled = !retry && canPrev)
-        ShahIconButton(ShahIcons.KeyMoment, stringResource(R.string.review_nav_key_moment), vm::nextKeyMoment, enabled = !retry && inLine == null && play == null)
+        ShahIconButton(ShahIcons.KeyMoment, stringResource(R.string.review_nav_key_moment), vm::nextKeyMoment, enabled = !retry && inLine == null && play == null && explore == null)
         ShahIconButton(ShahIcons.ChevronEnd, stringResource(R.string.review_nav_next), vm::next, enabled = !retry && canNext)
-        ShahIconButton(FeatureIcons.SkipEnd, stringResource(R.string.review_nav_end), vm::last, enabled = !retry && inLine == null && play == null && state.index < n)
+        ShahIconButton(FeatureIcons.SkipEnd, stringResource(R.string.review_nav_end), vm::last, enabled = canLast)
     }
 }
 

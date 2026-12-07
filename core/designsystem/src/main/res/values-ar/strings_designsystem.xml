@@ -24,6 +24,7 @@
     <string name="arrow_threat">التهديد</string>
     <string name="arrow_idea">فكرة</string>
     <string name="arrow_danger">خطر</string>
+    <string name="arrow_opponent_best">الأفضل لخصمك</string>
 
     <string name="piece_king">ملك</string>
     <string name="piece_queen">وزير</string>

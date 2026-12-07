@@ -117,8 +117,17 @@ class ReviewExplainer(private val coach: TemplateCoach) {
     fun fact(f: Fact, you: Side?, mover: Side?): String = coach.fact(f, you, mover)
 }
 
-/** Arrow roles on the review board (the UI maps them to the design system's arrow kinds). */
-enum class ArrowRole { BEST, THREAT, PLAYED }
+/**
+ * Arrow roles on the review board (the UI maps them to the design system's arrow kinds). R17: [BEST] is always the
+ * student's own best move, [OPPONENT_BEST] his opponent's best move / expected reply, [THREAT] the opponent's threat.
+ * Every arrow comes from the engine or a rules-verified fact, never from an unverified claim.
+ */
+enum class ArrowRole { BEST, THREAT, PLAYED, OPPONENT_BEST;
+    companion object {
+        /** The role of a best-move arrow for [mover] when the student plays [me]. */
+        fun bestFor(mover: Side, me: Side): ArrowRole = if (mover == me) BEST else OPPONENT_BEST
+    }
+}
 
 data class ArrowSpec(val from: Int, val to: Int, val role: ArrowRole) {
     companion object {

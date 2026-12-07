@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- wave17: التجربة الحرة في المراجعة ووضع المدرّب (R15)، الخطاب بصيغة المخاطَب (R16)، أسهم الخصم (R17). -->
+<resources>
+    <string name="review_explore_title_from">خطك بعد %1$s</string>
+    <string name="review_explore_title_start">خطك من البداية</string>
+    <string name="review_explore_hint">حرّك أي قطعة، لك أو لخصمك، لتجرّب خطاً من عندك.</string>
+    <string name="review_explore_start">العب أي نقلة على الرقعة، لك أو لخصمك.</string>
+    <string name="review_explore_yours">نقلتك</string>
+    <string name="review_explore_theirs">نقلة لخصمك (لعبتها عنه)</string>
+    <string name="review_explore_checking">المحرّك يفحص…</string>
+    <string name="review_explore_no_engine">المحرّك غير متاح، فلا يمكن فحص هذا الخط.</string>
+    <string name="review_explore_best_you">أفضل نقلة لك هنا: %1$s</string>
+    <string name="review_explore_best_opp">أفضل ردّ لخصمك: %1$s</string>
+    <string name="review_explore_threat">خصمك يهدد بـ%1$s</string>
+    <string name="review_explore_play_it">العبها</string>
+    <string name="review_explore_turn_you">دورك</string>
+    <string name="review_explore_turn_opp">دور خصمك: يمكنك أن تلعب عنه</string>
+    <string name="review_explore_game_over">ينتهي الخط هنا.</string>
+    <string name="review_explore_cd_strip">نقلات خطك</string>
+    <string name="review_arrows_opponent_hide">إخفاء أسهم خصمك</string>
+    <string name="review_arrows_opponent_show">إظهار أسهم خصمك</string>
+    <string name="review_reason_your_opponent">خصمك</string>
+    <string name="cm_row_your_opponent">خصمك</string>
+    <string name="report_row_cd_yours">%1$s: أنت %2$d، وخصمك %3$d</string>
+    <string name="report_phase_cd_yours">%1$s: أنت %2$s، وخصمك %3$s</string>
+</resources>

@@ -131,7 +131,13 @@ data class ReviewHeader(
     val url: String?,
     val opening: String?,
     val termination: String?,
-)
+) {
+    /**
+     * R16: the side the coach addresses as "you" (the one rule: [mySide], or White when the game does not know his
+     * colour, the same rule as the player strips, Games, the home and the report).
+     */
+    val me: Side get() = io.miro.shah.core.coach.coachmode.Perspective.you(mySide)
+}
 
 /** The whole game as the review shows it. Index i of [evals] is the position after ply i (0 = start). */
 data class ReviewGame(
@@ -221,7 +227,8 @@ object ReviewBuilder {
         val evalRows: Map<Int, MoveEntity> = if (evalAnalysis?.id == shown?.id) rows else rowsOf(detail, evalAnalysis, game)
 
         val positions = game.positions()
-        val mySide = header.mySide
+        // Owner moves and "mine" moments follow the same rule as the texts (R16: unknown colour = White).
+        val mySide: Side? = header.me
         val plies = game.moves.mapIndexed { i, m ->
             val ply = i + 1
             val before = positions[i]
@@ -253,8 +260,8 @@ object ReviewBuilder {
             plies.filter { it.side == s }.mapNotNull { it.label }.groupingBy { it }.eachCount()
         }
         val accuracy = mapOf(
-            Side.WHITE to (shown?.accuracyWhite ?: accFor(g, Side.WHITE, mySide)),
-            Side.BLACK to (shown?.accuracyBlack ?: accFor(g, Side.BLACK, mySide)),
+            Side.WHITE to (shown?.accuracyWhite ?: accFor(g, Side.WHITE, header.mySide)),
+            Side.BLACK to (shown?.accuracyBlack ?: accFor(g, Side.BLACK, header.mySide)),
         )
         val momentRowsFor = { a: AnalysisEntity? -> a?.let { detail.momentsBySource[it.source].orEmpty().filter { m -> m.analysisId == it.id } }.orEmpty() }
         // Shah's moments carry verified facts; use them when the shown labels are an imported review without moments.

@@ -118,6 +118,12 @@ sealed interface ReviewMode {
     ) : ReviewMode {
         val awaitingMove: Boolean get() = tried == null && !judging
     }
+
+    /**
+     * R15 free exploration: a variation the student plays on the board for either side, judged live by the engine.
+     * The game is never changed; "back to the game" returns to the main line at [ReviewUiState.index].
+     */
+    data class Explore(val v: Variation) : ReviewMode
 }
 
 private fun fenAfter(start: String, uci: List<String>): String {
@@ -138,6 +144,8 @@ data class BoardView(
     val circles: List<String> = emptyList(),
     /** Hint ladder H4: the piece to move (pulsing ring). */
     val hint: String? = null,
+    /** R15: any legal move for EITHER side may be played (it starts or continues a free variation). */
+    val free: Boolean = false,
 )
 
 data class ReviewUiState(
@@ -167,6 +175,14 @@ data class ReviewUiState(
     val dialogJudging: Boolean = false,
     /** One-shot: open puzzles with this theme ("same idea, new position"). */
     val transferTheme: String? = null,
+    /** R15: live engine results of the positions of the free variation (by FEN). */
+    val evals: Map<String, PositionEval> = emptyMap(),
+    /** The engine is working on the variation. */
+    val exploreThinking: Boolean = false,
+    /** R17: show the opponent's arrows (expected reply, threat); a toggle in the board menu. */
+    val showOpponentArrows: Boolean = true,
+    /** The opponent's verified threat in the position after [index] when the student is to move (ply → UCI). */
+    val browseThreat: Pair<Int, String>? = null,
 ) {
     val game: ReviewGame? get() = (load as? ReviewLoad.Ready)?.game
     val currentPly: ReviewPly? get() = game?.plies?.getOrNull(index - 1)
@@ -177,11 +193,12 @@ data class ReviewUiState(
 
     fun board(): BoardView? {
         val g = game ?: return null
-        return when (val m = mode) {
+        val me = g.header.me
+        val view = when (val m = mode) {
             is ReviewMode.BestLine -> BoardView(
                 fen = m.fen, lastMove = m.lastMove,
-                arrows = listOfNotNull(m.nextMove?.let { ArrowSpec.of(it, ArrowRole.BEST) }),
-                badge = null, movable = null,
+                arrows = listOfNotNull(m.nextMove?.let { ArrowSpec.of(it, ArrowRole.bestFor(sideToMove(m.fen), me)) }),
+                badge = null, movable = null, free = true,
             )
             is ReviewMode.Retry -> BoardView(
                 fen = m.fen, lastMove = m.tried?.let(Move::parse),
@@ -195,13 +212,22 @@ data class ReviewUiState(
                     label?.let { Move.parse(t)!!.to to it }
                 },
                 movable = if (m.awaitingMove) m.side else null,
+                // After the answer the board is free (R15): a move continues as a free variation.
+                free = m.tried != null && !m.judging,
             )
             is ReviewMode.Line -> {
                 val step = m.play.step
+                val nextStep = m.play.line.steps.getOrNull(m.play.index)
+                val role = when {
+                    nextStep == null -> null
+                    sideToMove(m.play.fen) == me -> ArrowRole.BEST
+                    m.play.line.kind == io.miro.shah.core.coach.coachmode.LineKind.PUNISHMENT -> ArrowRole.THREAT
+                    else -> ArrowRole.OPPONENT_BEST
+                }
                 BoardView(
                     fen = m.play.fen, lastMove = m.play.lastMove,
-                    arrows = listOfNotNull(m.play.line.steps.getOrNull(m.play.index)?.let { ArrowSpec.of(it.uci, ArrowRole.THREAT) }),
-                    badge = step?.badge?.toLabel()?.let { l -> Move.parse(step.uci)!!.to to l }, movable = null,
+                    arrows = listOfNotNull(nextStep?.let { st -> role?.let { ArrowSpec.of(st.uci, it) } }),
+                    badge = step?.badge?.toLabel()?.let { l -> Move.parse(step.uci)!!.to to l }, movable = null, free = true,
                 )
             }
             is ReviewMode.Dialog -> {
@@ -213,6 +239,7 @@ data class ReviewUiState(
                         fen = Position.fromFen(p.fenBefore).play(dialogTried).fen, lastMove = Move.parse(dialogTried),
                         arrows = listOfNotNull(dialogReply?.let { ArrowSpec.of(it, ArrowRole.THREAT) }),
                         badge = dialogTriedLabel?.let { Move.parse(dialogTried)!!.to to it }, movable = null,
+                        free = !dialogJudging,
                     )
                     t.step == DialogStep.TRY -> BoardView(t.fen, null, emptyList(), null,
                         movable = if (t.expect == Expect.MOVE && !dialogJudging) sideToMove(t.fen) else null,
@@ -220,6 +247,7 @@ data class ReviewUiState(
                         hint = t.marks.firstOrNull { it.kind == MarkKind.PIECE }?.square)
                     t.step == DialogStep.ASK -> {
                         val shown = t.shownMove
+                        // A tap question: the board answers by taps (the tap layer); "reveal" is one tap away.
                         BoardView(t.fen, shown?.let(Move::parse), emptyList(),
                             badge = if (shown == p.uci) p.label?.let { p.move.to to it } else null, movable = null)
                     }
@@ -229,32 +257,80 @@ data class ReviewUiState(
                         val after = runCatching { Position.fromFen(p.fenBefore).play(shown).fen }.getOrDefault(p.fenAfter)
                         val label = if (shown == p.uci) p.label else MoveLabel.BEST
                         val e = coachMode
+                        val follow = t.step == DialogStep.FOLLOW_UP
                         BoardView(
-                            fen = after, lastMove = Move.parse(shown),
-                            arrows = listOfNotNull(e?.threatUci?.takeIf { shown == p.uci }?.let { ArrowSpec.of(it, ArrowRole.THREAT) }),
+                            fen = if (follow) t.fen else after, lastMove = Move.parse(shown),
+                            arrows = listOfNotNull(e?.threatUci?.takeIf { shown == p.uci && !(follow && t.expect == Expect.CHIP) }?.let { ArrowSpec.of(it, ArrowRole.THREAT) }),
                             badge = label?.let { Move.parse(shown)!!.to to it }, movable = null,
                             circles = e?.keySquares.orEmpty(),
+                            // R15: after the answer the board is free; in the follow-up a board move answers the question.
+                            free = true,
                         )
                     }
                 }
             }
             ReviewMode.Browse -> {
                 val p = currentPly
-                val arrows = ArrayList<ArrowSpec>()
-                val e = coachMode
-                if (p != null && p.label?.isError == true) {
-                    val best = p.bestUci ?: p.bestLine.firstOrNull()
-                    if (best != null && best != p.uci) ArrowSpec.of(best, ArrowRole.BEST)?.let(arrows::add)
-                    (threatAfter(p) ?: e?.threatUci?.takeIf { Position.fromFen(p.fenAfter).isLegal(it) })
-                        ?.let { ArrowSpec.of(it, ArrowRole.THREAT) }?.let(arrows::add)
-                }
                 BoardView(
-                    fen = g.fenAt(index), lastMove = p?.move, arrows = arrows,
+                    fen = g.fenAt(index), lastMove = p?.move, arrows = browseArrows(g, p, me),
                     badge = p?.label?.let { p.move.to to it }, movable = null,
-                    circles = if (fullDepth) e?.keySquares.orEmpty() else emptyList(),
+                    circles = if (fullDepth) coachMode?.keySquares.orEmpty() else emptyList(),
+                    free = true,
+                )
+            }
+            is ReviewMode.Explore -> {
+                val v = m.v
+                val here = evals[v.fen]
+                val stm = sideToMove(v.fen)
+                val arrows = listOfNotNull(
+                    here?.bestUci?.let { ArrowSpec.of(it, ArrowRole.bestFor(stm, me)) },
+                    here?.threatUci?.takeIf { stm == me }?.let { ArrowSpec.of(it, ArrowRole.THREAT) },
+                ).distinctBy { it.from to it.to }
+                val cur = v.current
+                BoardView(
+                    fen = v.fen, lastMove = v.lastMove, arrows = arrows,
+                    badge = cur?.label?.let { cur.move.to to it }, movable = null, free = true,
                 )
             }
         }
+        return if (showOpponentArrows) view
+        else view.copy(arrows = view.arrows.filter { it.role != ArrowRole.OPPONENT_BEST && it.role != ArrowRole.THREAT })
+    }
+
+    /** The eval bar's value in free exploration (live engine), else null (the game's stored evaluation is used). */
+    fun exploreEvaluation(): io.miro.shah.core.designsystem.components.Evaluation? =
+        (mode as? ReviewMode.Explore)?.let { evals[it.v.fen]?.evaluation }
+
+    /**
+     * R17 arrows on the game line, from stored engine results and verified facts only:
+     *  - an error (by either side): the better move, as the student's [ArrowRole.BEST] or his opponent's [ArrowRole.OPPONENT_BEST];
+     *  - after the student's move: his opponent's expected reply (the engine's best move in the new position), or the
+     *    shot the move allowed ([ArrowRole.THREAT], a verified fact);
+     *  - after the opponent's move: the opponent's verified threat; and when the opponent erred, the student's best answer.
+     */
+    private fun browseArrows(g: ReviewGame, p: ReviewPly?, me: io.miro.shah.core.chess.Side): List<ArrowSpec> {
+        val out = ArrayList<ArrowSpec>()
+        val next = g.plies.getOrNull(p?.ply ?: 0)
+        val nextBest = next?.let { n -> (n.bestUci ?: n.bestLine.firstOrNull())?.takeIf { Position.fromFen(n.fenBefore).isLegal(it) } }
+        if (p == null) {
+            // The start position: the first move's best, for whoever moves first.
+            nextBest?.let { ArrowSpec.of(it, ArrowRole.bestFor(next.side, me)) }?.let(out::add)
+            return out
+        }
+        val after = Position.fromFen(p.fenAfter)
+        if (p.label?.isError == true) {
+            val best = p.bestUci ?: p.bestLine.firstOrNull()
+            if (best != null && best != p.uci) ArrowSpec.of(best, ArrowRole.bestFor(p.side, me))?.let(out::add)
+        }
+        if (p.side == me) {
+            val shot = threatAfter(p) ?: coachMode?.threatUci?.takeIf { p.label?.isError == true && after.isLegal(it) }
+            shot?.let { ArrowSpec.of(it, ArrowRole.THREAT) }?.let(out::add)
+            nextBest?.let { ArrowSpec.of(it, ArrowRole.OPPONENT_BEST) }?.let(out::add)
+        } else {
+            browseThreat?.takeIf { it.first == p.ply }?.second?.let { ArrowSpec.of(it, ArrowRole.THREAT) }?.let(out::add)
+            if (p.label?.isError == true) nextBest?.let { ArrowSpec.of(it, ArrowRole.BEST) }?.let(out::add)
+        }
+        return out.distinctBy { it.from to it.to }.take(3)
     }
 }
 
@@ -288,6 +364,12 @@ class ReviewViewModel(
     /** Plies whose dialog was finished or skipped in this visit (not asked again). */
     private val asked = HashSet<Int>()
     private val judge = RetryJudge(engine)
+    private val exploreEngine = ExploreEngine(engine)
+    /** Live engine results of explored positions (by FEN), kept for this visit. */
+    private val evalCache = HashMap<String, PositionEval>()
+    private var exploreJob: Job? = null
+    /** The opponent's verified threat after each of his moves (ply → UCI or null), computed off the main thread. */
+    private val threats = HashMap<Int, String?>()
     private val _state = MutableStateFlow(ReviewUiState(engineAvailable = engine != null))
     val state: StateFlow<ReviewUiState> = _state.asStateFlow()
 
@@ -345,7 +427,7 @@ class ReviewViewModel(
 
     private fun ReviewUiState.withDerived(): ReviewUiState {
         val g = game ?: return copy(explanation = null)
-        val you = g.header.mySide
+        val you = g.header.me
         val p = currentPly
         val exp = p?.let { explainer.explain(it, you) }
         val decisive = g.moments.filter { it.mine && it.label?.isError == true }.minByOrNull { it.ply }
@@ -365,21 +447,22 @@ class ReviewViewModel(
 
     private fun goTo(index: Int, startDialog: Boolean) {
         cancelEngineWork()
+        exploreJob?.cancel()
         lineJob?.cancel()
         moment = null
         _state.update { s ->
             val n = s.game?.plyCount ?: 0
             val i = index.coerceIn(0, n)
             s.copy(index = i, mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null,
-                dialogJudging = false, fullDepth = if (i == s.index) s.fullDepth else false).withDerived()
+                dialogJudging = false, exploreThinking = false, fullDepth = if (i == s.index) s.fullDepth else false).withDerived()
         }
         refreshCoach(startDialog)
     }
 
-    fun next() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(1); is ReviewMode.Line -> lineStep(1); else -> goTo(s.index + 1) } }
-    fun prev() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(-1); is ReviewMode.Line -> lineStep(-1); else -> goTo(s.index - 1) } }
-    fun first() = goTo(0)
-    fun last() = goTo(state.value.game?.plyCount ?: 0)
+    fun next() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(1); is ReviewMode.Line -> lineStep(1); is ReviewMode.Explore -> exploreStep(1); else -> goTo(s.index + 1) } }
+    fun prev() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(-1); is ReviewMode.Line -> lineStep(-1); is ReviewMode.Explore -> exploreStep(-1); else -> goTo(s.index - 1) } }
+    fun first() = if (state.value.mode is ReviewMode.Explore) exploreStep(-MAX_STEP) else goTo(0)
+    fun last() = if (state.value.mode is ReviewMode.Explore) exploreStep(MAX_STEP) else goTo(state.value.game?.plyCount ?: 0)
 
     /** ◆: the next key moment after the current move (wraps to the first). */
     fun nextKeyMoment() {
@@ -415,11 +498,16 @@ class ReviewViewModel(
 
     fun backToGame() {
         cancelEngineWork()
+        exploreJob?.cancel()
         lineJob?.cancel()
         val wasDialog = state.value.mode as? ReviewMode.Dialog
         if (wasDialog != null) { asked += wasDialog.forPly; moment = null }
-        _state.update { it.copy(mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null, dialogJudging = false).withDerived() }
+        _state.update { it.copy(mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null, dialogJudging = false,
+            exploreThinking = false).withDerived() }
     }
+
+    /** R17: the opponent's arrows (expected reply, threat) on or off. */
+    fun toggleOpponentArrows() = _state.update { it.copy(showOpponentArrows = !it.showOpponentArrows) }
 
     // ------------------------------------------------------------------ coach mode: explanation at three depths
 
@@ -428,6 +516,7 @@ class ReviewViewModel(
         val s = state.value
         val g = s.game ?: return
         val p = s.currentPly
+        refreshThreat(g, p)
         val ctx = p?.let { g.coachContext(it) }
         if (p == null || ctx == null) {
             _state.update { it.copy(coachMode = null, coachLoading = false) }
@@ -446,6 +535,30 @@ class ReviewViewModel(
             _state.update { if (it.index == p.ply) it.copy(coachMode = e, coachLoading = false) else it }
             if (e != null && startDialog && state.value.index == p.ply) startDialog(p.ply, e, force = false)
         }
+    }
+
+    /**
+     * R17: after the opponent's move (the student to move), his threat: the threat the student's next move was judged
+     * on (a stored, engine-backed MissedThreatFact) or a rules-verified tactic with the turn passed. Never a guess.
+     */
+    private fun refreshThreat(g: ReviewGame, p: ReviewPly?) {
+        if (p == null || p.side == g.header.me) return
+        threats[p.ply]?.let { t -> _state.update { it.copy(browseThreat = p.ply to t) }; return }
+        if (p.ply in threats) return
+        viewModelScope.launch {
+            val t = withContext(compute) { opponentThreat(g, p) }
+            threats[p.ply] = t
+            if (t != null) _state.update { it.copy(browseThreat = p.ply to t) }
+        }
+    }
+
+    private fun opponentThreat(g: ReviewGame, p: ReviewPly): String? {
+        val after = Position.fromFen(p.fenAfter)
+        val stored = g.plies.getOrNull(p.ply)?.facts?.filterIsInstance<io.miro.shah.core.analysis.MissedThreatFact>()
+            ?.firstOrNull { it.threat.side == p.side }?.before?.uci?.firstOrNull()
+        if (stored != null) return stored
+        val t = runCatching { io.miro.shah.core.coach.coachmode.Threats.before(after) }.getOrNull() ?: return null
+        return t.line.uci.firstOrNull()?.takeIf { t.side == p.side }
     }
 
     /** Depth 1 ↔ depth 2 ("Explain more"). */
@@ -554,7 +667,7 @@ class ReviewViewModel(
         engineJob = viewModelScope.launch {
             val target = d.target
             val j = if (uci == target) Judgement(Judgement.Kind.FOUND, target, loss = 0.0) else judge.judge(turn.fen, uci, target)
-            val you = g.header.mySide
+            val you = g.header.me
             val reason = j.facts.firstOrNull { it !is EngineFact }?.let { explainer.fact(it, you, start.sideToMove) }
             val label = when (j.kind) {
                 Judgement.Kind.FOUND -> MoveLabel.BEST
@@ -603,11 +716,49 @@ class ReviewViewModel(
         }
     }
 
-    /** A move made on the board (only accepted in retry mode while a try is awaited). */
+    /**
+     * A move made on the board. R15: always possible, for either side. A question that waits for a move (retry,
+     * the dialog's "find the move", its follow-up) takes it as the answer; everywhere else it starts or continues a
+     * free variation (a move that is simply the game's next move just steps forward along the game).
+     */
     fun onBoardMove(uci: String) {
-        if (state.value.mode is ReviewMode.Dialog) return dialogMove(uci)
-        val m = state.value.mode as? ReviewMode.Retry ?: return
-        if (!m.awaitingMove) return
+        val s = state.value
+        val g = s.game ?: return
+        when (val m = s.mode) {
+            is ReviewMode.Dialog -> dialogBoardMove(uci, m)
+            is ReviewMode.Retry -> when {
+                m.awaitingMove -> retryMove(uci, m)
+                !m.judging -> exploreFrom(m.startFen, listOfNotNull(m.tried), uci)
+            }
+            is ReviewMode.Explore -> exploreMove(uci)
+            is ReviewMode.BestLine -> exploreFrom(m.startFen, m.line.take(m.index), uci)
+            is ReviewMode.Line -> exploreFrom(m.play.line.startFen, m.play.line.steps.take(m.play.index).map { it.uci }, uci)
+            ReviewMode.Browse -> {
+                if (g.plies.getOrNull(s.index)?.uci == uci) goTo(s.index + 1)
+                else exploreFrom(g.fenAt(s.index), emptyList(), uci)
+            }
+        }
+    }
+
+    private fun dialogBoardMove(uci: String, m: ReviewMode.Dialog) {
+        val s = state.value
+        val t = s.dialog ?: return
+        val p = s.game?.plies?.getOrNull(m.forPly - 1) ?: return
+        when {
+            s.dialogJudging -> Unit
+            // "What would you play?": the move answers the question.
+            t.step == DialogStep.TRY && t.expect == Expect.MOVE && s.dialogTried == null -> dialogMove(uci)
+            // After a wrong try the board shows it with the answer: play on from there.
+            t.step == DialogStep.TRY && s.dialogTried != null -> exploreFrom(p.fenBefore, listOf(s.dialogTried), uci)
+            // "What is your opponent's strongest answer?": a move on the board is an answer too.
+            t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP && t.chips.any { it.id == uci } -> onDialogChip(uci)
+            t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP -> moment?.let { d -> onTurn(d.chip(uci)) }
+            t.step == DialogStep.ASK -> Unit
+            else -> exploreFrom(p.fenBefore, listOf(t.shownMove ?: p.uci), uci)
+        }
+    }
+
+    private fun retryMove(uci: String, m: ReviewMode.Retry) {
         val start = Position.fromFen(m.startFen)
         if (!start.isLegal(uci)) return
         val san = start.uciToSan(uci)
@@ -616,7 +767,7 @@ class ReviewViewModel(
         _state.update { it.copy(mode = m.copy(fen = after, tried = uci, judging = true, attempts = m.attempts + 1)) }
         engineJob = viewModelScope.launch {
             val j = judge.judge(m.startFen, uci, m.bestUci)
-            val you = state.value.game?.header?.mySide
+            val you = state.value.game?.header?.me
             val feedback = when (j.kind) {
                 Judgement.Kind.FOUND -> RetryFeedback.Found(san)
                 Judgement.Kind.ALSO_GOOD -> RetryFeedback.AlsoGood(san, j.bestUci?.let { sanOf(m.startFen, it) })
@@ -637,6 +788,88 @@ class ReviewViewModel(
                         replyUci = if (j.kind == Judgement.Kind.WRONG) j.replyUci else null,
                     ),
                 )
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ R15 free exploration
+
+    /** Starts a free variation from [startFen] after [prefix] (moves already on the board), with [uci]. */
+    private fun exploreFrom(startFen: String, prefix: List<String>, uci: String) {
+        var v: Variation? = Variation(state.value.index, startFen, emptyList(), 0)
+        for (u in prefix) v = v?.play(u)
+        v = v?.play(uci) ?: return
+        val wasDialog = state.value.mode as? ReviewMode.Dialog
+        if (wasDialog != null) { asked += wasDialog.forPly; moment = null }
+        cancelEngineWork()
+        lineJob?.cancel()
+        _state.update { it.copy(mode = ReviewMode.Explore(v), dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null,
+            dialogJudging = false) }
+        refreshExplore()
+    }
+
+    private fun exploreMove(uci: String) {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        val v = m.v.play(uci) ?: return
+        _state.update { it.copy(mode = ReviewMode.Explore(v)) }
+        refreshExplore()
+    }
+
+    /** Back / forward inside the variation (the transport bar while exploring). */
+    fun exploreStep(delta: Int) {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        _state.update { it.copy(mode = ReviewMode.Explore(m.v.step(delta))) }
+        refreshExplore()
+    }
+
+    /** A move of the variation strip was tapped ([ply] = its index in the variation, 1-based; 0 = the start). */
+    fun exploreGoTo(cursor: Int) {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        _state.update { it.copy(mode = ReviewMode.Explore(m.v.copy(cursor = cursor.coerceIn(0, m.v.moves.size)))) }
+        refreshExplore()
+    }
+
+    /** "Play it": the engine's best move in the explored position (either side's), so the line goes on. */
+    fun playEngineMove() {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        val best = state.value.evals[m.v.fen]?.bestUci ?: return
+        exploreMove(best)
+    }
+
+    /**
+     * Evaluates the variation's positions with the engine (current first, then the one before it, then the rest),
+     * then judges every move with the game's classifier and explains it (R6, R16). Results are cached per FEN.
+     */
+    private fun refreshExplore() {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        val g = state.value.game ?: return
+        val me = g.header.me
+        exploreJob?.cancel()
+        val v = m.v
+        val order = (listOfNotNull(v.fen, v.current?.fenBefore) + listOf(v.startFen) + v.moves.map { it.fenAfter }).distinct()
+        _state.update { it.copy(evals = evalCache.toMap(), exploreThinking = order.any { f -> f !in evalCache }) }
+        if (order.none { it !in evalCache }) { judgeVariation(me); return }
+        exploreJob = viewModelScope.launch {
+            for (fen in order) {
+                if (fen in evalCache) continue
+                evalCache[fen] = exploreEngine.evaluate(fen, threatFor = me.opposite)
+                _state.update { it.copy(evals = evalCache.toMap()) }
+            }
+            judgeVariation(me)
+            _state.update { it.copy(exploreThinking = false) }
+        }
+    }
+
+    private fun judgeVariation(me: io.miro.shah.core.chess.Side) {
+        val m = state.value.mode as? ReviewMode.Explore ?: return
+        val evals = evalCache.toMap()
+        viewModelScope.launch {
+            val judged = withContext(compute) { VariationJudge.judge(m.v, evals, me, coachExplainer) }
+            _state.update { s ->
+                val cur = s.mode as? ReviewMode.Explore ?: return@update s
+                // Keep the student's cursor and any moves played meanwhile; take the judgements of the shared moves.
+                val merged = cur.v.moves.mapIndexed { i, mv -> judged.moves.getOrNull(i)?.takeIf { it.uci == mv.uci && it.fenBefore == mv.fenBefore } ?: mv }
+                s.copy(mode = ReviewMode.Explore(cur.v.copy(moves = merged)), exploreThinking = false)
             }
         }
     }
@@ -712,6 +945,9 @@ class ReviewViewModel(
     }
 
     companion object {
+        /** Larger than any variation: "to the start / to the end" of the explored line. */
+        private const val MAX_STEP = 10_000
+
         /** Line playback speed (coach mode depth 3). */
         const val LINE_STEP_MS = 1_100L
 
@@ -740,6 +976,9 @@ object CoachContext {
         val parts = ArrayList<String>()
         val vs = listOfNotNull(h.opponent, h.opponentRating?.let { "($it)" }).joinToString(" ")
         parts += if (arabic) "مباراتي ضد $vs" else "My game vs $vs"
+        // R16: say which colour is "me", so the coach never calls me the opponent.
+        parts += if (arabic) (if (h.me == io.miro.shah.core.chess.Side.WHITE) "ألعب بالأبيض" else "ألعب بالأسود")
+            else (if (h.me == io.miro.shah.core.chess.Side.WHITE) "I play White" else "I play Black")
         when (val m = s.mode) {
             is ReviewMode.BestLine -> parts += (if (arabic) "الخط الأفضل بدل " else "Best line instead of ") +
                 numberedMove(g.plies[m.forPly - 1].fenBefore, g.plies[m.forPly - 1].san)
@@ -747,6 +986,14 @@ object CoachContext {
                 val p = g.plies[m.forPly - 1]
                 parts += (if (arabic) "أحاول إيجاد نقلة أفضل من " else "Looking for a better move than ") + numberedMove(p.fenBefore, p.san)
                 m.tried?.let { t -> sanOf(m.startFen, t)?.let { parts += (if (arabic) "جرّبت " else "I tried ") + it } }
+            }
+            is ReviewMode.Explore -> {
+                val v = m.v
+                val from = if (s.index == 0) null else g.plies[s.index - 1]
+                parts += (if (arabic) "أجرّب خطاً من عندي" else "I am trying my own line") +
+                    (from?.let { p -> (if (arabic) " بعد " else " after ") + numberedMove(p.fenBefore, p.san) } ?: "")
+                numberedLine(v.startFen, v.moves.take(v.cursor).map { it.uci }).takeIf { it.isNotBlank() }?.let { parts += it }
+                v.current?.explanation?.short?.text?.let { parts += it }
             }
             is ReviewMode.Line, is ReviewMode.Dialog -> s.currentPly?.let { p ->
                 parts += (if (arabic) "بعد النقلة " else "After ") + numberedMove(p.fenBefore, p.san)

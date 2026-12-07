@@ -108,7 +108,8 @@ fun MoveStrip(
             )
             else -> {
                 LaunchedEffect(currentPly, moves.size) {
-                    val index = (currentPly - 1).coerceIn(0, moves.lastIndex)
+                    // Items may start at any ply (a variation strip): scroll to the item of [currentPly], else the nearest end.
+                    val index = moves.indexOfFirst { it.ply == currentPly }.takeIf { it >= 0 } ?: (currentPly - moves.first().ply).coerceIn(0, moves.lastIndex)
                     val viewportWidth = snapshotFlow { listState.layoutInfo.viewportSize.width }
                         .first { it > 0 }
                     val info = listState.layoutInfo

@@ -24,6 +24,7 @@
     <string name="arrow_threat">Threat</string>
     <string name="arrow_idea">Idea</string>
     <string name="arrow_danger">Danger</string>
+    <string name="arrow_opponent_best">Opponent’s best</string>
 
     <string name="piece_king">king</string>
     <string name="piece_queen">queen</string>

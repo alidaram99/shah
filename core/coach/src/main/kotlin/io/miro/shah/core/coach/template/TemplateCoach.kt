@@ -52,7 +52,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     fun fact(f: Fact, you: Side? = null, mover: Side? = null): String = when (f) {
         is TacticFact -> tactic(f, you)
-        is PvCauseFact -> f.sentences(this).joinToString(" ")
+        is PvCauseFact -> f.sentences(this, you).joinToString(" ")
         is HangingPieceFact -> hanging(f, you)
         is MissedThreatFact -> missedThreat(f, you)
         is EngineFact -> engine(f, you, mover)
@@ -76,18 +76,18 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val head = when (f.role) {
             Role.PLAYED -> when {
                 you == who -> t("Well done! You played $motif: $line.", "أحسنت! لعبت $motif: $line.", "عفية! لعبت $motif: $line.")
-                you != null -> t("Your opponent played $motif: $line.", "لعب الخصم $motif: $line.", "الخصم لعب $motif: $line.")
+                you != null -> t("Your opponent played $motif: $line.", "لعب خصمك $motif: $line.", "خصمك لعب $motif: $line.")
                 else -> t("${sideEn(who)} played $motif: $line.", "لعب ${sideAr(who)} $motif: $line.", "${sideAr(who)} لعب $motif: $line.")
             }
             Role.MISSED -> when {
                 you == who -> t("You missed $motif: $line.", "أضعت فرصة $motif: $line.", "راحت عليك فرصة $motif: $line.")
-                you != null -> t("Your opponent missed $motif: $line.", "أضاع الخصم فرصة $motif: $line.", "الخصم ضيّع فرصة $motif: $line.")
+                you != null -> t("Your opponent missed $motif: $line.", "أضاع خصمك فرصة $motif: $line.", "خصمك ضيّع فرصة $motif: $line.")
                 else -> t("${sideEn(who)} missed $motif: $line.", "أضاع ${sideAr(who)} فرصة $motif: $line.", "${sideAr(who)} ضيّع فرصة $motif: $line.")
             }
             Role.ALLOWED -> when {
                 you == who -> t("This move gives you $motif: $line.", "هذه النقلة تمنحك فرصة $motif: $line.", "هالنقلة تنطيك فرصة $motif: $line.")
-                you != null -> t("This move allows your opponent $motif: $line.", "هذه النقلة تسمح للخصم ب$motif: $line.",
-                    "هالنقلة تخلي الخصم يلعب $motif: $line.")
+                you != null -> t("This move allows your opponent $motif: $line.", "هذه النقلة تسمح لخصمك ب$motif: $line.",
+                    "هالنقلة تخلي خصمك يلعب $motif: $line.")
                 else -> t("This move allows ${sideEn(who)} $motif: $line.", "هذه النقلة تسمح ${sideLi(who)} ب$motif: $line.",
                     "هالنقلة تخلي ${sideAr(who)} يلعب $motif: $line.")
             }
@@ -143,8 +143,8 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
             val stateStd = if (unguarded) "بلا حماية" else "مهاجَماً أكثر مما هو محمي"
             val stateIq = if (unguarded) "بلا حماية" else "مهجوم عليه أكثر من حمايته"
             val takeEn = when { you == taker -> "You can take it"; you != null -> "Your opponent can take it"; else -> "${sideEn(taker)} can take it" }
-            val takeStd = when { you == taker -> "يمكنك أخذه"; you != null -> "يستطيع الخصم أخذه"; else -> "يستطيع ${sideAr(taker)} أخذه" }
-            val takeIq = when { you == taker -> "تگدر تاخذه"; you != null -> "الخصم يگدر ياخذه"; else -> "${sideAr(taker)} يگدر ياخذه" }
+            val takeStd = when { you == taker -> "يمكنك أخذه"; you != null -> "يستطيع خصمك أخذه"; else -> "يستطيع ${sideAr(taker)} أخذه" }
+            val takeIq = when { you == taker -> "تگدر تاخذه"; you != null -> "خصمك يگدر ياخذه"; else -> "${sideAr(taker)} يگدر ياخذه" }
             t("After this move ${p} $stateEn. $takeEn: $cap. That costs ${pointsEn(cost)}.",
                 "بعد هذه النقلة أصبح $p $stateStd. $takeStd: $cap. هذا يكلّف ${pointsAr(cost)}.",
                 "بعد هالنقلة $p صار $stateIq. $takeIq: $cap. هذا يكلّف ${pointsAr(cost)}.")
@@ -156,7 +156,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val before = n(f.before.text)
         val now = n(f.threat.line.text)
         val head = when {
-            you != null && you != who -> t("Your opponent was already threatening $before.", "كان الخصم يهدد بـ$before.", "الخصم چان يهدد بـ$before.")
+            you != null && you != who -> t("Your opponent was already threatening $before.", "كان خصمك يهدد بـ$before.", "خصمك چان يهدد بـ$before.")
             you == who -> t("You were already threatening $before.", "كنت تهدد بـ$before.", "چنت تهدد بـ$before.")
             else -> t("${sideEn(who)} was already threatening $before.", "كان ${sideAr(who)} يهدد بـ$before.", "${sideAr(who)} چان يهدد بـ$before.")
         }
@@ -176,7 +176,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
                 mover != null && you == mover -> t("Your winning chances went from $a% to $b%.", "انخفضت فرص فوزك من $a% إلى $b%.",
                     "فرصة فوزك نزلت من $a% إلى $b%.")
                 mover != null && you != null -> t("Your opponent's winning chances went from $a% to $b%.",
-                    "انخفضت فرص فوز الخصم من $a% إلى $b%.", "فرصة فوز الخصم نزلت من $a% إلى $b%.")
+                    "انخفضت فرص فوز خصمك من $a% إلى $b%.", "فرصة فوز خصمك نزلت من $a% إلى $b%.")
                 mover != null -> t("${sideEn(mover)}'s winning chances went from $a% to $b%.",
                     "انخفضت فرص فوز ${sideAr(mover)} من $a% إلى $b%.", "فرصة فوز ${sideAr(mover)} نزلت من $a% إلى $b%.")
                 else -> t("The winning chances went from $a% to $b%.", "انخفضت فرص الفوز من $a% إلى $b%.", "فرصة الفوز نزلت من $a% إلى $b%.")
@@ -199,8 +199,8 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
                 "تضحية حقيقية! ضحّيت بـ$p (${pointsAr(pts)}) من أجل الهجوم: $line.",
                 "تضحية صدك! ضحّيت بـ$p (${pointsAr(pts)}) علمود الهجوم: $line.")
             you != null -> t("A real sacrifice by your opponent: they gave up $p (${pointsEn(pts)}) for the attack: $line.",
-                "تضحية حقيقية من الخصم: ضحّى بـ$p (${pointsAr(pts)}) من أجل الهجوم: $line.",
-                "الخصم ضحّى بـ$p (${pointsAr(pts)}) علمود الهجوم: $line.")
+                "تضحية حقيقية من خصمك: ضحّى بـ$p (${pointsAr(pts)}) من أجل الهجوم: $line.",
+                "خصمك ضحّى بـ$p (${pointsAr(pts)}) علمود الهجوم: $line.")
             else -> t("A real sacrifice! ${sideEn(who)} gave up $p (${pointsEn(pts)}) for the attack: $line.",
                 "تضحية حقيقية! ضحّى ${sideAr(who)} بـ$p (${pointsAr(pts)}) من أجل الهجوم: $line.",
                 "تضحية صدك! ${sideAr(who)} ضحّى بـ$p (${pointsAr(pts)}) علمود الهجوم: $line.")
@@ -311,7 +311,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     fun themeName(theme: Theme): String = when (theme) {
         Theme.HANGING_PIECE -> t("Leaving pieces unprotected", "ترك القطع بلا حماية")
         Theme.MISSED_FREE_PIECE -> t("Missing free pieces", "تفويت قطع مجانية")
-        Theme.MISSED_THREAT -> t("Not seeing the opponent's threat", "عدم رؤية تهديد الخصم")
+        Theme.MISSED_THREAT -> t("Not seeing your opponent's threat", "عدم رؤية تهديد خصمك")
         Theme.MISSED_TACTIC -> t("Missed tactics", "تفويت الضربات التكتيكية")
         Theme.ALLOWED_TACTIC -> t("Allowing tactics", "السماح بضربات تكتيكية")
         Theme.MISSED_MATE -> t("Missed checkmates", "تفويت كش مات")
@@ -338,7 +338,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     }
 
     /** The no-key answer to "explain this position": verdict, best move, a likely line, what can be taken now. */
-    fun positionAnswer(a: io.miro.shah.core.coach.tools.PositionAnalysis): String {
+    fun positionAnswer(a: io.miro.shah.core.coach.tools.PositionAnalysis, you: Side? = null): String {
         val mover = a.position.sideToMove
         a.terminal?.let { end ->
             return if (end == "checkmate") t("This is checkmate: ${sideEn(mover)} has been mated.", "هذا كش مات: تم مات ${sideAr(mover)}.", "هذا كش مات: ${sideAr(mover)} انمات.")
@@ -349,16 +349,24 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         a.assessment?.let { parts += assessment(it) }
         a.lines.firstOrNull()?.let { l ->
             val first = n(Notation.numbered(a.position, l.line.san.take(1)))
-            parts += t("The engine's best move for ${sideEn(mover)} is $first.", "أفضل نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.",
-                "أحسن نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.")
+            parts += when {
+                you == mover -> t("The engine's best move for you here is $first.", "أفضل نقلة لك هنا حسب المحرّك هي $first.",
+                    "أحسن نقلة إلك هنا حسب المحرّك هي $first.")
+                you != null -> t("The engine's best move for your opponent here is $first.", "أفضل نقلة لخصمك هنا حسب المحرّك هي $first.",
+                    "أحسن نقلة لخصمك هنا حسب المحرّك هي $first.")
+                else -> t("The engine's best move for ${sideEn(mover)} is $first.", "أفضل نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.",
+                    "أحسن نقلة لـ${sideAr(mover)} حسب المحرّك هي $first.")
+            }
             if (l.line.san.size > 1) parts += t("A likely continuation: ${n(l.line.text)}.", "استمرار محتمل: ${n(l.line.text)}.")
         }
         val hanging = Side.entries.associateWith { side ->
             Understanding.features(a.position)[side].hanging.mapNotNull { sq -> a.position[sq]?.let { p -> p.kind to Squares.name(sq) } }
         }.filterValues { it.isNotEmpty() }
         if (hanging.isNotEmpty()) {
-            val en = hanging.entries.joinToString("; ") { (side, list) -> "${sideEn(side)}'s " + list.joinToString(", ") { (k, sq) -> "${pieceWordEn(k)} on $sq" } }
-            val ar = hanging.entries.joinToString("؛ ") { (side, list) -> "${sideAr(side)}: " + list.joinToString("، ") { (k, sq) -> "${pieceWordAr(k)} على $sq" } }
+            fun ownerEn(side: Side) = when { you == side -> "your "; you != null -> "your opponent's "; else -> "${sideEn(side)}'s " }
+            fun ownerAr(side: Side) = when { you == side -> "قطعك"; you != null -> "قطع خصمك"; else -> sideAr(side) }
+            val en = hanging.entries.joinToString("; ") { (side, list) -> ownerEn(side) + list.joinToString(", ") { (k, sq) -> "${pieceWordEn(k)} on $sq" } }
+            val ar = hanging.entries.joinToString("؛ ") { (side, list) -> "${ownerAr(side)}: " + list.joinToString("، ") { (k, sq) -> "${pieceWordAr(k)} على $sq" } }
             parts += t("Pieces that can be taken right now: $en.", "قطع يمكن أخذها الآن: $ar.")
         }
         return parts.joinToString(" ")
@@ -489,7 +497,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
             val w = pieceWordAr(p.kind)
             when {
                 you == p.side -> "${possessive(w)} على $sq"
-                you != null -> "$w الخصم على $sq"
+                you != null -> "$w خصمك على $sq"
                 else -> "ال$w ${if (p.side == Side.WHITE) "الأبيض" else "الأسود"} على $sq"
             }
         }

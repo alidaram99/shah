@@ -144,7 +144,7 @@ internal fun ExplanationRows(e: MoveExplanation, onSan: (String) -> Unit) {
 @Composable
 private fun rowLabel(kind: RowKind): String = when (kind) {
     RowKind.WHY -> stringResource(R.string.cm_row_why)
-    RowKind.OPPONENT -> stringResource(R.string.cm_row_opponent)
+    RowKind.OPPONENT -> stringResource(R.string.cm_row_your_opponent)
     RowKind.BETTER -> stringResource(R.string.cm_row_better)
     RowKind.THINK -> stringResource(R.string.cm_row_think)
 }

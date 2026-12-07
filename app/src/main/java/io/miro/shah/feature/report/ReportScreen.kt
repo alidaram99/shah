@@ -263,7 +263,7 @@ private fun ClassTable(r: ReportModel, game: ReviewGame, openReview: (Int) -> Un
         r.classes.forEach { row ->
             val target = row.target
             val name = GameLabels.quality(row.label).label()
-            val cd = stringResource(R.string.report_row_cd, name, row.mine, row.theirs)
+            val cd = stringResource(R.string.report_row_cd_yours, name, row.mine, row.theirs)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .then(if (target != null) Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.report_row_open)) { openReview(target) } else Modifier)
@@ -310,7 +310,7 @@ private fun PhaseTable(r: ReportModel, game: ReviewGame) {
         r.phases.forEach { p ->
             val mine = p.mine?.let { GameLabels.quality(it).label() } ?: "—"
             val theirs = p.theirs?.let { GameLabels.quality(it).label() } ?: "—"
-            val cd = stringResource(R.string.report_phase_cd, phaseName(p.phase.name), mine, theirs)
+            val cd = stringResource(R.string.report_phase_cd_yours, phaseName(p.phase.name), mine, theirs)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) { contentDescription = cd }.padding(horizontal = ShahSpace.md),
                 verticalAlignment = Alignment.CenterVertically,

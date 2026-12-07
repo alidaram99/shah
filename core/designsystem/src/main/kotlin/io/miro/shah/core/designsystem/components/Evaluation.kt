@@ -196,6 +196,8 @@ fun BoardWithEvalBar(
     showNumber: Boolean = false,
     decorations: BoardDecorations = BoardDecorations.None,
     lastMove: Move? = null,
+    /** R17: name even a single arrow kind under the board (Review shows the opponent's arrows next to his own). */
+    legendForSingleKind: Boolean = false,
     board: @Composable (Modifier) -> Unit,
 ) {
     val legendKinds = remember(decorations.arrows, lastMove) {
@@ -206,8 +208,8 @@ fun BoardWithEvalBar(
             if (showEvalBar) EvalBar(evaluation, whiteAtBottom, showNumber = showNumber)
             board(Modifier.weight(1f))
         }
-        if (legendKinds.size >= 2) {
-            ArrowLegend(legendKinds)
+        if (legendKinds.size >= 2 || (legendForSingleKind && legendKinds.isNotEmpty())) {
+            ArrowLegend(legendKinds, minItems = if (legendForSingleKind) 1 else 2)
         }
     }
 }

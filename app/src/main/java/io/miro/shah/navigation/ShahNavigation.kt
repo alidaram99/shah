@@ -354,7 +354,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                         }
                     },
                     onAskCoach = { fen, label ->
-                        openCoach(CoachAttachment(fen, id, vm.state.value.index, label), null)
+                        // R16: the coach is told which colour is "you" in this game.
+                        openCoach(CoachAttachment(fen, id, vm.state.value.index, label, studentSide = vm.state.value.game?.header?.me), null)
                     },
                 )
             }
