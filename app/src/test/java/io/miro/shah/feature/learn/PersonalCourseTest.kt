@@ -1,5 +1,12 @@
 package io.miro.shah.feature.learn
 
+import io.miro.shah.core.data.profile.SkillEstimate
+import io.miro.shah.core.data.profile.SkillKey
+import io.miro.shah.core.data.profile.SkillKind
+import io.miro.shah.core.data.profile.SkillSample
+import io.miro.shah.core.data.profile.SkillSource
+import io.miro.shah.core.data.profile.SkillStatus
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -36,11 +43,19 @@ class PersonalCourseTest {
     @Test fun starterAndLevelUseWrittenPlayableLessons() {
         val focus = CourseFocus(null, null, "fork")
         val catalog = BundledCourses.catalog
-        org.junit.Assert.assertTrue(focus.starter)
+        assertTrue(focus.starter)
         val beginner = focus.written(catalog, null)
         assertEquals(2, beginner.size)
-        org.junit.Assert.assertTrue(beginner.all { it.ref.startsWith("S1.") })
-        org.junit.Assert.assertTrue(focus.written(catalog, 1400).first().ref.startsWith("S3."))
+        assertTrue(beginner.all { it.ref.startsWith("S1.") })
+        assertTrue(focus.written(catalog, 1400).first().ref.startsWith("S3."))
+    }
+
+    @Test fun supportedPinWeaknessSelectsWrittenPinLessons() {
+        val skill = SkillEstimate(SkillKey(SkillKind.THEME, "pin"), SkillStatus.NEEDS_PRACTICE, 30,
+            mapOf(SkillSource.PUZZLE to SkillSample(8, 0, 8)))
+        val items = CourseFocus(skill, null, "fork").written(BundledCourses.catalog, 850)
+        assertEquals(listOf("S1.T2.L06", "S1.T2.L07"), items.map { it.ref })
+        assertTrue(items.all { it.theme == "pin" && it.skillSamples == 8 })
     }
 
     @Test fun aiCanChooseOnlyNumberedSlots() {

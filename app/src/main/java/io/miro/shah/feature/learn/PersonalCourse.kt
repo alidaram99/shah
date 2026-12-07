@@ -62,7 +62,8 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
                 course.lessons.mapNotNull { row ->
                     val lesson = catalog.lesson(row.id) ?: return@mapNotNull null
                     if (lesson.isTest || CourseRules.problems(content, lesson).isNotEmpty()) return@mapNotNull null
-                    val matchesTheme = lesson.patterns.any { PatternKeys.puzzleTheme(it) == theme }
+                    val matchesTheme = writtenTopics[lesson.id] == theme ||
+                        lesson.patterns.any { PatternKeys.puzzleTheme(it) == theme }
                     val matchesTrack = course.track == track
                     val item = CourseItem(
                         CourseItemKind.LESSON, lesson.id, lesson.title,
@@ -90,6 +91,16 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
         return listOfNotNull(first.first, second?.first)
     }
 }
+
+// These lessons' catalog patterns say MISSED_TACTIC. Their authored titles identify the specific motif.
+private val writtenTopics = mapOf(
+    "S1.T2.L06" to "pin",
+    "S1.T2.L07" to "pin",
+    "S1.T2.L08" to "pin",
+    "S1.T2.L09" to "pin",
+    "S1.T2.L10" to "skewer",
+    "S1.T2.L11" to "skewer",
+)
 
 /** Keep recorded progress when evidence changes and the recommended path is reordered. */
 internal fun refreshCourse(
