@@ -1,128 +1,165 @@
 package io.miro.shah.feature.puzzles
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
 import io.miro.shah.core.chess.Side
+import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.ShahHaptic
 import io.miro.shah.core.designsystem.rememberShahHaptics
 import io.miro.shah.core.designsystem.components.*
 import io.miro.shah.core.designsystem.icons.ShahIcons
+import io.miro.shah.feature.learn.LessonBranchMoves
+import io.miro.shah.feature.learn.LessonExplanation
 import io.miro.shah.feature.today.*
 
 @Composable
-fun PuzzleScreen(viewModel: PuzzleViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun PuzzleScreen(
+    viewModel: PuzzleViewModel,
+    onBack: () -> Unit,
+    onGames: () -> Unit,
+    onAsk: (CoachAttachment) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val haptics = rememberShahHaptics()
-    LaunchedEffect(state.phase) {
-        if (state.phase == PuzzlePhase.RESULT && !state.wrong && !state.revealed) haptics.perform(ShahHaptic.Correct)
+    val success = state.phase in setOf(PuzzlePhase.SAVING, PuzzlePhase.RESULT) && !state.wrong && !state.revealed && !state.ended
+    LaunchedEffect(state.puzzle?.id, success) {
+        if (success) {
+            haptics.perform(ShahHaptic.Correct)
+        }
+    }
+    val mode = viewModel.mode
+    val title = when (mode) {
+        PuzzleMode.RATED -> R.string.puzzle_rated
+        PuzzleMode.SPRINT -> R.string.puzzle_sprint
+        PuzzleMode.SURVIVAL -> R.string.puzzle_survival
+        PuzzleMode.DAILY -> R.string.puzzle_daily
+        PuzzleMode.PERSONAL -> R.string.puzzle_from_games
+        PuzzleMode.THEME -> R.string.puzzle_title
     }
     TrainingPage(modifier) {
         ShahButton(tr(R.string.puzzle_close), onBack, variant = ButtonVariant.Ghost)
-        Text(state.filter.theme?.let { tr(R.string.puzzle_title_theme, themeName(it)) } ?: tr(R.string.puzzle_title),
-            style = ShahTheme.type.title)
-        if (!viewModel.isThemedSet && state.phase in PuzzleViewModel.browsePhases && (state.board.interactive || state.phase != PuzzlePhase.PLAY)) {
-            PuzzleFilters(state, viewModel::browse)
+        Text(state.filter.theme?.let { themeName(it) } ?: tr(title), style = ShahTheme.type.title)
+        state.secondsLeft?.let { remaining ->
+            val timer = "${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}"
+            Text(san(timer), style = ShahTheme.type.titleSmall)
+        }
+        if (mode == PuzzleMode.SURVIVAL || mode == PuzzleMode.SPRINT) {
+            Text(tr(R.string.puzzle_score, state.solved, state.misses), style = ShahTheme.type.caption)
+        }
+        if (state.ended) {
+            Text(tr(R.string.puzzle_run_finished), style = ShahTheme.type.titleSmall)
+            ShahButton(tr(R.string.puzzle_play_again), viewModel::restart,
+                enabled = state.phase !in setOf(PuzzlePhase.LOADING, PuzzlePhase.REPLY, PuzzlePhase.SAVING, PuzzlePhase.SAVE_ERROR))
         }
         when (state.phase) {
-            PuzzlePhase.LOADING -> {
-                Text(tr(R.string.puzzle_loading))
-                SkeletonCard(Modifier.fillMaxWidth())
-            }
-            PuzzlePhase.EMPTY -> EmptyState(ShahIcons.Error, tr(R.string.puzzle_empty_title),
-                tr(if (state.themes.isEmpty()) R.string.puzzle_empty_body else R.string.puzzle_no_match), actionLabel = tr(R.string.puzzle_retry), onAction = viewModel::retry)
+            PuzzlePhase.LOADING -> SkeletonCard(Modifier.fillMaxWidth())
+            PuzzlePhase.EMPTY -> if (mode == PuzzleMode.PERSONAL) {
+                EmptyState(ShahIcons.Error, tr(R.string.puzzle_personal_empty), tr(R.string.puzzle_personal_empty_body),
+                    actionLabel = tr(R.string.puzzle_my_games), onAction = onGames)
+            } else EmptyState(ShahIcons.Error, tr(R.string.puzzle_empty_title),
+                tr(if (state.themes.isEmpty()) R.string.puzzle_empty_body else R.string.puzzle_no_match),
+                actionLabel = tr(R.string.puzzle_retry), onAction = viewModel::retry)
             PuzzlePhase.ERROR -> ErrorState(tr(R.string.puzzle_error_title), tr(R.string.puzzle_error_body), viewModel::retry)
             PuzzlePhase.SUMMARY -> {
                 ProgressRing(state.solved, state.completed)
-                Text(tr(R.string.puzzle_enough))
-                Text(tr(R.string.puzzle_estimate, state.rating))
-                ShahButton(tr(R.string.puzzle_done), onBack)
+                ShahButton(tr(R.string.puzzle_more_now), onBack)
             }
             else -> {
                 val puzzle = state.puzzle ?: return@TrainingPage
-                val theme = state.filter.theme ?: puzzle.themes.substringBefore(' ').takeIf { it.isNotBlank() }
-                Text(tr(R.string.puzzle_counter, state.index + 1, state.total), style = ShahTheme.type.caption)
-                Text(tr(R.string.puzzle_context, puzzle.rating, theme?.let { themeName(it) } ?: tr(R.string.puzzle_any_theme)),
+                val x = state.exploration
+                val personal = state.personal
+                if (personal == null) Text(tr(R.string.puzzle_position_rating, puzzle.rating), style = ShahTheme.type.caption)
+                else Text(tr(if (personal.moment == null) R.string.puzzle_transfer else R.string.puzzle_game_position),
                     style = ShahTheme.type.caption)
-                key(puzzle.id) { TrainingBoard(state.board, state.side, viewModel::move) }
-                when (state.phase) {
-                    PuzzlePhase.SAVE_ERROR -> ErrorState(tr(R.string.puzzle_save_error), tr(R.string.puzzle_error_body), viewModel::retry)
-                    PuzzlePhase.SAVING -> Text(tr(R.string.puzzle_saving))
-                    PuzzlePhase.RESULT -> {
-                        CoachMessage(tr(when {
-                            state.revealed -> R.string.puzzle_missed
-                            state.wrong -> R.string.puzzle_found_after_retry
-                            state.usedHint -> R.string.puzzle_solved_hint
-                            else -> R.string.puzzle_solved
-                        }), onSanClick = NoSanAction)
-                        if (state.solutionSan.isNotEmpty()) Text(san(state.solutionSan.joinToString(" ")))
-                        Text(tr(R.string.puzzle_estimate_change, state.previousRating, state.rating))
-                        if (state.index + 1 < state.total) {
-                            ShahButton(tr(R.string.puzzle_next), viewModel::next)
-                            ShahButton(tr(R.string.puzzle_done), viewModel::finish, variant = ButtonVariant.Ghost)
-                        } else ShahButton(tr(R.string.puzzle_done), viewModel::finish)
+                val board = state.board
+                val display = if (x == null) board else board.copy(
+                    fen = x.fen,
+                    lastMoveUci = x.lastMoveUci ?: board.lastMoveUci.takeIf { x.cursor == 0 && board.fen == x.fen },
+                    motion = x.motion,
+                    version = x.version,
+                    interactive = state.phase != PuzzlePhase.REPLY,
+                    arrows = x.arrows + board.arrows.takeIf { x.fen == board.fen }.orEmpty(),
+                    hintSquare = board.hintSquare.takeIf { x.fen == board.fen },
+                )
+                key(puzzle.id) { TrainingBoard(display, state.side, viewModel::move, freeMoves = true, quality = x?.badge) }
+                val feedback = when (state.phase) {
+                    PuzzlePhase.WRONG -> if (state.wrong) R.string.puzzle_wrong_after else R.string.lesson_explore_title
+                    PuzzlePhase.SAVING, PuzzlePhase.RESULT -> when {
+                        state.revealed -> R.string.puzzle_missed
+                        state.ended && state.phase == PuzzlePhase.SAVING -> R.string.puzzle_run_finished
+                        state.wrong -> R.string.puzzle_found_after_retry
+                        state.usedHint -> R.string.puzzle_solved_hint
+                        else -> R.string.puzzle_solved
                     }
-                    else -> {
-                        CoachMessage(tr(when {
-                            state.phase == PuzzlePhase.WRONG -> R.string.puzzle_wrong_after
-                            state.hintLevel == 1 -> R.string.puzzle_hint_piece
-                            state.hintLevel == 2 -> R.string.puzzle_hint_move
-                            state.continued || state.phase == PuzzlePhase.REPLY -> R.string.puzzle_keep_going
-                            state.side == Side.WHITE -> R.string.puzzle_your_move_white
-                            else -> R.string.puzzle_your_move_black
-                        }), onSanClick = NoSanAction)
-                        if (state.hintLevel < 2) ShahButton(tr(if (state.hintLevel == 0) R.string.puzzle_hint else R.string.puzzle_hint_more),
-                            viewModel::hint, enabled = state.board.interactive, variant = ButtonVariant.Secondary)
-                        ShahButton(tr(R.string.puzzle_show_solution), viewModel::reveal,
-                            enabled = state.board.interactive, variant = ButtonVariant.Ghost)
+                    else -> when {
+                        state.hintLevel == 1 -> R.string.puzzle_hint_piece
+                        state.hintLevel == 2 -> R.string.puzzle_hint_move
+                        state.continued || state.phase == PuzzlePhase.REPLY -> R.string.puzzle_keep_going
+                        state.side == Side.WHITE -> R.string.puzzle_your_move_white
+                        else -> R.string.puzzle_your_move_black
                     }
                 }
-            }
-        }
-        Text(tr(R.string.puzzle_source), style = ShahTheme.type.caption)
-    }
-}
-
-@Composable
-private fun PuzzleFilters(state: PuzzleUi, onFilter: (PuzzleFilter) -> Unit) {
-    var themeOpen by remember { mutableStateOf(false) }
-    var ratingOpen by remember { mutableStateOf(false) }
-    val range = state.filter.minRating..state.filter.maxRating
-    Row {
-        Box(Modifier.weight(1f)) {
-            ShahButton(state.filter.theme?.let { themeName(it) } ?: tr(R.string.puzzle_any_theme), { themeOpen = true },
-                variant = ButtonVariant.Secondary)
-            DropdownMenu(themeOpen, { themeOpen = false }) {
-                DropdownMenuItem(text = { Text(tr(R.string.puzzle_any_theme)) }, onClick = {
-                    themeOpen = false
-                    onFilter(state.filter.copy(theme = null))
-                })
-                state.themes.forEach { theme ->
-                    DropdownMenuItem(text = { Text(themeName(theme)) }, onClick = {
-                        themeOpen = false
-                        onFilter(state.filter.copy(theme = theme))
-                    })
+                ShahCard(Modifier.fillMaxWidth(), style = CardStyle.Hero) {
+                    Text(tr(feedback), style = ShahTheme.type.titleSmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    when (state.phase) {
+                        PuzzlePhase.WRONG -> {
+                            ShahButton(tr(R.string.puzzle_back_line), viewModel::backToPuzzle)
+                            if (!state.ended && mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL)) {
+                                ShahButton(tr(R.string.puzzle_skip), viewModel::skipChallengePosition, variant = ButtonVariant.Secondary)
+                            }
+                        }
+                        PuzzlePhase.PLAY -> if (!state.ended) {
+                            if (state.hintLevel < 2) ShahButton(
+                                tr(if (state.hintLevel == 0) R.string.puzzle_hint else R.string.puzzle_hint_more),
+                                viewModel::hint, variant = ButtonVariant.Secondary)
+                            if (state.hintLevel == 2) ShahButton(tr(R.string.puzzle_show_solution), viewModel::reveal,
+                                variant = ButtonVariant.Secondary)
+                        }
+                        PuzzlePhase.SAVE_ERROR -> ErrorState(tr(R.string.puzzle_save_error), tr(R.string.puzzle_error_body), viewModel::retry)
+                        PuzzlePhase.RESULT -> {
+                            if (mode == PuzzleMode.RATED) Text(tr(R.string.puzzle_rating_change, state.previousRating, state.rating))
+                            if (!state.ended) ShahButton(
+                                tr(if (mode == PuzzleMode.DAILY) R.string.puzzle_more_now else R.string.puzzle_next),
+                                if (mode == PuzzleMode.DAILY) onBack else viewModel::next,
+                            )
+                        }
+                        else -> Unit
+                    }
+                }
+                if (x != null) {
+                    if (state.phase != PuzzlePhase.PLAY && state.phase != PuzzlePhase.REPLY) {
+                        x.evaluation?.let { Text(san(it.shortLabel()), style = ShahTheme.type.caption) }
+                    }
+                    if (x.noEngine) Text(tr(R.string.puzzle_engine_unavailable), style = ShahTheme.type.caption)
+                    if (state.phase == PuzzlePhase.RESULT && x.rows().isNotEmpty()) {
+                        ShahButton(tr(R.string.puzzle_back_line), viewModel::backToPuzzle, variant = ButtonVariant.Ghost)
+                    }
+                    LessonExplanation(x.tried?.context, isArabicUi(), hideAnswer = state.phase == PuzzlePhase.PLAY)
+                    if (state.phase in setOf(PuzzlePhase.WRONG, PuzzlePhase.RESULT)) {
+                        ShahButton(tr(if (x.autoReply) R.string.puzzle_auto_reply_on else R.string.puzzle_auto_reply_off),
+                            viewModel::toggleEngineReply, variant = ButtonVariant.Ghost)
+                        x.tried?.context?.let {
+                            val moment = personal?.moment
+                            ShahButton(tr(R.string.lesson_ask_nadeem), {
+                                onAsk(CoachAttachment(x.fen, moment?.key?.gameKey, moment?.key?.ply,
+                                    label = x.tried?.san, studentSide = state.side))
+                            }, variant = ButtonVariant.Ghost)
+                        }
+                    }
+                    LessonBranchMoves(x, active = true, viewModel::selectBranch)
                 }
             }
         }
-        Box {
-            ShahButton(san("${range.first}–${range.last}"), { ratingOpen = true }, variant = ButtonVariant.Secondary)
-            DropdownMenu(ratingOpen, { ratingOpen = false }) {
-                listOf(400..1600, 400..799, 800..1199, 1200..1599, 1600..2200, 2201..3500).forEach { band ->
-                    DropdownMenuItem(text = { Text(san("${band.first}–${band.last}")) }, onClick = {
-                        ratingOpen = false
-                        onFilter(state.filter.copy(minRating = band.first, maxRating = band.last))
-                    })
-                }
-            }
-        }
+        if (state.personal?.moment == null) Text(tr(R.string.puzzle_source), style = ShahTheme.type.caption)
     }
 }

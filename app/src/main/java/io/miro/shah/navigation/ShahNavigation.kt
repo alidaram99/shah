@@ -38,6 +38,8 @@ import io.miro.shah.sound.PuzzleSoundEffect
 import io.miro.shah.sound.ReviewSoundEffect
 import io.miro.shah.feature.play.PlayViewModel
 import io.miro.shah.feature.puzzles.PuzzleScreen
+import io.miro.shah.feature.puzzles.PuzzleHub
+import io.miro.shah.feature.puzzles.PuzzleMode
 import io.miro.shah.feature.puzzles.PuzzleViewModel
 import io.miro.shah.feature.review.ReviewScreen
 import io.miro.shah.feature.review.ReviewViewModel
@@ -411,9 +413,16 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             }
             composable(ShellRoutes.PUZZLE, arguments = optionalStrings(ShellRoutes.puzzleArgs)) {
                 val filter = ShellRoutes.puzzleFilter(it.arguments::text)
-                val puzzles: PuzzleViewModel = viewModel(factory = PuzzleViewModel.factory(container.data, filter))
+                PuzzleHub(container.data, filter, back,
+                    onMode = { mode, selection -> nav.navigate(ShellRoutes.puzzleSolve(mode, selection)) })
+            }
+            composable(ShellRoutes.PUZZLE_SOLVE, arguments = optionalStrings(ShellRoutes.puzzleSolveArgs)) {
+                val filter = ShellRoutes.puzzleFilter(it.arguments::text)
+                val mode = PuzzleMode.entries.firstOrNull { mode -> mode.name == it.arguments.text("mode") } ?: PuzzleMode.RATED
+                val puzzles: PuzzleViewModel = viewModel(factory = PuzzleViewModel.factory(container.data, filter, container.engine, mode))
                 PuzzleSoundEffect(puzzles.state, { container.settings.current.sounds }, container.boardSounds)
-                PuzzleScreen(puzzles, onBack = back)
+                PuzzleScreen(puzzles, onBack = back, onGames = { nav.openTab(ShellRoutes.GAMES) },
+                    onAsk = { openCoach(it, null) })
             }
             SettingsPage.entries.forEach { page ->
                 composable(page.route) {

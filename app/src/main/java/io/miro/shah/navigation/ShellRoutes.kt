@@ -52,6 +52,8 @@ internal object ShellRoutes {
     val COACH_POSITION = pattern("coach-position/{fen}", coachArgs)
     val POSITION = pattern("position/{fen}", listOf("lineUci"))
     val PUZZLE = pattern("puzzle", puzzleArgs)
+    val puzzleSolveArgs = puzzleArgs + "mode"
+    val PUZZLE_SOLVE = pattern("puzzle-solve", puzzleSolveArgs)
     val FILTERED_GAMES = pattern("games-filtered", gamesArgs)
     /** Library hub ("Add games"), PGN import (mode: `file` opens the picker, `paste`, `shared` = A5) and the C9 board. */
     const val LIBRARY = "library"
@@ -84,6 +86,11 @@ internal object ShellRoutes {
     fun puzzles(theme: String? = null, min: Int? = null, max: Int? = null, ids: List<String> = emptyList()) =
         route("puzzle", "theme" to theme, "minRating" to min?.toString(),
             "maxRating" to max?.toString(), "puzzleIds" to pack(ids))
+
+    fun puzzleSolve(mode: io.miro.shah.feature.puzzles.PuzzleMode, filter: PuzzleFilter?) =
+        route("puzzle-solve", "mode" to mode.name, "theme" to filter?.theme,
+            "minRating" to filter?.minRating?.toString(), "maxRating" to filter?.maxRating?.toString(),
+            "puzzleIds" to pack(filter?.puzzleIds.orEmpty()))
 
     fun games(filter: MeGameFilter) = route("games-filtered", "phase" to filter.phase,
         "pattern" to filter.pattern, "opening" to filter.opening, "color" to filter.color,

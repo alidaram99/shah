@@ -10,6 +10,12 @@ import io.miro.shah.core.chess.Notation
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.ShahData
+import io.miro.shah.core.engine.Engine
+import io.miro.shah.feature.anyColourMove
+import io.miro.shah.feature.learn.EngineLessonLab
+import io.miro.shah.feature.learn.ExploreUi
+import io.miro.shah.feature.learn.LessonExplorer
+import io.miro.shah.feature.learn.LessonLab
 import io.miro.shah.core.data.db.PuzzleAttemptEntity
 import io.miro.shah.core.data.db.PuzzleEntity
 import io.miro.shah.core.data.profile.ProfileAggregates
@@ -22,17 +28,29 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class PuzzleMode { RATED, THEME, PERSONAL, SPRINT, SURVIVAL, DAILY }
+
 data class PuzzleFilter(val theme: String? = null, val minRating: Int = 400, val maxRating: Int = 1600,
     val puzzleIds: List<String> = emptyList(),
 ) {
     init { require(minRating in 0..maxRating) }
 }
 
+data class PuzzlePosition(val puzzle: PuzzleEntity, val personal: PersonalPuzzle? = null)
+data class PersonalPuzzle(val cardId: Long, val moment: TrainingMoment? = null)
+
 interface PuzzleTrainingRepository {
     suspend fun themes(): List<String>
     suspend fun load(filter: PuzzleFilter, limit: Int): List<PuzzleEntity>
+    suspend fun positions(filter: PuzzleFilter, limit: Int): List<PuzzlePosition> =
+        load(filter, limit).map { PuzzlePosition(it) }
+    suspend fun recordPersonal(position: PuzzlePosition, solved: Boolean, hintLevel: Int, elapsedMs: Long) =
+        recordEvidence(position.puzzle, null, solved, hintLevel, elapsedMs, PuzzleMode.PERSONAL)
     suspend fun attempts(): List<PuzzleAttemptEntity>
+    suspend fun deviations(): Map<String, Int> = emptyMap()
     suspend fun baseRating(): Int? = null
+    suspend fun recordEvidence(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintLevel: Int, elapsedMs: Long, mode: PuzzleMode) =
+        record(puzzle, theme, solved, hintLevel > 0, elapsedMs)
     suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long)
 }
 
@@ -52,11 +70,15 @@ data class PuzzleUi(
     val wrong: Boolean = false,
     val continued: Boolean = false,
     val revealed: Boolean = false,
-    val solutionSan: List<String> = emptyList(),
     val completed: Int = 0,
     val solved: Int = 0,
     val previousRating: Int = 800,
     val rating: Int = 800,
+    val exploration: ExploreUi? = null,
+    val personal: PersonalPuzzle? = null,
+    val secondsLeft: Int? = null,
+    val misses: Int = 0,
+    val ended: Boolean = false,
 )
 
 class PuzzleViewModel(
@@ -64,16 +86,33 @@ class PuzzleViewModel(
     initial: PuzzleFilter? = null,
     private val clock: TodayClock = TodayClock.System,
     private val replyDelayMs: Long = 240,
+    lab: LessonLab? = null,
+    val mode: PuzzleMode = PuzzleMode.RATED,
 ) : ViewModel() {
     val isThemedSet = initial != null
     private val mutable = MutableStateFlow(PuzzleUi(initial ?: PuzzleFilter()))
     val state = mutable.asStateFlow()
-    private data class Line(val puzzle: PuzzleEntity, val positions: List<Position>, val moves: List<String>, val san: List<String>)
+    private data class Line(val source: PuzzlePosition, val positions: List<Position>, val moves: List<String>) {
+        val puzzle get() = source.puzzle
+    }
     private var puzzles = emptyList<Line>()
     private var attempts = emptyList<PuzzleAttemptEntity>()
     private var baseRating: Int? = null
     private var step = 0
     private var startedAt = 0L
+    private var deviations = emptyMap<String, Int>()
+    private var solveNode = 0
+    private var deepestHint = 0
+    private var batchIsExplicit = false
+    private var deadline: Long? = null
+    private var ticker: kotlinx.coroutines.Job? = null
+    private val explorer = LessonExplorer(
+        viewModelScope, lab, { state.value.exploration },
+        { x -> mutable.update { it.copy(exploration = x) } },
+        { state.value.side },
+        { p -> state.value.let { it.phase == PuzzlePhase.PLAY && it.board.fen == p.fen } },
+        replyDelayMs,
+    )
 
     init { load(state.value.filter) }
 
@@ -89,15 +128,26 @@ class PuzzleViewModel(
         }
     }
 
-    private fun load(filter: PuzzleFilter) {
-        mutable.value = PuzzleUi(filter, state.value.themes)
+    private fun load(filter: PuzzleFilter, more: Boolean = false) {
+        explorer.close()
+        val prior = state.value
+        mutable.value = PuzzleUi(filter, prior.themes,
+            completed = if (more) prior.completed else 0, solved = if (more) prior.solved else 0,
+            misses = prior.misses, secondsLeft = prior.secondsLeft, ended = prior.ended)
         viewModelScope.launch {
             try {
                 val themes = repository.themes()
                 attempts = repository.attempts()
                 baseRating = repository.baseRating()
+                deviations = repository.deviations()
                 val rating = estimate()
-                puzzles = repository.load(filter, 5).mapNotNull(::validate)
+                val selected = if (mode != PuzzleMode.DAILY && filter.theme == null && filter.puzzleIds.isEmpty() &&
+                    filter.minRating == 400 && filter.maxRating == 1600) {
+                    filter.copy(minRating = (rating - 200).coerceIn(400, 1400),
+                        maxRating = (rating + 200).coerceIn(600, 1600))
+                } else filter
+                batchIsExplicit = filter.puzzleIds.isNotEmpty()
+                puzzles = repository.positions(selected, 12).mapNotNull(::validate)
                 mutable.update { it.copy(themes = themes, total = puzzles.size, rating = rating, previousRating = rating) }
                 if (puzzles.isEmpty()) mutable.update { it.copy(phase = PuzzlePhase.EMPTY) } else show(0)
             } catch (e: CancellationException) { throw e }
@@ -105,63 +155,121 @@ class PuzzleViewModel(
         }
     }
 
-    private fun validate(puzzle: PuzzleEntity): Line? = runCatching {
+    private fun validate(source: PuzzlePosition): Line? = runCatching {
+        val puzzle = source.puzzle
         val moves = puzzle.moves.split(' ').filter(String::isNotBlank)
-        // The first ply belongs to the source game. The solver starts after it.
-        require(moves.size >= 2)
-        val positions = Notation.walk(Position.fromFen(puzzle.fen), moves)
-        require(positions.size == moves.size)
-        val start = positions.first()
-        Line(puzzle, positions, moves.drop(1), requireNotNull(Notation.sanLine(start, moves.drop(1))))
+        val original = source.personal?.moment != null
+        val start = Position.fromFen(puzzle.fen)
+        val positions = Notation.walk(start, moves)
+        require(positions.size == moves.size && moves.size >= if (original) 1 else 2)
+        if (original) Line(source, listOf(start) + positions, moves)
+        else Line(source, positions, moves.drop(1))
     }.getOrNull()
 
+    private fun startSprint() {
+        if (mode != PuzzleMode.SPRINT || deadline != null) return
+        deadline = clock.now() + 180_000
+        mutable.update { it.copy(secondsLeft = 180) }
+        ticker = viewModelScope.launch {
+            while (true) {
+                delay(250)
+                val remaining = ((requireNotNull(deadline) - clock.now() + 999) / 1000).coerceAtLeast(0).toInt()
+                mutable.update { it.copy(secondsLeft = remaining, ended = it.ended || remaining == 0) }
+                if (remaining == 0) break
+            }
+        }
+    }
+
+    fun restart() {
+        if (state.value.phase in setOf(PuzzlePhase.LOADING, PuzzlePhase.REPLY, PuzzlePhase.SAVING, PuzzlePhase.SAVE_ERROR)) return
+        ticker?.cancel()
+        deadline = null
+        mutable.update { it.copy(ended = false, misses = 0, secondsLeft = null) }
+        load(state.value.filter)
+    }
+
     private fun show(index: Int) {
+        startSprint()
         val line = puzzles[index]
         step = 0
+        explorer.close()
+        solveNode = 0
+        deepestHint = 0
         startedAt = clock.now()
         mutable.update {
             it.copy(phase = PuzzlePhase.PLAY, puzzle = line.puzzle, side = line.positions[0].sideToMove,
-                index = index, board = BoardUi(line.positions[0].fen, line.puzzle.moves.trimStart().substringBefore(' '), interactive = true),
-                hintLevel = 0, usedHint = false, wrong = false, continued = false, revealed = false, solutionSan = emptyList())
+                index = index, personal = line.source.personal, board = BoardUi(line.positions[0].fen,
+                    line.puzzle.moves.substringBefore(' ').takeIf { line.source.personal?.moment == null }, interactive = true),
+                hintLevel = 0, usedHint = false, wrong = false, continued = false, revealed = false)
         }
+        explorer.open(line.positions.first().fen)
     }
 
     fun move(uci: String) {
         val s = state.value
-        if (!s.board.interactive) return
-        val line = puzzles[s.index]
-        val before = line.positions[step]
-        val move = Move.parse(uci) ?: return
-        if (!before.isLegal(move.uci)) return
-        if (move.uci != line.moves[step]) {
-            mutable.value = s.copy(phase = PuzzlePhase.WRONG, wrong = true,
-                board = BoardUi(before.play(move).fen, move.uci, BoardMotion.USER, s.board.version + 1,
-                    badge = move.to to BadgeType.MISTAKE))
-            viewModelScope.launch {
-                delay(600)
-                mutable.update { it.copy(board = s.board.copy(motion = BoardMotion.UNDO, version = it.board.version + 1)) }
+        if (s.phase in setOf(PuzzlePhase.LOADING, PuzzlePhase.EMPTY, PuzzlePhase.ERROR, PuzzlePhase.SUMMARY, PuzzlePhase.REPLY)) return
+        val x = s.exploration ?: return
+        val tried = anyColourMove(Position.fromFen(x.fen), uci) ?: return
+        if (s.ended || s.phase != PuzzlePhase.PLAY || x.model.currentId != solveNode || tried.passed) {
+            if (s.phase == PuzzlePhase.PLAY && x.model.currentId == solveNode) {
+                mutable.update { it.copy(phase = PuzzlePhase.WRONG) }
             }
+            explorer.play(uci)
+            return
+        }
+        val line = puzzles[s.index]
+        val alternative = step == 0 && uci != line.moves.first() && line.source.personal?.moment?.solutions?.contains(uci) == true
+        if (uci != line.moves[step] && !alternative) {
+            mutable.update { it.copy(phase = PuzzlePhase.WRONG, wrong = true) }
+            explorer.play(uci, engineReply = true)
             return
         }
         step++
         mutable.value = s.copy(phase = PuzzlePhase.REPLY, hintLevel = 0,
-            board = BoardUi(line.positions[step].fen, move.uci, BoardMotion.USER, s.board.version + 1))
-        if (step == line.moves.size) {
+            board = BoardUi(if (alternative) tried.from.play(uci).fen else line.positions[step].fen, uci, BoardMotion.USER, s.board.version + 1))
+        explorer.play(uci, engineReply = false)
+        solveNode = requireNotNull(state.value.exploration).model.currentId
+        if (alternative || step == line.moves.size) {
             saveResult()
         } else viewModelScope.launch {
             delay(replyDelayMs)
             val reply = line.moves[step++]
+            explorer.play(reply, engineReply = false, byEngine = true)
+            solveNode = requireNotNull(state.value.exploration).model.currentId
             mutable.update { it.copy(phase = PuzzlePhase.PLAY, continued = true,
                 board = BoardUi(line.positions[step].fen, reply, BoardMotion.OPPONENT, it.board.version + 1,
                     interactive = step < line.moves.size)) }
+            explorer.redraw()
             if (step == line.moves.size) saveResult()
         }
     }
 
+    fun selectBranch(id: Int) {
+        val s = state.value
+        if (s.phase == PuzzlePhase.REPLY) return
+        if (s.phase == PuzzlePhase.PLAY && id != solveNode) mutable.update { it.copy(phase = PuzzlePhase.WRONG) }
+        explorer.selectNode(id)
+    }
+
+    fun backToPuzzle() {
+        if (state.value.phase == PuzzlePhase.REPLY) return
+        mutable.update { if (it.phase == PuzzlePhase.WRONG) it.copy(phase = PuzzlePhase.PLAY) else it }
+        explorer.selectNode(solveNode)
+    }
+
+    fun toggleEngineReply() = explorer.toggleAutoReply()
+
+    fun skipChallengePosition() {
+        if (mode !in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL)) return
+        backToPuzzle()
+        reveal()
+    }
+
     fun hint() {
         val s = state.value
-        if (!s.board.interactive || s.hintLevel >= 2) return
+        if (s.ended || s.phase != PuzzlePhase.PLAY || !s.board.interactive || s.hintLevel >= 2) return
         val move = requireNotNull(Move.parse(puzzles[s.index].moves[step]))
+        deepestHint = maxOf(deepestHint, s.hintLevel + 1)
         mutable.value = s.copy(phase = PuzzlePhase.PLAY, hintLevel = s.hintLevel + 1, usedHint = true,
             board = s.board.copy(hintSquare = move.from,
                 arrows = if (s.hintLevel == 1) listOf(ArrowUi(move.from, move.to, ArrowType.BEST)) else emptyList()))
@@ -169,27 +277,34 @@ class PuzzleViewModel(
 
     fun reveal() {
         val s = state.value
-        if (!s.board.interactive) return
+        if (s.ended || s.phase != PuzzlePhase.PLAY || !s.board.interactive) return
         val line = puzzles[s.index]
-        val move = requireNotNull(Move.parse(line.moves[step]))
-        mutable.value = s.copy(revealed = true, solutionSan = line.san,
-            board = s.board.copy(interactive = false, arrows = listOf(ArrowUi(move.from, move.to, ArrowType.BEST))))
+        deepestHint = 3
+        mutable.value = s.copy(revealed = true, usedHint = true,
+            board = s.board.copy(interactive = false))
+        for (i in step until line.moves.size) explorer.play(line.moves[i], engineReply = false, byEngine = i % 2 == 1)
+        explorer.selectNode(solveNode)
         saveResult()
     }
 
     private fun saveResult() {
         val s = state.value
         val line = puzzles[s.index]
-        val solved = !s.wrong && !s.revealed
+        val solved = !s.wrong && !s.revealed && !s.ended
         val theme = s.filter.theme ?: line.puzzle.themes.split(' ').firstOrNull { it.isNotBlank() }
         mutable.value = s.copy(phase = PuzzlePhase.SAVING)
         viewModelScope.launch {
             try {
-                repository.record(line.puzzle, theme, solved, s.usedHint, (clock.now() - startedAt).coerceAtLeast(0))
+                val elapsed = (clock.now() - startedAt).coerceAtLeast(0)
+                if (line.source.personal != null) repository.recordPersonal(line.source, solved, deepestHint, elapsed)
+                else repository.recordEvidence(line.puzzle, theme, solved, deepestHint, elapsed, mode)
+                deviations = deviations + (line.puzzle.id to line.puzzle.ratingDeviation)
                 attempts = attempts + PuzzleAttemptEntity(puzzleId = line.puzzle.id, theme = theme,
-                    puzzleRating = line.puzzle.rating, solved = solved, hintUsed = s.usedHint, attemptedAt = clock.now())
-                mutable.update { it.copy(phase = PuzzlePhase.RESULT, completed = it.completed + 1,
-                    solved = it.solved + if (solved) 1 else 0, previousRating = s.rating,
+                    puzzleRating = line.puzzle.rating, solved = solved, hintUsed = s.usedHint, attemptedAt = clock.now(), mode = mode.name, hintLevel = deepestHint)
+                val misses = s.misses + if (solved && !s.usedHint) 0 else 1
+                mutable.update { it.copy(phase = PuzzlePhase.RESULT, completed = it.completed + 1, misses = misses,
+                    ended = it.ended || (mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL) && misses >= 3),
+                    solved = it.solved + if (solved && !s.usedHint) 1 else 0, previousRating = s.rating,
                     rating = estimate()) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutable.update { it.copy(phase = PuzzlePhase.SAVE_ERROR) } }
@@ -198,37 +313,52 @@ class PuzzleViewModel(
 
     fun next() {
         val s = state.value
-        if (s.phase != PuzzlePhase.RESULT) return
-        if (s.index + 1 < s.total) show(s.index + 1) else finish()
+        if (s.phase != PuzzlePhase.RESULT || s.ended) return
+        if (mode == PuzzleMode.DAILY) { finish(); return }
+        if (s.index + 1 < s.total) show(s.index + 1)
+        else load(if (batchIsExplicit) s.filter.copy(puzzleIds = emptyList()) else s.filter, more = true)
     }
 
     fun finish() {
         if (state.value.phase == PuzzlePhase.RESULT) mutable.update { it.copy(phase = PuzzlePhase.SUMMARY) }
     }
 
-    private fun estimate() = ProfileAggregates.puzzleRating(attempts.filterNot { it.solved && it.hintUsed }, baseRating)
+    private fun estimate() = ProfileAggregates.puzzleRating(attempts, baseRating) { deviations[it] }
 
     companion object {
         internal val browsePhases = setOf(PuzzlePhase.EMPTY, PuzzlePhase.ERROR, PuzzlePhase.PLAY, PuzzlePhase.RESULT, PuzzlePhase.SUMMARY)
-        fun factory(data: ShahData, initial: PuzzleFilter? = null): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(data: ShahData, initial: PuzzleFilter? = null, engine: Engine? = null, mode: PuzzleMode = PuzzleMode.RATED): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val repo = data.puzzles
+                val personal = if (mode == PuzzleMode.PERSONAL) PersonalPuzzleQueue(data) else null
                 PuzzleViewModel(object : PuzzleTrainingRepository {
+                    override suspend fun positions(filter: PuzzleFilter, limit: Int): List<PuzzlePosition> =
+                        personal?.load(limit) ?: super.positions(filter, limit)
+                    override suspend fun recordPersonal(position: PuzzlePosition, solved: Boolean, hintLevel: Int, elapsedMs: Long) {
+                        requireNotNull(personal).record(position, solved, hintLevel, elapsedMs)
+                    }
                     override suspend fun themes() = repo.themes()
                     override suspend fun load(filter: PuzzleFilter, limit: Int): List<PuzzleEntity> {
-                        if (filter.puzzleIds.isNotEmpty()) {
-                            return filter.puzzleIds.distinct().take(limit).mapNotNull { repo.get(it) }
+                        if (mode == PuzzleMode.DAILY) {
+                            return listOfNotNull(repo.daily(java.time.LocalDate.now().toEpochDay()))
                         }
-                        return filter.theme?.let { repo.byTheme(it, filter.minRating, filter.maxRating, limit) }
-                            ?: repo.byRating(filter.minRating, filter.maxRating, limit)
+                        if (filter.puzzleIds.isNotEmpty()) {
+                            return filter.puzzleIds.distinct().mapNotNull { repo.get(it) }
+                        }
+                        return repo.training(filter.theme, filter.minRating, filter.maxRating,
+                            filter.minRating + (filter.maxRating - filter.minRating) / 2, limit)
                     }
+                    override suspend fun deviations() = repo.attemptedDeviations()
                     override suspend fun attempts() = repo.observeAttempts().first()
                     override suspend fun baseRating() =
                         data.profile.observeRatings("rapid").first().lastOrNull { it.rating != null }?.rating
+                    override suspend fun recordEvidence(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintLevel: Int, elapsedMs: Long, mode: PuzzleMode) {
+                        repo.recordAttempt(puzzle, theme, solved, hintLevel > 0, elapsedMs, mode.name, hintLevel)
+                    }
                     override suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long) {
                         repo.recordAttempt(puzzle, theme, solved, hintUsed, elapsedMs)
                     }
-                }, initial)
+                }, initial, lab = engine?.let { EngineLessonLab(it) }, mode = mode)
             }
         }
     }

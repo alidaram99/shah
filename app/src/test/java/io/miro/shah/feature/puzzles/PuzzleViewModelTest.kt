@@ -34,10 +34,11 @@ class PuzzleViewModelTest {
         assertEquals(listOf(true to false), repo.saved)
         assertTrue(vm.state.value.rating > vm.state.value.previousRating)
         vm.next()
-        assertEquals(PuzzlePhase.SUMMARY, vm.state.value.phase)
+        runCurrent()
+        assertEquals(PuzzlePhase.PLAY, vm.state.value.phase)
     }
 
-    @Test fun wrongMoveUndoesAndHintsProgressFromPieceToArrow() = runTest {
+    @Test fun wrongMoveStaysInBranchAndHintsProgressFromPieceToArrow() = runTest {
         val repo = Repo()
         val vm = PuzzleViewModel(repo, replyDelayMs = 0)
         runCurrent()
@@ -47,7 +48,11 @@ class PuzzleViewModelTest {
         vm.move("c7c5")
         assertEquals(PuzzlePhase.WRONG, vm.state.value.phase)
         advanceUntilIdle()
-        assertEquals(start, vm.state.value.board.fen)
+        assertNotEquals(start, vm.state.value.exploration?.fen)
+        val wrong = vm.state.value.exploration!!.model.currentId
+        vm.backToPuzzle()
+        assertEquals(start, vm.state.value.exploration?.fen)
+        assertTrue(vm.state.value.exploration!!.model.nodes.containsKey(wrong))
         vm.hint()
         assertNotNull(vm.state.value.board.hintSquare)
         assertTrue(vm.state.value.board.arrows.isEmpty())
@@ -85,7 +90,73 @@ class PuzzleViewModelTest {
         assertEquals(listOf(true to false), repo.saved)
     }
 
-    private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6") : PuzzleTrainingRepository {
+    @Test fun eitherColourBranchesWithoutAnAttemptAndKeepsSiblingMoves() = runTest {
+        val repo = Repo()
+        val vm = PuzzleViewModel(repo)
+        runCurrent()
+        vm.move("g1f3")
+        assertEquals(PuzzlePhase.WRONG, vm.state.value.phase)
+        assertTrue(vm.state.value.exploration!!.current!!.passed)
+        assertFalse(vm.state.value.wrong)
+        vm.backToPuzzle()
+        vm.move("c7c5")
+        val branch = vm.state.value.exploration!!
+        assertEquals(setOf("g1f3", "c7c5"), branch.rows().map { it.node.move!!.uci }.toSet())
+        assertTrue(repo.saved.isEmpty())
+    }
+
+    @Test fun publishesSuccessBeforeTheAttemptIsSaved() = runTest {
+        val repo = Repo(moves = "e2e4 e7e5", saveDelay = 500)
+        val vm = PuzzleViewModel(repo)
+        runCurrent()
+        vm.move("e7e5")
+        assertEquals(PuzzlePhase.SAVING, vm.state.value.phase)
+        assertFalse(vm.state.value.wrong)
+        assertTrue(repo.saved.isEmpty())
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, vm.state.value.phase)
+    }
+
+    @Test fun sprintExpiresAndCanRestartWithoutWaiting() = runTest {
+        val clock = object : io.miro.shah.feature.today.TodayClock by io.miro.shah.feature.today.TodayClock.System {
+            override fun now() = testScheduler.currentTime
+        }
+        val repo = Repo(moves = "e2e4 e7e5")
+        val vm = PuzzleViewModel(repo, clock = clock, mode = PuzzleMode.SPRINT)
+        runCurrent()
+        assertEquals(180, vm.state.value.secondsLeft)
+        advanceTimeBy(180_000)
+        runCurrent()
+        assertTrue(vm.state.value.ended)
+        vm.move("e7e5")
+        assertTrue(repo.saved.isEmpty())
+        vm.restart()
+        runCurrent()
+        assertFalse(vm.state.value.ended)
+        assertEquals(180, vm.state.value.secondsLeft)
+        advanceTimeBy(180_001)
+    }
+
+    @Test fun survivalEndsAfterThreeMissesAndAllowsAnotherRun() = runTest {
+        val repo = Repo()
+        val vm = PuzzleViewModel(repo, mode = PuzzleMode.SURVIVAL)
+        runCurrent()
+        repeat(3) {
+            vm.reveal()
+            advanceUntilIdle()
+            vm.next()
+            advanceUntilIdle()
+        }
+        assertEquals(3, vm.state.value.misses)
+        assertTrue(vm.state.value.ended)
+        assertEquals(3, repo.saved.size)
+        vm.restart()
+        advanceUntilIdle()
+        assertEquals(0, vm.state.value.misses)
+        assertFalse(vm.state.value.ended)
+    }
+
+    private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6", private val saveDelay: Long = 0) : PuzzleTrainingRepository {
         private val puzzle = PuzzleEntity("demo", Position.START.fen, moves, 900, 60, 80, 20, "fork")
         var filter: PuzzleFilter? = null
         val saved = mutableListOf<Pair<Boolean, Boolean>>()
@@ -96,6 +167,7 @@ class PuzzleViewModelTest {
         }
         override suspend fun attempts() = emptyList<PuzzleAttemptEntity>()
         override suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long) {
+            kotlinx.coroutines.delay(saveDelay)
             saved += solved to hintUsed
         }
     }
