@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.4
+### ar
+- «مهاراتك»: صورة واحدة تجمع مبارياتك المحلّلة وألغازك ودروسك وتمارين المراجعة، تقرأها الرئيسية ونديم.
+- كل حكم معه دليله (كم محاولة وكم نجاحاً)، وإذا كانت الأدلة قليلة يقول ذلك بدل أن يحكم.
+- زر «تدرّب» يأخذك مباشرة إلى ما يحتاج تدريباً.
+- مبارياتك ضد المحرّك داخل شاه صارت تُحلَّل وتدخل في تقييم مهاراتك (حين يكون التحليل في الخلفية مفعّلاً).
+- حدود: العتبات أولية، والدرجة من 100 ليست تصنيفاً مثل Chess.com.
+
+### en
+- Your skills: one picture built from your analysed games, puzzles, lessons and review drills, read by the home and by Nadeem.
+- Every claim shows its evidence (how many tries, how many successes), and says so when there is not enough.
+- A practice button takes you straight to what needs work.
+- Games you play against the engine in Shah are now analysed and count (when background analysis is on).
+- Limits: the thresholds are provisional, and the score out of 100 is not a rating like Chess.com's.
+
 ## 0.4.3
 ### ar
 - مركز الألغاز: ألغاز مصنّفة على مستواك، وحسب الموضوع، ومن مبارياتك، وسباق 3 دقائق، والبقاء، ولغز اليوم. بلا أي حدّ يومي.

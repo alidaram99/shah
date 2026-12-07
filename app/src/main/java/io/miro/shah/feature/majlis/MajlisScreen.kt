@@ -117,7 +117,6 @@ fun MajlisScreen(
             verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
         ) {
             updateNotes?.let { Box(Modifier.padding(horizontal = ShahLayout.screenPadding)) { it() } }
-            progress()
             when (val s = state) {
                 MajlisUi.Loading -> Column(Modifier.padding(ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
                     SkeletonCard(Modifier.fillMaxWidth()); SkeletonCard(Modifier.fillMaxWidth())
@@ -128,6 +127,8 @@ fun MajlisScreen(
                 is MajlisUi.Preparing -> Preparing(s, actions)
                 is MajlisUi.Ready -> Ready(s, actions)
             }
+            // The coach and the next game lead the home; the skill summary follows them.
+            progress()
         }
     }
 }

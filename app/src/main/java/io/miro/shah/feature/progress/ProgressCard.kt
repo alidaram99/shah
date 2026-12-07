@@ -17,6 +17,7 @@ import io.miro.shah.R
 import io.miro.shah.core.data.profile.SkillKind
 import io.miro.shah.core.data.profile.SkillPractice
 import io.miro.shah.core.data.profile.SkillProfile
+import io.miro.shah.core.data.profile.SkillStatus
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.components.ButtonVariant
@@ -53,9 +54,12 @@ internal fun ProgressCard(
                 else -> {
                     val rows = when (section) {
                         ProgressSection.HIGHLIGHTS -> profile.highlights()
-                        ProgressSection.ALL -> profile.skills
+                        // Claims first (what to practise, then strengths); thin evidence last.
+                        ProgressSection.ALL -> profile.skills.sortedByDescending { it.status.ordinal }
                         ProgressSection.TRACKS -> profile.skills.filter { it.key.kind == SkillKind.TRACK }
-                        ProgressSection.PUZZLES -> profile.skills.filter { it.key.kind == SkillKind.THEME || it.key.id == "tactics" }
+                        ProgressSection.PUZZLES -> profile.skills
+                            .filter { it.key.id == "tactics" || (it.key.kind == SkillKind.THEME && it.status != SkillStatus.INSUFFICIENT) }
+                            .sortedByDescending { it.status.ordinal }
                         ProgressSection.OPENINGS -> profile.skills.filter { it.key.kind == SkillKind.TRACK && it.key.id == "openings" }
                     }
                     if (rows.isEmpty()) Text(stringResource(R.string.progress_no_claim), style = ShahTheme.type.body)
