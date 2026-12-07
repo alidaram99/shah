@@ -1,0 +1,2525 @@
+{
+ "schema": "shah.course/1",
+ "id": "S1.O1",
+ "stage": "S1",
+ "track": "openings",
+ "title": {
+  "ar": "مبادئ الافتتاح",
+  "en": "Opening principles"
+ },
+ "prerequisites": [
+  "S1.T1"
+ ],
+ "patterns": [
+  "OPENING_PHASE",
+  "ALLOWED_TACTIC"
+ ],
+ "summary": {
+  "ar": "مباريات كثيرة في مستواك تُخسر في الحركات العشر الأولى. مبادئ قليلة، والفخاخ التي تعاقب على تجاهلها.",
+  "en": "Games at your level are often lost in the first ten moves. A few principles, and the traps that punish ignoring them."
+ },
+ "lessons": [
+  {
+   "id": "S1.O1.L01",
+   "minutes": 7,
+   "title": {
+    "ar": "المركز بالبيادق",
+    "en": "Centre with pawns"
+   },
+   "goal": {
+    "ar": "تبدأ المباراة بأخذ مساحة في المركز، وتعرف السبب.",
+    "en": "You start the game by taking space in the centre, and know why."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "مربعات المركز الأربعة هي حيث تُحسم المباراة. البيدق هناك يحرم الخصم من مربعات ويفتح الطريق لفيلك ووزيرك.",
+      "en": "The four centre squares are where the game is decided. A pawn there takes squares away from the opponent and opens roads for your bishop and queen."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "e2",
+       "to": "e4",
+       "kind": "idea"
+      },
+      {
+       "from": "d2",
+       "to": "d4",
+       "kind": "idea"
+      }
+     ],
+     "highlights": [
+      {
+       "square": "d4",
+       "kind": "mark"
+      },
+      {
+       "square": "d5",
+       "kind": "mark"
+      },
+      {
+       "square": "e4",
+       "kind": "mark"
+      },
+      {
+       "square": "e5",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "حصان في الزاوية وحصان في المركز. لماذا حصان المركز أهم؟",
+      "en": "One knight stands in the corner, one in the centre. Why does the centre one matter more?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "يهاجم ثمانية مربعات، وحصان الزاوية مربعين فقط",
+        "en": "It attacks eight squares, the corner one only two"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "لا يمكن أخذه في المركز",
+        "en": "It cannot be captured in the centre"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "تزيد قيمته بالنقاط هناك",
+        "en": "It is worth more points there"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "قطعة المركز تعمل أكثر وتصل إلى أي جناح بسرعة. وبيادق المركز تمنح قطعك تلك المربعات.",
+      "en": "A piece in the centre does more work and reaches either wing quickly. Pawns in the centre give your pieces those squares."
+     },
+     "fen": "4k3/8/8/8/3N4/8/8/N3K3 w - - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الحركة الأولى: ضع بيدقاً في المركز.",
+      "en": "First move: put a pawn in the centre."
+     },
+     "solution": [
+      "e2e4"
+     ],
+     "accept": {
+      "moves": [
+       "e2e4",
+       "d2d4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e2"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} يحرم الأسود من d5 وf5 ويحرر الفيل والوزير. و⁦d4⁩ جيدة بالقدر نفسه.",
+      "en": "{sol0} takes d5 and f5 away from Black and lets the bishop and queen out. d4 is just as good."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. خذ حصتك من المركز.",
+      "en": "You are Black. Claim your share of the centre."
+     },
+     "solution": [
+      "e7e5"
+     ],
+     "accept": {
+      "moves": [
+       "e7e5",
+       "c7c5"
+      ],
+      "rule": {
+       "max_winpct_drop": 6
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} يوقف تقدم بيدق الأبيض ويفتح فيلك ووزيرك أيضاً. توجد حركات أخرى مقبولة، لكن عليها أن تقاتل على المركز.",
+      "en": "{sol0} stops White's pawn going further and opens your bishop and queen too. Other moves are playable, but they should still fight for the centre."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "rnbqkbnr/1ppppppp/p7/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود صرف حركته الأولى على الحافة. اجعله يدفع الثمن في المركز.",
+      "en": "Black spent the first move on the edge. Make them pay in the centre."
+     },
+     "solution": [
+      "d2d4"
+     ],
+     "accept": {
+      "moves": [
+       "d2d4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "عندك بيدق في المركز. أعطه رفيقاً.",
+        "en": "One centre pawn is already there. Give it a partner."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d2"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: بيدقان متجاوران في المركز. حين يضيع الخصم حركة خذ مساحة أكبر ولا تقلّده.",
+      "en": "{sol0}: two pawns side by side in the centre. When the opponent wastes a move, take more space, do not copy them."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q2",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "d2d4",
+       "answer": "safe",
+       "text": {
+        "ar": "البيدق يحميه الوزير والحصان: تفتح المركز بشروط جيدة.",
+        "en": "The pawn is defended by the queen and the knight: you open the centre on good terms."
+       }
+      },
+      {
+       "candidate": "f3e5",
+       "answer": "unsafe",
+       "text": {
+        "ar": "حصان c6 يسترجع: حصان مقابل بيدق.",
+        "en": "The knight on c6 takes back: a knight for a pawn."
+       },
+       "refutation": [
+        "f3e5",
+        "c6e5"
+       ]
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L02",
+   "minutes": 7,
+   "title": {
+    "ar": "طوّر الأحصنة قبل الأفيال (غالباً)",
+    "en": "Knights before bishops (mostly)"
+   },
+   "goal": {
+    "ar": "تُخرج القطع الصغيرة بسرعة وإلى مربعات نافعة.",
+    "en": "You bring out the small pieces quickly and to useful squares."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "التطوير يعني إخراج القطعة من بيتها الأول إلى حيث تعمل. مكان الحصان شبه الدائم f3 أو c3 (وللأسود f6 أو c6). أما الفيل فله عدة مربعات، فتقرر لاحقاً.",
+      "en": "Developing means getting a piece off its first square to where it works. A knight almost always belongs on f3 or c3 (f6, c6). A bishop has several squares, so you can decide later."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "g1",
+       "to": "f3",
+       "kind": "idea"
+      },
+      {
+       "from": "b1",
+       "to": "c3",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "orientation": "white",
+     "prompt": {
+      "ar": "طوّر حصاناً واصنع تهديداً في الوقت نفسه.",
+      "en": "Develop a knight and make a threat at the same time."
+     },
+     "solution": [
+      "g1f3"
+     ],
+     "accept": {
+      "moves": [
+       "g1f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي حركة حصان تهاجم البيدق الأسود؟",
+        "en": "Which knight move attacks the black pawn?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "g1"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تطوّر وتهاجم e5. الحركة التي تطوّر وتهدد تجبر الخصم على الرد بدل تنفيذ خطته.",
+      "en": "{sol0} develops and attacks e5. A move that develops and threatens makes the opponent answer instead of doing what they wanted."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. بيدقك e5 مهاجَم. احمه بحركة تطوير.",
+      "en": "You are Black. Your e5 pawn is attacked. Defend it with a developing move."
+     },
+     "solution": [
+      "b8c6"
+     ],
+     "accept": {
+      "moves": [
+       "b8c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3
+      }
+     },
+     "refutations": [
+      {
+       "move": "f7f6",
+       "line": [
+        "f7f6",
+        "f3e5",
+        "f6e5",
+        "d1h5"
+       ],
+       "text": {
+        "ar": "بيدق f يفتح ملكك. إن استرجعت بعد {ref.1} جاء الكش {ref.3} وخسرت أكثر بكثير.",
+        "en": "The f-pawn opens your own king. If you take back after {ref.1}, the check {ref.3} follows and you lose far more."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 15
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تحمي e5 وتُخرج قطعة. أما الحماية ببيدق f فتبدو طبيعية وهي خطأ فادح.",
+      "en": "{sol0} defends e5 and brings out a piece. Defending with the f-pawn looks natural and is a serious mistake."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "كلا الحصانين خرج من b1. أيهما أفضل موقعاً؟",
+      "en": "Both knights moved from b1. Which one stands better?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "الذي على c3",
+        "en": "The one on c3"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "الذي على a3",
+        "en": "The one on a3"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "من c3 يصل الحصان إلى d5 وe4 وb5 وغيرها. وعلى الحافة تقع نصف حركاته خارج الرقعة.",
+      "en": "From c3 the knight reaches d5, e4, b5 and more. On the edge half of its moves are off the board."
+     },
+     "fen": "4k3/8/8/8/8/N1N5/8/4K3 w - - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "find_plan",
+     "id": "q2",
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما الخطة؟",
+      "en": "What's the plan?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "أكمل التطوير وبيّت",
+        "en": "Finish developing and castle"
+       },
+       "correct": true,
+       "first_moves": [
+        "e1g1",
+        "c2c3",
+        "d2d3",
+        "b1c3"
+       ]
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "اهجم فوراً بـ ⁦Ng5⁩",
+        "en": "Attack at once with Ng5"
+       },
+       "correct": false,
+       "first_moves": [
+        "f3g5"
+       ]
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "ابدأ بدفع بيدق h",
+        "en": "Start pushing the h-pawn"
+       },
+       "correct": false,
+       "first_moves": [
+        "h2h4"
+       ]
+      }
+     ],
+     "then": "play_first_move",
+     "explain": {
+      "ar": "قطعتان لا تصنعان هجوماً. أخرج الباقي أولاً؛ يأتي الهجوم حين يكون جيشك الحاضر أكبر من جيشه.",
+      "en": "Two pieces cannot carry an attack. Bring the rest out first; the attack comes when more of your army is there than of theirs."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L03",
+   "minutes": 8,
+   "title": {
+    "ar": "بيّت مبكراً",
+    "en": "Castle early"
+   },
+   "goal": {
+    "ar": "تؤمّن ملكك قبل أن ينفتح المركز، وتعاقب ملكاً بقي في الوسط.",
+    "en": "You get your king safe before the centre opens, and punish a king left in the middle."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC",
+    "BACK_RANK"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الملك في المركز يقف حيث تنفتح الخطوط أولاً. التبييت يضعه خلف ثلاثة بيادق ويُدخل رخاً إلى اللعب بحركة واحدة.",
+      "en": "A king in the centre stands where the lines open first. Castling puts it behind three pawns and brings a rook into the game, all in one move."
+     },
+     "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "e1",
+       "to": "g1",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "قطعك الصغيرة خرجت. أمّن الملك.",
+      "en": "Your small pieces are out. Make the king safe."
+     },
+     "solution": [
+      "e1g1"
+     ],
+     "accept": {
+      "moves": [
+       "e1g1"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الملك في أمان والرخ يقترب من المركز. افعلها قبل أن تبدأ أي شيء.",
+      "en": "{sol0}: the king is safe and the rook comes toward the centre. Do it before you start anything."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r3kb1r/ppp2ppp/8/n5q1/3P1p2/6Pb/PPP1BP1P/RN1QR1K1 b kq - 1 11",
+     "orientation": "white",
+     "setup_move": "f4g3",
+     "prompt": {
+      "ar": "ملك الأسود ما زال في الوسط. استغل العمود e المفتوح.",
+      "en": "Black's king is still in the middle. Use the open e-file."
+     },
+     "solution": [
+      "e2b5",
+      "e8d8",
+      "e1e8"
+     ],
+     "accept": {
+      "moves": [
+       "e2b5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "ابدأ بكش يُدخل قطعة أخرى إلى الهجوم.",
+        "en": "Start with a check that brings another piece to life."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "e2"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} كش. وحين يذهب الملك إلى d8 تأتي {sol2} مات. الملك الذي لم يبيّت قليل المربعات الآمنة حين تنفتح الأعمدة.",
+      "en": "{sol0} is check. When the king steps to d8, {sol2} is mate. A king that never castled has few safe squares once files open."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "P6czc",
+      "rating": 915,
+      "themes": [
+       "discoveredCheck",
+       "doubleCheck",
+       "mate",
+       "mateIn2",
+       "opening",
+       "operaMate",
+       "short"
+      ],
+      "game": "https://lichess.org/game/mkbQb0aN/black#22",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bqk2r/4bppp/p1p1pn2/4p1B1/4N3/8/PPPQ1PPP/2KR1B1R b kq - 1 11",
+     "orientation": "white",
+     "setup_move": "f6e4",
+     "prompt": {
+      "ar": "ملك في المركز من جديد. أنهِ المباراة.",
+      "en": "Again a king in the centre. Finish the game."
+     },
+     "solution": [
+      "d2d8",
+      "e7d8",
+      "d1d8"
+     ],
+     "accept": {
+      "moves": [
+       "d2d8"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أي خط يسيطر عليه رخك أصلاً؟",
+        "en": "Which line does your rook already control?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d2"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تسحب المدافع إلى d8 و{sol2} مات. الرخ الذي وضعه التبييت الطويل على d1 كان مصوَّباً على d8 أصلاً.",
+      "en": "{sol0} drags the defender onto d8 and {sol2} is mate. The rook that castling long put on d1 was already aimed at d8."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "pZ5ay",
+      "rating": 906,
+      "themes": [
+       "mate",
+       "mateIn2",
+       "opening",
+       "operaMate",
+       "short"
+      ],
+      "game": "https://lichess.org/game/fcFrCmiz/black#22",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "متى تتروّى قبل التبييت القصير؟",
+      "en": "When should you think twice before castling short?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "حين تكون بيادق تلك الجهة قد ذهبت أو الخطوط هناك مفتوحة نحو الملك",
+        "en": "When the pawns on that side are gone or lines there are open toward the king"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "حين لم تحرك وزيرك بعد",
+        "en": "When you have not moved your queen yet"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "حين تستطيع أن تهاجم بدلاً منه",
+        "en": "When you could attack instead"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "التبييت للأمان. إن كانت تلك الجهة مهدّمة أصلاً فقد يكون الملك أأمن في مكان آخر. وفي أغلب مبارياتك هو ببساطة الحركة الصحيحة.",
+      "en": "Castling is for safety. If that side is already broken, the king may be safer elsewhere. In most of your games it is simply the right move."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L04",
+   "minutes": 7,
+   "title": {
+    "ar": "لا تحرك القطعة مرتين",
+    "en": "Don't move one piece twice"
+   },
+   "goal": {
+    "ar": "كل حركة في الافتتاح تُدخل شيئاً جديداً ما لم يوجد سبب ملموس.",
+    "en": "Every opening move brings something new, unless there is a concrete reason."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "في الافتتاح كل حركة فرصة لإدخال جندي جديد. تحريك القطعة نفسها مرة أخرى بلا سبب يهدي خصمك حركة تطوير مجانية.",
+      "en": "In the opening each move is a turn to bring a new soldier. Moving the same piece again, with no reason, gives your opponent a free developing move."
+     },
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أدخل شيئاً جديداً إلى اللعب.",
+      "en": "Bring something new into the game."
+     },
+     "solution": [
+      "e1g1"
+     ],
+     "accept": {
+      "moves": [
+       "e1g1",
+       "c2c3",
+       "d2d3",
+       "b1c3"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "refutations": [
+      {
+       "move": "f3g5",
+       "line": [
+        "f3g5",
+        "d8g5"
+       ],
+       "text": {
+        "ar": "تحرك الحصان مرة أخرى ليهاجم وحده، لكن وزير الأسود يراقب g5: {ref.1} تأخذه.",
+        "en": "The knight moved again to attack alone, but the black queen watches g5: {ref.1} wins it."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 25
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}. الحصان والفيل يعملان أصلاً؛ والآن ينضم الملك والرخ. و⁦c3⁩ و⁦d3⁩ و⁦Nc3⁩ تتبع القاعدة أيضاً.",
+      "en": "{sol0}. The knight and bishop are already working; now the king and rook join. c3, d3 and Nc3 also follow the rule."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الاستثناء الأول: قطعتك مهاجَمة.",
+      "en": "First exception: your piece is attacked."
+     },
+     "solution": [
+      "b5a4"
+     ],
+     "accept": {
+      "moves": [
+       "b5a4",
+       "b5c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تحرك الفيل مرة ثانية لأنها مضطرة: بيدق يهاجمه. التراجع (أو التبديل على c6) صحيح.",
+      "en": "{sol0} moves the bishop a second time because it must: a pawn attacks it. Retreating (or trading on c6) is right."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r2q1k1r/ppp3pp/1n1b4/2n1p3/2B5/Q1N5/PPP2PPP/R1B2RK1 w - - 4 13",
+     "orientation": "black",
+     "setup_move": "b2b4",
+     "prompt": {
+      "ar": "الاستثناء الثاني: الحركة الثانية تكسب شيئاً حقيقياً.",
+      "en": "Second exception: moving again wins something real."
+     },
+     "solution": [
+      "b6c4",
+      "b4c5",
+      "c4a3"
+     ],
+     "accept": {
+      "moves": [
+       "b6c4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "حصانك على c5 مهاجَم. ابحث أولاً عن شيء أكبر.",
+        "en": "Your knight on c5 is attacked. Look for something bigger first."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "b6"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تأخذ الفيل؛ وحين يأخذ البيدق حصانك الآخر على c5 تكسب {sol2} الوزير. المكسب الملموس يغلب القاعدة العامة.",
+      "en": "{sol0} takes the bishop; when the pawn takes your other knight on c5, {sol2} wins the queen. A concrete gain beats the general rule."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "PUDbY",
+      "rating": 981,
+      "themes": [
+       "advantage",
+       "hangingPiece",
+       "opening",
+       "short",
+       "trappedPiece"
+      ],
+      "game": "https://lichess.org/game/BCWrDxFk#25",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "خصمك حرك الحصان نفسه ثلاث مرات في أول خمس حركات دون أن يكسب شيئاً. ماذا تفعل؟",
+      "en": "Your opponent moves the same knight three times in the first five moves and wins nothing. What should you do?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "أكمل التطوير: أنت الآن متقدم بالوقت",
+        "en": "Keep developing: you are now ahead in time"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "قلّده كي تبقى المباراة متساوية",
+        "en": "Copy them so the game stays equal"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "طارد الحصان بكل بيادقك",
+        "en": "Chase the knight with every pawn"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "حركاته الضائعة هي قطعك الإضافية. استثمرها في القطع لا في مطاردة بيدقية تُضعف ملكك.",
+      "en": "Their wasted turns are your extra pieces. Use them on pieces, not on a pawn chase that weakens your own king."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L05",
+   "minutes": 7,
+   "title": {
+    "ar": "الوزير المبكر: متى يُعاقَب",
+    "en": "The early queen: when it is punished"
+   },
+   "goal": {
+    "ar": "ترد على الوزير المبكر بهدوء: احمِ أولاً ثم طوّر مع مهاجمته.",
+    "en": "You answer an early queen calmly: defend first, then develop with attacks on it."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC",
+    "ALLOWED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الوزير غالٍ جداً فيضطر للهرب من كل قطعة أصغر. وكل مرة تهاجمه بحركة تطوير تكسب دوراً كاملاً.",
+      "en": "The queen is worth so much that it has to run from every smaller piece. Each time you attack it with a developing move, you gain a whole turn."
+     },
+     "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الوزير خرج. طوّر وأنت تهاجمه.",
+      "en": "The queen came out. Develop with an attack on it."
+     },
+     "solution": [
+      "b1c3"
+     ],
+     "accept": {
+      "moves": [
+       "b1c3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: قطعة جديدة تخرج والأسود مضطر لتحريك وزيره من جديد.",
+      "en": "{sol0}: a new piece comes out and Black must move the queen again."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الحركة ⁦2.Qh5⁩ تهاجم بيدقك e5. ماذا أولاً؟",
+      "en": "2.Qh5 attacks your e5 pawn. What first?"
+     },
+     "solution": [
+      "b8c6"
+     ],
+     "accept": {
+      "moves": [
+       "b8c6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "refutations": [
+      {
+       "move": "g7g6",
+       "line": [
+        "g7g6",
+        "h5e5",
+        "d8e7",
+        "e5h8"
+       ],
+       "text": {
+        "ar": "مبكرة جداً: {ref.1} تعطي كشاً وتنظر في الوقت نفسه على القطر الطويل إلى رخ الزاوية.",
+        "en": "Too early: {ref.1} checks and at the same time looks down the long diagonal at the rook in the corner."
+       },
+       "claim": {
+        "kind": "material_delta_max",
+        "pawns": -4,
+        "plies": 4
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تحمي e5 وتطوّر. لا تطارد الوزير قبل أن يصير البيدق آمناً.",
+      "en": "{sol0} defends e5 and develops. Do not chase the queen before the pawn is safe."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bqkbnr/pppp1p1p/2n3p1/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الآن الوزير على f3 والفيل يصوبان على f7. أوقف المات بحركة تطوير.",
+      "en": "Now the queen on f3 and the bishop both aim at f7. Stop the mate with development."
+     },
+     "solution": [
+      "g8f6"
+     ],
+     "accept": {
+      "moves": [
+       "g8f6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "refutations": [
+      {
+       "move": "f8g7",
+       "line": [
+        "f8g7",
+        "f3f7"
+       ],
+       "text": {
+        "ar": "هذه تطوّر لكنها تغفل التهديد: {ref.1} مات.",
+        "en": "That develops but misses the threat: {ref.1} is mate."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تقف بين الوزير وf7 وتُخرج قطعة أخرى. وزير الأبيض تحرك مرتين والأسود هو من يتطوّر.",
+      "en": "{sol0} stands between the queen and f7 and brings out another piece. White's queen has moved twice and Black is the one developing."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "أي عبارة عن الوزير المبكر صحيحة؟",
+      "en": "Which statement about an early queen is true?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "تكون مشكلة حين يستطيع الخصم مهاجمته وهو يطوّر",
+        "en": "It is a problem when the opponent can attack it while developing"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "تحريك الوزير مبكراً خطأ فادح دائماً",
+        "en": "Moving the queen early is always a blunder"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "من يحرك وزيره أولاً هو المهاجم فهو الأفضل",
+        "en": "The player who moves the queen first is attacking, so is better"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "المسألة مسألة وقت لا منع. الاسترجاع بالوزير في المركز قد يكون مقبولاً إن عرفت إلى أين يذهب بعدها.",
+      "en": "It is about time, not a ban. Taking back with the queen in the centre can be fine if you know where it goes next."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L06",
+   "minutes": 10,
+   "title": {
+    "ar": "عاقب الوزير المبكر",
+    "en": "Punish an early queen"
+   },
+   "goal": {
+    "ar": "تحوّل وزير خصمك المبكر إلى حركات مجانية أو مادة.",
+    "en": "You turn the opponent's early queen into free moves or material."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "للعقاب: ابحث عن حركة تهاجم الوزير وتفعل شيئاً آخر معاً، كالتطوير أو تهديد ثانٍ.",
+      "en": "To punish: look for moves that attack the queen AND do something else, such as developing or threatening a second thing."
+     },
+     "fen": "r1bqkb1r/pppp1p1p/2n2np1/4p3/2B1P3/1Q6/PPPP1PPP/RNB1K1NR b KQkq - 3 5",
+     "orientation": "black"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkb1r/pppp1p1p/2n2np1/4p3/2B1P3/1Q6/PPPP1PPP/RNB1K1NR b KQkq - 3 5",
+     "orientation": "black",
+     "prompt": {
+      "ar": "هاجم الوزير بحركة تهدد أكثر من شيء.",
+      "en": "Attack the queen with a move that threatens more."
+     },
+     "solution": [
+      "c6d4"
+     ],
+     "accept": {
+      "moves": [
+       "c6d4"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "أحد حصانيك يستطيع القفز نحو c2.",
+        "en": "One of your knights can jump toward c2."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "c6"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تضرب الوزير على b3 والبيدق على c2 معاً. وإن خطف الأبيض f7 بكش أولاً فاذهب بملكك إلى e7: يبقى على الوزير أن يتعامل مع حصانك وتبقى متقدماً بكثير.",
+      "en": "{sol0} hits the queen on b3 and the pawn on c2 at the same time. If White grabs f7 with check first, step to e7: the queen still has to deal with your knight and you stay far ahead."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnb1kbnr/pp2pppp/2p5/4q3/8/2N5/PPPPBPPP/R1BQK1NR w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الوزير جالس في المركز. اكسب دوراً.",
+      "en": "The queen sits in the centre. Gain a turn."
+     },
+     "solution": [
+      "g1f3"
+     ],
+     "accept": {
+      "moves": [
+       "g1f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: قطعة أخرى تخرج، والوزير مضطر للحركة للمرة الثالثة.",
+      "en": "{sol0}: another piece out, and the queen must move for the third time."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "rn2k2r/pQ2qp1p/2pb1p2/7b/3PN3/P4N1P/1P3PP1/R3KB1R b KQkq - 0 13",
+     "orientation": "white",
+     "setup_move": "e7b7",
+     "prompt": {
+      "ar": "وزير الأسود ذهب يصطاد البيادق إلى b7. عاقبه.",
+      "en": "The black queen went pawn hunting to b7. Punish it."
+     },
+     "solution": [
+      "e4d6",
+      "e8d7",
+      "d6b7"
+     ],
+     "accept": {
+      "moves": [
+       "e4d6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "حصانك يستطيع إعطاء كش من مربع يرى منه b7.",
+        "en": "Your knight can give a check from which it sees b7."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "e4"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تأخذ الفيل بكش، ومن d6 يهاجم الحصان b7 أيضاً. وبعد أن يبتعد الملك تكسب {sol2} الوزير.",
+      "en": "{sol0} takes the bishop with check, and from d6 the knight also attacks b7. After the king steps aside, {sol2} wins the queen."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "fmO51",
+      "rating": 753,
+      "themes": [
+       "advantage",
+       "fork",
+       "hangingPiece",
+       "opening",
+       "short"
+      ],
+      "game": "https://lichess.org/game/yOZelwFD/black#26",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r1bqkb1r/ppp1np2/3p1p2/3Pp2p/4P3/2N2N2/PPPQ1PPP/R3KB1R w KQkq - 0 9",
+     "orientation": "black",
+     "setup_move": "e1c1",
+     "prompt": {
+      "ar": "ثبّت الوزير أمام الملك.",
+      "en": "Pin the queen to the king."
+     },
+     "solution": [
+      "f8h6",
+      "d2h6",
+      "h8h6"
+     ],
+     "accept": {
+      "moves": [
+       "f8h6"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "وزير الأبيض وملكه على قطر واحد.",
+        "en": "White's queen and king share a diagonal."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f8"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: الفيل يهاجم الوزير والملك يقف خلفه على c1، فلا يستطيع الوزير مغادرة القطر. وزير مقابل فيل.",
+      "en": "{sol0}: the bishop attacks the queen and the king stands behind it on c1, so the queen cannot step off the diagonal. A queen for a bishop."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "source": {
+      "kind": "lichess_puzzle",
+      "id": "GnLt8",
+      "rating": 942,
+      "themes": [
+       "crushing",
+       "opening",
+       "pin",
+       "short"
+      ],
+      "game": "https://lichess.org/game/Gyds5uJM#17",
+      "license": "CC0-1.0",
+      "license_url": "https://database.lichess.org/#puzzles"
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "rnbqkbnr/ppp1pppp/8/8/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+     "orientation": "white",
+     "opponent": {
+      "engine": "stockfish",
+      "skill_level": 3
+     },
+     "goal": {
+      "type": "no_error",
+      "moves": 8,
+      "max_takebacks": 2
+     },
+     "coach": {
+      "on_success": {
+       "ar": "ثماني حركات بلا هدايا. أنت متقدم بالتطوير لأن وزيره أضاع الوقت.",
+       "en": "Eight moves, nothing given away. You are ahead in development because their queen wasted time."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L07",
+   "minutes": 9,
+   "title": {
+    "ar": "f7 وf2: المربع الضعيف",
+    "en": "f7 and f2: the weak square"
+   },
+   "goal": {
+    "ar": "ترى الهجوم على f7 وf2 قبل وصوله، وتستعمله أنت.",
+    "en": "You see attacks on f7 and f2 coming, and use them yourself."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC",
+    "ALLOWED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "في البداية f7 (للأسود) وf2 (للأبيض) لا يحميهما إلا الملك. كثير من الهجمات السريعة تصوّب هناك تحديداً.",
+      "en": "At the start f7 (for Black) and f2 (for White) are defended by the king only. Many quick attacks aim exactly there."
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "highlights": [
+      {
+       "square": "f7",
+       "kind": "mark"
+      },
+      {
+       "square": "f2",
+       "kind": "mark"
+      }
+     ]
+    },
+    {
+     "type": "tap_squares",
+     "id": "q1",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. المس البيدق الذي تهاجمه قطعتان بيضاوان.",
+      "en": "You are Black. Tap the pawn that two white pieces attack."
+     },
+     "answer": {
+      "rule": "attacked_twice",
+      "color": "black",
+      "squares": [
+       "f7"
+      ]
+     },
+     "judge": "exact_set",
+     "hints": [
+      {
+       "level": 1,
+       "kind": "reveal"
+      }
+     ],
+     "explain": {
+      "ar": "الوزير والفيل يضربان f7 ولا يحميه إلا الملك. يجب الرد الآن.",
+      "en": "Queen and bishop both hit f7, and only the king defends it. This must be answered now."
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أوقف المات على f7.",
+      "en": "Stop the mate on f7."
+     },
+     "solution": [
+      "g7g6"
+     ],
+     "accept": {
+      "moves": [
+       "g7g6",
+       "d8e7"
+      ],
+      "rule": {
+       "max_winpct_drop": 8
+      }
+     },
+     "refutations": [
+      {
+       "move": "g8f6",
+       "line": [
+        "g8f6",
+        "h5f7"
+       ],
+       "text": {
+        "ar": "تطوير طبيعي، لكن {ref.1} مات.",
+        "en": "Natural development, but {ref.1} is mate."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تقطع طريق الوزير إلى f7 وتهاجمه. و⁦Qe7⁩ تصمد أيضاً.",
+      "en": "{sol0} closes the queen's road to f7 and attacks the queen. Qe7 also holds."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الحصان والفيل يهاجمان f7. الدور للأسود.",
+      "en": "Knight and bishop attack f7. Black to move."
+     },
+     "solution": [
+      "d7d5"
+     ],
+     "accept": {
+      "moves": [
+       "d7d5"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "refutations": [
+      {
+       "move": "h7h6",
+       "line": [
+        "h7h6",
+        "g5f7"
+       ],
+       "text": {
+        "ar": "مهاجمة الحصان بطيئة: {ref.1} شوكة على وزيرك ورخك.",
+        "en": "Attacking the knight is too slow: {ref.1} forks your queen and rook."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 15
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d7"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تسد قطر الفيل. بيدق في الطريق هو أنظف دفاع عن f7 هنا.",
+      "en": "{sol0} shuts the bishop's diagonal. A pawn in the way is the cleanest defence of f7 here."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود استرجع بالحصان وعاد f7 مكشوفاً. اضرب.",
+      "en": "Black took back with the knight and f7 is loose again. Strike."
+     },
+     "solution": [
+      "g5f7"
+     ],
+     "accept": {
+      "moves": [
+       "g5f7",
+       "d2d4"
+      ],
+      "rule": {
+       "max_winpct_drop": 6
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تسحب الملك إلى الخارج؛ ثم يلحق الوزير بكش من f3. و⁦d4⁩ أولاً قوية أيضاً.",
+      "en": "{sol0} drags the king out; the queen follows with check on f3. d4 first is also strong."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+     "orientation": "black",
+     "prompt": {
+      "ar": "الأبيض خطف e5. أنت بالأسود: اهجم هجوماً مضاداً نحو f2 وg2.",
+      "en": "White grabbed e5. You are Black: counter-attack toward f2 and g2."
+     },
+     "solution": [
+      "d8g5"
+     ],
+     "accept": {
+      "moves": [
+       "d8g5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "حركة وزير واحدة تهاجم شيئين.",
+        "en": "One queen move attacks two things."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d8"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تهاجم حصان e5 وبيدق g2 معاً. الطمع في الافتتاح يترك جهتك غالباً بلا حماية.",
+      "en": "{sol0} attacks the knight on e5 and the pawn on g2 together. Greed near the opening often leaves your own side undefended."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L08",
+   "minutes": 8,
+   "title": {
+    "ar": "فخاخ من نوع ليغال: لا تأخذ الطُعم",
+    "en": "Légal-type traps: don't take the queen bait"
+   },
+   "goal": {
+    "ar": "قبل أخذ شيء ثمين تفحص ما يستطيع الخصم فعله بعده.",
+    "en": "Before taking something big, you check what the opponent gets to do next."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC",
+    "ALLOWED_MATE"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "حصان f3 يبدو مثبّتاً: إن تحرك أمكن أخذ الوزير. لكن التثبيت أمام الوزير ليس مطلقاً. يستطيع الحصان أن يتحرك إذا كان ما يلي أكبر.",
+      "en": "The knight on f3 looks pinned: if it moves, the queen can be taken. A pin to the queen is not absolute. The knight may move if what happens next is bigger."
+     },
+     "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "arrows": [
+      {
+       "from": "g4",
+       "to": "d1",
+       "kind": "idea"
+      }
+     ]
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الحصان «المثبّت» يستطيع أخذ e5. افعلها.",
+      "en": "The \"pinned\" knight can take e5. Do it."
+     },
+     "solution": [
+      "f3e5"
+     ],
+     "accept": {
+      "moves": [
+       "f3e5"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "ماذا يرى فيل c4 والحصان حول الملك الأسود؟",
+        "en": "What do the c4 bishop and a knight see around the black king?"
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "f3"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}! إن أخذ الأسود وزيرك أعطيت المات. وإن أخذ الحصان بالبيدق أخذ وزيرك الفيل وبقيت متقدماً ببيدق.",
+      "en": "{sol0}! If Black takes your queen, you mate. If Black takes the knight with the pawn, your queen takes the bishop and you are a pawn up."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت بالأسود. فيلك يستطيع أخذ الوزير. هل يأخذه؟",
+      "en": "You are Black. Your bishop can take the queen. Should it?"
+     },
+     "solution": [
+      "d6e5"
+     ],
+     "accept": {
+      "moves": [
+       "d6e5"
+      ],
+      "rule": {
+       "max_winpct_drop": 6
+      }
+     },
+     "refutations": [
+      {
+       "move": "g4d1",
+       "line": [
+        "g4d1",
+        "c4f7",
+        "e8e7",
+        "c3d5"
+       ],
+       "text": {
+        "ar": "كان الوزير طُعماً: {ref.1} ثم {ref.3} مات.",
+        "en": "The queen was bait: {ref.1} and {ref.3} is mate."
+       },
+       "claim": {
+        "kind": "mate"
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "d6"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: خذ الحصان وانجُ. تخسر بيدقاً بعد أن يأخذ الوزير فيلك، وهو أرخص بكثير من البديل.",
+      "en": "{sol0}: take the knight and live. You lose a pawn after the queen takes your bishop, which is far cheaper than the alternative."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود أخذ الوزير. أنهِ الأمر.",
+      "en": "Black took the queen. Finish it."
+     },
+     "solution": [
+      "c4f7",
+      "e8e7",
+      "c3d5"
+     ],
+     "accept": {
+      "moves": [
+       "c4f7"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "c4"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}، للملك مربع واحد، ثم {sol2} مات: ثلاث قطع صغيرة تكفي حين يكون الملك محبوساً بجيشه.",
+      "en": "{sol0}, the king has one square, and {sol2} is mate: three minor pieces are enough when the king is boxed in by its own army."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q1",
+     "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "f3e5",
+       "answer": "unsafe",
+       "text": {
+        "ar": "تكسب بيدقاً على الورق، لكن الوزير يأتي إلى g5 ويضرب الحصان وg2.",
+        "en": "It wins a pawn on paper, but the queen comes to g5 and hits the knight and g2."
+       },
+       "refutation": [
+        "f3e5",
+        "d8g5"
+       ]
+      },
+      {
+       "candidate": "f3d4",
+       "answer": "safe",
+       "text": {
+        "ar": "خذ الحصان الدخيل: لا يبقى شيء معلقاً.",
+        "en": "Take the intruding knight: nothing is hanging afterwards."
+       }
+      },
+      {
+       "candidate": "e1g1",
+       "answer": "safe",
+       "text": {
+        "ar": "التطوير الهادئ جيد أيضاً.",
+        "en": "Calm development is also fine."
+       }
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L09",
+   "minutes": 9,
+   "title": {
+    "ar": "الغامبيت: تأخذ أم ترفض؟",
+    "en": "Gambits: take or decline?"
+   },
+   "goal": {
+    "ar": "تقبل البيدق دون أن تتأخر، وتعرف متى تتركه.",
+    "en": "You can accept a pawn without falling behind, and know when to leave it."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "الغامبيت يعرض بيدقاً ليشتري الوقت أو المركز. لك أن تأخذه، لكن لا تصرف حركاتك التالية على حراسته. طوّر، وأعده إن كان التمسك به أغلى.",
+      "en": "A gambit offers a pawn to buy time or the centre. You may take it, but do not spend your next moves guarding it. Develop; give it back if holding it costs more."
+     },
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+     "orientation": "black"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أنت أخذت بيدق c4 وفيل الأبيض يريد استعادته. ماذا الآن؟",
+      "en": "You took the c4 pawn. White's bishop wants it back. What now?"
+     },
+     "solution": [
+      "g8f6"
+     ],
+     "accept": {
+      "moves": [
+       "g8f6",
+       "e7e5",
+       "e7e6"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "refutations": [
+      {
+       "move": "b7b5",
+       "line": [
+        "b7b5",
+        "a2a4",
+        "c7c6",
+        "a4b5",
+        "c6b5",
+        "d1f3"
+       ],
+       "text": {
+        "ar": "التمسك خطر: يضرب الأبيض بـ {ref.1}، وإن واصلت الاسترجاع لإنقاذ البيدق جاءت {ref.5} على رخ a8 وخسرت مادة.",
+        "en": "Holding on is risky: White strikes with {ref.1}, and if you keep recapturing to save the pawn, {ref.5} hits the rook on a8 and you lose material."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 5
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "g8"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}: طوّر ودع الأبيض يستعيد البيدق. الوضع متساوٍ وسليم.",
+      "en": "{sol0}: develop and let White have the pawn back. You are equal and healthy."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m2",
+     "fen": "rnbqkbnr/p3pppp/8/1p6/2pP4/4P3/1P3PPP/RNBQKBNR w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "الأسود تمسك بالبيدق. عاقبه.",
+      "en": "Black held on to the pawn. Punish it."
+     },
+     "solution": [
+      "d1f3"
+     ],
+     "accept": {
+      "moves": [
+       "d1f3"
+      ],
+      "rule": {
+       "max_winpct_drop": 3.0
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "text",
+       "text": {
+        "ar": "انظر إلى القطر من f3.",
+        "en": "Look at the diagonal from f3."
+       }
+      },
+      {
+       "level": 2,
+       "kind": "piece",
+       "square": "d1"
+      },
+      {
+       "level": 3,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تنظر على القطر الطويل إلى رخ a8. وكل ما يضعه الأسود في الطريق يُؤخذ.",
+      "en": "{sol0} looks down the long diagonal at the rook on a8. Whatever Black puts in the way gets taken."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m3",
+     "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "مباراة غامبيت: وزير الأسود أخذ b2. لا ترتبك، ولا تلعب حركة الفيل الظاهرة.",
+      "en": "A gambit game: Black's queen took b2. Do not panic, and do not play the obvious bishop move."
+     },
+     "solution": [
+      "b1c3"
+     ],
+     "accept": {
+      "moves": [
+       "b1c3"
+      ],
+      "rule": {
+       "max_winpct_drop": 5
+      }
+     },
+     "refutations": [
+      {
+       "move": "d2c3",
+       "line": [
+        "d2c3",
+        "f8b4"
+       ],
+       "text": {
+        "ar": "لا تحبس شيئاً: {ref.1} تثبّت فيلك أمام الملك فتخسر مادة.",
+        "en": "It traps nothing: {ref.1} pins your bishop to the king and you lose material."
+       },
+       "claim": {
+        "kind": "winpct_drop_min",
+        "value": 25
+       }
+      }
+     ],
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "b1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} تطوّر وتبقي كل شيء مترابطاً. الوزير على b2 بعيد عن دياره وستكسب الوقت على حسابه.",
+      "en": "{sol0} develops and keeps everything connected. The queen on b2 is far from home and you will gain time against it."
+     },
+     "drill": {
+      "fsrs_card": true
+     }
+    },
+    {
+     "type": "find_move",
+     "id": "m4",
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2",
+     "orientation": "black",
+     "prompt": {
+      "ar": "غامبيت الملك. اقبل أو ارفض، لكن بتعقل.",
+      "en": "The King's Gambit. Accept or decline, but stay sensible."
+     },
+     "solution": [
+      "e5f4"
+     ],
+     "accept": {
+      "moves": [
+       "e5f4",
+       "d7d5",
+       "f8c5"
+      ],
+      "rule": {
+       "max_winpct_drop": 8
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e5"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0} طريقة جيدة للقبول؛ وضربة ⁦d5⁩ المضادة أو وضع الفيل بهدوء على c5 طريقتان جيدتان للرفض.",
+      "en": "{sol0} is a good way to accept; the d5 counter-strike and a calm bishop move to c5 are good ways to decline."
+     }
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "يعرض عليك خصم بيدقاً لا تعرفه. ما السؤال الصحيح؟",
+      "en": "Someone offers you a pawn you do not know. What is the right question?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "بعد أخذه، ماذا يهاجم؟ وهل أستطيع مواصلة التطوير؟",
+        "en": "After I take it, what does he attack, and can I keep developing?"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "هل البيدق يساوي نقطة؟",
+        "en": "Is a pawn worth one point?"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "هل يبدو أخذه شجاعاً؟",
+        "en": "Does taking it look brave?"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "خذ ما تستطيع أخذه بأمان. وإن لم تتأكد من الأمان وعندك تطوير جيد، فطوّر.",
+      "en": "Take what you can take safely. If you cannot see it is safe and a good developing move is there, develop."
+     }
+    }
+   ]
+  },
+  {
+   "id": "S1.O1.L10",
+   "minutes": 10,
+   "title": {
+    "ar": "قائمة حركاتي العشر الأولى",
+    "en": "My first ten moves: the checklist"
+   },
+   "goal": {
+    "ar": "عندك قائمة قصيرة تمر عليها في كل افتتاح.",
+    "en": "You have one short list to run through in every opening."
+   },
+   "patterns": [
+    "OPENING_PHASE",
+    "ALLOWED_TACTIC"
+   ],
+   "steps": [
+    {
+     "type": "concept",
+     "id": "c1",
+     "text": {
+      "ar": "1. بيدق في المركز. 2. أخرج الأحصنة والأفيال. 3. بيّت. 4. ارفع الوزير عن الصف الأول ليرى الرخان بعضهما. وقبل كل حركة: ماذا هاجمت حركته الأخيرة؟",
+      "en": "1. A pawn in the centre. 2. Knights and bishops out. 3. Castle. 4. Queen off the back row so the rooks see each other. Before every move: what did their last move attack?"
+     },
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white"
+    },
+    {
+     "type": "choose",
+     "id": "q1",
+     "prompt": {
+      "ar": "الطرفان طوّرا. ما الذي ينقص الأبيض بعد؟",
+      "en": "Both sides have developed. What is still missing for White?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "الملك ما زال في المركز",
+        "en": "The king is still in the centre"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "لا بيدق في المركز",
+        "en": "No pawn in the centre"
+       },
+       "correct": false
+      },
+      {
+       "id": "c",
+       "text": {
+        "ar": "الحصانان ما زالا في بيتهما",
+        "en": "The knights are still at home"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "بيدق e4 في المركز والحصانان خارجان. بيّت.",
+      "en": "e4 is in the centre and both knights are out. Castle."
+     },
+     "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6",
+     "orientation": "white"
+    },
+    {
+     "type": "find_move",
+     "id": "m1",
+     "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أنجز البند التالي.",
+      "en": "Tick the next box."
+     },
+     "solution": [
+      "e1g1"
+     ],
+     "accept": {
+      "moves": [
+       "e1g1",
+       "c1e3",
+       "c1g5",
+       "h2h3"
+      ],
+      "rule": {
+       "max_winpct_drop": 6
+      }
+     },
+     "hints": [
+      {
+       "level": 1,
+       "kind": "piece",
+       "square": "e1"
+      },
+      {
+       "level": 2,
+       "kind": "reveal"
+      }
+     ],
+     "hint_credit": [
+      1.0,
+      0.75,
+      0.5
+     ],
+     "explain": {
+      "ar": "{sol0}. وتطوير الفيل الأخير جيد أيضاً؛ فقط لا تؤجل الملك مرة بعد مرة.",
+      "en": "{sol0}. Developing the last bishop is fine too; just do not leave the king for later and later."
+     }
+    },
+    {
+     "type": "safe_or_not",
+     "id": "q2",
+     "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "items": [
+      {
+       "candidate": "c1g5",
+       "answer": "safe",
+       "text": {
+        "ar": "تطوّر آخر قطعة صغيرة وتثبّت حصان f6.",
+        "en": "Develops the last minor piece and pins the f6 knight."
+       }
+      },
+      {
+       "candidate": "c4f7",
+       "answer": "unsafe",
+       "text": {
+        "ar": "فيل مقابل بيدق: قطعتان لا تصنعان هجوماً.",
+        "en": "A bishop for a pawn: two pieces do not make an attack."
+       },
+       "refutation": [
+        "c4f7",
+        "e8f7"
+       ]
+      },
+      {
+       "candidate": "h2h3",
+       "answer": "safe",
+       "text": {
+        "ar": "حركة صغيرة هادئة مقبولة حين يكون لها سبب: تمنع ⁦...Bg4⁩.",
+        "en": "A small, calm move is acceptable once you have a reason: it stops ...Bg4."
+       }
+      }
+     ],
+     "judge": {
+      "unsafe_if_winpct_drop_ge": 15,
+      "safe_if_winpct_drop_le": 5
+     }
+    },
+    {
+     "type": "playout",
+     "id": "p1",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "orientation": "white",
+     "opponent": {
+      "engine": "stockfish",
+      "skill_level": 3
+     },
+     "goal": {
+      "type": "no_error",
+      "moves": 10,
+      "max_takebacks": 2
+     },
+     "coach": {
+      "on_success": {
+       "ar": "عشر حركات افتتاح بلا هدايا. مرّ بالقائمة نفسها في مباراتك القادمة.",
+       "en": "Ten opening moves without a gift. Run the same list in your next game."
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

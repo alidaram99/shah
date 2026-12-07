@@ -11,6 +11,17 @@ import org.junit.Test
 class LearnModelTest {
     private val catalog = BundledCourses.catalog
 
+    /** A stage that is only partly written, whatever the bundled content has grown to. */
+    private val partial = Catalog(catalog.map, mapOf(
+        "S1.T1" to catalog.courses.getValue("S1.T1"),
+        "S1.E1" to catalog.courses.getValue("S1.E1"),
+        "S1.C1" to only("S1.C1", "S1.C1.L07"),
+        "S1.M1" to only("S1.M1", "S1.M1.L01"),
+    ))
+
+    private fun only(course: String, lesson: String) =
+        catalog.courses.getValue(course).let { c -> c.copy(lessons = c.lessons.filter { it.id == lesson }) }
+
     private fun done(vararg ids: String, at: Long = 1_000) = ids.associateWith { LessonProgress(it, completedAt = at, updatedAt = at) }
     private fun t1(n: Int) = (1..n).map { "S1.T1.L%02d".format(it) }.toTypedArray()
 
@@ -18,7 +29,7 @@ class LearnModelTest {
         RecurrenceEventEntity(patternKey = pattern, gameKey = "g$end", ply = 11, outcome = outcome.name, gameEndMs = end, detectedAt = end)
 
     @Test fun aNewLearnerStartsAtStageOneWithOneCurrentLessonPerCourse() {
-        val ladder = LearnModel.build(catalog, emptyMap(), chosenCourse = "S1.T1")
+        val ladder = LearnModel.build(partial, emptyMap(), chosenCourse = "S1.T1")
         assertEquals("S1", ladder.stageId)
         val course = ladder.course!!
         assertEquals(NodeState.CURRENT, course.nodes[0].state)
@@ -29,12 +40,12 @@ class LearnModelTest {
     }
 
     @Test fun theFirstCourseShownCanBeStartedFromItsFirstLesson() {
-        assertEquals("S1.T1", LearnModel.build(catalog, emptyMap()).courseId)
-        assertEquals("S1.T1", LearnModel.build(catalog, emptyMap(), weaknesses = listOf("HANGING_PIECE" to 3)).courseId)
+        assertEquals("S1.T1", LearnModel.build(partial, emptyMap()).courseId)
+        assertEquals("S1.T1", LearnModel.build(partial, emptyMap(), weaknesses = listOf("HANGING_PIECE" to 3)).courseId)
     }
 
     @Test fun lessonsOpenInOrderAndUnwrittenOnesNeverBlock() {
-        val ladder = LearnModel.build(catalog, done(*t1(2)), chosenCourse = "S1.T1")
+        val ladder = LearnModel.build(partial, done(*t1(2)), chosenCourse = "S1.T1")
         assertEquals(listOf(NodeState.DONE, NodeState.DONE, NodeState.CURRENT, NodeState.LOCKED), ladder.course!!.nodes.take(4).map { it.state })
         // S1.C1 has only its seventh lesson written: that one is current, the rest say "not written yet".
         val vision = ladder.courses.first { it.id == "S1.C1" }
@@ -45,12 +56,18 @@ class LearnModelTest {
 
     @Test fun aPrerequisiteHoldsTheOrderOnlyWhenItHasLessons() {
         // S1.O1 has nothing written, so model games (which require it) are not held back.
-        val models = LearnModel.build(catalog, emptyMap()).courses.first { it.id == "S1.M1" }
+        val models = LearnModel.build(partial, emptyMap()).courses.first { it.id == "S1.M1" }
         assertNull(models.after)
         assertEquals(NodeState.CURRENT, models.nodes.first().state)
         // S1.T2 follows S1.T1.
-        val tactics = LearnModel.build(catalog, emptyMap()).courses.first { it.id == "S1.T2" }
-        assertEquals("S1.T1", catalog.map.stages[0].courses.first { it.title == tactics.after }.id)
+        val tactics = LearnModel.build(partial, emptyMap()).courses.first { it.id == "S1.T2" }
+        assertEquals("S1.T1", partial.map.stages[0].courses.first { it.title == tactics.after }.id)
+    }
+
+    @Test fun withStageOneWrittenANewLearnerStartsAtBoardVisionAndHisWeaknessStillLeads() {
+        assertEquals("S1.C1", LearnModel.build(catalog, emptyMap()).courseId)
+        assertEquals("S1.T1", LearnModel.build(catalog, emptyMap(), weaknesses = listOf("HANGING_PIECE" to 3)).courseId)
+        assertEquals("S1.O1", LearnModel.build(catalog, emptyMap(), weaknesses = listOf("OPENING_PHASE" to 3)).courseId)
     }
 
     @Test fun theProofNeedsTheWholeCourseAndThenARealGame() {
