@@ -14,14 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,7 +81,6 @@ private fun Ladder(ladder: LadderUi, vm: LearnViewModel, openLesson: (String) ->
     val c = ShahTheme.colors
     val arabic = isArabicUi()
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
-    var locked by rememberSaveable { mutableStateOf<String?>(null) }
 
     Text(tr(R.string.learn_ladder_intro), style = ShahTheme.type.bodySmall, color = c.textSecondary, modifier = pad)
     if (ladder.brokenFiles > 0) Text(tr(R.string.learn_broken_files), style = ShahTheme.type.bodySmall, color = c.danger, modifier = pad)
@@ -111,7 +106,7 @@ private fun Ladder(ladder: LadderUi, vm: LearnViewModel, openLesson: (String) ->
         }
     }
 
-    ladder.course?.let { course -> CoursePath(course, arabic, openLesson, openGame) { locked = it } }
+    ladder.course?.let { course -> CoursePath(course, arabic, openLesson, openGame) }
 
     if (ladder.tracks.isNotEmpty()) {
         Text(tr(R.string.learn_tracks_title), style = ShahTheme.type.title, color = c.textPrimary, modifier = pad.padding(top = ShahSpace.md).semantics { heading() })
@@ -128,16 +123,6 @@ private fun Ladder(ladder: LadderUi, vm: LearnViewModel, openLesson: (String) ->
                 }
             }
         }
-    }
-
-    locked?.let { id ->
-        AlertDialog(
-            onDismissRequest = { locked = null },
-            title = { Text(tr(R.string.learn_locked_title)) },
-            text = { Text(tr(R.string.learn_locked_body)) },
-            confirmButton = { TextButton(onClick = { locked = null; openLesson(id) }) { Text(tr(R.string.learn_locked_open)) } },
-            dismissButton = { TextButton(onClick = { locked = null }) { Text(tr(R.string.learn_locked_cancel)) } },
-        )
     }
 }
 
@@ -174,7 +159,7 @@ private fun StageChip(stage: StageUi, selected: Boolean, arabic: Boolean, onClic
 private val ZIG_ZAG = listOf(0, 32, 52, 32)
 
 @Composable
-private fun CoursePath(course: CourseUi, arabic: Boolean, openLesson: (String) -> Unit, openGame: (String, Int?) -> Unit, onLocked: (String) -> Unit) {
+private fun CoursePath(course: CourseUi, arabic: Boolean, openLesson: (String) -> Unit, openGame: (String, Int?) -> Unit) {
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
     Column(pad.padding(top = ShahSpace.sm)) {
@@ -205,8 +190,8 @@ private fun CoursePath(course: CourseUi, arabic: Boolean, openLesson: (String) -
             if (untranslated && node.title.ar == null) return@forEach
             LessonNode(node, arabic, ZIG_ZAG[shown++ % ZIG_ZAG.size]) {
                 when (node.state) {
-                    NodeState.DONE, NodeState.CURRENT -> openLesson(node.lessonId)
-                    NodeState.LOCKED -> onLocked(node.lessonId)
+                    // No gating: a later lesson opens like any other.
+                    NodeState.DONE, NodeState.CURRENT, NodeState.LOCKED -> openLesson(node.lessonId)
                     NodeState.UNWRITTEN -> Unit
                 }
             }
@@ -221,7 +206,7 @@ private fun LessonNode(node: NodeUi, arabic: Boolean, indent: Int, onClick: () -
     val (fill, edge, tint, icon) = when (node.state) {
         NodeState.DONE -> NodeStyle(c.successContainer, c.success, c.onSuccessContainer, ShahIcons.Check)
         NodeState.CURRENT -> NodeStyle(c.primary, c.primaryContainer, c.onPrimary, ShahIcons.Play)
-        NodeState.LOCKED -> NodeStyle(c.surface, c.outlineStrong, c.textSecondary, ShahIcons.Lock)
+        NodeState.LOCKED -> NodeStyle(c.surface, c.outlineStrong, c.textSecondary, ShahIcons.BookOpen)
         NodeState.UNWRITTEN -> NodeStyle(c.surfaceSunken, c.outline, c.textSecondary, ShahIcons.HourglassEmpty)
     }
     val status = when (node.state) {

@@ -17,10 +17,6 @@
     <string name="learn_node_unwritten">لم يُكتب بعد</string>
     <string name="learn_node_test">اختبار</string>
     <string name="learn_node_best">أفضل محاولة أولى %1$s%%</string>
-    <string name="learn_locked_title">هذا الدرس يأتي لاحقاً</string>
-    <string name="learn_locked_body">الدروس مبنية بعضها على بعض. تقدر تفتحه الآن مع ذلك.</string>
-    <string name="learn_locked_open">افتحه الآن</string>
-    <string name="learn_locked_cancel">لاحقاً</string>
     <string name="learn_proof_title">أثبتها في مباراة حقيقية</string>
     <string name="learn_proof_locked">تبدأ عند إكمال الكورس: %1$s</string>
     <string name="learn_proof_watching">نديم يراقب مبارياتك القادمة: %1$s</string>

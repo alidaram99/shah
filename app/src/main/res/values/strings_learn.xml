@@ -17,10 +17,6 @@
     <string name="learn_node_unwritten">Not written yet</string>
     <string name="learn_node_test">Test</string>
     <string name="learn_node_best">Best first try %1$s%%</string>
-    <string name="learn_locked_title">This comes later in the course</string>
-    <string name="learn_locked_body">The lessons build on each other. You can still open this one now.</string>
-    <string name="learn_locked_open">Open it now</string>
-    <string name="learn_locked_cancel">Not now</string>
     <string name="learn_proof_title">Prove it in a real game</string>
     <string name="learn_proof_locked">Opens when the course is finished: %1$s</string>
     <string name="learn_proof_watching">Nadeem is watching your next games for: %1$s</string>
