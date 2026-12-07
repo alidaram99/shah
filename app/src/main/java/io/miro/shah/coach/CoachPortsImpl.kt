@@ -147,14 +147,17 @@ object StoredAnalysis {
 class DataProfileProvider(
     private val summary: suspend () -> ProfileSummary?,
     private val rapidRating: suspend () -> Int?,
+    private val progress: suspend () -> io.miro.shah.core.coach.ports.PlayerProgress? = { null },
 ) : PlayerProfileProvider {
     override suspend fun profile(): PlayerProfile? {
         val s = summary()
         val rapid = rapidRating()
-        if (s == null && rapid == null) return null
+        val skill = progress()
+        if (s == null && rapid == null && skill == null) return null
         val results = s?.resultsByColor?.values.orEmpty()
         fun count(outcome: String) = results.sumOf { it[outcome] ?: 0 }
         return PlayerProfile(
+            progress = skill,
             name = null, // the coach does not need (or send) a personal name
             chessComRapid = rapid,
             lichessEquivalent = rapid?.let(RatingBridge::lichessFromChessComRapid),

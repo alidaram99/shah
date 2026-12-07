@@ -95,7 +95,7 @@ class CoachToolbox(
             props = mapOf("limit" to int("How many, 1-20 (default 10)"))),
         spec("get_key_moments", "The most instructive moments of a game (blunders, missed wins, turning points) with verified facts " +
             "and the position before each move.", props = mapOf("game_id" to str("Game id")), required = listOf("game_id")),
-        spec("get_profile", "The student's profile: rating, games analysed, results, accuracy, most frequent problems, goals."),
+        spec("get_profile", "The student's profile: rating, games analysed, results, accuracy, skill evidence, most frequent problems, goals."),
         spec("player_model", "What the app remembers about the student (works offline, no AI needed to compute it): recurring " +
             "weaknesses with counts and trend, which ones were trained and whether they repeated in later games, what is mastered, " +
             "facts with how each is known (measured / self_reported / inferred) and how many reviews are due. Read-only."),
@@ -299,6 +299,7 @@ class CoachToolbox(
             p.chessComRapid?.let { put("chess_com_rapid", it) }
             p.lichessEquivalent?.let { put("lichess_scale_rating", it) }
             put("games_analysed", p.gamesAnalysed)
+            p.progress?.let { put("skill_evidence", it.facts) }
             putJsonObject("results") { put("wins", p.wins); put("losses", p.losses); put("draws", p.draws) }
             p.averageAccuracy?.let { put("average_accuracy_pct", it.roundToInt()) }
             putJsonArray("frequent_problems") {

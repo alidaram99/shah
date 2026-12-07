@@ -19,6 +19,8 @@ import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.ports.PlayerProfile
 import io.miro.shah.core.coach.prompt.CoachPrompts
 import io.miro.shah.core.coach.template.TemplateCoach
+import io.miro.shah.core.coach.template.Intent
+import io.miro.shah.core.coach.template.IntentDetector
 import io.miro.shah.core.coach.tools.CoachToolbox
 import io.miro.shah.core.coach.trust.Minimizer
 import io.miro.shah.core.coach.trust.SharingCategory
@@ -181,7 +183,9 @@ class CoachAgent(
             session.closeDanglingToolCalls("cancelled by the user")
             throw e
         }
+        val practice = sharedProfile?.progress?.next.takeIf { IntentDetector.detect(question) == Intent.STUDY }
         emit(CoachEvent.Done(CoachReply(answer.toString().trim(), CoachMode.AI, guard.lines.toList(), guard.issues.toList(),
+            actions = listOfNotNull(practice),
             toolsUsed = tools, usage = usage, steps = steps, stoppedEarly = stoppedEarly, shared = shared,
             namesHidden = !settings.sharing.playerNames)))
     }

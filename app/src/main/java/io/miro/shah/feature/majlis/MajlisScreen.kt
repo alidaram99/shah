@@ -101,7 +101,12 @@ data class MajlisActions(
 )
 
 @Composable
-fun MajlisScreen(viewModel: MajlisViewModel, actions: MajlisActions, updateNotes: (@Composable () -> Unit)? = null) {
+fun MajlisScreen(
+    viewModel: MajlisViewModel,
+    actions: MajlisActions,
+    updateNotes: (@Composable () -> Unit)? = null,
+    progress: @Composable () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val top by viewModel.top.collectAsStateWithLifecycle()
     LaunchedEffect(state) { if (state is MajlisUi.Ready) viewModel.markSeen() }
@@ -112,6 +117,7 @@ fun MajlisScreen(viewModel: MajlisViewModel, actions: MajlisActions, updateNotes
             verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
         ) {
             updateNotes?.let { Box(Modifier.padding(horizontal = ShahLayout.screenPadding)) { it() } }
+            progress()
             when (val s = state) {
                 MajlisUi.Loading -> Column(Modifier.padding(ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
                     SkeletonCard(Modifier.fillMaxWidth()); SkeletonCard(Modifier.fillMaxWidth())

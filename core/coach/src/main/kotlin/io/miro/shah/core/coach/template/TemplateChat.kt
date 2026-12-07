@@ -28,7 +28,7 @@ object IntentDetector {
     private val GREETING = listOf("hi", "hello", "hey", "مرحبا", "اهلا", "هلا", "السلام", "صباح", "مساء")
     private val LAST_GAME = listOf("last game", "my game", "explain my", "review my", "اخر مباراه", "مباراتي", "اشرح", "اشرحلي", "راجع")
     private val STUDY = listOf("study", "practice", "practise", "improve", "train", "what should i", "puzzle", "ادرس", "اتمرن",
-        "اتحسن", "تمرين", "تمارين", "شنو اسوي", "ماذا افعل", "ماذا ادرس", "شنو ادرس", "اشتغل على")
+        "اتحسن", "تمرين", "تمارين", "شنو اسوي", "ماذا افعل", "ماذا ادرس", "ماذا اتدرب", "على ماذا اتدرب", "شنو ادرس", "اشتغل على", "my progress", "my strengths", "my weaknesses", "مستواي", "تقدمي")
     private val OPENING = listOf("opening", "openings", "repertoire", "افتتاح", "افتتاحيه", "افتتاحيات", "افتتاحياتي", "افتتاحتي")
     // "Explain this position" (the sheet's chip) and its Arabic wording; checked before "explain my game".
     private val POSITION = listOf("this position", "the position", "position", "what is going on", "whats going on",
@@ -66,7 +66,7 @@ class TemplateChat(
         else if (!pointsAtMove(attachment) && namedOpening(question) != null) opening(question)
         else when (IntentDetector.detect(question)) {
             Intent.LIVE_GAME -> live()
-            Intent.GREETING -> basic(coach.intro(ports.profile?.profile()))
+            Intent.GREETING -> intro()
             Intent.LAST_GAME -> lastGame(attachment?.gameId)
             Intent.STUDY -> study()
             Intent.WHY_MOVE -> whyMove(question, attachment)
@@ -84,9 +84,15 @@ class TemplateChat(
     private fun live() = CoachReply(coach.liveGameRefusal(), CoachMode.TEMPLATE, liveGameRefusal = true)
     private fun basic(text: String, actions: List<CoachAction> = emptyList()) = CoachReply(text, CoachMode.TEMPLATE, actions = actions)
 
+    private suspend fun intro(): CoachReply {
+        val profile = ports.profile?.profile()
+        val progress = profile?.progress ?: return basic(coach.intro(profile))
+        return basic(progress.reply, listOf(progress.next))
+    }
+
     private suspend fun offer(): CoachReply {
-        val known = coach.intro(ports.profile?.profile())
-        return basic(coach.keyOffer() + " " + known, listOf(CoachAction.SetUpKey))
+        val known = intro()
+        return basic(coach.keyOffer() + " " + known.text, known.actions + CoachAction.SetUpKey)
     }
 
     /**
@@ -160,6 +166,7 @@ class TemplateChat(
 
     private suspend fun study(): CoachReply {
         val p = ports.profile?.profile()
+        p?.progress?.let { return basic(it.reply, listOf(it.next)) }
         val top = p?.themes?.firstOrNull()
         val theme = top?.let { TemplateCoach.puzzleTheme(it.theme) } ?: "hangingPiece"
         val rating = p?.lichessEquivalent?.minus(100) ?: CoachToolbox.DEFAULT_PUZZLE_RATING

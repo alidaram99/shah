@@ -37,6 +37,7 @@ fun MeScreen(
     modifier: Modifier = Modifier,
     /** v0.2 M0: the "What the coach remembers" entry card (replaces "Your top patterns" while present). */
     memoryEntry: (@Composable () -> Unit)? = null,
+    progress: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val timeClass by viewModel.timeClass.collectAsStateWithLifecycle()
@@ -45,6 +46,7 @@ fun MeScreen(
             Text(tr(R.string.me_title), style = ShahTheme.type.title)
             ShahButton(tr(R.string.me_settings), onOpenSettings, variant = ButtonVariant.Ghost)
         }
+        progress()
         if (state is MeUi.Ready) memoryEntry?.invoke()
         when (val current = state) {
             MeUi.Loading -> {

@@ -2,6 +2,7 @@ package io.miro.shah.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +13,10 @@ import androidx.navigation.NavHostController
 import io.miro.shah.AppContainer
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.update.UpdateState
+import io.miro.shah.core.designsystem.ShahLayout
+import io.miro.shah.core.data.profile.SkillPractice
+import io.miro.shah.feature.progress.ProgressCard
+import io.miro.shah.feature.progress.ProgressSection
 import io.miro.shah.feature.majlis.MajlisActions
 import io.miro.shah.feature.majlis.MajlisScreen
 import io.miro.shah.feature.majlis.MajlisUi
@@ -65,7 +70,20 @@ internal fun MajlisRoute(
             lesson = { nav.navigate(ShellRoutes.lesson(it)) },
         ),
         updateNotes = updateNotes,
+        progress = {
+            ProgressCard(container.progress, ProgressSection.HIGHLIGHTS, nav::openSkillPractice,
+                Modifier.padding(horizontal = ShahLayout.screenPadding), onDetails = { nav.navigate(ShellRoutes.ME) })
+        },
     )
+}
+
+internal fun NavHostController.openSkillPractice(practice: SkillPractice) {
+    val route = when (practice) {
+        is SkillPractice.Puzzles -> ShellRoutes.puzzles(practice.theme)
+        is SkillPractice.Lesson -> ShellRoutes.lesson(practice.id)
+        SkillPractice.Review -> ShellRoutes.PRACTICE
+    }
+    navigate(route)
 }
 
 /** "Train a moment": opens the trainer on the selector's best untried moment, or the review when none is left. */

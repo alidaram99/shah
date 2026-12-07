@@ -70,6 +70,8 @@ sealed interface CoachAction {
     data object SetUpKey : CoachAction
     data class OpenGame(val gameId: String, val ply: Int? = null) : CoachAction
     data class Puzzles(val theme: String, val ids: List<String>) : CoachAction
+    data class OpenLesson(val id: String) : CoachAction
+    data object ReviewCards : CoachAction
     data object NewChat : CoachAction
     data object Retry : CoachAction
     data object UseBasic : CoachAction

@@ -59,6 +59,8 @@ internal fun CoachSheetHost(
     openGame: (gameId: String, ply: Int?) -> Unit,
     openPuzzles: (theme: String, ids: List<String>) -> Unit,
     openAiSettings: () -> Unit,
+    openLesson: (String) -> Unit,
+    openReviews: () -> Unit,
 ) {
     val request = state.request ?: return
     val vm: CoachChatViewModel = viewModel(
@@ -87,6 +89,8 @@ internal fun CoachSheetHost(
                 onOpenBoard = { fen, moves -> state.close(); openBoard(fen, moves) },
                 onOpenGame = { id, ply -> state.close(); openGame(id, ply) },
                 onOpenPuzzles = { theme, ids -> state.close(); openPuzzles(theme, ids) },
+                onOpenLesson = { state.close(); openLesson(it) },
+                onOpenReviews = leave(openReviews),
                 reports = reports,
                 contextLine = line,
                 detachedLine = screenLine,

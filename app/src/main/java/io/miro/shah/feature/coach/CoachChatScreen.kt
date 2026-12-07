@@ -47,6 +47,8 @@ fun CoachChatScreen(
     detachedLine: String? = null,
     /** Set = the chat is Nadeem's sheet (design `coach`): handle, avatar header, close button, suggestion chips above the input. */
     onClose: (() -> Unit)? = null,
+    onOpenLesson: (String) -> Unit = {},
+    onOpenReviews: () -> Unit = {},
 ) {
     val sheet = onClose != null
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -127,6 +129,8 @@ fun CoachChatScreen(
                                     CoachAction.SetUpKey -> tr(R.string.coach_settings) to onOpenAiSettings
                                     is CoachAction.OpenGame -> tr(R.string.coach_open_game) to { onOpenGame(action.gameId, action.ply) }
                                     is CoachAction.Puzzles -> tr(R.string.coach_open_puzzles) to { onOpenPuzzles(action.theme, action.ids) }
+                                    is CoachAction.OpenLesson -> tr(R.string.progress_next_lesson) to { onOpenLesson(action.id) }
+                                    CoachAction.ReviewCards -> tr(R.string.progress_next_review) to onOpenReviews
                                     CoachAction.NewChat -> tr(R.string.coach_new) to viewModel::newChat
                                     CoachAction.UseBasic -> if (latest) tr(R.string.coach_use_basic) to { viewModel.retry(basic = true) } else null
                                     CoachAction.Retry -> null

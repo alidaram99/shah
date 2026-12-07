@@ -239,7 +239,7 @@ private fun PuzzlesCard(onPuzzles: (String?) -> Unit) = HubCard(
 // ------------------------------------------------------------------------------------------------ Learn
 
 @Composable
-fun LearnHub(vm: HubsViewModel, actions: LearnActions, ladder: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_learn), vm) { f ->
+fun LearnHub(vm: HubsViewModel, actions: LearnActions, progress: @Composable () -> Unit = {}, ladder: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_learn), vm) { f ->
     val line = HubsLogic.learnLine(f)
     val text = when (line) {
         is LearnLine.Pattern -> {
@@ -257,6 +257,7 @@ fun LearnHub(vm: HubsViewModel, actions: LearnActions, ladder: @Composable () ->
     // The courses (stage ladder and the current course's path); his own positions and puzzles follow.
     HubSection(tr(R.string.learn_ladder_title))
     ladder()
+    progress()
 
     if (f.hasGames) {
         HubSection(tr(R.string.hub_section_from_games))
@@ -301,7 +302,7 @@ fun LearnHub(vm: HubsViewModel, actions: LearnActions, ladder: @Composable () ->
 // ------------------------------------------------------------------------------------------------ Play
 
 @Composable
-fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_play), vm) { f ->
+fun PlayHub(vm: HubsViewModel, actions: PlayActions, progress: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_play), vm) { f ->
     val text = when (val line = HubsLogic.playLine(f)) {
         is PlayLine.Rematch -> {
             val opp = line.opponent?.let { ltrIsolate(opponentName(it)) } ?: tr(R.string.majlis_opponent_unknown)
@@ -372,6 +373,7 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_
         }
     }
     PuzzlesCard(actions.puzzles)
+    progress()
 
     if (f.practiceGames.isNotEmpty()) {
         HubSection(tr(R.string.hub_section_practice_games))
@@ -399,7 +401,7 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions) = HubFrame(tr(R.string.tab_
 // ------------------------------------------------------------------------------------------------ Openings
 
 @Composable
-fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.string.tab_openings), vm) { f ->
+fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions, progress: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_openings), vm) { f ->
     val line = HubsLogic.openingsLine(f.openingsWhite, f.openingsBlack)
     val focus = when (line) { is OpeningsLine.Hardest -> line.record; is OpeningsLine.Most -> line.record; OpeningsLine.Empty -> null }
     val text = when (line) {
@@ -421,6 +423,7 @@ fun OpeningsHub(vm: HubsViewModel, actions: OpeningsActions) = HubFrame(tr(R.str
     val askPrompt = focus?.let { tr(R.string.hub_ask_open_prompt, ltrIsolate(it.name), asColor(it.color)) }
     HubNadeem(text, tr(R.string.hub_open_kicker), onAsk = askPrompt?.let { p -> { actions.ask(p) } })
 
+    progress()
     if (line == OpeningsLine.Empty) {
         HubCard(title = tr(R.string.hub_open_empty_title), onClick = actions.importGames, subtitle = tr(R.string.hub_open_empty_sub),
             icon = ShahIcons.Branch)

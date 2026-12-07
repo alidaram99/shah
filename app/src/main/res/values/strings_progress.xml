@@ -1,0 +1,33 @@
+<resources>
+    <string name="progress_title">Your skills</string>
+    <string name="progress_loading">Reading your practice and games…</string>
+    <string name="progress_error">Your skill evidence could not be loaded.</string>
+    <string name="progress_retry">Retry</string>
+    <string name="progress_no_claim">You don’t have enough evidence yet to identify a strength or a skill to work on.</string>
+    <string name="progress_insufficient">%1$s · Not enough evidence</string>
+    <string name="progress_strength">%1$s · Your strength (%2$d/100)</string>
+    <string name="progress_practice">%1$s · Needs practice (%2$d/100)</string>
+    <string name="progress_developing">%1$s · Developing (%2$d/100)</string>
+    <string name="progress_sample">%1$s: %2$d samples, %3$d full credit, %4$d zero credit</string>
+    <string name="progress_measure">The score combines your recorded performances. Hints, partial credit and mixed games can earn partial credit.</string>
+    <string name="progress_chesscom">Chess.com games</string>
+    <string name="progress_in_app">Shah practice games</string>
+    <string name="progress_import">Imported games</string>
+    <string name="progress_puzzle">Puzzles</string>
+    <string name="progress_drill">Review drills</string>
+    <string name="progress_lesson">Lessons</string>
+    <string name="progress_next_puzzles">Practise with puzzles</string>
+    <string name="progress_next_theme">Practise %1$s</string>
+    <string name="progress_next_lesson">Open a lesson</string>
+    <string name="progress_next_review">Review your cards</string>
+    <string name="progress_see_all">See your skill evidence</string>
+    <string name="progress_tactics">Tactics</string>
+    <string name="progress_openings">Openings</string>
+    <string name="progress_endgames">Endgames</string>
+    <string name="progress_calculation">Calculation and thinking</string>
+    <string name="progress_strategy">Strategy</string>
+    <string name="progress_practical">Practical play</string>
+    <string name="progress_model">Model games</string>
+    <string name="progress_transfer">From practice to games</string>
+    <string name="progress_transfer_sample">%1$s · You handled it in %2$d games and repeated the error in %3$d games after practice.</string>
+</resources>

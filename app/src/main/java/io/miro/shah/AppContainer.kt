@@ -38,6 +38,7 @@ import io.miro.shah.update.AppUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import io.miro.shah.feature.progress.ProgressSource
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -67,6 +68,7 @@ class AppContainer(context: Context) {
     val courses: io.miro.shah.feature.learn.CourseRepository by lazy {
         io.miro.shah.feature.learn.CourseRepository(io.miro.shah.feature.learn.AssetCourseSource(app.assets))
     }
+    val progress by lazy { ProgressSource(data, courses, app) }
     val chessCom: ChessComClient get() = data.chessCom
     val explorer: OpeningExplorerClient by lazy { OpeningExplorerClient(data.http, tokenProvider = { tokens.get(TokenStore.LICHESS) }) }
     val chessComDaily: ChessComDailyGames by lazy { ChessComDailyGames() }
@@ -86,7 +88,7 @@ class AppContainer(context: Context) {
     val connectionTester = ConnectionTester()
     val coachPorts: CoachPorts by lazy {
         CoachWiring.ports(CoachWiring.inputs(data, engine, explorer, { tokens.get(TokenStore.LICHESS) != null }, chessComDaily,
-            explorerPaused = { settings.current.lichessPaused }))
+            explorerPaused = { settings.current.lichessPaused }, progress = { progress.forCoach(languageTag()) }))
     }
 
     /** S2 settings with the answer language following the app language. Read per question by [coach]. */

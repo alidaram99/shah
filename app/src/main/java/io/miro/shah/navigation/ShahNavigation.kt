@@ -81,6 +81,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import io.miro.shah.AppContainer
+import io.miro.shah.core.designsystem.ShahLayout
+import io.miro.shah.feature.progress.ProgressCard
+import io.miro.shah.feature.progress.ProgressSection
 import io.miro.shah.R
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.onboarding.OnboardingHost
@@ -187,7 +190,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     puzzles = { openPuzzles(it, null, null) },
                     openGame = { openReview(it, null) },
                     addGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                ))
+                )) { ProgressCard(container.progress, ProgressSection.PUZZLES, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding)) }
             }
             composable(ShellRoutes.LEARN) {
                 LearnHub(viewModel(factory = HubsViewModel.factory(container.data)), LearnActions(
@@ -195,7 +198,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
                     memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
                     ask = { openCoach(null, it) },
-                )) {
+                ), progress = {
+                    ProgressCard(container.progress, ProgressSection.TRACKS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
+                }) {
                     LearnLadder(
                         viewModel(factory = LearnViewModel.factory(container.data, container.courses)),
                         openLesson = { nav.navigate(ShellRoutes.lesson(it)) },
@@ -220,7 +225,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
                     importGames = { nav.navigate(ShellRoutes.LIBRARY) },
                     ask = { openCoach(null, it) },
-                ))
+                )) { ProgressCard(container.progress, ProgressSection.OPENINGS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding)) }
             }
             composable(ShellRoutes.PRACTICE) {
                 CardReviewScreen(
@@ -287,6 +292,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onAskCoach = { openCoach(null, it) },
                     onOpenSettings = { nav.navigate(SettingsPage.MAIN.route) },
                     onImportHistory = openImport,
+                    progress = { ProgressCard(container.progress, ProgressSection.ALL, nav::openSkillPractice) },
                     memoryEntry = {
                         MemoryEntryCard(viewModel(factory = MemoryViewModel.factory(container.data)), onOpen = { nav.navigate(ShellRoutes.MEMORY) })
                     },
@@ -437,7 +443,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
         coachSheet, container,
         openBoard = { fen, line -> nav.navigate(ShellRoutes.position(fen, line)) },
         openGame = openReview,
-        openPuzzles = { theme, ids -> nav.navigate(ShellRoutes.puzzles(theme, ids = ids)) },
+        openPuzzles = { theme, ids -> nav.navigate(ShellRoutes.puzzles(theme.takeIf { it.isNotBlank() }, ids = ids)) },
+        openLesson = { nav.navigate(ShellRoutes.lesson(it)) },
+        openReviews = { nav.navigate(ShellRoutes.PRACTICE) },
         openAiSettings = { nav.navigate(SettingsPage.AI.route) },
     )
 }

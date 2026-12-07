@@ -125,10 +125,10 @@ Arabic (بيدق، حصان، فيل، رخ، وزير، ملك، كش، كش م
     }
 
     fun profileBlock(p: PlayerProfile?): String {
-        if (p == null || p.gamesAnalysed == 0) return "Student profile: not available yet (no analysed games). Use get_profile later if needed."
+        if (p == null || (p.gamesAnalysed == 0 && p.progress == null)) return "Student profile: not available yet (no analysed games). Use get_profile later if needed."
         val en = TemplateCoach(CoachLanguage.EN)
         return buildString {
-            append("Student profile (from the app's own analysis of their games; numbers here may be quoted):\n")
+            append("Student profile (recorded evidence):\n")
             p.name?.let { append("- Name: $it\n") }
             p.chessComRapid?.let { append("- Chess.com rapid rating: $it\n") }
             append("- Games analysed: ${p.gamesAnalysed} (won ${p.wins}, lost ${p.losses}, drawn ${p.draws})\n")
@@ -139,6 +139,11 @@ Arabic (بيدق، حصان، فيل، رخ، وزير، ملك، كش، كش م
                 append('\n')
             }
             if (p.favouriteOpenings.isNotEmpty()) append("- Openings: ${p.favouriteOpenings.take(4).joinToString(", ")}\n")
+            p.progress?.let {
+                append("Skill evidence. Use only the supplied assessments and cite their sample counts. ")
+                append("When evidence is insufficient, say so. These are observations, not ratings. Address the player as you.\n")
+                append(it.facts).append('\n')
+            }
             if (p.goals.isNotEmpty()) append("- Goals: ${p.goals.joinToString("; ")}\n")
         }.trimEnd()
     }

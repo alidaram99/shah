@@ -43,12 +43,13 @@ object CoachWiring {
         val studyFilter: suspend () -> StudyFilter = { StudyFilter() },
         /** v0.2 learning memory (player model + due reviews) for the read-only coach tools. */
         val learning: LearningMemory? = null,
+        val progress: suspend () -> io.miro.shah.core.coach.ports.PlayerProgress? = { null },
     )
 
     fun ports(i: Inputs): CoachPorts = CoachPorts(
         engine = i.engine?.let { EngineCoachEngine(it) as CoachEngine },
         games = DataGameRepository(StudiedGames(i.games, i.studyFilter)),
-        profile = DataProfileProvider(i.summary, i.rapidRating),
+        profile = DataProfileProvider(i.summary, i.rapidRating, i.progress),
         openings = i.openings?.let { PausableOpenings(it, i.explorerPaused) },
         puzzles = DataPuzzleFinder(i.puzzles),
         learning = i.learning,
@@ -64,6 +65,7 @@ object CoachWiring {
         hasLichessToken: () -> Boolean,
         daily: ChessComDailyGames,
         explorerPaused: () -> Boolean = { false },
+        progress: suspend () -> io.miro.shah.core.coach.ports.PlayerProgress? = { null },
     ) = Inputs(
         engine = engine,
         games = ShahDataGameStore(data),
@@ -76,6 +78,7 @@ object CoachWiring {
         dailyGames = { u -> daily.ongoing(u) },
         explorerPaused = explorerPaused,
         learning = DataLearningMemory(data),
+        progress = progress,
     )
 }
 

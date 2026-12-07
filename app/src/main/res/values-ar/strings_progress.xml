@@ -1,0 +1,33 @@
+<resources>
+    <string name="progress_title">مهاراتك</string>
+    <string name="progress_loading">جارٍ قراءة نتائج تمارينك ومبارياتك…</string>
+    <string name="progress_error">تعذّر تحميل نتائج تقييم مهاراتك.</string>
+    <string name="progress_retry">أعد المحاولة</string>
+    <string name="progress_no_claim">لا توجد أدلة كافية بعد لتحديد نقاط قوتك أو المهارات التي تحتاج إلى تدريب.</string>
+    <string name="progress_insufficient">%1$s · الأدلة غير كافية</string>
+    <string name="progress_strength">%1$s · من نقاط قوتك (%2$d/100)</string>
+    <string name="progress_practice">%1$s · تحتاج إلى تدريب (%2$d/100)</string>
+    <string name="progress_developing">%1$s · قيد التطوّر (%2$d/100)</string>
+    <string name="progress_sample">%1$s: %2$d عيّنات، %3$d بدرجة كاملة، %4$d بلا درجة</string>
+    <string name="progress_measure">تجمع الدرجة نتائجك المسجّلة. قد تحصل على درجة جزئية عند استخدام التلميحات أو تفاوت أدائك في المباراة.</string>
+    <string name="progress_chesscom">مباريات Chess.com</string>
+    <string name="progress_in_app">مبارياتك التدريبية في شاه</string>
+    <string name="progress_import">المباريات المستوردة</string>
+    <string name="progress_puzzle">الألغاز</string>
+    <string name="progress_drill">تمارين المراجعة</string>
+    <string name="progress_lesson">الدروس</string>
+    <string name="progress_next_puzzles">تدرّب بالألغاز</string>
+    <string name="progress_next_theme">تدرّب على %1$s</string>
+    <string name="progress_next_lesson">افتح درسًا</string>
+    <string name="progress_next_review">راجع بطاقاتك</string>
+    <string name="progress_see_all">اطّلع على أدلة تقييم مهاراتك</string>
+    <string name="progress_tactics">التكتيك</string>
+    <string name="progress_openings">الافتتاحيات</string>
+    <string name="progress_endgames">النهايات</string>
+    <string name="progress_calculation">الحساب والتفكير</string>
+    <string name="progress_strategy">الاستراتيجية</string>
+    <string name="progress_practical">اللعب العملي</string>
+    <string name="progress_model">المباريات النموذجية</string>
+    <string name="progress_transfer">من التدريب إلى المباريات</string>
+    <string name="progress_transfer_sample">%1$s · تعاملت معه بنجاح في %2$d مباريات وكرّرت الخطأ في %3$d مباريات بعد التدريب.</string>
+</resources>

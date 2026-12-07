@@ -78,6 +78,8 @@ data class OpeningStat(val color: String, val name: String, val games: Int, val 
 
 /** What the coach knows about the player (FEATURE-PARITY M25 "student evidence"). */
 @Serializable
+data class PlayerProgress(val facts: String, val reply: String, val next: io.miro.shah.core.coach.agent.CoachAction)
+
 data class PlayerProfile(
     /** How the coach addresses him (e.g. "Ali"); null = no name. */
     val name: String? = null,
@@ -95,6 +97,7 @@ data class PlayerProfile(
     /** His record per opening and colour, most played first. */
     val openings: List<OpeningStat> = emptyList(),
     val goals: List<String> = emptyList(),
+    val progress: PlayerProgress? = null,
 )
 
 fun interface PlayerProfileProvider {
