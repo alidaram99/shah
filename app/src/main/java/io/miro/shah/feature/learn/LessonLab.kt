@@ -53,23 +53,28 @@ data class LabEval(
 }
 
 interface LessonLab {
-    suspend fun read(fen: String, you: Side): LabEval
+    /** [threat] false skips the second search, for positions that are only read to class a move. */
+    suspend fun read(fen: String, you: Side, threat: Boolean = true): LabEval
 }
 
 class EngineLessonLab(private val engine: Engine, private val limit: SearchLimit = SearchLimit.Depth(14, 1_500)) : LessonLab {
-    private val cache = HashMap<Pair<String, Side>, LabEval>()
+    private val cache = HashMap<String, LabEval>()
+    private val threats = HashMap<Pair<String, Side>, String?>()
 
-    override suspend fun read(fen: String, you: Side): LabEval {
-        cache[fen to you]?.let { return it }
+    override suspend fun read(fen: String, you: Side, threat: Boolean): LabEval {
         val pos = Position.fromFen(fen)
         if (pos.legalMoves().isEmpty()) {
             val ev = if (pos.isCheckmate) Evaluation.Mate(if (pos.sideToMove == Side.WHITE) -1 else 1) else Evaluation.Cp(0)
             return LabEval(fen, ev)
         }
-        val record = EngineEvalMapper.toAnalysis(engine.analyse(fen, limit, multiPv = 3)).sanitized(pos)
-        val score = record.best?.score
-        val threat = if (pos.sideToMove == you) threat(pos, score) else null
-        return LabEval(fen, score?.toEvaluation(), record, threat).also { if (score != null) cache[fen to you] = it }
+        val read = cache[fen] ?: run {
+            val record = EngineEvalMapper.toAnalysis(engine.analyse(fen, limit, multiPv = 3)).sanitized(pos)
+            LabEval(fen, record.best?.score?.toEvaluation(), record).also { if (it.best != null) cache[fen] = it }
+        }
+        if (!threat || pos.sideToMove != you) return read
+        val key = fen to you
+        if (key !in threats) threats[key] = threat(pos, read.record?.best?.score)
+        return read.copy(threat = threats[key])
     }
 
     /** "If you did nothing": kept only when it gains the opponent at least a mistake's worth, or the board proves it. */

@@ -184,16 +184,16 @@ class LessonExplorer(
 
     private suspend fun judge(i: Int) {
         val move = get()?.moves?.getOrNull(i)?.takeUnless { it.judged } ?: return
-        val before = read(move.fenBefore) ?: return
-        val after = read(move.fenAfter) ?: return
+        val before = read(move.fenBefore, threat = false) ?: return
+        val after = read(move.fenAfter, threat = false) ?: return
         val r = LessonJudge.judge(move.fenBefore, move.uci, before, after, you())
         val x = get() ?: return
         if (x.moves.getOrNull(i)?.fenAfter != move.fenAfter) return
         set(x.copy(moves = x.moves.toMutableList().also { it[i] = it[i].copy(quality = r.quality, context = r.context, evaluation = r.evaluation, judged = true) }))
     }
 
-    private suspend fun read(fen: String): LabEval? = try {
-        lab?.read(fen, you())
+    private suspend fun read(fen: String, threat: Boolean = true): LabEval? = try {
+        lab?.read(fen, you(), threat)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

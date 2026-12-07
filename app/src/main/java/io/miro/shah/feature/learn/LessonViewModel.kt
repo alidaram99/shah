@@ -995,8 +995,8 @@ class LessonViewModel(
         val you = _state.value.orientation
         tryJob = viewModelScope.launch {
             val child = before.play(uci)
-            val first = read(before.fen) ?: return@launch
-            val second = read(child.fen) ?: return@launch
+            val first = read(before.fen, threat = false) ?: return@launch
+            val second = read(child.fen, threat = false) ?: return@launch
             val r = LessonJudge.judge(before.fen, uci, first, second, you, reply)
             if (token != attempt) return@launch
             val judged = tried.copy(quality = r.quality, evaluation = r.evaluation, context = r.context)
@@ -1004,8 +1004,8 @@ class LessonViewModel(
         }
     }
 
-    private suspend fun read(fen: String): LabEval? = try {
-        lab?.read(fen, _state.value.orientation)
+    private suspend fun read(fen: String, threat: Boolean = true): LabEval? = try {
+        lab?.read(fen, _state.value.orientation, threat)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

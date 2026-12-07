@@ -50,10 +50,10 @@ class LessonExploreTest {
 
     /** The best move is a capture when there is one, else the first legal move; the position is level. */
     private class FakeLab(private val white: (String) -> Int = { 0 }) : LessonLab {
-        override suspend fun read(fen: String, you: Side): LabEval {
+        override suspend fun read(fen: String, you: Side, threat: Boolean): LabEval {
             val p = Position.fromFen(fen)
             val best = p.legalMoves().firstOrNull { p[it.to] != null } ?: p.legalMoves().firstOrNull() ?: return LabEval(fen)
-            return lab(fen, best.uci, white(fen), threat = if (p.sideToMove == you) anyColourMoves(p).last().uci else null)
+            return lab(fen, best.uci, white(fen), threat = if (threat && p.sideToMove == you) anyColourMoves(p).last().uci else null)
         }
     }
 
