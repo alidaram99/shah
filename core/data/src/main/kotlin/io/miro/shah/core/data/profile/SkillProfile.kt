@@ -85,6 +85,7 @@ internal object SkillEvidence {
         catalog: Map<String, SkillLesson>,
         filter: StudyFilter,
         now: Long,
+        repertoire: List<io.miro.shah.core.data.learning.RepertoireLine> = emptyList(),
     ): SkillProfile {
         val owned = games.filter { it.myColor != null && (it.origin == GameOrigin.SHAH_PLAY || filter.studied(it)) }
             .associateBy { it.key }
@@ -145,6 +146,15 @@ internal object SkillEvidence {
                 for (tag in metadata.patterns.mapNotNull(::motif).toSet()) {
                     add(Observation(theme(tag), SkillSource.LESSON, lesson.lessonId, credits.average()))
                 }
+            }
+            for (line in repertoire) {
+                val credit = when (line.rating) {
+                    Rating.GOOD, Rating.EASY -> 1.0
+                    Rating.HARD -> 0.5
+                    Rating.AGAIN -> 0.0
+                    null -> continue
+                }
+                add(Observation(track(OPENINGS), SkillSource.DRILL, line.id, credit))
             }
             val attemptsByPuzzle = attempts.groupBy { it.puzzleId }
             val personalAttempts = attempts.filter { it.mode == "PERSONAL" }.groupBy { it.theme }

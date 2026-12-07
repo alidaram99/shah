@@ -70,6 +70,7 @@ class AppContainer(context: Context) {
     val courses: io.miro.shah.feature.learn.CourseRepository by lazy {
         io.miro.shah.feature.learn.CourseRepository(io.miro.shah.feature.learn.AssetCourseSource(app.assets))
     }
+    val repertoire by lazy { io.miro.shah.core.data.learning.RepertoireRepository(data.db, data.reviews::retention) }
     val progress by lazy { ProgressSource(data, courses, app) }
     val chessCom: ChessComClient get() = data.chessCom
     val explorer: OpeningExplorerClient by lazy { OpeningExplorerClient(data.http, tokenProvider = { tokens.get(TokenStore.LICHESS) }) }

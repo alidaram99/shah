@@ -24,6 +24,7 @@ import io.miro.shah.feature.majlis.MajlisViewModel
 import io.miro.shah.feature.today.MomentKey
 import io.miro.shah.feature.today.ShahTrainingRepository
 import io.miro.shah.settings.SettingsPage
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -48,6 +49,9 @@ internal fun MajlisRoute(
         val m = ready?.moment
         onCoachContext(m?.let { CoachAttachment(it.moment.fen, it.key.gameKey, it.key.ply, null) })
     }
+    val repertoire by container.repertoire.lines
+        .catch { emit(emptyList()) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val now = io.miro.shah.feature.repertoire.repertoireNow()
     MajlisScreen(
         vm,
         MajlisActions(
@@ -68,6 +72,8 @@ internal fun MajlisRoute(
             sync = { nav.navigate(ShellRoutes.LIBRARY) },
             update = { nav.navigate(SettingsPage.UPDATES.route) },
             lesson = { nav.navigate(ShellRoutes.lesson(it)) },
+            repertoire = { nav.navigate(ShellRoutes.repertoireDrill()) },
+            repertoireDue = repertoire.count { it.due <= now },
         ),
         updateNotes = updateNotes,
         progress = {

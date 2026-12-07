@@ -121,6 +121,7 @@ fun ReviewScreen(
     repeatCard: RepeatCardViewModel? = null,
     /** Coach mode TRANSFER: open puzzles with this theme ("same idea, new position"); null = not offered. */
     onOpenPuzzles: ((theme: String) -> Unit)? = null,
+    repertoire: io.miro.shah.core.data.learning.RepertoireRepository? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val arabic = LocalConfiguration.current.locales[0]?.language == "ar"
@@ -156,6 +157,9 @@ fun ReviewScreen(
                     )
                 }
                 AnalysisBanner(state.analysis, load.game.labelSource, onAnalyse = viewModel::analyseNow)
+                if (repertoire != null) {
+                    io.miro.shah.feature.repertoire.ReviewRepertoire(load.game, state.index, (state.mode as? ReviewMode.Explore)?.v, repertoire)
+                }
                 val ask: () -> Unit = { viewModel.coachRequest(arabic)?.let { (fen, ctx) -> onAskCoach(fen, ctx) } }
                 when (state.tab) {
                     ReviewTab.SUMMARY -> SummaryTab(state, load.game, viewModel, onTrainMoment, ask, repeatCard)

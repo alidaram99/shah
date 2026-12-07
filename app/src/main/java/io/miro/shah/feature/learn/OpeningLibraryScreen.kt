@@ -30,6 +30,8 @@ import io.miro.shah.core.designsystem.components.SkeletonCard
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.feature.today.isArabicUi
 import kotlinx.coroutines.CancellationException
+import io.miro.shah.feature.repertoire.repertoireLines
+import androidx.compose.material3.TextButton
 
 @Composable
 internal fun OpeningLibraryLink(open: () -> Unit) {
@@ -43,7 +45,10 @@ internal fun OpeningLibraryLink(open: () -> Unit) {
 }
 
 @Composable
-internal fun OpeningLibraryScreen(repository: CourseRepository, onBack: () -> Unit, openLesson: (String) -> Unit) {
+internal fun OpeningLibraryScreen(
+    repository: CourseRepository, onBack: () -> Unit, openLesson: (String) -> Unit,
+    saveLine: (io.miro.shah.core.data.learning.RepertoireLine) -> Unit,
+) {
     var attempt by remember { mutableIntStateOf(0) }
     val result by produceState<Result<Catalog>?>(null, repository, attempt) {
         value = null
@@ -85,6 +90,10 @@ internal fun OpeningLibraryScreen(repository: CourseRepository, onBack: () -> Un
                                 leadingIcon = ShahIcons.BookOpen,
                                 onClick = { openLesson(lesson.id) },
                             )
+                            val line = remember(catalog, lesson.id, arabic) {
+                                catalog?.lesson(lesson.id)?.repertoireLines(arabic)?.values?.firstOrNull()
+                            }
+                            line?.let { TextButton({ saveLine(it) }) { Text(stringResource(R.string.rep_save)) } }
                         }
                     }
                 }

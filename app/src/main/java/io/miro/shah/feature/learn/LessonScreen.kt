@@ -110,6 +110,7 @@ import kotlin.math.roundToInt
 fun LessonScreen(
     vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit,
     askNadeem: (fen: String?, label: String, studentSide: Side) -> Unit, nextInCourse: (() -> Unit)? = null,
+    saveOpeningLine: @Composable (Int) -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     val arabic = isArabicUi()
@@ -145,6 +146,7 @@ fun LessonScreen(
                                 verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
                             ) {
                                 boardControls()
+                                saveOpeningLine(s.stepIndex)
                                 if (s.saveError) LessonSaveError()
                                 stepBody()
                             }

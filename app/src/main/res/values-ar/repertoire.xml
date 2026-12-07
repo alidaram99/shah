@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rep_title">ذخيرتي</string>
+    <string name="rep_drill">تمرين الذخيرة</string>
+    <string name="rep_white">تلعب بالأبيض</string>
+    <string name="rep_black">تلعب بالأسود</string>
+    <string name="rep_add">أنشئ خطاً</string>
+    <string name="rep_empty">أضف خطاً من درس افتتاحي أو حرّك قطع الطرفين على الرقعة لإنشاء خط.</string>
+    <string name="rep_due">الخطوط المستحقة · %1$d</string>
+    <string name="rep_more">تدرّب أكثر الآن</string>
+    <string name="rep_unnamed">خط افتتاحي</string>
+    <string name="rep_new">جديد</string>
+    <string name="rep_learning">تتعلّمه</string>
+    <string name="rep_solid">ثابت</string>
+    <string name="rep_next_due">مراجعتك التالية %1$s</string>
+    <string name="rep_edit">عدّل الخط</string>
+    <string name="rep_remove">احذف الخط</string>
+    <string name="rep_remove_confirm">هل تريد حذف هذا الخط؟</string>
+    <string name="rep_cancel">إلغاء</string>
+    <string name="rep_save">احفظ في ذخيرتك</string>
+    <string name="rep_your_turn">دورك. العب نقلة ذخيرتك.</string>
+    <string name="rep_enter_opponent">أدخل النقلة التي يلعبها خصمك.</string>
+    <string name="rep_undo">تراجع عن آخر نقلة</string>
+    <string name="rep_name">اسم الخط</string>
+    <string name="rep_error">حدث خطأ</string>
+    <string name="rep_load_error">تعذّر تحميل ذخيرتك.</string>
+    <string name="rep_save_error">تعذّر حفظ تغييرك. تحقّق مما إذا كنت قد حفظت ترتيب النقلات هذا وحاول مجدداً.</string>
+    <string name="rep_opponent_played">لعب خصمك %1$s. كيف تردّ؟</string>
+    <string name="rep_opponent_turn">سيحرّك خصمك الآن.</string>
+    <string name="rep_correct">تذكّرت %1$s.</string>
+    <string name="rep_expected">نقلة ذخيرتك لهذا السؤال هي %1$s.</string>
+    <string name="rep_engine_reply">يقترح المحرّك لخصمك الردّ بـ%1$s بعد نقلتك المحفوظة.</string>
+    <string name="rep_recall_only">تذكّر النقلة التي حفظتها لهذا الموقف.</string>
+    <string name="rep_finish">أنهِ الخط</string>
+    <string name="rep_continue">تابع الخط</string>
+    <string name="rep_return">عُد إلى خطّك</string>
+    <string name="rep_forget">لا أتذكّر</string>
+    <string name="rep_play_answer">العب نقلتك المحفوظة</string>
+    <string name="rep_match">ذخيرتك حتى النقلة %1$d</string>
+</resources>

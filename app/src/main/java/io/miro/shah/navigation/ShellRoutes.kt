@@ -23,6 +23,10 @@ internal object ShellRoutes {
     const val COURSE_ITEM_ARG = "courseItem"
     val LESSON = pattern("lesson/{lessonId}", listOf(COURSE_ITEM_ARG))
     const val OPENING_LIBRARY = "opening-library"
+    const val REPERTOIRE = "repertoire"
+    const val REPERTOIRE_LINE_ARG = "line"
+    val REPERTOIRE_DRILL = pattern("repertoire-drill", listOf(REPERTOIRE_LINE_ARG))
+    fun repertoireDrill(line: String? = null) = route("repertoire-drill", REPERTOIRE_LINE_ARG to line)
     fun lesson(lessonId: String, courseItem: String? = null) =
         route("lesson/${encode(lessonId)}", COURSE_ITEM_ARG to courseItem)
     /** The moment trainer on the selector's next untried moment. */

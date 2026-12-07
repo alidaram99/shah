@@ -104,6 +104,12 @@ import io.miro.shah.feature.report.ReportViewModel
 import io.miro.shah.update.UpdateSheet
 import io.miro.shah.update.InstalledUpdateNotes
 
+import io.miro.shah.feature.repertoire.RepertoireScreen
+import io.miro.shah.feature.repertoire.RepertoireDrill
+import io.miro.shah.feature.repertoire.RepertoireEditor
+import io.miro.shah.feature.repertoire.repertoireLines
+import io.miro.shah.core.data.learning.RepertoireLine
+
 private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 /** Screens that show the bottom navigation (tab roots and their light companions); full-screen flows hide it. */
@@ -228,8 +234,23 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             composable(ShellRoutes.LESSON, arguments = listOf(navArgument("lessonId") { type = NavType.StringType }) +
                 optionalStrings(listOf(ShellRoutes.COURSE_ITEM_ARG))) {
                 val id = requireNotNull(it.arguments.text("lessonId"))
+                var draft by remember(id) { mutableStateOf<RepertoireLine?>(null) }
+                val arabic = io.miro.shah.feature.today.isArabicUi()
+                val lessonLines by produceState<Map<Int, RepertoireLine>>(emptyMap(), id, arabic) {
+                    if (id.startsWith("OL.")) {
+                        value = io.miro.shah.feature.repertoire.repertoireResult {
+                            container.courses.catalog().lesson(id)?.repertoireLines(arabic).orEmpty()
+                        }.getOrDefault(emptyMap())
+                    }
+                }
+                draft?.let { RepertoireEditor(it, container.repertoire) { draft = null } }
                 LessonScreen(
-                    viewModel(key = "lesson-$id", factory = lessonViewModelFactory(id, container.data, container.courses, container.engine)),
+                    saveOpeningLine = { index ->
+                        lessonLines[index]?.let { line ->
+                            TextButton({ draft = line }) { Text(stringResource(R.string.rep_save)) }
+                        }
+                    },
+                    vm = viewModel(key = "lesson-$id", factory = lessonViewModelFactory(id, container.data, container.courses, container.engine)),
                     onBack = back,
                     // The next lesson takes this one's place, so back always returns to the path.
                     openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
@@ -238,8 +259,21 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     nextInCourse = courseAdvance(container, nav, it),
                 )
             }
+            composable(ShellRoutes.REPERTOIRE) {
+                RepertoireScreen(container.repertoire, back) { id ->
+                    nav.navigate(ShellRoutes.repertoireDrill(id))
+                }
+            }
+            composable(ShellRoutes.REPERTOIRE_DRILL, arguments = optionalStrings(listOf(ShellRoutes.REPERTOIRE_LINE_ARG))) {
+                RepertoireDrill(container.repertoire, container.engine, it.arguments.text(ShellRoutes.REPERTOIRE_LINE_ARG), back) {
+                    nav.navigate(ShellRoutes.REPERTOIRE)
+                }
+            }
             composable(ShellRoutes.OPENING_LIBRARY) {
-                OpeningLibraryScreen(container.courses, onBack = back, openLesson = { nav.navigate(ShellRoutes.lesson(it)) })
+                var draft by remember { mutableStateOf<RepertoireLine?>(null) }
+                OpeningLibraryScreen(container.courses, onBack = back, openLesson = { nav.navigate(ShellRoutes.lesson(it)) },
+                    saveLine = { draft = it })
+                draft?.let { RepertoireEditor(it, container.repertoire) { draft = null } }
             }
             composable(ShellRoutes.OPENINGS) {
                 OpeningsHub(viewModel(factory = HubsViewModel.factory(container.data)), OpeningsActions(
@@ -247,7 +281,15 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
                     importGames = { nav.navigate(ShellRoutes.LIBRARY) },
                     ask = { openCoach(null, it) },
-                ), openingLibrary = { OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) } }) {
+                ), openingLibrary = {
+                    io.miro.shah.core.designsystem.components.ShahListRow(
+                        stringResource(R.string.rep_title),
+                        modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
+                        leadingIcon = ShahIcons.Branch,
+                        onClick = { nav.navigate(ShellRoutes.REPERTOIRE) },
+                    )
+                    OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) }
+                }) {
                     ProgressCard(container.progress, ProgressSection.OPENINGS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
                 }
             }
@@ -372,6 +414,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     vm,
                     onBack = back,
                     showEvalNumber = prefs.showEvalNumber,
+                    repertoire = container.repertoire,
                     repeatCard = viewModel(key = "repeat-$id", factory = RepeatCardViewModel.factory(id, container.data)),
                     onOpenPuzzles = { theme -> openPuzzles(theme, null, null) },
                     onTrainMoment = { momentId ->
@@ -437,7 +480,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             composable(ShellRoutes.BOARD, arguments = fenArgument()) {
                 val checked = FenInput.check(requireNotNull(it.arguments.text("fen")))
                 if (checked is FenCheck.Ok) {
-                    AnalysisBoardScreen(viewModel(factory = AnalysisBoardViewModel.factory(checked.fen, container.engine)), onBack = back)
+                    AnalysisBoardScreen(viewModel(factory = AnalysisBoardViewModel.factory(checked.fen, container.engine)), onBack = back, repertoire = container.repertoire)
                 } else {
                     ShellPage(R.string.lib_board_screen_title, back) { Text(stringResource(R.string.nav_invalid_position)) }
                 }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rep_title">My repertoire</string>
+    <string name="rep_drill">Repertoire drill</string>
+    <string name="rep_white">You play White</string>
+    <string name="rep_black">You play Black</string>
+    <string name="rep_add">Build a line</string>
+    <string name="rep_empty">Add a line from an opening lesson or play both sides on the board to build one.</string>
+    <string name="rep_due">Lines due · %1$d</string>
+    <string name="rep_more">Drill more now</string>
+    <string name="rep_unnamed">Opening line</string>
+    <string name="rep_new">New</string>
+    <string name="rep_learning">Learning</string>
+    <string name="rep_solid">Solid</string>
+    <string name="rep_next_due">Next review %1$s</string>
+    <string name="rep_edit">Edit line</string>
+    <string name="rep_remove">Remove line</string>
+    <string name="rep_remove_confirm">Remove this line?</string>
+    <string name="rep_cancel">Cancel</string>
+    <string name="rep_save">Save to repertoire</string>
+    <string name="rep_your_turn">Your turn. Play your repertoire move.</string>
+    <string name="rep_enter_opponent">Enter the move your opponent plays.</string>
+    <string name="rep_undo">Undo last move</string>
+    <string name="rep_name">Line name</string>
+    <string name="rep_error">Something went wrong</string>
+    <string name="rep_load_error">Your repertoire couldn’t load.</string>
+    <string name="rep_save_error">Your change couldn’t be saved. Check whether you already saved this move order and try again.</string>
+    <string name="rep_opponent_played">Your opponent played %1$s. How do you reply?</string>
+    <string name="rep_opponent_turn">Your opponent is about to move.</string>
+    <string name="rep_correct">You recalled %1$s.</string>
+    <string name="rep_expected">Your repertoire move for this question is %1$s.</string>
+    <string name="rep_engine_reply">The engine’s suggested reply for your opponent after your saved move is %1$s.</string>
+    <string name="rep_recall_only">Recall the move you saved for this position.</string>
+    <string name="rep_finish">Finish line</string>
+    <string name="rep_continue">Continue line</string>
+    <string name="rep_return">Back to your line</string>
+    <string name="rep_forget">I don’t remember</string>
+    <string name="rep_play_answer">Play your saved move</string>
+    <string name="rep_match">Your repertoire up to move %1$d</string>
+</resources>

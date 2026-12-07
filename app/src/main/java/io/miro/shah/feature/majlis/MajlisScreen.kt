@@ -98,6 +98,8 @@ data class MajlisActions(
     val sync: () -> Unit,
     val update: () -> Unit,
     val lesson: (lessonId: String) -> Unit,
+    val repertoire: (() -> Unit)? = null,
+    val repertoireDue: Int = 0,
 )
 
 @Composable
@@ -200,7 +202,7 @@ private fun Welcome(s: MajlisUi.Welcome, actions: MajlisActions) {
         ShahButton(tr(R.string.majlis_play_engine), actions.playEngine, variant = ButtonVariant.Ghost, fullWidth = true)
     }
     // Learning does not need an account or games.
-    s.course?.let { Rail(listOf(Suggestion.Course(it)), actions) }
+    Rail(listOfNotNull(s.course?.let { Suggestion.Course(it) }), actions)
 }
 
 @Composable
@@ -323,7 +325,7 @@ private fun metaLine(g: HomeGame, moveNumber: Int?): String = listOfNotNull(
 
 @Composable
 private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
-    if (items.isEmpty()) return
+    if (items.isEmpty() && actions.repertoire == null) return
     val arabic = isArabicUi()
     Text(tr(R.string.majlis_rail_title), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary,
         modifier = Modifier.padding(horizontal = ShahLayout.screenPadding).padding(top = ShahSpace.md).semantics { heading() })
@@ -331,6 +333,10 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = ShahLayout.screenPadding),
         horizontalArrangement = Arrangement.spacedBy(ShahSpace.md),
     ) {
+        actions.repertoire?.let { open ->
+            RailTile(title = tr(R.string.rep_title), subtitle = androidx.compose.ui.res.stringResource(R.string.rep_due, actions.repertoireDue),
+                onClick = open, icon = ShahIcons.Branch)
+        }
         items.forEach { s ->
             when (s) {
                 is Suggestion.Course -> RailTile(

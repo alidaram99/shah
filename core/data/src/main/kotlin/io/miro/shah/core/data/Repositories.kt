@@ -135,6 +135,9 @@ class ProfileRepository internal constructor(
                 db.learning().cards(), db.learning().allLogs(), db.learning().recurrences(),
                 LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values,
                 catalog, StudyFilter(TimeClasses.parse(db.sync().get(Keys.KV_TIME_CLASSES))), clock(),
+                io.miro.shah.core.data.learning.RepertoireRepository.decode(
+                    db.sync().get(io.miro.shah.core.data.learning.RepertoireRepository.KEY),
+                ),
             )
         }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)

@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -191,8 +192,13 @@ class AnalysisBoardViewModel(
 }
 
 @Composable
-fun AnalysisBoardScreen(viewModel: AnalysisBoardViewModel, onBack: () -> Unit) {
+fun AnalysisBoardScreen(
+    viewModel: AnalysisBoardViewModel, onBack: () -> Unit,
+    repertoire: io.miro.shah.core.data.learning.RepertoireRepository? = null,
+) {
+    var draft by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<io.miro.shah.core.data.learning.RepertoireLine?>(null) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    if (repertoire != null) draft?.let { io.miro.shah.feature.repertoire.RepertoireEditor(it, repertoire) { draft = null } }
     val clipboard = LocalClipboardManager.current
     val boardState = rememberChessBoardState(BoardPosition.fromPosition(state.position))
     LaunchedEffect(state.position.fen, state.lastMove) {
@@ -229,6 +235,14 @@ fun AnalysisBoardScreen(viewModel: AnalysisBoardViewModel, onBack: () -> Unit) {
                 )
             }
             Column(Modifier.padding(ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                if (repertoire != null && state.index > 0) {
+                    ShahButton(stringResource(R.string.rep_save), onClick = {
+                        draft = io.miro.shah.core.data.learning.RepertoireLine(
+                            state.startFen, state.moves.take(state.index),
+                            if (state.flipped) Side.BLACK else Side.WHITE,
+                        )
+                    }, variant = ButtonVariant.Secondary)
+                }
                 Text(statusText(state), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
                 if (state.bestLine.isNotEmpty()) {
                     io.miro.shah.core.designsystem.components.VariationLine(
