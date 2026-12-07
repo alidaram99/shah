@@ -84,8 +84,8 @@
      "fen": "r1bqkb1r/pppp1ppp/5n2/4n3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
      "orientation": "white",
      "prompt": {
-      "ar": "المس القطعة السوداء التي تستطيع أخذها مجاناً الآن.",
-      "en": "Tap the black piece you can take for free right now."
+      "ar": "المس قطعة خصمك التي تستطيع أخذها مجاناً الآن.",
+      "en": "Tap your opponent's piece that you can take for free right now."
      },
      "answer": {
       "rule": "attacked_and_undefended",
@@ -99,8 +99,8 @@
       {
        "kind": "text",
        "text": {
-        "ar": "ابحث عن قطعة سوداء يهاجمها حصانك.",
-        "en": "Look for a black piece your knight attacks."
+        "ar": "ابحث عن قطعة لخصمك يهاجمها حصانك.",
+        "en": "Look for a piece of your opponent that your knight attacks."
        },
        "level": 1
       },
@@ -337,8 +337,8 @@
      "fen": "r4rk1/pp3ppp/2n5/4p3/3P4/P4N2/1P3PPP/R4RK1 w - - 0 1",
      "orientation": "white",
      "prompt": {
-      "ar": "هل يستطيع الأبيض كسب بيدق e5؟",
-      "en": "Can White win the e5 pawn?"
+      "ar": "هل تستطيع كسب بيدق e5؟",
+      "en": "Can you win the e5 pawn?"
      },
      "options": [
       {
@@ -396,8 +396,8 @@
         "c6d4"
        ],
        "text": {
-        "ar": "بعد {ref.0} يرد الأسود {ref.1}: أخذ بيدقك في d4، فعادت المادة متساوية.",
-        "en": "After {ref.0} Black answers {ref.1}, taking your d4 pawn, and material is level again."
+        "ar": "بعد {ref.0} يرد خصمك {ref.1}: أخذ بيدقك في d4، فعادت المادة متساوية.",
+        "en": "After {ref.0} your opponent answers {ref.1}, taking your d4 pawn, and material is level again."
        },
        "claim": {
         "kind": "material_delta_max",
@@ -432,8 +432,8 @@
       0.25
      ],
      "explain": {
-      "ar": "{sol0}: البيدق الجديد في e5 يحميه الحصان f3، فلا يستطيع الأسود استرداده. أنت متقدم ببيدق.",
-      "en": "{sol0}: the new pawn on e5 is protected by the knight on f3, so Black can't win it back. You are a pawn up."
+      "ar": "{sol0}: البيدق الجديد في e5 يحميه الحصان f3، فلا يستطيع خصمك استرداده. أنت متقدم ببيدق.",
+      "en": "{sol0}: the new pawn on e5 is protected by the knight on f3, so your opponent can't win it back. You are a pawn up."
      },
      "drill": {
       "fsrs_card": true
@@ -445,8 +445,8 @@
      "fen": "r4rk1/pp3ppp/2np4/4p3/3P4/P1P2N2/1P3PPP/R4RK1 w - - 0 1",
      "orientation": "white",
      "prompt": {
-      "ar": "والآن؟ هل يكسب الأبيض بيدق e5؟",
-      "en": "And now? Does White win the e5 pawn?"
+      "ar": "والآن؟ هل تكسب بيدق e5؟",
+      "en": "And now? Do you win the e5 pawn?"
      },
      "options": [
       {
@@ -541,8 +541,8 @@
       0.25
      ],
      "explain": {
-      "ar": "{sol0}: بيدق (1) مقابل حصان (3). إذا استرد الأسود، فقد أخذ بيدقاً فقط.",
-      "en": "{sol0}: a pawn (1) for a knight (3). If Black recaptures, they only get a pawn back."
+      "ar": "{sol0}: بيدق (1) مقابل حصان (3). إذا استرد خصمك، فقد أخذ بيدقاً فقط.",
+      "en": "{sol0}: a pawn (1) for a knight (3). If your opponent recaptures, they only get a pawn back."
      },
      "drill": {
       "fsrs_card": true
@@ -671,8 +671,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}: أخذت رخاً (5) والأسود يسترد فيلاً (3). ربحت +2.",
-      "en": "{sol0}: you took a rook (5); Black can only take back a bishop (3). You are +2."
+      "ar": "{sol0}: أخذت رخاً (5) وخصمك يسترد فيلاً (3). ربحت +2.",
+      "en": "{sol0}: you took a rook (5); your opponent can only take back a bishop (3). You are +2."
      },
      "drill": {
       "fsrs_card": true
@@ -728,8 +728,8 @@
      "orientation": "white",
      "last_move": "d8h4",
      "prompt": {
-      "ar": "المس المربع الذي يريد الأسود الوصول إليه.",
-      "en": "Tap the square Black wants to hit."
+      "ar": "المس المربع الذي يريد خصمك الوصول إليه.",
+      "en": "Tap the square your opponent wants to hit."
      },
      "answer": {
       "rule": "listed",
@@ -801,8 +801,8 @@
         "c5d4"
        ],
        "text": {
-        "ar": "{ref.0} لا يوقف التهديد، والأسود يأخذ البيدق.",
-        "en": "{ref.0} does not stop the threat, and Black just takes the pawn."
+        "ar": "{ref.0} لا يوقف التهديد، وخصمك يأخذ البيدق.",
+        "en": "{ref.0} does not stop the threat, and your opponent just takes the pawn."
        },
        "claim": {
         "kind": "winpct_drop_min",
@@ -843,8 +843,8 @@
      "fen": "4r1k1/R4ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
      "orientation": "white",
      "prompt": {
-      "ar": "الرخ الأسود يريد شيئاً. ماذا؟ ثم العب.",
-      "en": "Black's rook wants something. What? Then play."
+      "ar": "رخ خصمك يريد شيئاً. ماذا؟ ثم العب.",
+      "en": "Your opponent's rook wants something. What? Then play."
      },
      "solution": [
       "h2h3"
@@ -903,8 +903,8 @@
       0.25
      ],
      "explain": {
-      "ar": "الأسود يهدد Re1 كش مات لأن ملكك محبوس خلف بيادقه. {sol0} يفتح له «نافذة».",
-      "en": "Black threatens Re1 mate: your king is boxed in by its own pawns. {sol0} opens a window."
+      "ar": "خصمك يهدد Re1 كش مات لأن ملكك محبوس خلف بيادقه. {sol0} يفتح له «نافذة».",
+      "en": "Your opponent threatens Re1 mate: your king is boxed in by its own pawns. {sol0} opens a window."
      },
      "drill": {
       "fsrs_card": true
@@ -942,8 +942,8 @@
      "fen": "r1bqkb1r/pppp1ppp/2n5/4p3/4n3/2N2N2/PPPQPPPP/R1B1KB1R w KQkq - 0 5",
      "orientation": "white",
      "prompt": {
-      "ar": "حصان أسود يهاجم وزيرك. أفضل إجابة؟",
-      "en": "A black knight attacks your queen. Best answer?"
+      "ar": "حصان خصمك يهاجم وزيرك. أفضل إجابة؟",
+      "en": "Your opponent's knight attacks your queen. Best answer?"
      },
      "solution": [
       "c3e4"
@@ -1086,8 +1086,8 @@
      "fen": "r1b1kb1r/ppppqppp/2n2n2/1N2p3/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
      "orientation": "white",
      "prompt": {
-      "ar": "العب كل الكشوف المتاحة للأبيض (واحداً تلو الآخر).",
-      "en": "Play every check White has (one by one)."
+      "ar": "العب كل الكشوف المتاحة لك (واحداً تلو الآخر).",
+      "en": "Play every check you have (one by one)."
      },
      "answer": {
       "rule": "all_checks",
@@ -1231,8 +1231,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} كش، وتحرّك الحصان يفتح خط الرخ g5 على وزير الأبيض في d5.",
-      "en": "{sol0} is check, and moving the knight opens the g5 rook's line onto White's queen on d5."
+      "ar": "{sol0} كش، وتحرّك الحصان يفتح خط الرخ g5 على وزير خصمك في d5.",
+      "en": "{sol0} is check, and moving the knight opens the g5 rook's line onto your opponent's queen on d5."
      },
      "drill": {
       "fsrs_card": true
@@ -1323,8 +1323,8 @@
      "fen": "rnbqkb1r/pppp1ppp/8/4N3/4n3/8/PPPPQPPP/RNB1KB1R b KQkq - 1 4",
      "orientation": "black",
      "prompt": {
-      "ar": "وزير الأبيض يهاجم حصانك على العمود e. احذر: هناك فخ.",
-      "en": "White's queen attacks your knight on the e-file. Careful — there's a trap."
+      "ar": "وزير خصمك يهاجم حصانك على العمود e. احذر: هناك فخ.",
+      "en": "Your opponent's queen attacks your knight on the e-file. Careful — there's a trap."
      },
      "solution": [
       "d8e7"
@@ -1373,8 +1373,8 @@
       {
        "kind": "text",
        "text": {
-        "ar": "ما الذي يحدث إذا تحرك حصان الأبيض من e5؟",
-        "en": "What happens if White's e5 knight moves?"
+        "ar": "ما الذي يحدث إذا تحرك حصان خصمك من e5؟",
+        "en": "What happens if your opponent's e5 knight moves?"
        },
        "level": 1
       },

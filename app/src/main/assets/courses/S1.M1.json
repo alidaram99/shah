@@ -81,8 +81,8 @@
        "en": "The queen sacrifice drags the knight off d7 and clears the way for the rook."
       },
       "32": {
-       "ar": "الرخ يعطي المات والفيل يسنده. القطع السوداء على الجهة الأخرى لم تشارك قط.",
-       "en": "The rook mates with the bishop's support. Black's pieces on the other wing never joined in."
+       "ar": "الرخ يعطي المات والفيل يسنده. قطع خصمك على الجهة الأخرى لم تشارك قط.",
+       "en": "The rook mates with the bishop's support. Your opponent's pieces on the other wing never joined in."
       }
      },
      "scoring": {
@@ -152,8 +152,8 @@
        "en": "Development with an attack on e5."
       },
       "8": {
-       "ar": "الحصان «المثبّت» يتحرك رغم ذلك. وكان أفضل للأسود أخذه والاكتفاء بخسارة بيدق.",
-       "en": "The \"pinned\" knight moves anyway. Black's best was to take it and lose only a pawn."
+       "ar": "الحصان «المثبّت» يتحرك رغم ذلك. وكان الأفضل لخصمك أخذه والاكتفاء بخسارة بيدق.",
+       "en": "The \"pinned\" knight moves anyway. Your opponent's best was to take it and lose only a pawn."
       },
       "10": {
        "ar": "كش على المربع الذي لا يحميه إلا الملك.",
@@ -231,20 +231,20 @@
      },
      "per_ply_explain": {
       "10": {
-       "ar": "حركة تطوير تطارد أيضاً الوزير الأسود المبكر.",
-       "en": "A developing move that also chases the early black queen."
+       "ar": "حركة تطوير تطارد أيضاً وزير خصمك المبكر.",
+       "en": "A developing move that also chases your opponent's early queen."
       },
       "20": {
-       "ar": "يترك الأبيض الفيل ليؤخذ كي يكسب الوقت على حساب الوزير.",
-       "en": "White leaves the bishop to be taken in order to gain time against the queen."
+       "ar": "تترك الفيل ليؤخذ كي تكسب الوقت على حساب الوزير.",
+       "en": "You leave the bishop to be taken in order to gain time against the queen."
       },
       "34": {
-       "ar": "كلا الرخين الأبيضين معرض للأخذ. لا يهم الأبيض إلا المربعات حول الملك الأسود.",
-       "en": "Both white rooks can be taken. White cares only about the squares around the black king."
+       "ar": "كلا رخيك معرض للأخذ. لا يهمك إلا المربعات حول ملك خصمك.",
+       "en": "Both of your rooks can be taken. You care only about the squares around your opponent's king."
       },
       "36": {
-       "ar": "حركة بيدق هادئة تقطع الوزير الأسود عن حماية g7.",
-       "en": "A quiet pawn move that cuts the black queen off from defending g7."
+       "ar": "حركة بيدق هادئة تقطع وزير خصمك عن حماية g7.",
+       "en": "A quiet pawn move that cuts your opponent's queen off from defending g7."
       },
       "40": {
        "ar": "الحصان يأخذ g7 بكش.",
@@ -255,8 +255,8 @@
        "en": "The queen is given to pull the knight away from the defence of e7."
       },
       "44": {
-       "ar": "مات بثلاث قطع صغيرة وجيش الأسود كله يتفرج.",
-       "en": "Mate with three minor pieces, while Black's whole army watches."
+       "ar": "مات بثلاث قطع صغيرة وجيش خصمك كله يتفرج.",
+       "en": "Mate with three minor pieces, while your opponent's whole army watches."
       }
      },
      "scoring": {

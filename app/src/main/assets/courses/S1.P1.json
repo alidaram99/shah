@@ -180,8 +180,8 @@
      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
      "orientation": "black",
      "prompt": {
-      "ar": "السؤال 1. المس كل بيدق أسود يهاجمه حصان g5.",
-      "en": "Question 1. Tap every black pawn the white knight on g5 attacks."
+      "ar": "السؤال 1. المس كل بيدق لك يهاجمه حصان g5.",
+      "en": "Question 1. Tap every one of your pawns that your opponent's knight on g5 attacks."
      },
      "answer": {
       "rule": "attacked_by_square",
@@ -761,8 +761,8 @@
      "type": "concept",
      "id": "c2",
      "text": {
-      "ar": "المراجعة تعني أن تسأل عن موقف واحد كل مرة. هنا ثبّت الأسود حصانك على f3 للتو. طبّق الروتين كأنك عدت إلى المباراة.",
-      "en": "Review means asking about one position at a time. Here Black has just pinned your f3 knight. Do the routine as if you were back in the game."
+      "ar": "المراجعة تعني أن تسأل عن موقف واحد كل مرة. هنا ثبّت خصمك حصانك على f3 للتو. طبّق الروتين كأنك عدت إلى المباراة.",
+      "en": "Review means asking about one position at a time. Here your opponent has just pinned your f3 knight. Do the routine as if you were back in the game."
      },
      "fen": "r2qk1nr/ppp2ppp/2np4/2b1p3/2B1P1b1/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 1 6",
      "orientation": "white",
@@ -929,8 +929,8 @@
      "type": "choose",
      "id": "q1",
      "prompt": {
-      "ar": "للأبيض فيل وملك ضد ملك وحده. ما النتيجة؟",
-      "en": "White has only a bishop and king against a bare king. What is the result?"
+      "ar": "لديك فيل وملك فقط ضد ملك وحده. ما النتيجة؟",
+      "en": "You have only a bishop and king against a bare king. What is the result?"
      },
      "options": [
       {
@@ -944,8 +944,8 @@
       {
        "id": "b",
        "text": {
-        "ar": "يفوز الأبيض إن تأنى",
-        "en": "White wins with care"
+        "ar": "تفوز إن تأنيت",
+        "en": "You win with care"
        },
        "correct": false
       }

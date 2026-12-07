@@ -100,8 +100,8 @@
       }
      ],
      "explain": {
-      "ar": "a1 وh8 زاويتان متقابلتان. وf7 هو المربع المجاور للملك الأسود الذي ستسمع عنه كثيراً: في البداية لا يحميه إلا الملك.",
-      "en": "a1 and h8 are opposite corners. f7 is the square next to Black's king that you will hear about often: at the start only the king defends it."
+      "ar": "a1 وh8 زاويتان متقابلتان. وf7 هو المربع المجاور لملك خصمك الذي ستسمع عنه كثيراً: في البداية لا يحميه إلا الملك.",
+      "en": "a1 and h8 are opposite corners. f7 is the square next to your opponent's king that you will hear about often: at the start only the king defends it."
      }
     },
     {
@@ -128,8 +128,8 @@
       }
      ],
      "explain": {
-      "ar": "الأسماء لا تدور مع الرقعة: a1 هي دائماً زاوية الأبيض اليسرى. c6 وf3 هما البيت المعتاد لحصان أسود وحصان أبيض.",
-      "en": "The names do not turn with the board: a1 is always White's left corner. c6 and f3 are the usual first homes of a black knight and a white knight."
+      "ar": "الأسماء لا تدور مع الرقعة: a1 هي دائماً زاوية الأبيض اليسرى. c6 وf3 هما البيت المعتاد لحصانك ولحصان خصمك.",
+      "en": "The names do not turn with the board: a1 is always White's left corner. c6 and f3 are the usual first homes of your knight and your opponent's knight."
      }
     },
     {
@@ -701,8 +701,8 @@
      "fen": "rn1qkbnr/ppp2ppp/3p4/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود لعب للتو ⁦...Bg4⁩. المس كل مربع يهاجمه ذلك الفيل أو يحميه.",
-      "en": "Black just played ...Bg4. Tap every square that bishop attacks or guards."
+      "ar": "خصمك لعب للتو ⁦...Bg4⁩. المس كل مربع يهاجمه ذلك الفيل أو يحميه.",
+      "en": "Your opponent just played ...Bg4. Tap every square that bishop attacks or guards."
      },
      "answer": {
       "rule": "attacks_from",
@@ -725,8 +725,8 @@
       }
      ],
      "explain": {
-      "ar": "أحد القطرين يصل إلى f3 حيث الحصان الأبيض ويقف. والآخر يعود عبر f5 وe6 وd7 إلى c8. حصان f3 صار الآن مثبّتاً أمام الوزير.",
-      "en": "One diagonal runs to f3, the white knight, and stops. The other runs back through f5, e6 and d7 to c8. The knight on f3 is now pinned toward the queen."
+      "ar": "أحد القطرين يصل إلى f3 حيث حصانك ويقف. والآخر يعود عبر f5 وe6 وd7 إلى c8. حصانك على f3 صار الآن مثبّتاً أمام الوزير.",
+      "en": "One diagonal runs to f3, your knight, and stops. The other runs back through f5, e6 and d7 to c8. Your knight on f3 is now pinned toward the queen."
      }
     },
     {
@@ -735,8 +735,8 @@
      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
      "orientation": "white",
      "prompt": {
-      "ar": "المس القطع والبيادق السوداء التي يهاجمها الوزير الأبيض على f3.",
-      "en": "Tap the black pieces and pawns the white queen on f3 attacks."
+      "ar": "المس قطع خصمك وبيادقه التي يهاجمها وزيرك على f3.",
+      "en": "Tap your opponent's pieces and pawns that your queen on f3 attacks."
      },
      "answer": {
       "rule": "attacked_by_square",
@@ -792,8 +792,8 @@
      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
      "orientation": "black",
      "prompt": {
-      "ar": "أنت بالأسود. المس كل قطعة أو بيدق أسود يهاجمه الأبيض.",
-      "en": "You are Black. Tap every black piece or pawn that White attacks."
+      "ar": "أنت بالأسود. المس كل قطعة أو بيدق لك يهاجمه خصمك.",
+      "en": "You are Black. Tap every one of your pieces or pawns that your opponent attacks."
      },
      "answer": {
       "rule": "attacked",
@@ -821,8 +821,8 @@
      "fen": "r1b1kbnr/pppp1ppp/2n5/8/3NP2q/8/PPP2PPP/RNBQKB1R w KQkq - 1 5",
      "orientation": "white",
      "prompt": {
-      "ar": "المس كل قطعة أو بيدق أبيض يهاجمه الأسود.",
-      "en": "Tap every white piece or pawn that Black attacks."
+      "ar": "المس كل قطعة أو بيدق لك يهاجمه خصمك.",
+      "en": "Tap every one of your pieces or pawns that your opponent attacks."
      },
      "answer": {
       "rule": "attacked",
@@ -852,8 +852,8 @@
      "fen": "rnbqkb1r/pp2pppp/2P2n2/8/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 4",
      "orientation": "black",
      "prompt": {
-      "ar": "أنت بالأسود. بيدق الأبيض أخذ للتو على c6. المس كل ما يهاجمه الأبيض من قطع الأسود وبيادقه.",
-      "en": "You are Black. White's pawn just took on c6. Tap every black piece or pawn White attacks."
+      "ar": "أنت بالأسود. بيدق خصمك أخذ للتو على c6. المس كل ما يهاجمه خصمك من قطعك وبيادقك.",
+      "en": "You are Black. Your opponent's pawn just took on c6. Tap every one of your pieces or pawns they attack."
      },
      "answer": {
       "rule": "attacked",
@@ -983,8 +983,8 @@
      "fen": "r1bqk1nr/ppp2ppp/2np4/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
      "orientation": "white",
      "prompt": {
-      "ar": "المس كل قطعة أو بيدق أسود لا يحميه شيء.",
-      "en": "Tap every black piece or pawn that nothing defends."
+      "ar": "المس كل قطعة أو بيدق لخصمك لا يحميه شيء.",
+      "en": "Tap every piece or pawn of your opponent that nothing defends."
      },
      "answer": {
       "rule": "undefended",
@@ -1003,16 +1003,16 @@
       }
      ],
      "explain": {
-      "ar": "هذه أهداف تُحفظ في الذهن. لم تضع بعد، لكن إن هاجمت واحداً منها ولم يستطع الأسود إبعاده أو حمايته كسبته.",
-      "en": "These are the targets to remember. They are not lost yet, but if you attack one and Black cannot move it or defend it, you win it."
+      "ar": "هذه أهداف تُحفظ في الذهن. لم تضع بعد، لكن إن هاجمت واحداً منها ولم يستطع خصمك إبعاده أو حمايته كسبته.",
+      "en": "These are the targets to remember. They are not lost yet, but if you attack one and your opponent cannot move it or defend it, you win it."
      }
     },
     {
      "type": "choose",
      "id": "q2",
      "prompt": {
-      "ar": "الأبيض يهاجم بيدق d5 بحصان ورخ، وللأسود رخ واحد خلفه. هل يكسب الأبيض البيدق؟",
-      "en": "White's knight and rook both attack the d5 pawn; Black's only defender is the rook. Can White win the pawn?"
+      "ar": "تهاجم بيدق d5 بحصان ورخ، ولخصمك رخ واحد خلفه. هل تكسب البيدق؟",
+      "en": "Your knight and rook both attack the d5 pawn; your opponent's only defender is the rook. Can you win the pawn?"
      },
      "options": [
       {
@@ -1049,8 +1049,8 @@
      "type": "choose",
      "id": "q3",
      "prompt": {
-      "ar": "حصان c3 يهاجم d5. انظر إلى كل قطعة سوداء: هل تحمي أي منها ذلك البيدق؟",
-      "en": "The knight on c3 attacks d5. Look at every black piece: does any of them defend that pawn?"
+      "ar": "حصانك على c3 يهاجم d5. انظر إلى كل قطعة لخصمك: هل تحمي أي منها ذلك البيدق؟",
+      "en": "Your knight on c3 attacks d5. Look at every piece of your opponent: does any of them defend that pawn?"
      },
      "options": [
       {
@@ -1089,8 +1089,8 @@
      "fen": "rnbqkbnr/pppp2pp/5p2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود حمى e5 بـ ⁦...f6⁩. هل الحماية كافية حقاً؟",
-      "en": "Black defended e5 with ...f6. Is it really defended well enough?"
+      "ar": "خصمك حمى e5 بـ ⁦...f6⁩. هل الحماية كافية حقاً؟",
+      "en": "Your opponent defended e5 with ...f6. Is it really defended well enough?"
      },
      "solution": [
       "f3e5"
@@ -1177,8 +1177,8 @@
      "question": {
       "type": "tap_squares",
       "prompt": {
-       "ar": "المس البيدق الأسود الذي تهاجمه قطعتان بيضاوان.",
-       "en": "Tap the black pawn that two white pieces attack."
+       "ar": "المس بيدق خصمك الذي تهاجمه قطعتان لك.",
+       "en": "Tap your opponent's pawn that two of your pieces attack."
       },
       "answer": {
        "rule": "attacked_twice",
@@ -1208,8 +1208,8 @@
      "question": {
       "type": "tap_squares",
       "prompt": {
-       "ar": "المس القطعة السوداء التي صار الوزير يهاجمها ولا يحميها شيء.",
-       "en": "Tap the black piece the queen now attacks that nothing defends."
+       "ar": "المس قطعة خصمك التي صار الوزير يهاجمها ولا يحميها شيء.",
+       "en": "Tap your opponent's piece that the queen now attacks and nothing defends."
       },
       "answer": {
        "rule": "attacked_and_undefended",
@@ -1239,8 +1239,8 @@
      "question": {
       "type": "tap_squares",
       "prompt": {
-       "ar": "المس كل قطعة أو بيدق أبيض يهاجمه الوزير الأسود الآن.",
-       "en": "Tap every white piece or pawn the black queen attacks now."
+       "ar": "المس كل قطعة أو بيدق لك يهاجمه وزير خصمك الآن.",
+       "en": "Tap every one of your pieces or pawns that your opponent's queen attacks now."
       },
       "answer": {
        "rule": "attacked_by_square",
@@ -1311,8 +1311,8 @@
      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "المس كل مربع يهاجمه أو يحميه حصان d4 الأبيض.",
-      "en": "Tap every square the white knight on d4 attacks or guards."
+      "ar": "المس كل مربع يهاجمه أو يحميه حصانك على d4.",
+      "en": "Tap every square your knight on d4 attacks or guards."
      },
      "answer": {
       "rule": "attacks_from",
@@ -1342,8 +1342,8 @@
      "fen": "r1bqkbnr/2pp1ppp/p1n5/1p2p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود لعب ⁦...b5⁩. المس كل قطعة أو بيدق أبيض صار مهاجَماً.",
-      "en": "Black just played ...b5. Tap every white piece or pawn now attacked."
+      "ar": "خصمك لعب ⁦...b5⁩. المس كل قطعة أو بيدق لك صار مهاجَماً.",
+      "en": "Your opponent just played ...b5. Tap every one of your pieces or pawns now attacked."
      },
      "answer": {
       "rule": "attacked",
@@ -1366,8 +1366,8 @@
      "fen": "r1b1k1nr/pppp1ppp/2N2q2/2b5/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 1 6",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود لعب ⁦...Qf6⁩. المس كل ما يهاجمه الوزير من الأبيض.",
-      "en": "Black just played ...Qf6. Tap every white piece or pawn the queen attacks."
+      "ar": "خصمك لعب ⁦...Qf6⁩. المس كل ما يهاجمه الوزير من قطعك وبيادقك.",
+      "en": "Your opponent just played ...Qf6. Tap every one of your pieces or pawns the queen attacks."
      },
      "answer": {
       "rule": "attacked_by_square",
@@ -1393,8 +1393,8 @@
      "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "العب كل أخذ متاح للأبيض، واحداً تلو الآخر.",
-      "en": "Play every capture White has, one by one."
+      "ar": "العب كل أخذ متاح لك، واحداً تلو الآخر.",
+      "en": "Play every capture you have, one by one."
      },
      "answer": {
       "rule": "all_captures",
@@ -1411,8 +1411,8 @@
      "fen": "r1bqkb1r/pppn1ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5",
      "orientation": "white",
      "prompt": {
-      "ar": "المس كل قطعة أو بيدق أسود لا يحميه شيء.",
-      "en": "Tap every black piece or pawn that nothing defends."
+      "ar": "المس كل قطعة أو بيدق لخصمك لا يحميه شيء.",
+      "en": "Tap every piece or pawn of your opponent that nothing defends."
      },
      "answer": {
       "rule": "undefended",

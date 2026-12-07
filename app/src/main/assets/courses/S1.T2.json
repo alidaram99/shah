@@ -141,8 +141,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "الملك والوزير الأبيضان متقاربان.",
-        "en": "The white king and queen are close together."
+        "ar": "ملك خصمك ووزيره متقاربان.",
+        "en": "Your opponent's king and queen are close together."
        }
       },
       {
@@ -448,8 +448,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تهاجم c6 وe6، وبيدق e4 يحميها. لا يستطيع الأسود إنقاذ القطعتين، فتذهب إحداهما مقابل بيدق.",
-      "en": "{sol0} attacks c6 and e6, and the pawn on e4 protects it. Black cannot save both pieces, so one of them goes for a pawn."
+      "ar": "{sol0} تهاجم c6 وe6، وبيدق e4 يحميها. لا يستطيع خصمك إنقاذ القطعتين، فتذهب إحداهما مقابل بيدق.",
+      "en": "{sol0} attacks c6 and e6, and the pawn on e4 protects it. Your opponent cannot save both pieces, so one of them goes for a pawn."
      },
      "drill": {
       "fsrs_card": true
@@ -480,8 +480,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "قطعتان صغيرتان بيضاوان بينهما مربع واحد.",
-        "en": "Two white minor pieces stand two squares apart."
+        "ar": "قطعتان صغيرتان لخصمك بينهما مربع واحد.",
+        "en": "Two of your opponent's minor pieces stand two squares apart."
        }
       },
       {
@@ -662,8 +662,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "أي بيدق أسود يستطيع أن يتقدم بينهما؟",
-        "en": "Which black pawn can step between them?"
+        "ar": "أي بيدق لك يستطيع أن يتقدم بينهما؟",
+        "en": "Which of your pawns can step between them?"
        }
       },
       {
@@ -682,8 +682,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تضرب رخ e3 وفيل g3 معاً. مهما فعل الأبيض تكسب مادة.",
-      "en": "{sol0} hits the rook on e3 and the bishop on g3 together. Whatever White does, you win material."
+      "ar": "{sol0} تضرب رخ e3 وفيل g3 معاً. مهما فعل خصمك تكسب مادة.",
+      "en": "{sol0} hits the rook on e3 and the bishop on g3 together. Whatever your opponent does, you win material."
      },
      "drill": {
       "fsrs_card": true
@@ -1000,8 +1000,8 @@
        "candidate": "f8c5",
        "answer": "safe",
        "text": {
-        "ar": "تطوّر وتهاجم حصان d4 وللأبيض ردود هادئة. فيلك لا يحميه شيء، فأبقِ عينك عليه.",
-        "en": "Develops and attacks the knight on d4, which White can meet calmly. Your bishop is protected by nothing, so keep an eye on it."
+        "ar": "تطوّر وتهاجم حصان d4 ولخصمك ردود هادئة. فيلك لا يحميه شيء، فأبقِ عينك عليه.",
+        "en": "Develops and attacks the knight on d4, which your opponent can meet calmly. Your bishop is protected by nothing, so keep an eye on it."
        }
       },
       {
@@ -1322,8 +1322,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "حرك الملك الأبيض مربعاً واحداً فيجد حصانك الشوكة.",
-        "en": "Move the white king one square and your knight has a fork."
+        "ar": "حرك ملك خصمك مربعاً واحداً فيجد حصانك الشوكة.",
+        "en": "Move your opponent's king one square and your knight has a fork."
        }
       },
       {
@@ -1342,8 +1342,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} كش. إن ذهب الملك إلى c1 أعطته {sol2} كشاً وهاجمت رخ g1. وردود الأبيض الأخرى ليست أفضل.",
-      "en": "{sol0} is check. If the king goes to c1, {sol2} checks it again and attacks the rook on g1. White's other replies are no better."
+      "ar": "{sol0} كش. إن ذهب الملك إلى c1 أعطته {sol2} كشاً وهاجمت رخ g1. وردود خصمك الأخرى ليست أفضل.",
+      "en": "{sol0} is check. If the king goes to c1, {sol2} checks it again and attacks the rook on g1. Your opponent's other replies are no better."
      },
      "drill": {
       "fsrs_card": true
@@ -1393,8 +1393,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "حصانك يريد النزول على f7 والملك الأسود على h8.",
-        "en": "Your knight wants to land on f7 with the black king on h8."
+        "ar": "حصانك يريد النزول على f7 وملك خصمك على h8.",
+        "en": "Your knight wants to land on f7 with your opponent's king on h8."
        }
       },
       {
@@ -1584,8 +1584,8 @@
      "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 3 4",
      "orientation": "white",
      "prompt": {
-      "ar": "المس القطعة البيضاء الممنوعة من الحركة.",
-      "en": "Tap the white piece that is not allowed to move."
+      "ar": "المس قطعتك الممنوعة من الحركة.",
+      "en": "Tap your piece that is not allowed to move."
      },
      "answer": {
       "rule": "listed",
@@ -1889,7 +1889,7 @@
      ],
      "explain": {
       "ar": "{sol0} تضيف مهاجماً ثانياً على f6. وإذا بُدّل الحصان هناك تتحطم البيادق أمام الملك.",
-      "en": "{sol0} adds a second attacker to f6. If Black's knight is exchanged there, the pawns in front of the king are broken."
+      "en": "{sol0} adds a second attacker to f6. If your opponent's knight is exchanged there, the pawns in front of the king are broken."
      },
      "drill": {
       "fsrs_card": true
@@ -1944,8 +1944,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}! تعطي الوزير، لكن {sol2} كش فيضطر الأبيض لإعادة وزيره على d2. وينتهي الأسود متقدماً بقطعة. التثبيت النسبي ليس قانوناً.",
-      "en": "{sol0}! It gives up the queen, but {sol2} is check and White must give the queen back on d2. Black ends a piece ahead. A relative pin is not a law."
+      "ar": "{sol0}! تعطي الوزير، لكن {sol2} كش فيضطر خصمك لإعادة وزيره على d2. وتنتهي متقدماً بقطعة. التثبيت النسبي ليس قانوناً.",
+      "en": "{sol0}! It gives up the queen, but {sol2} is check and your opponent must give the queen back on d2. You end a piece ahead. A relative pin is not a law."
      },
      "drill": {
       "fsrs_card": true
@@ -2123,8 +2123,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تهاجم الفيل المثبّت: وزيرك على g4 يثبّته أمام الملك فلا يستطيع الحركة أبداً. وعلى الأسود أن يدفع أكثر بكثير من بيدق.",
-      "en": "{sol0} attacks the pinned bishop: your queen on g4 pins it to the king, so it cannot move at all. Black has to give up far more than a pawn."
+      "ar": "{sol0} تهاجم الفيل المثبّت: وزيرك على g4 يثبّته أمام الملك فلا يستطيع الحركة أبداً. وعلى خصمك أن يدفع أكثر بكثير من بيدق.",
+      "en": "{sol0} attacks the pinned bishop: your queen on g4 pins it to the king, so it cannot move at all. Your opponent has to give up far more than a pawn."
      },
      "drill": {
       "fsrs_card": true
@@ -2256,8 +2256,8 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "حصانك على e3 مثبّت وبيدق أسود يستطيع التقدم إلى d4 لمهاجمته. أمامك ثلاثة مخارج: أبعد القطعة التي خلفه، أو ضع شيئاً بينهما، أو اطرد المثبِّت أو خذه.",
-      "en": "Your knight on e3 is pinned and a black pawn can come to d4 to attack it. There are three ways out: move the piece behind, put something in between, or chase or take the pinner."
+      "ar": "حصانك على e3 مثبّت وبيدق خصمك يستطيع التقدم إلى d4 لمهاجمته. أمامك ثلاثة مخارج: أبعد القطعة التي خلفه، أو ضع شيئاً بينهما، أو اطرد المثبِّت أو خذه.",
+      "en": "Your knight on e3 is pinned and your opponent's pawn can come to d4 to attack it. There are three ways out: move the piece behind, put something in between, or chase or take the pinner."
      },
      "fen": "4r1k1/5ppp/8/3p4/8/4N3/5PPP/4K2R w K - 0 1",
      "orientation": "white",
@@ -2926,8 +2926,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}! الرخ يهاجم الوزير ورخ a1 الأبيض يقف خلفه.",
-      "en": "{sol0}! The rook attacks the queen, and the white rook on a1 stands behind it."
+      "ar": "{sol0}! الرخ يهاجم الوزير ورخ خصمك على a1 يقف خلفه.",
+      "en": "{sol0}! The rook attacks the queen, and your opponent's rook on a1 stands behind it."
      },
      "drill": {
       "fsrs_card": true
@@ -3038,8 +3038,8 @@
      "orientation": "black",
      "setup_move": "g4f4",
      "prompt": {
-      "ar": "الدور للأسود.",
-      "en": "Black to move."
+      "ar": "دورك: أنت بالأسود.",
+      "en": "Your move: you are Black."
      },
      "solution": [
       "c3e2",
@@ -3099,8 +3099,8 @@
      "orientation": "white",
      "setup_move": "h7g6",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "h6h8",
@@ -3162,8 +3162,8 @@
      "orientation": "black",
      "setup_move": "f1b5",
      "prompt": {
-      "ar": "الدور للأسود.",
-      "en": "Black to move."
+      "ar": "دورك: أنت بالأسود.",
+      "en": "Your move: you are Black."
      },
      "solution": [
       "d6b4",
@@ -3223,8 +3223,8 @@
      "orientation": "white",
      "setup_move": "c8b8",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "e7c6",
@@ -3284,8 +3284,8 @@
      "orientation": "black",
      "setup_move": "c2c3",
      "prompt": {
-      "ar": "الدور للأسود.",
-      "en": "Black to move."
+      "ar": "دورك: أنت بالأسود.",
+      "en": "Your move: you are Black."
      },
      "solution": [
       "f5g3",
@@ -3346,8 +3346,8 @@
      "orientation": "white",
      "setup_move": "g8g7",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "d4f5",
@@ -3407,8 +3407,8 @@
      "orientation": "black",
      "setup_move": "b1d2",
      "prompt": {
-      "ar": "الدور للأسود.",
-      "en": "Black to move."
+      "ar": "دورك: أنت بالأسود.",
+      "en": "Your move: you are Black."
      },
      "solution": [
       "e6g4",
@@ -3468,8 +3468,8 @@
      "orientation": "white",
      "setup_move": "e8d7",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "a4b6",
@@ -3530,8 +3530,8 @@
      "orientation": "black",
      "setup_move": "b2c3",
      "prompt": {
-      "ar": "الدور للأسود.",
-      "en": "Black to move."
+      "ar": "دورك: أنت بالأسود.",
+      "en": "Your move: you are Black."
      },
      "solution": [
       "a5c3",
@@ -3591,8 +3591,8 @@
      "orientation": "white",
      "setup_move": "f6g7",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "f5f6",
@@ -3652,8 +3652,8 @@
      "orientation": "white",
      "setup_move": "a7b6",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "f5g7",
@@ -3713,8 +3713,8 @@
      "orientation": "white",
      "setup_move": "g6g5",
      "prompt": {
-      "ar": "الدور للأبيض.",
-      "en": "White to move."
+      "ar": "دورك: أنت بالأبيض.",
+      "en": "Your move: you are White."
      },
      "solution": [
       "h4g5",

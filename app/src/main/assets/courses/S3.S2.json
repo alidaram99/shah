@@ -193,8 +193,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}: لا بيدق أسود على العمود c، فالرخ يضغط مباشرة على c2.",
-      "en": "{sol0}: there is no black pawn on the c-file, so the rook presses straight at c2."
+      "ar": "{sol0}: لا بيدق لخصمك على العمود c، فالرخ يضغط مباشرة على c2.",
+      "en": "{sol0}: your opponent has no pawn on the c-file, so the rook presses straight at c2."
      },
      "drill": {
       "fsrs_card": true
@@ -251,8 +251,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}: الرخ على الصف السابع يهاجم b7 و a7 ويقيّد الملك الأسود.",
-      "en": "{sol0}: the rook on the 7th attacks b7 and a7 and ties down Black's king."
+      "ar": "{sol0}: الرخ على الصف السابع يهاجم b7 و a7 ويقيّد ملك خصمك.",
+      "en": "{sol0}: the rook on the 7th attacks b7 and a7 and ties down your opponent's king."
      },
      "drill": {
       "fsrs_card": true
@@ -296,8 +296,8 @@
      "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/2N2N2/PPP2PPP/3R1RK1 w - - 0 15",
      "orientation": "white",
      "prompt": {
-      "ar": "في نصف رقعة الأسود: أي مربع لا يستطيع أي بيدق أسود مهاجمته أبداً؟",
-      "en": "In Black's half: which square can no black pawn ever attack?"
+      "ar": "في نصف رقعة خصمك: أي مربع لا يستطيع أي بيدق له مهاجمته أبداً؟",
+      "en": "In your opponent's half: which square can none of their pawns ever attack?"
      },
      "answer": {
       "rule": "holes_in_center_files",
@@ -361,8 +361,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}: لا بيدق أسود على c أو e يطرده. الحصان هنا أقوى من الفيل الأسود e7.",
-      "en": "{sol0}: no black c- or e-pawn can chase it. Here the knight is stronger than Black's bishop on e7."
+      "ar": "{sol0}: لا بيدق لخصمك على c أو e يطرده. الحصان هنا أقوى من فيله على e7.",
+      "en": "{sol0}: no c- or e-pawn of your opponent can chase it. Here the knight is stronger than their bishop on e7."
      },
      "drill": {
       "fsrs_card": true
@@ -388,8 +388,8 @@
      "fen": "r4rk1/pp1nbppp/3p4/4p3/4P3/2N1B3/PPP2PPP/R4RK1 b - - 0 14",
      "orientation": "black",
      "prompt": {
-      "ar": "المس القطعة السوداء الأسوأ: محبوسة خلف بيادقها.",
-      "en": "Tap Black's worst piece: blocked by its own pawns."
+      "ar": "المس أسوأ قطعك: محبوسة خلف بيادقها.",
+      "en": "Tap your worst piece: blocked by its own pawns."
      },
      "answer": {
       "rule": "bad_bishop",
@@ -434,8 +434,8 @@
         "h6g5"
        ],
        "text": {
-        "ar": "بعد {ref.1} {ref.2} صار عندك بيدقان على العمود g، والمربع d5 ما زال ثغرة للحصان الأبيض.",
-        "en": "After {ref.1} {ref.2} you have doubled g-pawns, and d5 is still a hole for White's knight."
+        "ar": "بعد {ref.1} {ref.2} صار عندك بيدقان على العمود g، والمربع d5 ما زال ثغرة لحصان خصمك.",
+        "en": "After {ref.1} {ref.2} you have doubled g-pawns, and d5 is still a hole for your opponent's knight."
        },
        "claim": {
         "kind": "winpct_drop_min",
@@ -491,8 +491,8 @@
      "fen": "3r1rk1/pp1nbppp/3p4/4p3/4P3/N4N2/PPP2PPP/3R1RK1 w - - 0 15",
      "orientation": "white",
      "prompt": {
-      "ar": "أي قطعة بيضاء هي الأسوأ؟",
-      "en": "Which white piece is the worst?"
+      "ar": "أي قطعة من قطعك هي الأسوأ؟",
+      "en": "Which of your pieces is the worst?"
      },
      "answer": {
       "rule": "listed",

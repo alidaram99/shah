@@ -171,8 +171,8 @@
         "c1c7"
        ],
        "text": {
-        "ar": "{ref.0}؟؟ ليس كشاً، والملك الأسود لا يملك أي حركة: «بات» — تعادل!",
-        "en": "{ref.0}?? is not check and Black's king has no move: stalemate — a draw!"
+        "ar": "{ref.0}؟؟ ليس كشاً، وملك خصمك لا يملك أي حركة: «بات» — تعادل!",
+        "en": "{ref.0}?? is not check and your opponent's king has no move: stalemate — a draw!"
        },
        "claim": {
         "kind": "stalemate"
@@ -489,8 +489,8 @@
       0.0
      ],
      "explain": {
-      "ar": "{sol0}: المربع صار أصغر (a5–d8) والملك الأسود خارجه.",
-      "en": "{sol0}: the square shrinks to a5–d8 and Black's king is outside it."
+      "ar": "{sol0}: المربع صار أصغر (a5–d8) وملك خصمك خارجه.",
+      "en": "{sol0}: the square shrinks to a5–d8 and your opponent's king is outside it."
      },
      "drill": {
       "fsrs_card": true
@@ -564,8 +564,8 @@
         "e4d4"
        ],
        "text": {
-        "ar": "{ref.0} لا يدخل مربعاً مفتاحياً: الأسود يتعادل.",
-        "en": "{ref.0} does not reach a key square: Black draws."
+        "ar": "{ref.0} لا يدخل مربعاً مفتاحياً: خصمك يتعادل.",
+        "en": "{ref.0} does not reach a key square: your opponent draws."
        },
        "claim": {
         "kind": "tb_wdl_after",
@@ -579,8 +579,8 @@
       0.0
      ],
      "explain": {
-      "ar": "{sol0}: ملكك على مربع مفتاحي، والفوز مضمون مهما لعب الأسود.",
-      "en": "{sol0}: your king stands on a key square; the win is certain whatever Black does."
+      "ar": "{sol0}: ملكك على مربع مفتاحي، والفوز مضمون مهما لعب خصمك.",
+      "en": "{sol0}: your king stands on a key square; the win is certain whatever your opponent does."
      },
      "drill": {
       "fsrs_card": true
@@ -628,8 +628,8 @@
         "e3e4"
        ],
        "text": {
-        "ar": "{ref.0}؟ البيدق قبل الملك: الأسود يأخذ المعارضة ويتعادل.",
-        "en": "{ref.0}? Pawn before king: Black takes the opposition and draws."
+        "ar": "{ref.0}؟ البيدق قبل الملك: خصمك يأخذ المعارضة ويتعادل.",
+        "en": "{ref.0}? Pawn before king: your opponent takes the opposition and draws."
        },
        "claim": {
         "kind": "tb_wdl_after",
@@ -643,8 +643,8 @@
       0.0
      ],
      "explain": {
-      "ar": "{sol0}: ملكك أمام البيدق وفي مقابلة الملك الأسود، والدور له: عليه أن يتنحّى.",
-      "en": "{sol0}: your king is in front of the pawn and opposite Black's king, with Black to move: he must give way."
+      "ar": "{sol0}: ملكك أمام البيدق وفي مقابلة ملك خصمك، والدور لخصمك: على ملكه أن يتنحّى.",
+      "en": "{sol0}: your king is in front of the pawn and opposite your opponent's king, with your opponent to move: that king must give way."
      },
      "drill": {
       "fsrs_card": true
@@ -678,8 +678,8 @@
         "e7d7"
        ],
        "text": {
-        "ar": "{ref.0}؟ يترك المعارضة: الملك الأبيض يدخل مربعاً مفتاحياً.",
-        "en": "{ref.0}? gives up the opposition: White's king reaches a key square."
+        "ar": "{ref.0}؟ يترك المعارضة: ملك خصمك يدخل مربعاً مفتاحياً.",
+        "en": "{ref.0}? gives up the opposition: your opponent's king reaches a key square."
        },
        "claim": {
         "kind": "tb_wdl_after",
@@ -693,8 +693,8 @@
       0.0
      ],
      "explain": {
-      "ar": "{sol0}: تأخذ المعارضة، فلا يستطيع الملك الأبيض التقدم.",
-      "en": "{sol0}: you take the opposition, and White's king cannot advance."
+      "ar": "{sol0}: تأخذ المعارضة، فلا يستطيع ملك خصمك التقدم.",
+      "en": "{sol0}: you take the opposition, and your opponent's king cannot advance."
      },
      "drill": {
       "fsrs_card": true
@@ -720,8 +720,8 @@
      "fen": "7k/8/6K1/7P/8/8/8/8 b - - 0 1",
      "orientation": "black",
      "prompt": {
-      "ar": "فوز للأبيض أم تعادل؟",
-      "en": "White wins or draw?"
+      "ar": "هل يفوز خصمك أم تعادل؟",
+      "en": "Does your opponent win, or is it a draw?"
      },
      "options": [
       {

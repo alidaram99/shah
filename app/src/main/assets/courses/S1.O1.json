@@ -153,8 +153,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} يحرم الأسود من d5 وf5 ويحرر الفيل والوزير. و⁦d4⁩ جيدة بالقدر نفسه.",
-      "en": "{sol0} takes d5 and f5 away from Black and lets the bishop and queen out. d4 is just as good."
+      "ar": "{sol0} يحرم خصمك من d5 وf5 ويحرر الفيل والوزير. و⁦d4⁩ جيدة بالقدر نفسه.",
+      "en": "{sol0} takes d5 and f5 away from your opponent and lets the bishop and queen out. d4 is just as good."
      }
     },
     {
@@ -195,8 +195,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} يوقف تقدم بيدق الأبيض ويفتح فيلك ووزيرك أيضاً. توجد حركات أخرى مقبولة، لكن عليها أن تقاتل على المركز.",
-      "en": "{sol0} stops White's pawn going further and opens your bishop and queen too. Other moves are playable, but they should still fight for the centre."
+      "ar": "{sol0} يوقف تقدم بيدق خصمك ويفتح فيلك ووزيرك أيضاً. توجد حركات أخرى مقبولة، لكن عليها أن تقاتل على المركز.",
+      "en": "{sol0} stops your opponent's pawn going further and opens your bishop and queen too. Other moves are playable, but they should still fight for the centre."
      }
     },
     {
@@ -205,8 +205,8 @@
      "fen": "rnbqkbnr/1ppppppp/p7/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود صرف حركته الأولى على الحافة. اجعله يدفع الثمن في المركز.",
-      "en": "Black spent the first move on the edge. Make them pay in the centre."
+      "ar": "خصمك صرف حركته الأولى على الحافة. اجعله يدفع الثمن في المركز.",
+      "en": "Your opponent spent the first move on the edge. Make them pay in the centre."
      },
      "solution": [
       "d2d4"
@@ -305,8 +305,8 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "التطوير يعني إخراج القطعة من بيتها الأول إلى حيث تعمل. مكان الحصان شبه الدائم f3 أو c3 (وللأسود f6 أو c6). أما الفيل فله عدة مربعات، فتقرر لاحقاً.",
-      "en": "Developing means getting a piece off its first square to where it works. A knight almost always belongs on f3 or c3 (f6, c6). A bishop has several squares, so you can decide later."
+      "ar": "التطوير يعني إخراج القطعة من بيتها الأول إلى حيث تعمل. مكان الحصان شبه الدائم f3 أو c3 (ومن الجهة الأخرى f6 أو c6). أما الفيل فله عدة مربعات، فتقرر لاحقاً.",
+      "en": "Developing means getting a piece off its first square to where it works. A knight almost always belongs on f3 or c3 (f6 or c6 from the other side). A bishop has several squares, so you can decide later."
      },
      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
      "orientation": "white",
@@ -348,8 +348,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "أي حركة حصان تهاجم البيدق الأسود؟",
-        "en": "Which knight move attacks the black pawn?"
+        "ar": "أي حركة حصان تهاجم بيدق خصمك؟",
+        "en": "Which knight move attacks your opponent's pawn?"
        }
       },
       {
@@ -604,8 +604,8 @@
      "orientation": "white",
      "setup_move": "f4g3",
      "prompt": {
-      "ar": "ملك الأسود ما زال في الوسط. استغل العمود e المفتوح.",
-      "en": "Black's king is still in the middle. Use the open e-file."
+      "ar": "ملك خصمك ما زال في الوسط. استغل العمود e المفتوح.",
+      "en": "Your opponent's king is still in the middle. Use the open e-file."
      },
      "solution": [
       "e2b5",
@@ -836,8 +836,8 @@
         "d8g5"
        ],
        "text": {
-        "ar": "تحرك الحصان مرة أخرى ليهاجم وحده، لكن وزير الأسود يراقب g5: {ref.1} تأخذه.",
-        "en": "The knight moved again to attack alone, but the black queen watches g5: {ref.1} wins it."
+        "ar": "تحرك الحصان مرة أخرى ليهاجم وحده، لكن وزير خصمك يراقب g5: {ref.1} تأخذه.",
+        "en": "The knight moved again to attack alone, but your opponent's queen watches g5: {ref.1} wins it."
        },
        "claim": {
         "kind": "winpct_drop_min",
@@ -1082,8 +1082,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}: قطعة جديدة تخرج والأسود مضطر لتحريك وزيره من جديد.",
-      "en": "{sol0}: a new piece comes out and Black must move the queen again."
+      "ar": "{sol0}: قطعة جديدة تخرج وخصمك مضطر لتحريك وزيره من جديد.",
+      "en": "{sol0}: a new piece comes out and your opponent must move the queen again."
      },
      "drill": {
       "fsrs_card": true
@@ -1206,8 +1206,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تقف بين الوزير وf7 وتُخرج قطعة أخرى. وزير الأبيض تحرك مرتين والأسود هو من يتطوّر.",
-      "en": "{sol0} stands between the queen and f7 and brings out another piece. White's queen has moved twice and Black is the one developing."
+      "ar": "{sol0} تقف بين الوزير وf7 وتُخرج قطعة أخرى. وزير خصمك تحرك مرتين وأنت من يتطوّر.",
+      "en": "{sol0} stands between the queen and f7 and brings out another piece. Your opponent's queen has moved twice and you are the one developing."
      },
      "drill": {
       "fsrs_card": true
@@ -1324,8 +1324,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تضرب الوزير على b3 والبيدق على c2 معاً. وإن خطف الأبيض f7 بكش أولاً فاذهب بملكك إلى e7: يبقى على الوزير أن يتعامل مع حصانك وتبقى متقدماً بكثير.",
-      "en": "{sol0} hits the queen on b3 and the pawn on c2 at the same time. If White grabs f7 with check first, step to e7: the queen still has to deal with your knight and you stay far ahead."
+      "ar": "{sol0} تضرب الوزير على b3 والبيدق على c2 معاً. وإن خطف خصمك f7 بكش أولاً فاذهب بملكك إلى e7: يبقى على الوزير أن يتعامل مع حصانك وتبقى متقدماً بكثير.",
+      "en": "{sol0} hits the queen on b3 and the pawn on c2 at the same time. If your opponent grabs f7 with check first, step to e7: the queen still has to deal with your knight and you stay far ahead."
      },
      "drill": {
       "fsrs_card": true
@@ -1382,8 +1382,8 @@
      "orientation": "white",
      "setup_move": "e7b7",
      "prompt": {
-      "ar": "وزير الأسود ذهب يصطاد البيادق إلى b7. عاقبه.",
-      "en": "The black queen went pawn hunting to b7. Punish it."
+      "ar": "وزير خصمك ذهب يصطاد البيادق إلى b7. عاقبه.",
+      "en": "Your opponent's queen went pawn hunting to b7. Punish it."
      },
      "solution": [
       "e4d6",
@@ -1473,8 +1473,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "وزير الأبيض وملكه على قطر واحد.",
-        "en": "White's queen and king share a diagonal."
+        "ar": "وزير خصمك وملكه على قطر واحد.",
+        "en": "Your opponent's queen and king share a diagonal."
        }
       },
       {
@@ -1558,8 +1558,8 @@
      "type": "concept",
      "id": "c1",
      "text": {
-      "ar": "في البداية f7 (للأسود) وf2 (للأبيض) لا يحميهما إلا الملك. كثير من الهجمات السريعة تصوّب هناك تحديداً.",
-      "en": "At the start f7 (for Black) and f2 (for White) are defended by the king only. Many quick attacks aim exactly there."
+      "ar": "في البداية f7 في جهة وf2 في الجهة الأخرى لا يحميهما إلا الملك. كثير من الهجمات السريعة تصوّب هناك تحديداً.",
+      "en": "At the start f7 on one side and f2 on the other are defended by the king only. Many quick attacks aim exactly there."
      },
      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
      "orientation": "white",
@@ -1580,8 +1580,8 @@
      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
      "orientation": "black",
      "prompt": {
-      "ar": "أنت بالأسود. المس البيدق الذي تهاجمه قطعتان بيضاوان.",
-      "en": "You are Black. Tap the pawn that two white pieces attack."
+      "ar": "أنت بالأسود. المس البيدق الذي تهاجمه قطعتان لخصمك.",
+      "en": "You are Black. Tap the pawn that two of your opponent's pieces attack."
      },
      "answer": {
       "rule": "attacked_twice",
@@ -1669,8 +1669,8 @@
      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
      "orientation": "black",
      "prompt": {
-      "ar": "الحصان والفيل يهاجمان f7. الدور للأسود.",
-      "en": "Knight and bishop attack f7. Black to move."
+      "ar": "الحصان والفيل يهاجمان f7. دورك: أنت بالأسود.",
+      "en": "Knight and bishop attack f7. Your move: you are Black."
      },
      "solution": [
       "d7d5"
@@ -1730,8 +1730,8 @@
      "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود استرجع بالحصان وعاد f7 مكشوفاً. اضرب.",
-      "en": "Black took back with the knight and f7 is loose again. Strike."
+      "ar": "خصمك استرجع بالحصان وعاد f7 مكشوفاً. اضرب.",
+      "en": "Your opponent took back with the knight and f7 is loose again. Strike."
      },
      "solution": [
       "g5f7"
@@ -1775,8 +1775,8 @@
      "fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
      "orientation": "black",
      "prompt": {
-      "ar": "الأبيض خطف e5. أنت بالأسود: اهجم هجوماً مضاداً نحو f2 وg2.",
-      "en": "White grabbed e5. You are Black: counter-attack toward f2 and g2."
+      "ar": "خصمك خطف e5. أنت بالأسود: اهجم هجوماً مضاداً نحو f2 وg2.",
+      "en": "Your opponent grabbed e5. You are Black: counter-attack toward f2 and g2."
      },
      "solution": [
       "d8g5"
@@ -1882,8 +1882,8 @@
        "level": 1,
        "kind": "text",
        "text": {
-        "ar": "ماذا يرى فيل c4 والحصان حول الملك الأسود؟",
-        "en": "What do the c4 bishop and a knight see around the black king?"
+        "ar": "ماذا يرى فيل c4 والحصان حول ملك خصمك؟",
+        "en": "What do the c4 bishop and a knight see around your opponent's king?"
        }
       },
       {
@@ -1902,8 +1902,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}! إن أخذ الأسود وزيرك أعطيت المات. وإن أخذ الحصان بالبيدق أخذ وزيرك الفيل وبقيت متقدماً ببيدق.",
-      "en": "{sol0}! If Black takes your queen, you mate. If Black takes the knight with the pawn, your queen takes the bishop and you are a pawn up."
+      "ar": "{sol0}! إن أخذ خصمك وزيرك أعطيت المات. وإن أخذ الحصان بالبيدق أخذ وزيرك الفيل وبقيت متقدماً ببيدق.",
+      "en": "{sol0}! If your opponent takes your queen, you mate. If they take the knight with the pawn, your queen takes the bishop and you are a pawn up."
      },
      "drill": {
       "fsrs_card": true
@@ -1977,8 +1977,8 @@
      "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود أخذ الوزير. أنهِ الأمر.",
-      "en": "Black took the queen. Finish it."
+      "ar": "خصمك أخذ الوزير. أنهِ الأمر.",
+      "en": "Your opponent took the queen. Finish it."
      },
      "solution": [
       "c4f7",
@@ -2091,8 +2091,8 @@
      "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3",
      "orientation": "black",
      "prompt": {
-      "ar": "أنت أخذت بيدق c4 وفيل الأبيض يريد استعادته. ماذا الآن؟",
-      "en": "You took the c4 pawn. White's bishop wants it back. What now?"
+      "ar": "أنت أخذت بيدق c4 وفيل خصمك يريد استعادته. ماذا الآن؟",
+      "en": "You took the c4 pawn. Your opponent's bishop wants it back. What now?"
      },
      "solution": [
       "g8f6"
@@ -2119,8 +2119,8 @@
         "d1f3"
        ],
        "text": {
-        "ar": "التمسك خطر: يضرب الأبيض بـ {ref.1}، وإن واصلت الاسترجاع لإنقاذ البيدق جاءت {ref.5} على رخ a8 وخسرت مادة.",
-        "en": "Holding on is risky: White strikes with {ref.1}, and if you keep recapturing to save the pawn, {ref.5} hits the rook on a8 and you lose material."
+        "ar": "التمسك خطر: يضرب خصمك بـ {ref.1}، وإن واصلت الاسترجاع لإنقاذ البيدق جاءت {ref.5} على رخ a8 وخسرت مادة.",
+        "en": "Holding on is risky: your opponent strikes with {ref.1}, and if you keep recapturing to save the pawn, {ref.5} hits the rook on a8 and you lose material."
        },
        "claim": {
         "kind": "winpct_drop_min",
@@ -2145,8 +2145,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0}: طوّر ودع الأبيض يستعيد البيدق. الوضع متساوٍ وسليم.",
-      "en": "{sol0}: develop and let White have the pawn back. You are equal and healthy."
+      "ar": "{sol0}: طوّر ودع خصمك يستعيد البيدق. الوضع متساوٍ وسليم.",
+      "en": "{sol0}: develop and let your opponent have the pawn back. You are equal and healthy."
      },
      "drill": {
       "fsrs_card": true
@@ -2158,8 +2158,8 @@
      "fen": "rnbqkbnr/p3pppp/8/1p6/2pP4/4P3/1P3PPP/RNBQKBNR w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "الأسود تمسك بالبيدق. عاقبه.",
-      "en": "Black held on to the pawn. Punish it."
+      "ar": "خصمك تمسك بالبيدق. عاقبه.",
+      "en": "Your opponent held on to the pawn. Punish it."
      },
      "solution": [
       "d1f3"
@@ -2197,8 +2197,8 @@
       0.5
      ],
      "explain": {
-      "ar": "{sol0} تنظر على القطر الطويل إلى رخ a8. وكل ما يضعه الأسود في الطريق يُؤخذ.",
-      "en": "{sol0} looks down the long diagonal at the rook on a8. Whatever Black puts in the way gets taken."
+      "ar": "{sol0} تنظر على القطر الطويل إلى رخ a8. وكل ما يضعه خصمك في الطريق يُؤخذ.",
+      "en": "{sol0} looks down the long diagonal at the rook on a8. Whatever your opponent puts in the way gets taken."
      },
      "drill": {
       "fsrs_card": true
@@ -2210,8 +2210,8 @@
      "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq - 0 6",
      "orientation": "white",
      "prompt": {
-      "ar": "مباراة غامبيت: وزير الأسود أخذ b2. لا ترتبك، ولا تلعب حركة الفيل الظاهرة.",
-      "en": "A gambit game: Black's queen took b2. Do not panic, and do not play the obvious bishop move."
+      "ar": "مباراة غامبيت: وزير خصمك أخذ b2. لا ترتبك، ولا تلعب حركة الفيل الظاهرة.",
+      "en": "A gambit game: your opponent's queen took b2. Do not panic, and do not play the obvious bishop move."
      },
      "solution": [
       "b1c3"
@@ -2378,8 +2378,8 @@
      "type": "choose",
      "id": "q1",
      "prompt": {
-      "ar": "الطرفان طوّرا. ما الذي ينقص الأبيض بعد؟",
-      "en": "Both sides have developed. What is still missing for White?"
+      "ar": "الطرفان طوّرا. ما الذي ينقصك بعد؟",
+      "en": "Both sides have developed. What is still missing for you?"
      },
      "options": [
       {
