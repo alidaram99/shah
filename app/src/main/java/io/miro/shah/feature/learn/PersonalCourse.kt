@@ -72,7 +72,7 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
                         skillSamples = samples.takeIf { matchesTrack || (matchesTheme && skill?.key?.id == theme) },
                         rating = rating,
                     )
-                    Triple(item, stage, matchesTheme || matchesTrack)
+                    Triple(item, stage, (!starter && matchesTheme) || matchesTrack)
                 }
             }
         }
@@ -80,11 +80,14 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
         val ranked = candidates.sortedWith(compareBy<Triple<CourseItem, Int, Boolean>>(
             { !it.third }, { kotlin.math.abs(suitableStage - it.second) },
         ))
-        val first = ranked.firstOrNull()?.first ?: return emptyList()
+        val first = ranked.firstOrNull() ?: return emptyList()
         val rest = ranked.drop(1)
-        val second = rest.firstOrNull { it.first.ref.substringBeforeLast('.') != first.ref.substringBeforeLast('.') }
+        val second = rest.firstOrNull {
+            it.second == first.second && it.third == first.third &&
+                it.first.ref.substringBeforeLast('.') != first.first.ref.substringBeforeLast('.')
+        }
             ?: rest.firstOrNull()
-        return listOfNotNull(first, second?.first)
+        return listOfNotNull(first.first, second?.first)
     }
 }
 
