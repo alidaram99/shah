@@ -35,10 +35,13 @@ data class ReportCandidate(val gameKey: String, val analysedAtMs: Long)
 
 /** Which game gets the next automatic report: only analyses finished after the option was switched on. */
 object AutoReportPlanner {
-    const val MAX_PER_DAY = 3
-
-    fun pick(candidates: List<ReportCandidate>, attempted: Set<String>, sinceMs: Long, reportsToday: Int): ReportCandidate? {
-        if (sinceMs <= 0 || reportsToday >= MAX_PER_DAY) return null
+    /**
+     * No separate per-day count of reports (R8: no fixed caps). Each report is a normal AI question, so the user's own
+     * adjustable caps (questions per day, spending per day / month, each with "No limit") are what bound them; the
+     * caller checks those through [UsageGuard] before every report.
+     */
+    fun pick(candidates: List<ReportCandidate>, attempted: Set<String>, sinceMs: Long): ReportCandidate? {
+        if (sinceMs <= 0) return null
         return candidates.filter { it.gameKey !in attempted && it.analysedAtMs >= sinceMs }.minByOrNull { it.analysedAtMs }
     }
 }
@@ -115,7 +118,7 @@ class AutoReports(
                     if (a.source != AnalysisSource.SHAH_ENGINE || a.status != AnalysisStatus.READY) null
                     else ReportCandidate(g.game.key, a.createdAt)
                 }
-                val next = AutoReportPlanner.pick(candidates, store.attempted, store.since, store.reportsToday()) ?: return@collect
+                val next = AutoReportPlanner.pick(candidates, store.attempted, store.since) ?: return@collect
                 runReport(next.gameKey, s)
             }
         }

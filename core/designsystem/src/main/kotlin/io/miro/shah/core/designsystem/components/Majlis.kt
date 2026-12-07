@@ -35,6 +35,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -487,15 +490,25 @@ private fun NavCentre(label: String, selected: Boolean, state: NadeemState, onCl
 
 @Composable
 private fun NavLabel(text: String, color: Color, weight: FontWeight) {
-    Text(
-        text,
-        style = ShahTheme.type.caption.copy(fontWeight = weight, letterSpacing = 0.sp),
-        color = color,
-        textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Visible,
-    )
+    // Five slots share the width, so a large system font scale would push the labels to the screen edges
+    // (wave9 emulator check, font 1.6). The labels follow the user's scale up to NAV_LABEL_MAX_SCALE only;
+    // everything else in the app still uses the full scale.
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(NAV_LABEL_MAX_SCALE))) {
+        Text(
+            text,
+            style = ShahTheme.type.caption.copy(fontWeight = weight, letterSpacing = 0.sp),
+            color = color,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
+
+private const val NAV_LABEL_MAX_SCALE = 1.3f
 
 /** Draws and hit-tests the content [raise] higher, while reporting [raise] less height to the parent. */
 private fun Modifier.raisedBy(raise: Dp): Modifier = layout { measurable, constraints ->

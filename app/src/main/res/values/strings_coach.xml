@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="coach_title">Coach</string>
+    <string name="coach_title">Nadeem</string>
     <string name="coach_back">Back</string>
     <string name="coach_new">New chat</string>
-    <string name="coach_intro">Hi! I’m your coach. Ask me about your games or what to practise next.</string>
+    <string name="coach_intro">Hi! I’m Nadeem, your coach. Ask me about your games or what to practise next.</string>
     <string name="coach_prompt_study">What should I study?</string>
     <string name="coach_prompt_review">Explain my last game</string>
     <string name="coach_prompt_position">Explain this position</string>

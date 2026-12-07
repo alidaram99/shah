@@ -215,7 +215,7 @@ private fun Preparing(s: MajlisUi.Preparing, actions: MajlisActions) {
 private fun Ready(s: MajlisUi.Ready, actions: MajlisActions) {
     val m = s.moment
     Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
-        CoachLine(nadeemLine(s.latest, m), kicker = tr(R.string.majlis_nadeem), maxLines = 4)
+        CoachLine(nadeemLine(s.latest, m), kicker = tr(R.string.majlis_nadeem), maxLines = 5)
         Text(metaLine(s.latest, m?.moveNumber), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
     }
     if (m != null) {
@@ -286,7 +286,7 @@ private fun nadeemLine(g: HomeGame, m: DecisiveMoment?): AnnotatedString {
         append("\n")
         if (m == null) { append(tr(R.string.majlis_line_clean)); return@buildAnnotatedString }
         val move = ltrIsolate(m.moveNumber.toString())
-        val reason = m.nadeemShort ?: hookText(m.moment.hook)
+        val reason = HomeLineText.shortenMoveList(m.nadeemShort ?: hookText(m.moment.hook))
         val template = tr(if (g.outcome == Outcome.WIN) R.string.majlis_line_costliest else R.string.majlis_line_turned, "\u0000", reason)
         val parts = template.split("\u0000")
         append(parts.first())
@@ -302,7 +302,8 @@ private fun metaLine(g: HomeGame, moveNumber: Int?): String = listOfNotNull(
     dayLabel(g.endMs),
     g.opponent?.let { opponentLine(it, g.opponentRating) },
     GameLabels.timeControl(g.timeControl)?.let(::ltrIsolate),
-    moveNumber?.let { tr(R.string.majlis_move_n, ltrIsolate(it.toString())) },
+    // No-break space keeps "move 5" together when the line wraps at large font sizes (wave9 check D3).
+    moveNumber?.let { tr(R.string.majlis_move_n, ltrIsolate(it.toString())).replace(' ', Char(0x00A0)) },
 ).joinToString(" · ")
 
 @Composable
@@ -318,7 +319,7 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
             when (s) {
                 is Suggestion.Pattern -> RailTile(
                     title = patternName(s.key), onClick = { actions.pattern(s.key) }, kicker = tr(R.string.majlis_tile_pattern),
-                    subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.EventRepeat,
+                    subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.KeyMoment,
                 )
                 is Suggestion.NextMoment -> RailTile(
                     title = s.moment.opponent?.let { opponentLine(it, s.moment.opponentRating) } ?: tr(R.string.majlis_tile_moment_title),
@@ -372,3 +373,4 @@ private fun Recent(games: List<HomeGame>, actions: MajlisActions) {
         }
     }
 }
+

@@ -75,7 +75,7 @@
     <string name="trust_no_limit">بلا حدّ</string>
     <string name="trust_auto_title">التقرير التلقائي</string>
     <string name="trust_auto">تقرير ذكاء اصطناعي بعد تحليل المباراة</string>
-    <string name="trust_auto_sub">يكتب تقريراً قصيراً لكل مباراة جديدة بعد تحليلها، بحد أقصى 3 في اليوم. كل تقرير يُحسب سؤالاً.</string>
+    <string name="trust_auto_sub">يكتب تقريراً قصيراً لكل مباراة جديدة بعد تحليلها. كل تقرير يُحسب سؤالاً، فحدودك أعلاه هي التي تقرّر عددها.</string>
     <string name="trust_auto_needs">يحتاج مزوّد ذكاء اصطناعي، والسماح بالإرسال إليه، وتفعيل «سجل المباريات» في الخصوصية والمشاركة.</string>
     <string name="trust_prices_note">الأسعار من جدول شاه الخاص، آخر تحديث %1$s.</string>
 

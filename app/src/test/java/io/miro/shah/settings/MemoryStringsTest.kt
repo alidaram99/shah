@@ -60,8 +60,9 @@ class MemoryStringsTest {
     }
 
     @Test fun designTitlesAreVerbatim() {
-        assertEquals("What the coach remembers", en.strings["mem_title"])
-        assertEquals("ما يتذكّره المدرّب", ar.strings["mem_title"])
+        // wave10: the character is named Nadeem / «نديم» everywhere (Majlis design), so the v0.2 title changed with it.
+        assertEquals("What Nadeem remembers", en.strings["mem_title"])
+        assertEquals("ما يتذكّره نديم", ar.strings["mem_title"])
         assertEquals("Did it repeat?", en.strings["mem_repeat_title"]); assertEquals("هل تكرّر؟", ar.strings["mem_repeat_title"])
         assertEquals("Study reminder", en.strings["mem_rem_title"]); assertEquals("تذكير التدريب", ar.strings["mem_rem_title"])
         assertEquals("Learning backup", en.strings["mem_bk_title"]); assertEquals("نسخة احتياطية للتعلّم", ar.strings["mem_bk_title"])

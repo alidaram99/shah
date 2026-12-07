@@ -92,13 +92,12 @@ class TrustSettingsTest {
         assertEquals(1, asked)
     }
 
-    @Test fun autoReportPlanner_onlyNewAnalyses_limitedPerDay_andRemembersAttempts() {
+    @Test fun autoReportPlanner_onlyNewAnalyses_noFixedDailyCap_andRemembersAttempts() {
         val c = listOf(ReportCandidate("old", 1_000), ReportCandidate("a", 5_000), ReportCandidate("b", 6_000))
-        assertNull("switched off (since = 0)", AutoReportPlanner.pick(c, emptySet(), 0, 0))
-        assertEquals("a", AutoReportPlanner.pick(c, emptySet(), 2_000, 0)?.gameKey)   // not "old": analysed before switch-on
-        assertEquals("b", AutoReportPlanner.pick(c, setOf("a"), 2_000, 0)?.gameKey)
-        assertNull(AutoReportPlanner.pick(c, setOf("a", "b"), 2_000, 0))
-        assertNull("daily cap", AutoReportPlanner.pick(c, emptySet(), 2_000, AutoReportPlanner.MAX_PER_DAY))
+        assertNull("switched off (since = 0)", AutoReportPlanner.pick(c, emptySet(), 0))
+        assertEquals("a", AutoReportPlanner.pick(c, emptySet(), 2_000)?.gameKey)   // not "old": analysed before switch-on
+        assertEquals("b", AutoReportPlanner.pick(c, setOf("a"), 2_000)?.gameKey)
+        assertNull(AutoReportPlanner.pick(c, setOf("a", "b"), 2_000))
 
         val trust = InMemoryTrustStore()
         val store = AutoReportStore(trust, clock = { 10_000L })

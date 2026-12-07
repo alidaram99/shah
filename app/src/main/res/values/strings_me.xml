@@ -14,7 +14,7 @@
     <string name="me_insight_accuracy">Your average recorded accuracy is %1$s%%. Review those games to see where it changed.</string>
     <string name="me_waiting_analysis">Your games are here. We’ll have more to say once their analysis is ready.</string>
     <string name="me_train">Practise this idea</string>
-    <string name="me_ask">Ask the coach</string>
+    <string name="me_ask">Ask Nadeem</string>
     <string name="me_phase_prompt">How can I avoid my recurring errors in this phase: %1$s?</string>
     <string name="me_rating">Chess.com rating</string>
     <string name="me_rating_empty">No Chess.com rating has been saved yet.</string>
@@ -42,6 +42,7 @@
     <string name="me_openings">Openings with %1$s</string>
     <string name="me_no_openings">No opening results recorded yet.</string>
     <string name="me_opening_record">%1$s wins · %2$s draws · %3$s losses</string>
+    <string name="me_provenance_shah">Move labels come from Shah\'s own analysis of %1$s games. Accuracy uses the values saved with the games.</string>
     <string name="me_provenance">Move labels use chesskey imports for %1$s games (%2$s labels) and Shah analysis for %3$s games. Some imports have labels only. Accuracy uses the values saved with the games.</string>
     <string name="me_insight_classification">The most frequent move label to review was %1$s (%2$s). Open those games to see the positions.</string>
     <string name="me_inaccuracy">Inaccuracy</string>
