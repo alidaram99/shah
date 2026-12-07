@@ -29,10 +29,13 @@ import io.miro.shah.core.designsystem.board.MoveQualityBadge
 import io.miro.shah.core.designsystem.components.ChipRow
 import io.miro.shah.core.designsystem.components.MoveItem
 import io.miro.shah.core.designsystem.components.MoveStrip
+import io.miro.shah.core.designsystem.components.VariationMoveItem
+import io.miro.shah.core.designsystem.components.VariationMoveList
 import io.miro.shah.core.designsystem.components.ShahSuggestionChip
 import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
+import io.miro.shah.core.designsystem.components.shortLabel
 import io.miro.shah.feature.games.GameLabels
 
 /**
@@ -51,13 +54,26 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
     var full by rememberSaveable(v.fen) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         if (v.moves.isNotEmpty()) {
-            // Each move's number comes from its own position: after a passed turn it skips one, never repeats.
-            val plies = v.moves.map { plyOf(it.fenBefore) }
             val cd = stringResource(R.string.review_explore_cd_strip)
-            MoveStrip(
-                moves = v.moves.mapIndexed { i, m -> MoveItem(plies[i], m.san, m.label?.let(GameLabels::quality)) },
-                currentPly = plies.getOrNull(v.cursor - 1) ?: (plies.first() - 1),
-                onSelectPly = { ply -> vm.exploreGoTo(plies.indexOf(ply) + 1) },
+            VariationMoveList(
+                moves = v.rows().map { row ->
+                    val m = row.node.move!!
+                    VariationMoveItem(
+                        id = row.node.id,
+                        ply = plyOf(m.fenBefore),
+                        san = m.san,
+                        quality = m.label?.let(GameLabels::quality),
+                        evaluation = state.evals[m.fenAfter]?.evaluation?.shortLabel(),
+                        pending = m.label == null && state.exploreThinking,
+                        passed = m.passed,
+                        depth = row.depth,
+                        branch = row.branch,
+                        current = row.node.id == v.model.currentId,
+                        pendingLabel = stringResource(R.string.review_explore_pending),
+                        passedLabel = stringResource(if (m.side == me) R.string.review_explore_passed_yours_short else R.string.review_explore_passed_theirs_short),
+                    )
+                },
+                onSelect = vm::exploreGoToNode,
                 modifier = Modifier.semantics { contentDescription = cd },
             )
         }

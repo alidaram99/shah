@@ -101,6 +101,36 @@ class ReviewExploreTest {
         assertEquals("e2e4", vm.state.value.board()?.lastMove?.uci)
     }
 
+    @Test fun aNewMoveAtAnExistingPositionAddsASiblingAndKeepsItsLabel() = withReview { vm ->
+        vm.goTo(1)
+        vm.onBoardMove("g8f6")
+        vm.onBoardMove("d1g4")
+        vm.prev() // back to the position after 1...Nf6
+        vm.onBoardMove("b1c3") // a sibling of Qg4, not a replacement
+
+        val v = (vm.state.value.mode as ReviewMode.Explore).v
+        assertEquals(listOf("g8f6", "b1c3"), v.moves.map { it.uci })
+        assertEquals(setOf("d1g4", "b1c3"), v.rows().drop(1).mapNotNull { it.node.move?.uci }.toSet())
+        val old = v.rows().first { it.node.move?.uci == "d1g4" }.node.move!!
+        val sibling = v.rows().first { it.node.move?.uci == "b1c3" }.node.move!!
+        assertNotNull("the original branch keeps its class", old.label)
+        assertNotNull("the new sibling gets its own class", sibling.label)
+        vm.exploreGoToNode(v.rows().first { it.node.move?.uci == "d1g4" }.node.id)
+        assertEquals("d1g4", (vm.state.value.mode as ReviewMode.Explore).v.current?.uci)
+    }
+
+    @Test fun aLateJudgementKeepsTheMoveAndTheNodeChosenMeanwhile() {
+        val asked = Variation.start(0, Position.START_FEN, "e2e4")!!
+        val judged = asked.mapMoves { it.copy(passed = true) }          // any change marks "the judge's answer"
+        val meanwhile = asked.play("e7e5")!!
+
+        val merged = meanwhile.withJudgements(judged)
+
+        assertEquals(listOf("e2e4", "e7e5"), merged.moves.map { it.uci })
+        assertEquals("e7e5", merged.current?.uci)
+        assertTrue(merged.moves.first().passed)
+    }
+
     @Test fun theGamesOwnNextMoveJustFollowsTheGame() = withReview { vm ->
         vm.goTo(1)
         vm.onBoardMove("e7e5")

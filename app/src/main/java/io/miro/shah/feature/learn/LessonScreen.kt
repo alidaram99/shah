@@ -67,6 +67,8 @@ import io.miro.shah.core.designsystem.board.BoardBadge
 import io.miro.shah.core.designsystem.components.BoardWithEvalBar
 import io.miro.shah.core.designsystem.components.Evaluation
 import io.miro.shah.core.designsystem.components.shortLabel
+import io.miro.shah.core.designsystem.components.VariationMoveItem
+import io.miro.shah.core.designsystem.components.VariationMoveList
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.nameRes
 import io.miro.shah.core.designsystem.board.BoardCircle
@@ -263,15 +265,25 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
         if (x.current?.byEngine != false && x.evaluation != null) {
             Text(evalText(x.evaluation, position.isCheckmate, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         }
-        if (x.moves.isNotEmpty()) Text(
-            buildAnnotatedString {
-                x.moves.forEachIndexed { i, m ->
-                    if (i > 0) append("  ")
-                    if (i == x.cursor - 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.primary)) { append(ltrIsolate(m.san)) }
-                    else append(ltrIsolate(m.san))
-                }
+        if (x.moves.isNotEmpty()) VariationMoveList(
+            moves = x.rows().map { row ->
+                val m = row.node.move!!
+                VariationMoveItem(
+                    id = row.node.id,
+                    ply = plyOfLesson(m.fenBefore),
+                    san = m.san,
+                    quality = m.quality,
+                    evaluation = m.evaluation?.shortLabel(),
+                    pending = !m.judged && x.thinking,
+                    passed = m.passed,
+                    depth = row.depth,
+                    branch = row.branch,
+                    current = row.node.id == x.model.currentId,
+                    pendingLabel = tr(R.string.lesson_x_thinking),
+                    passedLabel = tr(R.string.lesson_x_passed),
+                )
             },
-            style = ShahTheme.type.bodySmall, color = c.textSecondary,
+            onSelect = vm::exploreGoToNode,
         )
         if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
@@ -288,6 +300,12 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             ShahButton(tr(if (x.autoReply) R.string.lesson_x_auto_on else R.string.lesson_x_auto_off), vm::toggleAutoReply, variant = ButtonVariant.Ghost)
         }
     }
+}
+
+private fun plyOfLesson(fen: String): Int {
+    val parts = fen.trim().split(Regex("\\s+"))
+    val full = parts.getOrNull(5)?.toIntOrNull() ?: 1
+    return (full - 1) * 2 + if (parts.getOrNull(1) == "b") 2 else 1
 }
 
 private fun phaseName(s: LessonUi): Int = when {

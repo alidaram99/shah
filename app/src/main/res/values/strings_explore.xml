@@ -17,6 +17,9 @@
     <string name="review_explore_turn_opp">Your opponent’s turn: you can play this side too</string>
     <string name="review_explore_game_over">The line ends here.</string>
     <string name="review_explore_cd_strip">Moves of your line</string>
+    <string name="review_explore_pending">checking</string>
+    <string name="review_explore_passed_yours_short">your turn passed</string>
+    <string name="review_explore_passed_theirs_short">opponent turn passed</string>
     <string name="review_arrows_opponent_hide">Hide your opponent’s arrows</string>
     <string name="review_arrows_opponent_show">Show your opponent’s arrows</string>
     <string name="review_reason_your_opponent">Your opponent</string>

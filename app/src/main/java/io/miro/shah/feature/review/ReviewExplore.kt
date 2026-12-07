@@ -23,6 +23,8 @@ import io.miro.shah.core.engine.EngineException
 import io.miro.shah.core.engine.SearchLimit
 import io.miro.shah.feature.anyColourMove
 import io.miro.shah.core.analysis.EngineEval as AnalysisEval
+import io.miro.shah.feature.variation.Row
+import io.miro.shah.feature.variation.VariationTree
 
 /**
  * R15 free exploration: one move of a variation the student plays on the board, for EITHER side. [label] and
@@ -48,12 +50,27 @@ data class VarMove(
  * return to ("back to the game"); [startFen] the position the variation starts from (a game position, or a position
  * of a shown line); [cursor] 0 = the start position, i = after move i.
  */
-data class Variation(val anchor: Int, val startFen: String, val moves: List<VarMove>, val cursor: Int) {
-    val fen: String get() = if (cursor == 0) startFen else moves[cursor - 1].fenAfter
-    val current: VarMove? get() = moves.getOrNull(cursor - 1)
+data class Variation(
+    val anchor: Int,
+    val startFen: String,
+    val moves: List<VarMove>,
+    val cursor: Int,
+    /** Kept separate from the legacy current-path fields so old callers remain source-compatible. */
+    val tree: VariationTree<VarMove>? = null,
+) {
+    val model: VariationTree<VarMove> get() = tree ?: VariationTree.fromLine(moves, cursor)
+    val fen: String get() = model.current.move?.fenAfter ?: startFen
+    val current: VarMove? get() = model.current.move
     val lastMove: Move? get() = current?.move
-    val atStart: Boolean get() = cursor == 0
-    val atEnd: Boolean get() = cursor >= moves.size
+    val atStart: Boolean get() = model.currentId == VariationTree.ROOT_ID
+    val atEnd: Boolean get() = model.current.children.isEmpty()
+
+    fun rows(): List<Row<VarMove>> = model.rows()
+
+    private fun withModel(next: VariationTree<VarMove>): Variation = copy(
+        moves = next.continuationNodeIds().mapNotNull { next.nodes.getValue(it).move },
+        cursor = next.currentDepth, tree = next,
+    )
 
     /**
      * Plays [uci] at the cursor, a move of either colour ([anyColourMove]): the same move as the next one of the
@@ -62,13 +79,37 @@ data class Variation(val anchor: Int, val startFen: String, val moves: List<VarM
      */
     fun play(uci: String): Variation? {
         val (from, _, passed) = anyColourMove(Position.fromFen(fen), uci) ?: return null
-        val next = moves.getOrNull(cursor)
-        if (next != null && next.uci == uci && next.passed == passed) return copy(cursor = cursor + 1)
         val m = VarMove(uci, from.uciToSan(uci), from.fen, from.play(uci).fen, passed = passed)
-        return copy(moves = moves.take(cursor) + m, cursor = cursor + 1)
+        return withModel(model.play(m) { a, b -> a.uci == b.uci && a.passed == b.passed })
     }
 
-    fun step(delta: Int): Variation = copy(cursor = (cursor + delta).coerceIn(0, moves.size))
+    fun step(delta: Int): Variation = withModel(model.step(delta))
+
+    fun selectNode(id: Int): Variation = withModel(model.select(id))
+    fun selectCursor(cursor: Int): Variation {
+        val ids = model.continuationNodeIds()
+        return withModel(model.select(ids.getOrNull(cursor - 1) ?: VariationTree.ROOT_ID))
+    }
+
+    /**
+     * Takes the judgements of [judged], an older snapshot of this variation, node by node. Moves played and the
+     * node selected while the engine was still working stay as they are.
+     */
+    fun withJudgements(judged: Variation): Variation {
+        if (anchor != judged.anchor || startFen != judged.startFen) return this
+        var next = model
+        for ((id, node) in judged.model.nodes) {
+            val theirs = node.move ?: continue
+            val mine = next.nodes[id]?.move ?: continue
+            if (mine.uci == theirs.uci && mine.fenBefore == theirs.fenBefore) next = next.mapNodeMove(id) { theirs }
+        }
+        return withModel(next)
+    }
+
+    fun mapMoves(transform: (VarMove) -> VarMove): Variation {
+        val next = model.mapMoves(transform)
+        return withModel(next)
+    }
 
     companion object {
         /** A new variation from [startFen] starting with [uci] (null when illegal). */
@@ -156,8 +197,17 @@ fun Score.toEvaluation(): Evaluation = when (this) {
  * the student tries for his opponent's side is "your opponent", never "you").
  */
 object VariationJudge {
-    fun judge(v: Variation, evals: Map<String, PositionEval>, you: Side, explainer: MoveExplainer): Variation =
-        v.copy(moves = legalSegments(v.moves).flatMap { judgeSegment(it, evals, you, explainer) })
+    fun judge(v: Variation, evals: Map<String, PositionEval>, you: Side, explainer: MoveExplainer): Variation {
+        var next = v.model
+        for (row in v.rows()) {
+            val path = v.model.pathNodes(row.node.id).mapNotNull { it.move }
+            val judged = legalSegments(path).flatMap { judgeSegment(it, evals, you, explainer) }
+            val move = judged.lastOrNull() ?: continue
+            val old = next.nodes[row.node.id] ?: continue
+            next = next.copy(nodes = next.nodes + (row.node.id to old.copy(move = move)))
+        }
+        return v.copy(tree = next, moves = next.continuationNodeIds().mapNotNull { next.nodes.getValue(it).move }, cursor = next.currentDepth)
+    }
 
     /** The line cut before every passed turn: each part is a legal game of its own. */
     fun legalSegments(moves: List<VarMove>): List<List<VarMove>> {

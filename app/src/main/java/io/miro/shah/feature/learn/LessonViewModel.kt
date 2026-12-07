@@ -937,6 +937,7 @@ class LessonViewModel(
     fun exploreBack() = explorer.back()
     fun exploreForward() = explorer.forward()
     fun exploreStart() = explorer.toStart()
+    fun exploreGoToNode(nodeId: Int) = _state.value.explore?.let { explorer.selectNode(nodeId) }
     fun explorePlayBest() = explorer.playBest()
     fun toggleAutoReply() = explorer.toggleAutoReply()
 
