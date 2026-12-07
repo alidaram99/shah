@@ -5,8 +5,10 @@ import io.miro.shah.core.data.profile.PatternStat
 import io.miro.shah.core.data.profile.SkillEstimate
 import io.miro.shah.core.data.profile.SkillKind
 import io.miro.shah.core.coach.course.DesignedCourse
+import io.miro.shah.core.coach.course.CourseDesignJson
 import io.miro.shah.feature.today.MomentKey
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 @Serializable
 internal enum class CourseItemKind { LESSON, MOMENT, PUZZLE }
@@ -26,6 +28,11 @@ internal data class CourseItem(
     val skillSamples: Int? = null,
 ) {
     val key: String get() = "$kind:$ref:" + (ply ?: "")
+    val candidateId: String get() = when (kind) {
+        CourseItemKind.LESSON -> "lesson:$ref"
+        CourseItemKind.MOMENT -> "moment:$ref:$ply"
+        CourseItemKind.PUZZLE -> "puzzle:$ref"
+    }
     fun momentKey() = MomentKey(ref, requireNotNull(ply))
 }
 
@@ -44,24 +51,60 @@ internal data class PersonalCourse(
     val alternate: Set<String> = emptySet(),
     val lastOpened: String? = null,
     val design: DesignedCourse? = null,
+    val unavailable: Set<String> = emptySet(),
 ) {
-    val next get() = plan.items.firstOrNull { it.key == lastOpened && it.key !in done }
-        ?: plan.items.firstOrNull { it.key in started && it.key !in done }
-        ?: plan.items.firstOrNull { it.key !in done }
+    private val remaining get() = plan.items.filter { it.key !in done && it.key !in unavailable }
+    val total get() = plan.items.count { it.key !in unavailable || it.key in done }
+    val next get() = remaining.firstOrNull { it.key == lastOpened }
+        ?: remaining.firstOrNull { it.key in started }
+        ?: remaining.firstOrNull()
+
+    /** Start after the current item, then pick up any skipped unfinished work. */
+    fun nextAfter(key: String): CourseItem? {
+        val index = plan.items.indexOfFirst { it.key == key }
+        val remaining = remaining.filter { it.key != key }
+        return remaining.firstOrNull { plan.items.indexOf(it) > index } ?: remaining.firstOrNull()
+    }
 }
 
-/** Keep the model's chosen order, but never allow it to create or resurrect an unavailable item. */
-internal fun applyDesignedOrder(base: PersonalPlan, design: DesignedCourse?): PersonalPlan {
-    if (design == null) return base
-    val byCandidate = base.items.associateBy { item ->
-        when (item.kind) {
-            CourseItemKind.LESSON -> "lesson:${item.ref}"
-            CourseItemKind.MOMENT -> "moment:${item.ref}:${item.ply}"
-            CourseItemKind.PUZZLE -> "puzzle:${item.ref}"
-        }
+/** Persist the chosen local references with the design, independently of the evolving rules plan. */
+@Serializable
+internal data class SavedPersonalDesign(val design: DesignedCourse, val items: List<CourseItem>) {
+    companion object {
+        fun select(design: DesignedCourse, candidates: Map<String, CourseItem>): SavedPersonalDesign =
+            SavedPersonalDesign(design, design.chapters.flatMap { chapter ->
+                chapter.items.map { candidates.getValue(it.candidateId) }
+            })
     }
-    val ordered = design.chapters.flatMap { it.items }.mapNotNull { byCandidate[it.candidateId] }.distinctBy { it.key }
-    return base.copy(items = (ordered + base.items).distinctBy { it.key })
+}
+
+internal fun decodePersonalDesign(text: String): SavedPersonalDesign? =
+    runCatching { Json.decodeFromString<SavedPersonalDesign>(text) }.getOrNull() ?: runCatching {
+        val design = CourseDesignJson.parse(text)
+        val items = design.chapters.flatMap { chapter ->
+            chapter.items.mapNotNull { selected ->
+                val ref = selected.candidateId.substringAfter(':')
+                when (selected.candidateId.substringBefore(':')) {
+                    "lesson" -> CourseItem(CourseItemKind.LESSON, ref)
+                    "puzzle" -> CourseItem(CourseItemKind.PUZZLE, ref)
+                    "moment" -> ref.substringAfterLast(':').toIntOrNull()?.let { ply ->
+                        CourseItem(CourseItemKind.MOMENT, ref.substringBeforeLast(':'), ply = ply)
+                    }
+                    else -> null
+                }
+            }
+        }
+        SavedPersonalDesign(design, items)
+    }.getOrNull()
+
+@Serializable
+internal data class CourseVisits(val last: String? = null, val opened: Set<String> = emptySet()) {
+    fun visit(item: CourseItem) = CourseVisits(item.key, opened + item.key)
+
+    companion object {
+        fun read(text: String?): CourseVisits = if (text == null) CourseVisits() else
+            runCatching { Json.decodeFromString<CourseVisits>(text) }.getOrElse { CourseVisits(text, setOf(text)) }
+    }
 }
 
 internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternStat?, val defaultTheme: String) {

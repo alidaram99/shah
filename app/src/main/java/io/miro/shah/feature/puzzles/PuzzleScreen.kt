@@ -27,6 +27,7 @@ fun PuzzleScreen(
     onGames: () -> Unit,
     onAsk: (CoachAttachment) -> Unit,
     modifier: Modifier = Modifier,
+    nextInCourse: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val haptics = rememberShahHaptics()
@@ -129,8 +130,12 @@ fun PuzzleScreen(
                         PuzzlePhase.RESULT -> {
                             if (mode == PuzzleMode.RATED) Text(tr(R.string.puzzle_rating_change, state.previousRating, state.rating))
                             if (!state.ended) ShahButton(
-                                tr(if (mode == PuzzleMode.DAILY) R.string.puzzle_more_now else R.string.puzzle_next),
-                                if (mode == PuzzleMode.DAILY) onBack else viewModel::next,
+                                tr(when {
+                                    nextInCourse != null -> R.string.personal_course_next
+                                    mode == PuzzleMode.DAILY -> R.string.puzzle_more_now
+                                    else -> R.string.puzzle_next
+                                }),
+                                nextInCourse ?: if (mode == PuzzleMode.DAILY) onBack else viewModel::next,
                             )
                         }
                         else -> Unit

@@ -11,6 +11,8 @@ import io.miro.shah.core.coach.trust.EndpointValidator
 import io.miro.shah.core.coach.trust.MeteredLlmClient
 import io.miro.shah.core.coach.trust.UsageGuard
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+import io.miro.shah.core.coach.course.CourseDesigner
 
 /**
  * Builds the client for the chosen provider; the key is read from [secrets] at call time, never cached here.
@@ -23,7 +25,15 @@ class LlmClientFactory(
     val guard: UsageGuard? = null,
     val diagnostics: CoachDiagnostics? = null,
 ) {
-    fun create(settings: CoachSettings): LlmClient? {
+    private val courseHttp by lazy {
+        http.newBuilder().readTimeout(CourseDesigner.CALL_TIMEOUT_MS, TimeUnit.MILLISECONDS).build()
+    }
+
+    fun create(settings: CoachSettings): LlmClient? = create(settings, http)
+
+    fun createForCourse(settings: CoachSettings): LlmClient? = create(settings, courseHttp, enforceDailyCost = false)
+
+    private fun create(settings: CoachSettings, http: OkHttpClient, enforceDailyCost: Boolean = true): LlmClient? {
         if (endpointProblem(settings) != null) return null
         val base = EndpointValidator.normalisedOrNull(settings.baseUrl)
         val raw = when (settings.provider) {
@@ -31,7 +41,7 @@ class LlmClientFactory(
             Provider.OPENAI -> OpenAiClient({ secrets.get(Provider.OPENAI) }, http, base)
             Provider.NONE -> null
         } ?: return null
-        return MeteredLlmClient(raw, settings, guard, diagnostics)
+        return MeteredLlmClient(raw, settings, guard, diagnostics, enforceDailyCost = enforceDailyCost)
     }
 
     /** Null when the endpoint is the official one or a valid custom URL. */

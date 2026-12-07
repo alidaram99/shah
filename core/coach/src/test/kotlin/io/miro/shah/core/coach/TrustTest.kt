@@ -159,6 +159,26 @@ class TrustTest {
         assertEquals(SpendingLimits(30, 1.0, 10.0, false), SpendingLimits())
     }
 
+    @Test fun courseCallsCanRunPastTheDailyCapAndStillRespectPauseAndMonthlySpend() {
+        val ledger = UsageLedger(clock = { at(2026, 12, 6) }, zone = utc)
+        var limits = SpendingLimits(dailyQuestions = 1, dailyUsd = 0.01, monthlyUsd = 10.0)
+        val guard = UsageGuard(ledger) { limits }
+        guard.beginQuestion()
+        val request = LlmRequest("sys", listOf(ChatItem.User("design")), emptyList(), shareAll, maxOutputTokens = 32_000)
+        fun reserve() = guard.reserve(Provider.OPENAI, "gpt-6.2-astra", request, enforceDailyCost = false)
+        val reservation = reserve()
+        assertTrue(reservation.micros > limits.dailyMicros)
+        guard.settle(reservation, Usage(800, 500))
+        assertEquals(1, ledger.todayTotals().requests)
+        assertEquals(1, ledger.todayTotals().questions)
+        limits = limits.copy(monthlyUsd = 0.10)
+        assertEquals(LimitKind.MONTHLY_COST, (runCatching { reserve() }.exceptionOrNull() as LlmException)
+            .error.let { it as LlmError.LimitReached }.limit)
+        limits = limits.copy(paused = true)
+        assertEquals(LimitKind.PAUSED, (runCatching { reserve() }.exceptionOrNull() as LlmException)
+            .error.let { it as LlmError.LimitReached }.limit)
+    }
+
     @Test fun limitReached_midTurn_stopsWithoutCallingTheModelAgain() = runBlocking {
         val ledger = UsageLedger(clock = { at(2026, 12, 6) }, zone = utc)
         val guard = UsageGuard(ledger) { SpendingLimits(dailyUsd = 0.10) }

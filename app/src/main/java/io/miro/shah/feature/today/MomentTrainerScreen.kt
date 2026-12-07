@@ -24,6 +24,7 @@ fun MomentTrainerScreen(
     onOpenPuzzles: (theme: String?, minRating: Int?, maxRating: Int?) -> Unit,
     onAskCoach: (fen: String, contextText: String) -> Unit,
     modifier: Modifier = Modifier,
+    nextInCourse: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     TrainingPage(modifier) {
@@ -107,13 +108,14 @@ fun MomentTrainerScreen(
                     ShahButton(tr(R.string.today_ask_coach), { onAskCoach(moment.fen, context) }, variant = ButtonVariant.Ghost)
                 }
                 if (finished) {
-                    ShahButton(tr(R.string.today_next_moment), viewModel::next)
+                    if (nextInCourse == null) ShahButton(tr(R.string.today_next_moment), viewModel::next)
+                    else ShahButton(tr(R.string.personal_course_next), { viewModel.afterAttemptSaved(nextInCourse) })
                 } else if (state.board.interactive) {
                     if (state.hintLevel > 0) Text(tr(if (state.hintLevel == 1) R.string.today_hint_piece else R.string.today_hint_move))
                     if (state.hintLevel < 2) ShahButton(tr(if (state.hintLevel == 0) R.string.today_hint else R.string.today_hint_more),
                         viewModel::hint, variant = ButtonVariant.Secondary)
                     ShahButton(tr(R.string.today_show_answer), viewModel::reveal, variant = ButtonVariant.Ghost)
-                    ShahButton(tr(R.string.today_skip), viewModel::skip, variant = ButtonVariant.Ghost)
+                    ShahButton(tr(R.string.today_skip), nextInCourse ?: viewModel::skip, variant = ButtonVariant.Ghost)
                 }
                 val gameLabel = tr(R.string.today_open_game)
                 ShahButton(gameLabel, { onOpenGame(moment.key.gameKey, moment.key.ply) }, variant = ButtonVariant.Ghost)

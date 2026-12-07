@@ -7,13 +7,18 @@ import androidx.lifecycle.viewModelScope
 import io.miro.shah.AppContainer
 import io.miro.shah.core.coach.config.CoachSettings
 import io.miro.shah.core.coach.config.Provider
+import io.miro.shah.core.coach.course.CourseDesignProblem
+import io.miro.shah.core.coach.course.CourseDesignRequest
 import io.miro.shah.core.coach.course.CourseDesigner
+import io.miro.shah.core.coach.course.DesignedCourse
+import io.miro.shah.core.coach.llm.LlmClient
 import io.miro.shah.core.coach.llm.LlmClientFactory
-import io.miro.shah.core.coach.trust.CoachPrices
+import io.miro.shah.core.coach.trust.DataSharing
 import io.miro.shah.core.coach.trust.formatUsd
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -21,15 +26,19 @@ internal class PersonalCourseViewModel(
     private val source: PersonalCourseSource,
     private val settings: () -> CoachSettings,
     private val clients: LlmClientFactory,
+    internal val debugClient: StateFlow<LlmClient?>,
 ) : ViewModel() {
     private val current = MutableStateFlow<PersonalCourse?>(null)
     val course = current.asStateFlow()
     private val failure = MutableStateFlow(false)
     val failed = failure.asStateFlow()
-    private val designState = MutableStateFlow(CourseDesignState.IDLE)
-    val designing = designState.asStateFlow()
+    private val designBusy = MutableStateFlow(false)
+    val designing = designBusy.asStateFlow()
+    private val designFailure = MutableStateFlow<CourseDesignProblem?>(null)
+    val designProblem = designFailure.asStateFlow()
+    private val prepared = MutableStateFlow<PreparedPersonalDesign?>(null)
+    val designQuote = prepared.asStateFlow()
     private var loading: Job? = null
-    private var designingJob: Job? = null
 
     init { retry() }
 
@@ -38,52 +47,76 @@ internal class PersonalCourseViewModel(
         failure.value = false
         loading = viewModelScope.launch {
             try {
-                source.observe().collect { next ->
-                    val former = current.value
-                    current.value = if (former?.plan == next.plan) next.copy(alternate = former.alternate) else next
-                    if (next.design != null && designState.value != CourseDesignState.LOADING) designState.value = CourseDesignState.DESIGNED
-                }
+                source.observe().collect { current.value = it }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { failure.value = true }
         }
     }
 
     fun open(item: CourseItem, navigate: (CourseItem) -> Unit) {
+        if (current.value?.unavailable?.contains(item.key) == true) return
         viewModelScope.launch {
-            try { source.remember(item) } catch (_: Exception) { /* navigation remains available */ }
+            rememberOpened(item)
             navigate(item)
         }
     }
 
-    fun isAiConfigured(coachSettings: CoachSettings = settings()): Boolean =
-        coachSettings.provider != Provider.NONE && coachSettings.sharing.profile &&
-            coachSettings.sharing.allows(coachSettings.provider) && clients.hasKey(coachSettings.provider)
-
-    fun approximateCost(coachSettings: CoachSettings = settings()): String {
-        if (coachSettings.provider == Provider.NONE) return formatUsd(0)
-        return formatUsd(CoachPrices.estimate(coachSettings.provider, coachSettings.model, 3_000, 1_000).micros)
+    fun advance(from: String, navigate: (CourseItem?) -> Unit) {
+        val next = current.value?.nextAfter(from)
+        viewModelScope.launch {
+            next?.let { rememberOpened(it) }
+            navigate(next)
+        }
     }
 
-    fun design() {
-        val base = current.value ?: return
-        if (designingJob?.isActive == true) return
-        designState.value = CourseDesignState.LOADING
-        designingJob = viewModelScope.launch {
+    private suspend fun rememberOpened(item: CourseItem) {
+        try { source.remember(item) }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { /* navigation remains available */ }
+    }
+
+    fun designSettings(coachSettings: CoachSettings, fake: LlmClient?): CoachSettings? {
+        if (fake != null) return CoachSettings(
+            provider = fake.provider, language = coachSettings.language, sharing = DataSharing.all(fake.provider),
+        )
+        return coachSettings.takeIf {
+            it.provider != Provider.NONE && it.sharing.profile && it.sharing.allows(it.provider) && clients.hasKey(it.provider)
+        }
+    }
+
+    suspend fun prepare(base: PersonalCourse, config: CoachSettings?) {
+        prepared.value = null
+        if (config == null) return
+        try {
+            val pool = source.factPack(base, config)
+            prepared.value = PreparedPersonalDesign(pool, CourseDesignRequest(pool.pack, config))
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { designFailure.value = CourseDesignProblem.PROVIDER }
+    }
+
+    fun retryPreparation(base: PersonalCourse, config: CoachSettings) {
+        designFailure.value = null
+        viewModelScope.launch { prepare(base, config) }
+    }
+
+    fun design(quote: PreparedPersonalDesign) {
+        if (designBusy.value || prepared.value !== quote) return
+        designBusy.value = true
+        designFailure.value = null
+        viewModelScope.launch {
             try {
-                val coachSettings = settings()
-                val client = clients.create(coachSettings)
-                if (!isAiConfigured(coachSettings) || client == null) {
-                    designState.value = CourseDesignState.FALLBACK
+                val fake = debugClient.value
+                val config = designSettings(settings(), fake)
+                if (config == null || config != quote.request.settings) {
+                    designFailure.value = CourseDesignProblem.AUTH
                     return@launch
                 }
-                val designed = CourseDesigner(client, coachSettings).design(source.factPack(base)).course
-                if (designed == null) designState.value = CourseDesignState.FALLBACK
-                else {
-                    current.value = source.persistDesign(base, designed)
-                    designState.value = CourseDesignState.DESIGNED
-                }
+                val client = fake ?: clients.createForCourse(config)
+                designFailure.value = if (client == null) CourseDesignProblem.PROVIDER
+                else designAndSave(client, quote.request) { source.persistDesign(it, quote.pool) }
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { designState.value = CourseDesignState.FALLBACK }
+            catch (_: Exception) { designFailure.value = CourseDesignProblem.PROVIDER }
+            finally { designBusy.value = false }
         }
     }
 
@@ -91,13 +124,23 @@ internal class PersonalCourseViewModel(
         fun factory(container: AppContainer) = viewModelFactory {
             initializer {
                 PersonalCourseViewModel(
-                    PersonalCourseSource(container.data, container.courses, container.progress),
-                    container::effectiveCoachSettings,
-                    container.llmClients,
+                    PersonalCourseSource(container.data, container.courses, container.progress, container.app),
+                    container::effectiveCoachSettings, container.llmClients, container.debugCourseClient,
                 )
             }
         }
     }
 }
 
-internal enum class CourseDesignState { IDLE, LOADING, DESIGNED, FALLBACK }
+internal class PreparedPersonalDesign(val pool: PersonalCoursePool, val request: CourseDesignRequest) {
+    val firstCall: String = formatUsd(request.firstCallMicros)
+    val withRepair: String = formatUsd(request.withRepairMicros)
+}
+
+internal suspend fun designAndSave(
+    client: LlmClient, request: CourseDesignRequest, save: suspend (DesignedCourse) -> Unit,
+): CourseDesignProblem? {
+    val result = CourseDesigner(client).design(request)
+    result.course?.let { save(it) }
+    return result.failure?.problem
+}

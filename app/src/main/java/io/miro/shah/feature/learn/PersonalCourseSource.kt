@@ -3,19 +3,23 @@ package io.miro.shah.feature.learn
 import io.miro.shah.core.chess.Notation
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.data.ShahData
-import io.miro.shah.core.coach.course.CourseCandidate
+import android.content.Context
+import android.content.res.Configuration
+import io.miro.shah.R
+import io.miro.shah.core.coach.config.CoachSettings
 import io.miro.shah.core.coach.course.CourseFact
 import io.miro.shah.core.coach.course.CourseFactPack
-import io.miro.shah.core.coach.course.CourseDesignJson
 import io.miro.shah.core.coach.course.DesignedCourse
 import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.KvEntity
 import io.miro.shah.core.data.db.PuzzleEntity
 import io.miro.shah.core.data.db.SnapshotKind
+import io.miro.shah.core.data.db.transaction
 import io.miro.shah.core.data.learning.PatternKeys
 import io.miro.shah.core.data.profile.ProfileAggregates
 import io.miro.shah.feature.majlis.MajlisLogic
+import io.miro.shah.feature.puzzles.PuzzleThemes
 import io.miro.shah.feature.progress.ProgressSource
 import io.miro.shah.feature.review.MoveLabel
 import io.miro.shah.feature.today.TrainingMoment
@@ -25,22 +29,33 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.withContext
+import java.util.Locale
 import kotlinx.serialization.json.Json
 
 internal class PersonalCourseSource(
     private val data: ShahData,
     private val catalogSource: CourseRepository,
     private val progress: ProgressSource,
+    private val context: Context,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val store get() = data.db.sync()
 
-    suspend fun remember(item: CourseItem) = store.put(KvEntity(LAST_OPENED, item.key))
+    suspend fun remember(item: CourseItem) = data.db.transaction {
+        val visits = CourseVisits.read(store.get(LAST_OPENED)).visit(item)
+        store.put(KvEntity(LAST_OPENED, json.encodeToString(CourseVisits.serializer(), visits)))
+    }
 
     fun observe() = flow {
         val catalog = catalogSource.catalog()
         var previous = store.get(KEY)?.let { runCatching { json.decodeFromString<PersonalPlan>(it) }.getOrNull() }
         val own = ownMoments()
+        val lessonsById = verifiedCourseLessons(catalog).associateBy { it.id }
         val evidence = combine(
             progress.profile, data.profile.observeSummary(), data.db.profile().observe(SnapshotKind.CHESSCOM_RATING),
         ) { skills, summary, ratings ->
@@ -57,11 +72,31 @@ internal class PersonalCourseSource(
             val started = lessons.values.filter { it.step > 0 }.mapTo(mutableSetOf()) { CourseItem(CourseItemKind.LESSON, it.lessonId).key }
             Triple(done, started, puzzles)
         }
-        combine(evidence, own, results, store.observe(LAST_OPENED)) { (focus, rating), moments, (done, lessonStarts, attempts), lastOpened ->
-            val started = lessonStarts + listOfNotNull(lastOpened)
+        combine(evidence, own, results, store.observe(LAST_OPENED), observeDesign()) {
+                (focus, rating), (playableMoments, rulesMoments), (done, lessonStarts, attempts), visitRecord, saved ->
+            val visits = CourseVisits.read(visitRecord)
+            val started = lessonStarts + visits.opened
             val target = ProfileAggregates.puzzleRating(attempts, rating, data.puzzles.attemptedDeviations()::get).let { (it / 100) * 100 }
+            val (design, puzzleRows) = saved
+            if (design != null) {
+                val momentsByKey = playableMoments.associateBy { it.key }
+                val puzzlesById = puzzleRows.associateBy { it.id }
+                val unavailable = mutableSetOf<String>()
+                val items = design.items.map { item ->
+                    val resolved = when (item.kind) {
+                        CourseItemKind.LESSON -> lessonsById[item.ref]?.let { item.copy(title = it.title) }
+                        CourseItemKind.MOMENT -> momentsByKey[item.key]
+                        CourseItemKind.PUZZLE -> puzzlesById[item.ref]?.takeIf(::playablePuzzle)?.let { puzzle ->
+                            item.copy(theme = item.theme ?: puzzle.themes.substringBefore(' '), rating = puzzle.rating)
+                        }
+                    }
+                    resolved ?: item.also { unavailable += it.key }
+                }
+                return@combine PersonalCourse(PersonalPlan(focus.starter, items, target, focus.theme), done, started,
+                    lastOpened = visits.last, design = design.design, unavailable = unavailable)
+            }
             val lessons = focus.written(catalog, rating, done)
-            val ranked = moments.filter { it.key !in done }.sortedWith(compareBy<CourseItem>(
+            val ranked = rulesMoments.filter { it.key !in done }.sortedWith(compareBy<CourseItem>(
                 { it.theme != focus.theme }, { -(it.games ?: 0) },
             ))
             val selected = ranked.distinctBy { it.ref }.take(2)
@@ -78,81 +113,101 @@ internal class PersonalCourseSource(
                 base?.items.orEmpty().forEach { row ->
                     when (row.kind) {
                         CourseItemKind.LESSON -> if (catalog.lesson(row.ref) != null) add(row.key)
-                        CourseItemKind.MOMENT -> if (moments.any { it.key == row.key }) add(row.key)
+                        CourseItemKind.MOMENT -> if (rulesMoments.any { it.key == row.key }) add(row.key)
                         CourseItemKind.PUZZLE -> if (data.puzzles.get(row.ref)?.let(::playablePuzzle) == true) add(row.key)
                     }
                 }
             }
             val fresh = PersonalPlan(focus.starter, lessons + selected + puzzles, target, focus.theme)
-            val revised = refreshCourse(base, fresh, done, started, available)
+            val rulesStarted = lessonStarts + listOfNotNull(visits.last)
+            val revised = refreshCourse(base, fresh, done, rulesStarted, available)
             if (revised != base) {
                 store.put(KvEntity(KEY, json.encodeToString(PersonalPlan.serializer(), revised)))
                 previous = revised
             }
-            val design = store.get(DESIGN_KEY)?.let { runCatching { CourseDesignJson.parse(it) }.getOrNull() }
-            PersonalCourse(applyDesignedOrder(revised, design), done, started, lastOpened = lastOpened,
-                design = design)
+            PersonalCourse(revised, done, rulesStarted, lastOpened = visits.last)
         }.distinctUntilChanged().collect { emit(it) }
     }.flowOn(Dispatchers.Default)
 
-    /** Build the model input from stored, verified facts. No FEN, move or number is computed by the model. */
-    suspend fun factPack(course: PersonalCourse): CourseFactPack {
+    /** The proposal pool comes from the catalog and training data, regardless of the current course. */
+    suspend fun factPack(course: PersonalCourse, settings: CoachSettings): PersonalCoursePool = withContext(Dispatchers.Default) {
         val catalog = catalogSource.catalog()
-        val moments = ownTrainingMoments().first()
         val summary = data.profile.observeSummary().first()
         val ratings = data.db.profile().observe(SnapshotKind.CHESSCOM_RATING).first()
-        val rating = ratings.lastOrNull { it.timeClass == "rapid" }?.rating ?: ratings.lastOrNull()?.rating ?: course.plan.target
+        val rating = ratings.lastOrNull { it.timeClass == "rapid" }?.rating ?: ratings.lastOrNull()?.rating
         val skillProfile = progress.profile.first()
         val lessonProgress = data.lessons.observe().first()
         val puzzleAttempts = data.puzzles.observeAttempts().first()
-        val facts = ArrayList<CourseFact>()
-        fun add(id: String, kind: String, values: Map<String, String>) { facts += CourseFact(id, kind, values) }
-        add("f1", "rating_context", mapOf("rating" to rating.toString(), "theme" to course.plan.theme))
-        skillProfile.skills.take(12).forEachIndexed { index, skill ->
-            add("f_skill_$index", "skill_profile", mapOf("kind" to skill.key.kind.name, "id" to skill.key.id,
-                "status" to skill.status.name, "score" to (skill.score?.toString() ?: "unknown"),
-                "samples" to skill.evidence.values.sumOf { it.count }.toString()))
+        val target = course.plan.target
+        val themes = coursePuzzleThemes(skillProfile.skills, summary.patterns, course.plan.theme)
+        val profile = buildMap {
+            rating?.let { put("player_rating", it.toString()) }
+            put("puzzle_target", target.toString())
+            put("analysed_games", summary.analysedGames.toString())
+            put("games", summary.games.toString())
+            put("completed_lessons", lessonProgress.values.count { it.done }.toString())
+            put("solved_puzzles", puzzleAttempts.count { it.solved }.toString())
         }
-        summary.patterns.take(5).forEachIndexed { index, p ->
-            add("f_pattern_$index", "pattern_rate", mapOf("pattern" to p.pattern, "occurrences" to p.count.toString(), "games" to p.games.toString()))
-        }
-        add("f_progress", "progress_metric", mapOf("analysed_games" to summary.analysedGames.toString(), "games" to summary.games.toString(),
-            "completed_lessons" to lessonProgress.values.count { it.done }.toString(),
-            "solved_puzzles" to puzzleAttempts.count { it.solved }.toString()))
-        (summary.openingsWhite + summary.openingsBlack).distinctBy { it.color to it.name }.take(6).forEachIndexed { index, opening ->
-            add("f_opening_$index", "opening_line", mapOf("color" to opening.color, "name" to opening.name, "games" to opening.games.toString(), "score" to opening.score.toString()))
-        }
-        moments.take(12).forEachIndexed { index, moment ->
-            add("f_moment_$index", "moment_fact", mapOf("game" to moment.key.gameKey, "ply" to moment.key.ply.toString(),
-                "class" to moment.moveClass.orEmpty(), "loss" to (moment.loss?.toString() ?: "unknown"),
-                "opponent" to moment.opponent.orEmpty(), "themes" to moment.themes.joinToString(",")))
-        }
-        val candidates = ArrayList<CourseCandidate>()
-        for (item in course.plan.items) when (item.kind) {
-            CourseItemKind.LESSON -> catalog.lesson(item.ref)?.let { lesson ->
-                candidates += CourseCandidate("lesson:${item.ref}", "curriculum_lesson", lesson.title.en,
-                    mapOf("lesson_id" to lesson.id, "goal" to lesson.goal.en))
+        val facts = buildList {
+            add(CourseFact("f1", "profile", profile))
+            skillProfile.skills.sortedWith(compareBy({ it.score == null }, { it.score })).take(16).forEachIndexed { index, skill ->
+                add(CourseFact("skill_$index", "skill", buildMap {
+                    put("kind", skill.key.kind.name)
+                    put("id", skill.key.id)
+                    put("status", skill.status.name)
+                    skill.score?.let { put("score", it.toString()) }
+                    put("samples", skill.evidence.values.sumOf { it.count }.toString())
+                }))
             }
-            CourseItemKind.MOMENT -> moments.firstOrNull { it.key.gameKey == item.ref && it.key.ply == item.ply }?.let { m ->
-                candidates += CourseCandidate("moment:${item.ref}:${item.ply}", "own_game_moment", "Your game · move ${m.moveNumber}",
-                    mapOf("fen" to m.fen, "moves" to (listOfNotNull(m.playedUci, m.bestUci) + m.line).joinToString(" "),
-                        "class" to m.moveClass.orEmpty(), "loss" to (m.loss?.toString() ?: "unknown"), "themes" to m.themes.joinToString(",")))
+            summary.patterns.take(6).forEachIndexed { index, pattern ->
+                add(CourseFact("pattern_$index", "recurring_pattern", mapOf(
+                    "pattern" to pattern.pattern, "occurrences" to pattern.count.toString(), "games" to pattern.games.toString(),
+                )))
             }
-            CourseItemKind.PUZZLE -> data.puzzles.get(item.ref)?.let { p ->
-                candidates += CourseCandidate("puzzle:${p.id}", "puzzle", "Puzzle · ${p.themes}",
-                    mapOf("fen" to p.fen, "moves" to p.moves, "rating" to p.rating.toString(), "themes" to p.themes))
+            (summary.openingsWhite + summary.openingsBlack).distinctBy { it.color to it.name }.take(6)
+                .forEachIndexed { index, opening ->
+                    add(CourseFact("opening_$index", "opening", mapOf(
+                        "color" to opening.color, "name" to opening.name, "games" to opening.games.toString(), "score" to opening.score.toString(),
+                    )))
+                }
+        }
+        val resources = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag(settings.language.tag))
+        }).resources
+        val options = buildList {
+            verifiedCourseLessons(catalog).mapTo(this) { it.courseOption(catalog, settings.language, course.done, course.started) }
+            // A game position needs the separate game-history opt-in. Usernames are unnecessary for course design.
+            if (settings.sharing.gameHistory) {
+                val moments = ownTrainingMoments().first().filter(::isTrainingMistake)
+                selectCourseMoments(moments, themes, course.done).mapTo(this) {
+                    it.courseOption(resources.getString(R.string.personal_course_moment, it.moveNumber), course.done, course.started)
+                }
+            }
+            val offered = mutableSetOf<String>()
+            for (theme in themes) {
+                val label = resources.getString(requireNotNull(PuzzleThemes.nameRes(theme)))
+                val title = resources.getString(R.string.personal_course_candidate_puzzle, label)
+                val batch = data.puzzles.training(theme, (target - 250).coerceAtLeast(0), target + 250, target, 20)
+                addAll(batch.asSequence().filter { it.id !in offered }.mapNotNull {
+                    it.courseOption(theme, title, course.done, course.started)
+                }.take(PUZZLES_PER_THEME).toList().onEach { offered += it.item.ref })
             }
         }
-        val profile = mapOf("rating" to rating.toString(), "analysedGames" to summary.analysedGames.toString(), "games" to summary.games.toString(),
-            "completedLessons" to lessonProgress.values.count { it.done }.toString(), "solvedPuzzles" to puzzleAttempts.count { it.solved }.toString())
-        return CourseFactPack(profile, facts, candidates)
+        PersonalCoursePool(CourseFactPack(profile, facts, options.map { it.candidate }),
+            options.associate { it.candidate.id to it.item })
     }
 
-    suspend fun persistDesign(base: PersonalCourse, design: DesignedCourse): PersonalCourse {
-        val ordered = applyDesignedOrder(base.plan, design)
-        store.put(KvEntity(DESIGN_KEY, CourseDesignJson.encode(design)))
-        store.put(KvEntity(KEY, json.encodeToString(PersonalPlan.serializer(), ordered)))
-        return base.copy(plan = ordered, design = design)
+    suspend fun persistDesign(design: DesignedCourse, pool: PersonalCoursePool) {
+        val saved = SavedPersonalDesign.select(design, pool.items)
+        store.put(KvEntity(DESIGN_KEY, json.encodeToString(SavedPersonalDesign.serializer(), saved)))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeDesign() = store.observe(DESIGN_KEY).distinctUntilChanged().flatMapLatest { text ->
+        val saved = text?.let(::decodePersonalDesign)
+        val puzzleIds = saved?.items.orEmpty().filter { it.kind == CourseItemKind.PUZZLE }.map { it.ref }
+        if (puzzleIds.isEmpty()) flowOf(saved to emptyList())
+        else data.db.puzzles().observeByIds(puzzleIds).map { saved to it }
     }
 
     private fun ownTrainingMoments() = combine(
@@ -165,10 +220,7 @@ internal class PersonalCourseSource(
                 // Match the existing moment trainer's source preference for this game and ply.
                 val row = choices.firstOrNull { it.source == AnalysisSource.SHAH_ENGINE } ?: choices.first()
                 val moment = TrainingMoment.from(row, owners[row.gameKey]) ?: return@mapNotNull null
-                if (moment.playedSan == null || moment.position?.sideToMove != moment.mySide ||
-                    moment.playedUci in moment.solutions || MajlisLogic.label(moment) !in mistakes
-                ) return@mapNotNull null
-                moment
+                moment.takeIf { it.position?.sideToMove == it.mySide }
             }.sortedWith(compareByDescending<TrainingMoment> { it.endTimeMs }.thenByDescending { it.loss }
                 .thenBy { it.key.gameKey }.thenBy { it.key.ply })
     }.distinctUntilChanged()
@@ -177,12 +229,13 @@ internal class PersonalCourseSource(
         val contexts = games.mapNotNull { game ->
             when (game.myColor) { "white" -> game.black; "black" -> game.white; else -> null }
         }.groupingBy { it.lowercase() }.eachCount()
-        moments.map { moment ->
-                CourseItem(CourseItemKind.MOMENT, moment.key.gameKey, ply = moment.key.ply, moveNumber = moment.moveNumber,
-                    opponent = moment.opponent, theme = moment.pattern?.let(PatternKeys::puzzleTheme),
-                    games = contexts[moment.opponent?.lowercase()])
-            }
+        moments.map { it.courseItem() } to moments.filter(::isTrainingMistake).map { moment ->
+            moment.courseItem().copy(games = contexts[moment.opponent?.lowercase()])
+        }
     }.distinctUntilChanged()
+
+    private fun isTrainingMistake(moment: TrainingMoment): Boolean =
+        moment.playedUci != null && moment.playedUci !in moment.solutions && MajlisLogic.label(moment) in mistakes
 
     private fun playablePuzzle(puzzle: PuzzleEntity): Boolean = runCatching {
         val moves = puzzle.moves.split(' ').filter(String::isNotBlank)

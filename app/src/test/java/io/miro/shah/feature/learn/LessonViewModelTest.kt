@@ -159,6 +159,9 @@ class LessonViewModelTest {
         advanceUntilIdle()
         assertEquals(StepType.CONCEPT, first.ui.stepType)
         first.next(); advanceUntilIdle()
+        val afterConcept = vm("S1.T1.L01", ports)
+        advanceUntilIdle()
+        assertEquals(1, afterConcept.ui.stepIndex)
         solve(first)
         assertEquals(2, ports.saved["S1.T1.L01"]!!.step)
 

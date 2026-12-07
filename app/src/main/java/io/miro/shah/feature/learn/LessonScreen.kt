@@ -107,7 +107,10 @@ import kotlin.math.roundToInt
 
 /** Full-screen lesson (design-majlis lesson-*): the board is the exercise, Nadeem's card under it. */
 @Composable
-fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit, askNadeem: (fen: String?, label: String, studentSide: Side) -> Unit) {
+fun LessonScreen(
+    vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit,
+    askNadeem: (fen: String?, label: String, studentSide: Side) -> Unit, nextInCourse: (() -> Unit)? = null,
+) {
     val s by vm.state.collectAsStateWithLifecycle()
     val arabic = isArabicUi()
     val haptics = rememberShahHaptics()
@@ -170,7 +173,7 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
                     ShahButton(tr(R.string.lesson_back_path), onBack, pad, variant = ButtonVariant.Ghost, fullWidth = true)
                 }
                 LessonPhase.STEP -> stepBody()
-                LessonPhase.SUMMARY -> SummaryContent(s, vm, onBack, openLesson, arabic)
+                LessonPhase.SUMMARY -> SummaryContent(s, vm, onBack, openLesson, arabic, nextInCourse)
             }
         }
     }
@@ -609,7 +612,10 @@ private fun TapLayer(s: LessonUi, modifier: Modifier, onTap: (Int) -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.SummaryContent(s: LessonUi, vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit, arabic: Boolean) {
+private fun ColumnScope.SummaryContent(
+    s: LessonUi, vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit,
+    arabic: Boolean, nextInCourse: (() -> Unit)?,
+) {
     val summary = s.summary ?: return
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
@@ -633,7 +639,9 @@ private fun ColumnScope.SummaryContent(s: LessonUi, vm: LessonViewModel, onBack:
 
     val retake = summary.isTest && !summary.passed
     if (retake) ShahButton(tr(R.string.lesson_retake), vm::restartLesson, pad, fullWidth = true)
-    summary.nextLessonId?.let { next ->
+    if (nextInCourse != null) {
+        ShahButton(tr(R.string.personal_course_next), { vm.afterCompletionSaved(nextInCourse) }, pad, fullWidth = true)
+    } else summary.nextLessonId?.let { next ->
         ShahButton(tr(R.string.lesson_next), { openLesson(next) }, pad,
             variant = if (retake || summary.skipped > 0) ButtonVariant.Secondary else ButtonVariant.Primary, fullWidth = true)
     }

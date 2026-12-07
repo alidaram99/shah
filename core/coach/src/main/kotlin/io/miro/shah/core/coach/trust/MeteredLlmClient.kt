@@ -23,6 +23,7 @@ class MeteredLlmClient(
     private val guard: UsageGuard?,
     private val diagnostics: CoachDiagnostics?,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val enforceDailyCost: Boolean = true,
 ) : LlmClient {
     override val provider: Provider get() = inner.provider
 
@@ -30,7 +31,7 @@ class MeteredLlmClient(
         // Consent is checked here too (defence in depth): with the provider not allowed, nothing is built or sent.
         if (!request.connectionTest && !request.settings.sharing.allows(provider)) throw LlmException(LlmError.ConsentNeeded(provider))
         val model = request.settings.model
-        val reservation = guard?.reserve(provider, model, request)
+        val reservation = guard?.reserve(provider, model, request, enforceDailyCost)
         val start = clock()
         var started = false
         var completed: LlmEvent.Completed? = null
