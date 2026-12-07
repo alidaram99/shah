@@ -30,6 +30,14 @@ internal object HomeLineText {
         val openIsolates = (prefix.count { it in LRI..FSI } - prefix.count { it == PDI }).coerceAtLeast(0)
         val openEmbeds = (prefix.count { it == LRE || it == RLE || it == LRO || it == RLO } - prefix.count { it == PDF }).coerceAtLeast(0)
         val tail = if (rest.isEmpty() || rest == ".") rest else " $ELLIPSIS"
+        if (openIsolates == 0 && openEmbeds == 0) {
+            // Not isolated by the caller: isolate the move and its ellipsis, so in an Arabic line "5… Qxg2 …" stays in order.
+            val move = m.groups[1]!!
+            val san = move.value.trimEnd('.')
+            val sentenceEnd = san.length < move.value.length || rest == "."
+            val more = if (rest.isEmpty() || rest == ".") "" else " $ELLIPSIS"
+            return reason.substring(0, move.range.first) + LRI + san + more + PDI + (if (sentenceEnd) "." else "")
+        }
         return prefix + tail + PDF.toString().repeat(openEmbeds) + PDI.toString().repeat(openIsolates)
     }
 }

@@ -11,12 +11,12 @@ class HomeLineTextTest {
 
     @Test fun keepsOnlyTheFirstMoveOfATrailingMoveList() {
         assertEquals(
-            "This allows a free piece for your opponent: 5$ell Qxg2 $ell",
+            "This allows a free piece for your opponent: ${lri}5$ell Qxg2 $ell$pdi",
             HomeLineText.shortenMoveList("This allows a free piece for your opponent: 5$ell Qxg2 6. Nxh8 Nxc2+ 7. Be2 $ell"),
         )
-        assertEquals("Loses a pawn: 12. exd5", HomeLineText.shortenMoveList("Loses a pawn: 12. exd5"))
-        assertEquals("Loses a pawn: 12. exd5.", HomeLineText.shortenMoveList("Loses a pawn: 12. exd5."))
-        assertEquals("$arabicLoss: 5... Qxg2 $ell", HomeLineText.shortenMoveList("$arabicLoss: 5... Qxg2 6. Nxh8"))
+        assertEquals("Loses a pawn: ${lri}12. exd5$pdi", HomeLineText.shortenMoveList("Loses a pawn: 12. exd5"))
+        assertEquals("Loses a pawn: ${lri}12. exd5$pdi.", HomeLineText.shortenMoveList("Loses a pawn: 12. exd5."))
+        assertEquals("$arabicLoss: ${lri}5... Qxg2 $ell$pdi", HomeLineText.shortenMoveList("$arabicLoss: 5... Qxg2 6. Nxh8"))
     }
 
     @Test fun handlesBidiIsolatedMoveLists() {

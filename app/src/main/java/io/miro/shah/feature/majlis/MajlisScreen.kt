@@ -215,7 +215,7 @@ private fun Preparing(s: MajlisUi.Preparing, actions: MajlisActions) {
 private fun Ready(s: MajlisUi.Ready, actions: MajlisActions) {
     val m = s.moment
     Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
-        CoachLine(nadeemLine(s.latest, m), kicker = tr(R.string.majlis_nadeem), maxLines = 4)
+        CoachLine(nadeemLine(s.latest, m), kicker = tr(R.string.majlis_nadeem), maxLines = 5)
         Text(metaLine(s.latest, m?.moveNumber), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
     }
     if (m != null) {
@@ -302,7 +302,8 @@ private fun metaLine(g: HomeGame, moveNumber: Int?): String = listOfNotNull(
     dayLabel(g.endMs),
     g.opponent?.let { opponentLine(it, g.opponentRating) },
     GameLabels.timeControl(g.timeControl)?.let(::ltrIsolate),
-    moveNumber?.let { tr(R.string.majlis_move_n, ltrIsolate(it.toString())) },
+    // No-break space keeps "move 5" together when the line wraps at large font sizes (wave9 check D3).
+    moveNumber?.let { tr(R.string.majlis_move_n, ltrIsolate(it.toString())).replace(' ', Char(0x00A0)) },
 ).joinToString(" · ")
 
 @Composable
