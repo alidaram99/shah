@@ -49,6 +49,8 @@ data class LearningBackupFile(
     val sessions: List<Session> = emptyList(),
     /** Patterns the user hid (M3). Added with the memory UI; older files simply do not have it. */
     val hiddenPatterns: List<String> = emptyList(),
+    /** Course lesson progress. Added with the lesson player; older files do not have it and older builds ignore it. */
+    val lessons: List<LessonProgress> = emptyList(),
 ) {
     /** [goalMinutes] is legacy (v0.2 daily session): older files may carry it; it is never written or restored. */
     @Serializable data class Settings(val retention: Double? = null, val goalMinutes: Int? = null)
@@ -181,6 +183,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                     dao.steps(s.date).map { LearningBackupFile.Step(it.kind, it.position, it.status, it.payloadJson, it.completedAt) })
             },
             hiddenPatterns = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS)).toList(),
+            lessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values.sortedBy { it.lessonId },
         )
     }
 
@@ -248,11 +251,13 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
             if ((local == null || c.updatedAt > local.updatedAt) && c.gameKey != null && c.gameKey !in localGames) pending++
         }
         val hiddenBefore = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
+        val localLessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY))
+        val newerLessons = file.lessons.count { l -> localLessons[l.lessonId].let { it == null || l.updatedAt > it.updatedAt } }
         val changes = dryRun(file)
         val mergeChanges = changes.cards.added + changes.cards.replaced + changes.logs.added + changes.patterns.added +
             changes.patterns.replaced + changes.facts.added + changes.facts.replaced + changes.recurrences.added +
             changes.recurrences.replaced + changes.sessions.added + changes.sessions.replaced +
-            (file.hiddenPatterns.toSet() - hiddenBefore).size
+            (file.hiddenPatterns.toSet() - hiddenBefore).size + newerLessons
         return RestorePreview(
             status = RestoreReport.Status.OK, message = null,
             file = BackupSummary(
@@ -268,7 +273,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 hiddenPatterns = hiddenBefore.size,
             ),
             newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
-            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty(),
+            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty(),
             nothingToMerge = mergeChanges == 0,
         )
     }
@@ -296,6 +301,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         dao.deleteAllLogs(); dao.deleteAllCards(); dao.deleteAllPatterns(); dao.deleteAllFacts(); dao.deleteAllRecurrences()
         dao.deleteAllSteps(); dao.deleteAllSessions()
         db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, ""))
+        db.sync().remove(LessonProgressRepository.KEY)
     }
 
     suspend fun merge(file: LearningBackupFile, mode: RestoreMode = RestoreMode.MERGE): RestoreReport = db.transaction {
@@ -395,7 +401,29 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val hiddenNow = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
         val hiddenAll = hiddenNow + file.hiddenPatterns.filter { it.isNotBlank() }
         if (hiddenAll != hiddenNow) db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, hiddenAll.sorted().joinToString(",")))
+        mergeLessons(file.lessons)
         return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions)
+    }
+
+    /** The newer copy of a lesson wins; a completion, a pass and the best score are never lost by either side. */
+    private suspend fun mergeLessons(file: List<LessonProgress>) {
+        if (file.isEmpty()) return
+        val local = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY))
+        val merged = local.toMutableMap()
+        for (l in file.filter { it.lessonId.isNotBlank() }) {
+            val mine = merged[l.lessonId]
+            merged[l.lessonId] = if (mine == null) l else {
+                val newer = if (l.updatedAt > mine.updatedAt) l else mine
+                newer.copy(
+                    completedAt = listOfNotNull(mine.completedAt, l.completedAt).minOrNull(),
+                    bestScore = listOfNotNull(mine.bestScore, l.bestScore).maxOrNull(),
+                    passed = mine.passed || l.passed,
+                    runs = maxOf(mine.runs, l.runs),
+                )
+            }
+        }
+        if (merged != local) db.sync().put(KvEntity(LessonProgressRepository.KEY, LessonProgressRepository.encode(merged.values)))
+        dao.putFacts(LessonFacts.from(merged.values, clock()))
     }
 
     companion object {
@@ -405,7 +433,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
 
         private inline fun <reified E : Enum<E>> valid(name: String): Boolean = enumValues<E>().any { it.name == name }
 
-        /** Card kinds the player sees as "review positions" (a pattern card is bookkeeping, a lesson card is a placeholder). */
+        /** Card kinds the player sees as "review positions" (a pattern card is bookkeeping; lesson cards are counted with their lessons). */
         internal val POSITION_KINDS = setOf(CardKind.MOMENT.name, CardKind.PUZZLE.name)
     }
 }
