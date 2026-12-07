@@ -1067,11 +1067,22 @@ class LessonViewModel(
 
     fun next() {
         if (_state.value.phase != LessonPhase.STEP || _state.value.status != StepStatus.DONE) return
+        // Concept cards are already marked done on display, so they never enter finishStep.
+        if (current.type == StepType.CONCEPT) persist()
         advance()
     }
 
     private fun advance() {
         if (index + 1 < steps.size) start(index + 1) else finishLesson()
+    }
+
+    private var completionSave: Job? = null
+
+    internal fun afterCompletionSaved(next: () -> Unit) {
+        viewModelScope.launch {
+            completionSave?.join()
+            next()
+        }
     }
 
     private fun finishLesson() {
@@ -1090,7 +1101,7 @@ class LessonViewModel(
             catalog.nextLesson(lessonId)?.id, cards)
         _state.update { it.copy(phase = LessonPhase.SUMMARY, summary = summary) }
         val snapshot = LinkedHashMap(credits)
-        viewModelScope.launch {
+        completionSave = viewModelScope.launch {
             safely {
                 val now = System.currentTimeMillis()
                 ports.save(lessonId) {

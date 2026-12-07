@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
+import androidx.navigation.NavBackStackEntry
 import io.miro.shah.feature.learn.lessonAttachment
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.template.TemplateCoach
@@ -54,6 +55,7 @@ import io.miro.shah.feature.majlis.PlayHub
 import io.miro.shah.feature.majlis.HubsViewModel
 import io.miro.shah.feature.majlis.LearnActions
 import io.miro.shah.feature.learn.CourseItemKind
+import io.miro.shah.feature.learn.CourseItem
 import io.miro.shah.feature.learn.PersonalCourseCard
 import io.miro.shah.feature.learn.PersonalCourseViewModel
 import io.miro.shah.feature.puzzles.PuzzleFilter
@@ -210,16 +212,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     val coachPrefs by container.coachSettings.settings.collectAsStateWithLifecycle()
                     PersonalCourseCard(
                         viewModel(factory = PersonalCourseViewModel.factory(container)),
-                        aiAvailable = coachPrefs.sharing.profile && coachPrefs.sharing.allows(coachPrefs.provider),
-                        open = { item ->
-                            when (item.kind) {
-                                CourseItemKind.LESSON -> nav.navigate(ShellRoutes.lesson(item.ref))
-                                CourseItemKind.MOMENT -> openMoment(item.momentKey())
-                                CourseItemKind.PUZZLE -> nav.navigate(ShellRoutes.puzzleSolve(
-                                    PuzzleMode.THEME, PuzzleFilter(theme = item.theme, puzzleIds = listOf(item.ref)),
-                                ))
-                            }
-                        },
+                        coachSettings = coachPrefs,
+                        openCoachSettings = { nav.navigate(SettingsPage.AI.route) },
+                        open = { item, designed -> nav.navigate(item.courseRoute(designed)) },
                         modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
                     )
                 }) {
@@ -230,7 +225,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     )
                 }
             }
-            composable(ShellRoutes.LESSON, arguments = listOf(navArgument("lessonId") { type = NavType.StringType })) {
+            composable(ShellRoutes.LESSON, arguments = listOf(navArgument("lessonId") { type = NavType.StringType }) +
+                optionalStrings(listOf(ShellRoutes.COURSE_ITEM_ARG))) {
                 val id = requireNotNull(it.arguments.text("lessonId"))
                 LessonScreen(
                     viewModel(key = "lesson-$id", factory = lessonViewModelFactory(id, container.data, container.courses, container.engine)),
@@ -239,6 +235,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
                     // Nadeem opens over the lesson with the position on its board (with or without an AI key).
                     askNadeem = { fen, label, side -> openCoach(lessonAttachment(fen, label, side), null) },
+                    nextInCourse = courseAdvance(container, nav, it),
                 )
             }
             composable(ShellRoutes.OPENING_LIBRARY) {
@@ -277,7 +274,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             composable(ShellRoutes.MOMENT, arguments = listOf(
                 navArgument("gameId") { type = NavType.StringType },
                 navArgument("ply") { type = NavType.IntType },
-            )) {
+            ) + optionalStrings(listOf(ShellRoutes.COURSE_ITEM_ARG))) {
                 val args = requireNotNull(it.arguments)
                 val startMoment = MomentKey(requireNotNull(args.getString("gameId")), args.getInt("ply"))
                 MomentTrainerScreen(
@@ -289,6 +286,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onAskCoach = { fen, label ->
                         openCoach(CoachAttachment(fen = fen, label = label), null)
                     },
+                    nextInCourse = courseAdvance(container, nav, it),
                 )
             }
             listOf(ShellRoutes.GAMES, ShellRoutes.FILTERED_GAMES).forEach { route ->
@@ -455,7 +453,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val puzzles: PuzzleViewModel = viewModel(factory = PuzzleViewModel.factory(container.data, filter, container.engine, mode))
                 PuzzleSoundEffect(puzzles.state, { container.settings.current.sounds }, container.boardSounds)
                 PuzzleScreen(puzzles, onBack = back, onGames = { nav.openTab(ShellRoutes.GAMES) },
-                    onAsk = { openCoach(it, null) })
+                    onAsk = { openCoach(it, null) }, nextInCourse = courseAdvance(container, nav, it))
             }
             SettingsPage.entries.forEach { page ->
                 composable(page.route) {
@@ -492,6 +490,29 @@ private fun NavHostController.openTab(route: String, restore: Boolean = true) {
         popUpTo(ShellRoutes.HOME) { saveState = currentDestination?.route != ShellRoutes.FILTERED_GAMES }
         launchSingleTop = true
         restoreState = restore
+    }
+}
+
+private fun CourseItem.courseRoute(designed: Boolean): String {
+    val courseItem = key.takeIf { designed }
+    return when (kind) {
+        CourseItemKind.LESSON -> ShellRoutes.lesson(ref, courseItem)
+        CourseItemKind.MOMENT -> ShellRoutes.moment(momentKey(), courseItem)
+        CourseItemKind.PUZZLE -> ShellRoutes.puzzleSolve(PuzzleMode.THEME, PuzzleFilter(theme = theme, puzzleIds = listOf(ref)), courseItem)
+    }
+}
+
+@Composable
+private fun courseAdvance(container: AppContainer, nav: NavHostController, entry: NavBackStackEntry): (() -> Unit)? {
+    val from = entry.arguments.text(ShellRoutes.COURSE_ITEM_ARG) ?: return null
+    val learn = remember(nav, entry) { nav.getBackStackEntry(ShellRoutes.LEARN) }
+    val vm: PersonalCourseViewModel = viewModel(viewModelStoreOwner = learn, factory = PersonalCourseViewModel.factory(container))
+    return {
+        vm.advance(from) { next ->
+            if (nav.currentBackStackEntry == entry && nav.popBackStack()) {
+                next?.let { nav.navigate(it.courseRoute(designed = true)) }
+            }
+        }
     }
 }
 

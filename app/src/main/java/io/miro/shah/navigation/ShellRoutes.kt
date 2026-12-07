@@ -20,9 +20,11 @@ internal object ShellRoutes {
     /** «راجع مواضعك»: spaced review, continuous (no daily set). */
     const val PRACTICE = "practice"
     /** A course lesson, full screen. */
-    const val LESSON = "lesson/{lessonId}"
+    const val COURSE_ITEM_ARG = "courseItem"
+    val LESSON = pattern("lesson/{lessonId}", listOf(COURSE_ITEM_ARG))
     const val OPENING_LIBRARY = "opening-library"
-    fun lesson(lessonId: String) = "lesson/${encode(lessonId)}"
+    fun lesson(lessonId: String, courseItem: String? = null) =
+        route("lesson/${encode(lessonId)}", COURSE_ITEM_ARG to courseItem)
     /** The moment trainer on the selector's next untried moment. */
     const val MOMENTS_NEXT = "moments/next"
     /** «العب من هنا»: an engine game from a position. */
@@ -45,7 +47,7 @@ internal object ShellRoutes {
     const val MEMORY = "memory"
     const val MEMORY_PATTERN = "memory/pattern/{key}"
     fun memoryPattern(key: String) = "memory/pattern/${encode(key)}"
-    const val MOMENT = "moment/{gameId}/{ply}"
+    val MOMENT = pattern("moment/{gameId}/{ply}", listOf(COURSE_ITEM_ARG))
     const val COACH_PUSHED = "coach-chat?prompt={prompt}"
     val coachArgs = listOf("context", "prompt", "gameId", "ply")
     val puzzleArgs = listOf("theme", "minRating", "maxRating", "puzzleIds")
@@ -53,7 +55,7 @@ internal object ShellRoutes {
     val COACH_POSITION = pattern("coach-position/{fen}", coachArgs)
     val POSITION = pattern("position/{fen}", listOf("lineUci"))
     val PUZZLE = pattern("puzzle", puzzleArgs)
-    val puzzleSolveArgs = puzzleArgs + "mode"
+    val puzzleSolveArgs = puzzleArgs + listOf("mode", COURSE_ITEM_ARG)
     val PUZZLE_SOLVE = pattern("puzzle-solve", puzzleSolveArgs)
     val FILTERED_GAMES = pattern("games-filtered", gamesArgs)
     /** Library hub ("Add games"), PGN import (mode: `file` opens the picker, `paste`, `shared` = A5) and the C9 board. */
@@ -73,7 +75,8 @@ internal object ShellRoutes {
     /** A game with no move to show opens on its report; a game at a move opens the review there. */
     fun game(gameId: String, ply: Int? = null) = if (ply == null) report(gameId) else review(gameId, ply)
 
-    fun moment(key: MomentKey) = "moment/${encode(key.gameKey)}/${key.ply}"
+    fun moment(key: MomentKey, courseItem: String? = null) =
+        route("moment/${encode(key.gameKey)}/${key.ply}", COURSE_ITEM_ARG to courseItem)
 
     fun position(fen: String, lineUci: List<String> = emptyList()) =
         route("position/${encode(fen)}", "lineUci" to pack(lineUci))
@@ -88,10 +91,10 @@ internal object ShellRoutes {
         route("puzzle", "theme" to theme, "minRating" to min?.toString(),
             "maxRating" to max?.toString(), "puzzleIds" to pack(ids))
 
-    fun puzzleSolve(mode: io.miro.shah.feature.puzzles.PuzzleMode, filter: PuzzleFilter?) =
+    fun puzzleSolve(mode: io.miro.shah.feature.puzzles.PuzzleMode, filter: PuzzleFilter?, courseItem: String? = null) =
         route("puzzle-solve", "mode" to mode.name, "theme" to filter?.theme,
             "minRating" to filter?.minRating?.toString(), "maxRating" to filter?.maxRating?.toString(),
-            "puzzleIds" to pack(filter?.puzzleIds.orEmpty()))
+            "puzzleIds" to pack(filter?.puzzleIds.orEmpty()), COURSE_ITEM_ARG to courseItem)
 
     fun games(filter: MeGameFilter) = route("games-filtered", "phase" to filter.phase,
         "pattern" to filter.pattern, "opening" to filter.opening, "color" to filter.color,

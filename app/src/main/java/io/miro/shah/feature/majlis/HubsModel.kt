@@ -71,6 +71,7 @@ sealed interface HubsUi {
 sealed interface LearnLine {
     data class Pattern(val key: String, val games: Int) : LearnLine
     data object Moments : LearnLine
+    data object Ready : LearnLine
     data class Reading(val analysed: Int, val games: Int) : LearnLine
     data object NoGames : LearnLine
 }
@@ -108,6 +109,7 @@ object HubsLogic {
 
     fun learnLine(f: HubFacts): LearnLine = when {
         !f.hasGames -> LearnLine.NoGames
+        f.progress.games > 0 && f.progress.analysed >= f.progress.games -> LearnLine.Ready
         f.pattern != null -> LearnLine.Pattern(f.pattern.first, f.pattern.second)
         f.nextMoments.isNotEmpty() || f.decisive != null -> LearnLine.Moments
         else -> LearnLine.Reading(f.progress.analysed, f.progress.games)

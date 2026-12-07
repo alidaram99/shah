@@ -17,6 +17,7 @@ import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.config.CoachSettings
 import io.miro.shah.core.coach.llm.ConnectionTester
 import io.miro.shah.core.coach.llm.LlmClientFactory
+import io.miro.shah.core.coach.llm.LlmClient
 import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.security.AndroidKeystoreSecrets
 import io.miro.shah.core.coach.security.SecretStore
@@ -40,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import io.miro.shah.feature.progress.ProgressSource
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -85,6 +87,7 @@ class AppContainer(context: Context) {
     val diagnostics = CoachDiagnostics(trustStore)
 
     val llmClients: LlmClientFactory by lazy { LlmClientFactory(aiKeys, guard = usageGuard, diagnostics = diagnostics) }
+    internal val debugCourseClient = MutableStateFlow<LlmClient?>(null)
     val connectionTester = ConnectionTester()
     val coachPorts: CoachPorts by lazy {
         CoachWiring.ports(CoachWiring.inputs(data, engine, explorer, { tokens.get(TokenStore.LICHESS) != null }, chessComDaily,

@@ -255,6 +255,7 @@ fun LearnHub(
             emphasis(tr(R.string.hub_learn_line_pattern, name, games), name, games)
         }
         LearnLine.Moments -> AnnotatedString(tr(R.string.hub_learn_line_moments))
+        LearnLine.Ready -> AnnotatedString(tr(R.string.hub_learn_line_ready))
         is LearnLine.Reading -> AnnotatedString(tr(R.string.hub_learn_line_reading, line.analysed, line.games))
         LearnLine.NoGames -> AnnotatedString(tr(R.string.hub_learn_line_empty))
     }

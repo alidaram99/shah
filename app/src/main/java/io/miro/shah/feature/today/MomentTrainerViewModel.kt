@@ -319,6 +319,13 @@ class MomentTrainerViewModel(
         advance()
     }
 
+    internal fun afterAttemptSaved(next: () -> Unit) {
+        viewModelScope.launch {
+            recording?.join()
+            next()
+        }
+    }
+
     /** "Skip" a moment without recording anything (it stays untried and can come back later). */
     fun skip() {
         val s = _state.value

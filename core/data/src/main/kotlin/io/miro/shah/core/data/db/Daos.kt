@@ -238,6 +238,9 @@ interface PuzzleDao {
     @Query("SELECT * FROM puzzles WHERE id = :id")
     suspend fun get(id: String): PuzzleEntity?
 
+    @Query("SELECT * FROM puzzles WHERE id IN (:ids)")
+    fun observeByIds(ids: List<String>): Flow<List<PuzzleEntity>>
+
     /**
      * Puzzles of [theme] rated in [minRating]..[maxRating] that were never solved, unseen ones first, then the
      * most popular. Attempted-but-failed puzzles come back after the unseen ones (spaced retry lives in v0.2).

@@ -33,8 +33,9 @@ class HubsLogicTest {
 
     @Test fun learnLineFollowsWhatNadeemKnows() {
         assertEquals(LearnLine.NoGames, HubsLogic.learnLine(facts(games = 0)))
-        assertEquals(LearnLine.Pattern("FORK", 3), HubsLogic.learnLine(facts(pattern = "FORK" to 3, next = listOf(moment("a", 4)))))
-        assertEquals(LearnLine.Moments, HubsLogic.learnLine(facts(next = listOf(moment("a", 4)))))
+        assertEquals(LearnLine.Pattern("FORK", 3), HubsLogic.learnLine(facts(analysed = 2, pattern = "FORK" to 3, next = listOf(moment("a", 4)))))
+        assertEquals(LearnLine.Moments, HubsLogic.learnLine(facts(analysed = 2, next = listOf(moment("a", 4)))))
+        assertEquals(LearnLine.Ready, HubsLogic.learnLine(facts(pattern = "FORK" to 3, next = listOf(moment("a", 4)))))
         assertEquals(LearnLine.Reading(1, 5), HubsLogic.learnLine(facts(games = 5, analysed = 1)))
     }
 

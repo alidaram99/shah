@@ -29,6 +29,8 @@ import kotlinx.coroutines.launch
  * Debug-only: `adb shell am broadcast -n io.miro.shah.debug/io.miro.shah.debug.DebugSeedReceiver --es cmd seed`.
  * Commands: `seed` (24 synthetic studied games + learning record), `few` (3 games), `clear` (removes seeded rows and the learning record),
  * `ui` (`--es lang ar|en --es theme light|dark`), `notify` (posts the study-reminder notification now).
+ * `course-ai` enables a fake provider, optionally with `--ez fixture true` or `--ez fail true`.
+ * `course-ai-off` disables it. `course-fixture-clear` removes only the course fixture games.
  * All data is invented (opponents Sara, Ahmed, …); nothing touches Chess.com.
  */
 class DebugSeedReceiver : BroadcastReceiver() {
@@ -50,6 +52,12 @@ class DebugSeedReceiver : BroadcastReceiver() {
                         intent.getStringExtra("theme")?.let { t -> c.settings.update { it.copy(theme = if (t == "dark") ThemeMode.DARK else ThemeMode.LIGHT) } }
                     }
                     "notify" -> ReminderScheduler.postNow(context, ReminderCopy.Due(3, true))
+                    "course-ai" -> {
+                        if (intent.getBooleanExtra("fixture", false)) DebugCourseClient.seedMoments(c.data)
+                        c.debugCourseClient.value = DebugCourseClient(intent.getBooleanExtra("fail", false))
+                    }
+                    "course-ai-off" -> c.debugCourseClient.value = null
+                    "course-fixture-clear" -> c.data.db.games().deleteByOrigin(DebugCourseClient.ORIGIN)
                     else -> Log.w("ShahDebug", "unknown cmd $cmd")
                 }
                 Log.i("ShahDebug", "done: ${intent.getStringExtra("cmd")}")

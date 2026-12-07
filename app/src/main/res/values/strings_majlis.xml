@@ -77,6 +77,7 @@
     <string name="hub_learn_line_pattern">%1$s came back in %2$s. Start with the positions where it happened, then puzzles on the same idea.</string>
     <string name="hub_learn_line_moments">I picked positions from your games where one move changed the game. Find the better move in each.</string>
     <string name="hub_learn_line_reading">I\'m still reading your games (%1$s of %2$s). Puzzles are ready meanwhile.</string>
+    <string name="hub_learn_line_ready">I\'ve finished reading your games. Your training is ready.</string>
     <string name="hub_learn_line_empty">Add a few of your games and I\'ll build your training from your own positions. Puzzles are open now.</string>
     <string name="hub_ask_learn_prompt">What should I work on first?</string>
     <string name="hub_ask_open_prompt">How can I play %1$s %2$s better?</string>

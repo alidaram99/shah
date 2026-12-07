@@ -1,11 +1,37 @@
 package io.miro.shah.feature.learn
 
+import io.miro.shah.core.chess.Position
+import io.miro.shah.core.chess.Side
+import io.miro.shah.core.coach.config.CoachLanguage
+import io.miro.shah.core.coach.config.CoachSettings
+import io.miro.shah.core.coach.config.Provider
+import io.miro.shah.core.coach.course.CourseCandidate
+import io.miro.shah.core.coach.course.CourseDesignJson
+import io.miro.shah.core.coach.course.CourseDesignProblem
+import io.miro.shah.core.coach.course.CourseDesignRequest
+import io.miro.shah.core.coach.course.CourseFact
+import io.miro.shah.core.coach.course.CourseFactPack
+import io.miro.shah.core.coach.llm.LlmClient
+import io.miro.shah.core.coach.llm.LlmEvent
+import io.miro.shah.core.coach.llm.LlmRequest
+import io.miro.shah.core.coach.llm.ModelInfo
+import io.miro.shah.core.coach.llm.StopReason
+import io.miro.shah.core.coach.llm.Usage
+import io.miro.shah.core.data.db.PuzzleEntity
 import io.miro.shah.core.data.profile.SkillEstimate
 import io.miro.shah.core.data.profile.SkillKey
 import io.miro.shah.core.data.profile.SkillKind
 import io.miro.shah.core.data.profile.SkillSample
 import io.miro.shah.core.data.profile.SkillSource
 import io.miro.shah.core.data.profile.SkillStatus
+import io.miro.shah.core.coach.course.DesignedChapter
+import io.miro.shah.core.coach.course.DesignedCourse
+import io.miro.shah.core.coach.course.DesignedItem
+import io.miro.shah.feature.today.MomentKey
+import io.miro.shah.feature.today.TrainingMoment
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,12 +92,94 @@ class PersonalCourseTest {
         assertTrue(next.none { item -> first.any { it.key == item.key } })
     }
 
-    @Test fun aiCanChooseOnlyNumberedSlots() {
-        val menu = listOf(lesson, puzzle)
-        assertEquals(setOf(lesson.key, puzzle.key), parseWordingSlots("1, 0", menu))
-        assertEquals(emptySet<String>(), parseWordingSlots("NONE", menu))
-        assertNull(parseWordingSlots("0, 2", menu))
-        assertNull(parseWordingSlots("0, play Qh7+", menu))
-        assertNull(parseWordingSlots("0\nYou lost ten points.", menu))
+    @Test fun designSelectsNewItemsAndExcludesUnchosenRulesItemsAfterRestart() {
+        val opening = CourseItem(CourseItemKind.LESSON, "OL.italian.L01")
+        val design = design(puzzle, opening, moment)
+        val saved = SavedPersonalDesign.select(design, listOf(lesson, moment, puzzle, opening).associateBy { it.candidateId })
+        val restored = requireNotNull(decodePersonalDesign(Json.encodeToString(SavedPersonalDesign.serializer(), saved)))
+        assertEquals(design.chapters, restored.design.chapters)
+        assertEquals(listOf(puzzle, opening, moment), restored.items)
+        assertEquals(restored.items, decodePersonalDesign(CourseDesignJson.encode(design))?.items)
+        val visits = CourseVisits.read(moment.key).visit(opening)
+        val restoredVisits = CourseVisits.read(Json.encodeToString(CourseVisits.serializer(), visits))
+        assertEquals(setOf(moment.key, opening.key), restoredVisits.opened)
+        val course = PersonalCourse(PersonalPlan(false, restored.items, 800, "fork"), setOf(puzzle.key), restoredVisits.opened,
+            lastOpened = restoredVisits.last, design = restored.design)
+        assertEquals(opening, course.next)
+        assertEquals(moment, course.nextAfter(opening.key))
+        assertEquals(moment, course.copy(done = setOf(puzzle.key, opening.key)).next)
+        val unavailable = course.copy(unavailable = setOf(opening.key))
+        assertEquals(2, unavailable.total)
+        assertEquals(moment, unavailable.next)
+        assertNull(unavailable.copy(done = setOf(puzzle.key, moment.key)).next)
+        assertEquals(listOf(puzzle, opening, moment), unavailable.plan.items)
+    }
+
+    @Test fun candidatesIncludeEveryVerifiedLessonAndLocalizedOpeningProgress() {
+        val catalog = BundledCourses.catalog
+        val lessons = verifiedCourseLessons(catalog)
+        assertEquals(catalog.lessonCount, lessons.size)
+        assertEquals(7, lessons.count { it.id.startsWith("OL.") })
+        val opening = lessons.first { it.id == "OL.italian.L01" }
+        val done = setOf(CourseItem(CourseItemKind.LESSON, opening.id).key)
+        val ar = opening.courseOption(catalog, CoachLanguage.AR, done, emptySet()).candidate
+        val en = opening.courseOption(catalog, CoachLanguage.EN, emptySet(), emptySet()).candidate
+        assertEquals(opening.title.ar, ar.title)
+        assertEquals(opening.title.en, en.title)
+        assertEquals("done", ar.facts["progress"])
+        assertEquals("new", en.facts["progress"])
+        assertTrue(ar.facts["san"].orEmpty().isNotBlank())
+    }
+
+    @Test fun candidateMomentsAreDiverseAndPuzzleFactsUseTheirRealRatingAndLegalSan() {
+        val start = Position.fromFen(Position.START_FEN)
+        val moments = (1..30).flatMap { game ->
+            listOf(1, 3).map { ply ->
+                TrainingMoment(MomentKey("game-$game", ply), "shah-engine", start.fen,
+                    "e2e4", "g1f3", listOf("g1f3"), listOf("g1f3", "d7d5", "a1a8"),
+                    "BLUNDER", "BLUNDER", 40.0, listOf("fork"), emptyList(), null, null, null, null, Side.WHITE)
+            }
+        }
+        val selected = selectCourseMoments(moments, listOf("fork"), emptySet())
+        assertEquals(24, selected.map { it.key.gameKey }.distinct().size)
+        val facts = selected.first().courseOption("Own move", emptySet(), emptySet()).candidate.facts
+        assertEquals("e4 Nf3", facts["san"])
+        val weak = listOf("skewer", "pin").mapIndexed { i, id ->
+            SkillEstimate(SkillKey(SkillKind.THEME, id), SkillStatus.NEEDS_PRACTICE, 10 + i, emptyMap())
+        }
+        assertEquals(listOf("skewer", "pin", "fork"), coursePuzzleThemes(weak, emptyList(), "fork").take(3))
+        val row = PuzzleEntity("case", start.fen, "e2e4 d7d5 e4d5", 933, 80, 90, 5, "pin", "")
+        val candidate = row.courseOption("pin", "لغز · التثبيت", emptySet(), emptySet())!!.candidate
+        assertEquals("933", candidate.facts["rating"])
+        assertEquals("e4 d5 exd5", candidate.facts["san"])
+        assertNull(row.copy(moves = "e2e4 a8a1").courseOption("pin", "Pin", emptySet(), emptySet()))
+    }
+
+    @Test fun aFailedRedesignKeepsTheSavedDesignAndAValidOneReplacesIt() = runTest {
+        val original = design(lesson)
+        val next = design(puzzle)
+        val pack = CourseFactPack(emptyMap(), listOf(CourseFact("f1", "profile", emptyMap())),
+            listOf(CourseCandidate(puzzle.candidateId, "puzzle", "Pin", emptyMap())))
+        val request = CourseDesignRequest(pack, CoachSettings(provider = Provider.OPENAI, language = CoachLanguage.EN))
+        var saved = original
+        assertEquals(CourseDesignProblem.REJECTED, designAndSave(client(original), request) { saved = it })
+        assertEquals(original, saved)
+        assertNull(designAndSave(client(next), request) { saved = it })
+        assertEquals(next.chapters, saved.chapters)
+    }
+
+    private fun design(vararg items: CourseItem): DesignedCourse = DesignedCourse("Fix the scan", listOf("f1"),
+        items.map { item ->
+            DesignedChapter("Start", listOf("f1"), listOf(
+                DesignedItem(item.candidateId, "It matches", "Scan", "Solve", listOf("f1")),
+            ))
+        })
+
+    private fun client(course: DesignedCourse) = object : LlmClient {
+        override val provider = Provider.OPENAI
+        override suspend fun listModels(): List<ModelInfo> = emptyList()
+        override fun stream(request: LlmRequest) = flowOf(
+            LlmEvent.Completed(CourseDesignJson.encode(course), emptyList(), StopReason.END_TURN, Usage(), null),
+        )
     }
 }
