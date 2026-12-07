@@ -83,6 +83,16 @@ class OpeningChatTest {
         assertTrue(r.actions.isEmpty())
     }
 
+    @Test fun aGameWithStoredAnalysisCountsEvenIfItsAccuracyFlagIsMissing() = runBlocking {
+        // The games list marks a game "analysed" only when it has an accuracy; the stored moves are what count here.
+        val p = CoachPorts(
+            games = Fixtures.Games(listOf(StoredGame(Fixtures.qh4Ref.copy(opening = "Caro-Kann Defense", analysed = false), Fixtures.qh4Game, Fixtures.qh4Analysis))),
+            profile = PlayerProfileProvider { Fixtures.profile.copy(openings = listOf(caro)) },
+        )
+        val r = chat(CoachLanguage.EN, ports = p).reply("Caro-Kann Defense as Black")
+        assertTrue(r.text, r.text.contains("In 1 of 1 game I analysed"))
+    }
+
     @Test fun otherOpeningsGamesDoNotCount() = runBlocking {
         val r = chat(CoachLanguage.EN, ports = ports(listOf(caro), opening = "Scandinavian Defense")).reply("Caro-Kann Defense as Black")
         assertTrue(r.text, r.text.contains("I haven't analysed these games yet"))

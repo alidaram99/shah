@@ -41,7 +41,7 @@
     <string name="me_black">الأسود</string>
     <string name="me_openings">الافتتاحات عند اللعب بـ%1$s</string>
     <string name="me_no_openings">لم تُسجَّل نتائج افتتاحات بعد.</string>
-    <string name="me_opening_record">%1$s فوز · %2$s تعادل · %3$s خسارة</string>
+    <string name="me_opening_record">فوز %1$s · تعادل %2$s · خسارة %3$s</string>
     <string name="me_provenance_shah">تصنيفات النقلات من تحليل شاه نفسه لـ%1$s. الدقّة من القيم المحفوظة مع المباريات.</string>
     <string name="me_provenance">تصنيفات النقلات من chesskey في %1$s (%2$s)، ومن تحليل شاه في %3$s. بعض الواردات تتضمّن التصنيفات فقط. الدقّة من القيم المحفوظة مع المباريات.</string>
     <string name="me_insight_classification">أكثر تصنيف يستحق المراجعة هو «%1$s» (%2$s). افتح تلك المباريات لترى المواقف.</string>

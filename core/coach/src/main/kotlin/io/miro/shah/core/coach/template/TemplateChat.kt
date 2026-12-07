@@ -119,7 +119,7 @@ class TemplateChat(
         var early = 0
         var show: CoachAction.OpenGame? = null
         if (repo != null) {
-            val mine = repo.recent(RECENT_GAMES).filter { it.opening == stat.name && it.analysed && it.userSide?.let { s -> (s == Side.WHITE) == (stat.color == "white") } == true }
+            val mine = repo.recent(RECENT_GAMES).filter { it.opening == stat.name && it.userSide?.let { s -> (s == Side.WHITE) == (stat.color == "white") } == true }
             for (ref in mine.take(EVIDENCE_GAMES)) {
                 val a = repo.game(ref.id)?.analysis ?: continue
                 analysed++

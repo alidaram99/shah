@@ -85,7 +85,7 @@ class DataGameRepository(private val store: GameStore) : GameRepository {
     override suspend fun recent(limit: Int): List<GameRef> =
         store.games().filter { it.pgn != null && it.result in FINISHED }
             .sortedByDescending { it.endTimeMs ?: it.createdAt }
-            .take(limit.coerceIn(1, 50))
+            .take(limit.coerceIn(1, MAX_RECENT))
             .map { it.toRef(analysed = it.myAccuracy != null) }
 
     override suspend fun game(id: String): StoredGame? {
@@ -108,6 +108,8 @@ class DataGameRepository(private val store: GameStore) : GameRepository {
 
     private companion object {
         val FINISHED = setOf("1-0", "0-1", "1/2-1/2")
+        /** The AI tool asks for at most 20; the offline opening answer scans a few hundred for one opening. */
+        const val MAX_RECENT = 300
     }
 }
 
