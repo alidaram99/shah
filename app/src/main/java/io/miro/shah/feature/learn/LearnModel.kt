@@ -128,7 +128,10 @@ object LearnModel {
                 lessons.count { catalog.lesson(it.id) != null })
         }
         // The stage he is working in: the last one he touched, else the first.
-        val latest = progress.values.filter { catalog.lesson(it.lessonId) != null }.maxByOrNull { it.updatedAt }
+        val latest = progress.values.filter {
+            catalog.lesson(it.lessonId) != null &&
+                catalog.stageOf(it.lessonId.substringBeforeLast('.'))?.id in stages.map { stage -> stage.id }
+        }.maxByOrNull { it.updatedAt }
         val stageId = chosenStage?.takeIf { id -> stages.any { it.id == id } }
             ?: latest?.let { catalog.stageOf(it.lessonId.substringBeforeLast('.'))?.id }
             ?: stages.firstOrNull()?.id.orEmpty()

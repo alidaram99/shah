@@ -1,0 +1,192 @@
+{
+  "schema": "shah.course/1",
+  "id": "OL.italian",
+  "stage": "OL",
+  "track": "openings",
+  "title": {
+    "ar": "الافتتاح الإيطالي",
+    "en": "Italian Game"
+  },
+  "lessons": [
+    {
+      "id": "OL.italian.L01",
+      "title": {
+        "ar": "طوّر قطعك وهيّئ المركز",
+        "en": "Develop and prepare the centre"
+      },
+      "goal": {
+        "ar": "تطوّر فيلك، ثم تكيّف خطتك مع طريقتين يطوّر بهما خصمك قطعه.",
+        "en": "You develop your bishop, then adapt to two ways your opponent develops."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+          "orientation": "white",
+          "text": {
+            "ar": "يمنحك بيدق الملك مساحة ويفتح طريق الفيل. يهاجم حصانك بيدق e5 ويدافع عنه حصان خصمك. الآن يمكنك تطوير فيلك مع مراقبة f7.",
+            "en": "Your e-pawn claims space and opens the bishop’s route. Your knight attacks e5, and your opponent’s knight defends it. Now you can develop with an eye on f7."
+          },
+          "arrows": [
+            {
+              "from": "f1",
+              "to": "c4",
+              "kind": "idea"
+            },
+            {
+              "from": "c4",
+              "to": "f7",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "bishop",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+          "orientation": "white",
+          "prompt": {
+            "ar": "طوّر فيلك نحو f7.",
+            "en": "Develop your bishop towards f7."
+          },
+          "solution": [
+            "f1c4",
+            "f8c5",
+            "c2c3"
+          ],
+          "accept": {
+            "moves": [
+              "f1c4"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تتبّع القطر الطويل من f1.",
+                "en": "Follow the long diagonal from f1."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تضغط بـ{sol0} على f7 وتُخلي مربعاً للتبييت. يطوّر خصمك فيله بـ{sol1} ويراقب f2. تدعم بـ{sol2} دفعة d4 لاحقاً. قبل الدفع، تحقّق مما يستطيع خصمك أخذه في المركز.",
+            "en": "{sol0} puts pressure on f7 and clears a square for castling. With {sol1}, your opponent mirrors your development and eyes f2. {sol2} supports a future d4. Before pushing, check how your opponent can capture in the centre."
+          }
+        },
+        {
+          "type": "concept",
+          "id": "reply-branches",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "white",
+          "text": {
+            "ar": "جرّب الردّين على الرقعة الحرّة. عندما يذهب الفيل إلى c5 يراقب f2، وعندما يذهب الحصان إلى f6 يهاجم e4. عُد إلى هذا الموقف قبل تجربة الردّ الثاني وابحث عن نقلة تتعامل مع تهديده.",
+            "en": "Try both replies on the free board. When the bishop comes to c5, it eyes f2. When the knight comes to f6, it attacks e4. Return to this position before trying the second reply, and look for a move that meets its threat."
+          },
+          "arrows": [
+            {
+              "from": "f8",
+              "to": "c5",
+              "kind": "idea"
+            },
+            {
+              "from": "g8",
+              "to": "f6",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "two-knights",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "white",
+          "prompt": {
+            "ar": "يطوّر خصمك حصانه ويهاجم e4. ادعم ذلك البيدق ببيدق آخر.",
+            "en": "Your opponent develops a knight and attacks e4. Reinforce that pawn with another pawn."
+          },
+          "solution": [
+            "d2d3"
+          ],
+          "accept": {
+            "moves": [
+              "d2d3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يمكن لبيدق عمود d أن يدافع عن e4.",
+                "en": "Your d-pawn can defend e4."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تحمي بـ{sol0} بيدق e4 وتفتح الطريق لفيلك الآخر. يستطيع خصمك تطوير فيل f8 والتبييت؛ فأكمل تطوير قطعك أيضاً. إذا أنشأ خصمك تهديداً مباشراً، عالجه قبل متابعة خطتك.",
+            "en": "{sol0} guards e4 and frees your other bishop. Your opponent can develop the f8 bishop and castle, so look to finish your own development. If a move creates a concrete threat, address it before resuming your setup."
+          },
+          "setup_move": "g8f6"
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R w KQkq - 0 6",
+          "orientation": "white",
+          "prompt": {
+            "ar": "تدريب. مركزك مدعوم. انقل ملكك إلى الأمان.",
+            "en": "Practice. Your centre is supported. Get your king to safety."
+          },
+          "solution": [
+            "e1g1"
+          ],
+          "accept": {
+            "moves": [
+              "e1g1"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "المربعات بين ملكك ورخ جناح الملك خالية.",
+                "en": "The squares between your king and kingside rook are clear."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تُبعد بـ{sol0} ملكك عن المركز وتنقل رخّك إلى f1. دعم خصمك بيدق e5 ويمكنه التبييت أيضاً. طوّر قطع جناح الوزير وتحقّق من إمكان تجهيز دفعة d4 بأمان.",
+            "en": "{sol0} moves your king away from the centre and brings your rook to f1. Your opponent has backed up e5 and can castle too. Develop your queenside pieces and check whether you can prepare d4 safely."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}

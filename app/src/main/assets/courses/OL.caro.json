@@ -1,0 +1,237 @@
+{
+  "schema": "shah.course/1",
+  "id": "OL.caro",
+  "stage": "OL",
+  "track": "openings",
+  "title": {
+    "ar": "دفاع كارو–كان",
+    "en": "Caro-Kann Defense"
+  },
+  "lessons": [
+    {
+      "id": "OL.caro.L01",
+      "title": {
+        "ar": "نافس على المركز",
+        "en": "Challenge the centre"
+      },
+      "goal": {
+        "ar": "تتدرّب على التعامل مع بنية التقدّم والتبادل والخط الكلاسيكي.",
+        "en": "You respond to the Advance, Exchange and Classical structures."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "black",
+          "text": {
+            "ar": "يحتلّ خصمك e4. يستطيع بيدق عمود c دعم منافستك على d5، مع إبقاء طريق فيل c8 مفتوحاً قبل تحريك بيدق عمود e.",
+            "en": "Your opponent claims e4. Your c-pawn can support a challenge on d5 and leave the c8 bishop free to develop before you play your e-pawn."
+          },
+          "arrows": [
+            {
+              "from": "c7",
+              "to": "c6",
+              "kind": "idea"
+            },
+            {
+              "from": "d7",
+              "to": "d5",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "centre",
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "black",
+          "prompt": {
+            "ar": "هيّئ لمهاجمة e4 ببيدق ثم نفّذها.",
+            "en": "Prepare a pawn challenge to e4, then play it."
+          },
+          "solution": [
+            "c7c6",
+            "d2d4",
+            "d7d5"
+          ],
+          "accept": {
+            "moves": [
+              "c7c6"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابدأ ببيدق عمود c.",
+                "en": "Start with your c-pawn."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تدعم بـ{sol0} مربع d5. يأخذ خصمك مساحة أكبر بـ{sol1}، وتهاجم أنت e4 فوراً بـ{sol2}. راقب مصير بيدق e4؛ فتقدّمه أو تبادله أو استمرار الدفاع عنه يقود إلى خطط مختلفة.",
+            "en": "{sol0} supports d5. Your opponent takes more space with {sol1}, and {sol2} immediately challenges e4. Watch what happens to that pawn. Its advance, exchange or continued defence leads to a different plan."
+          }
+        },
+        {
+          "type": "concept",
+          "id": "reply-branches",
+          "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+          "orientation": "black",
+          "text": {
+            "ar": "جرّب الردود الثلاثة على الرقعة الحرّة. يستطيع خصمك تقديم بيدق عمود e لكسب مساحة أو مبادلته لفتح خطوط أو تطوير حصانه للدفاع عنه. عُد إلى نقطة التفرّع وقارن ما يحدث لبيدق d5 بعد كل نقلة.",
+            "en": "Try all three replies on the free board. Your opponent can advance the e-pawn to gain space, exchange it to open lines, or develop the knight to defend it. Return to the branch point and compare what happens to your d5 pawn after each move."
+          },
+          "arrows": [
+            {
+              "from": "e4",
+              "to": "e5",
+              "kind": "idea"
+            },
+            {
+              "from": "e4",
+              "to": "d5",
+              "kind": "idea"
+            },
+            {
+              "from": "b1",
+              "to": "c3",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "advance",
+          "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "يتقدّم خصمك ويكسب مساحة. أخرج فيل المربعات الفاتحة إلى خارج سلسلة البيادق.",
+            "en": "Your opponent advances and takes space. Get your light-squared bishop outside the pawn chain."
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "accept": {
+            "moves": [
+              "c8f5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يستطيع الفيل الوصول إلى f5 عبر قطر مفتوح.",
+                "en": "The bishop can reach f5 along an open diagonal."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تطوّر بـ{sol0} فيلك قبل أن يحصره بيدق عمود e. يحرمك بيدق خصمك على e5 من مربع f6 لحصانك. يمكنك تهيئة هجوم على الطرف الآخر من السلسلة ببيدق عمود c. إذا هدّد زحف البيادق فيلك، فحدّد مربع تراجعه أولاً.",
+            "en": "{sol0} develops the bishop before your e-pawn can box it in. Your opponent’s e5 pawn takes f6 away from your knight. You can prepare to challenge the other end of the chain with your c-pawn. If a pawn rush threatens your bishop, find its retreat first."
+          },
+          "setup_move": "e4e5"
+        },
+        {
+          "type": "find_move",
+          "id": "exchange",
+          "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "يبادل خصمك على d5. أعد بيدقاً إلى مركزك.",
+            "en": "Your opponent exchanges on d5. Rebuild your central pawn."
+          },
+          "solution": [
+            "c6d5"
+          ],
+          "accept": {
+            "moves": [
+              "c6d5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يدعم بيدق عمود c مربع d5.",
+                "en": "Your c-pawn protects d5."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تستردّ بـ{sol0} البيدق وتسيطر على c4 وe4. أصبح عمود c نصف مفتوح لك، فابحث لاحقاً عن نشاط للرخ عليه. إذا لعب خصمك c4 لمهاجمة d5، فاحسب التبادلات قبل متابعة التطوير المعتاد.",
+            "en": "{sol0} restores material and controls c4 and e4. Your c-file is now half-open, so you can later look for rook play there. If your opponent plays c4 to challenge d5, calculate the exchanges before developing by habit."
+          },
+          "setup_move": "e4d5"
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+          "orientation": "black",
+          "prompt": {
+            "ar": "تدريب. استردّ خصمك في المركز بالحصان. طوّر قطعة مع توجيه هجوم.",
+            "en": "Practice. The knight has recaptured in the centre. Develop a piece with an attack."
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "accept": {
+            "moves": [
+              "c8f5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "طوّر فيل c8 على قطره المفتوح.",
+                "en": "Develop your c8 bishop along its open diagonal."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تطوّر بـ{sol0} فيلك وتهاجم e4 في الوقت نفسه. يستطيع خصمك سحب حصانه إلى g3 ومهاجمة فيلك. اترك للفيل مربع تراجع ثم هيّئ لتطوير بقية قطع جناح الملك.",
+            "en": "{sol0} both develops and attacks e4. Your opponent can retreat the knight with tempo by attacking your bishop from g3. Keep a retreat for the bishop and prepare to develop the rest of your kingside."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}

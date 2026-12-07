@@ -29,8 +29,11 @@ data class Catalog(val map: CourseMap, val courses: Map<String, Course>, val bro
     private val lessonsById: Map<String, Lesson> = courses.values.flatMap { it.lessons }.associateBy { it.id }
 
     fun lesson(id: String): Lesson? = lessonsById[id]
-    fun mapCourse(id: String): MapCourse? = map.stages.firstNotNullOfOrNull { s -> s.courses.firstOrNull { it.id == id } }
+    fun mapCourse(id: String): MapCourse? = stageOf(id)?.courses?.firstOrNull { it.id == id }
+
+    /** The foundation-to-advanced ladder is separate from the always-available opening courses. */
     fun stageOf(courseId: String): MapStage? = map.stages.firstOrNull { s -> s.courses.any { it.id == courseId } }
+        ?: map.openingLibrary?.takeIf { stage -> stage.courses.any { it.id == courseId } }
     val lessonCount: Int get() = lessonsById.size
 
     /** `<lesson id>/<step id>` → the lesson and step. */

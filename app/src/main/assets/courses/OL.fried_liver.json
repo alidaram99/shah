@@ -1,0 +1,351 @@
+{
+  "schema": "shah.course/1",
+  "id": "OL.fried_liver",
+  "stage": "OL",
+  "track": "openings",
+  "title": {
+    "ar": "هجوم الكبد المقلي",
+    "en": "Fried Liver Attack"
+  },
+  "lessons": [
+    {
+      "id": "OL.fried_liver.L01",
+      "title": {
+        "ar": "عاقب الاسترداد بالحصان",
+        "en": "Punish the recapture"
+      },
+      "goal": {
+        "ar": "تتعرّف على الثغرة التكتيكية في f7 وتكيّف لعبك حين يتفاداها خصمك.",
+        "en": "You recognise the tactical opening on f7 and react when your opponent sidesteps it."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "text": {
+            "ar": "يهاجم خصمك e4. يراقب فيلك f7 ويمكن لحصانك الانضمام إليه. قبل الهجوم، افحص إن كان خصمك يستطيع إغلاق ذلك القطر ببيدق مركزي.",
+            "en": "Your opponent attacks e4. Your bishop eyes f7, and your knight can join it. Before attacking, check whether your opponent can close that diagonal with a central pawn."
+          },
+          "arrows": [
+            {
+              "from": "f3",
+              "to": "g5",
+              "kind": "idea"
+            },
+            {
+              "from": "c4",
+              "to": "f7",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "block",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+          "orientation": "white",
+          "prompt": {
+            "ar": "يسدّ خصمك قطر فيلك ببيدق. خذه ببيدقك.",
+            "en": "Your opponent blocks your bishop’s diagonal with a pawn. Take it with your pawn."
+          },
+          "solution": [
+            "e4d5"
+          ],
+          "accept": {
+            "moves": [
+              "e4d5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يستطيع بيدق عمود e الأخذ على d5.",
+                "en": "Your e-pawn can capture on d5."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تزيل بـ{sol0} البيدق الذي سدّ القطر. يستطيع خصمك كسب وقت بمهاجمة فيلك عوضاً عن الاسترداد. افحص سلامة الفيل قبل التوجّه إلى f7.",
+            "en": "{sol0} removes the blocker. Your opponent can gain time by attacking your bishop instead of taking back. Check that bishop’s safety before going after f7."
+          },
+          "setup_move": "d7d5"
+        },
+        {
+          "type": "concept",
+          "id": "reply-branches",
+          "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+          "orientation": "white",
+          "text": {
+            "ar": "جرّب نقلتي الحصان على الرقعة الحرّة. من a5 يهاجم حصان خصمك فيلك بينما يظلّ بيدقك على d5 حاجزاً على القطر. إذا أخذ الحصان الآخر على d5، عاد فيلك ليراقب f7. افحص القطر قبل اختيار تكملتك.",
+            "en": "Try both knight moves on the free board. From a5, your opponent’s knight attacks your bishop and your d5 pawn still blocks its diagonal. If the other knight captures on d5, your bishop can see f7 again. Check that diagonal before you choose how to continue."
+          },
+          "arrows": [
+            {
+              "from": "c6",
+              "to": "a5",
+              "kind": "idea"
+            },
+            {
+              "from": "f6",
+              "to": "d5",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "sidestep",
+          "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+          "orientation": "white",
+          "prompt": {
+            "ar": "يهاجم خصمك فيلك من طرف الرقعة. أنقذ الفيل مع إعطاء كش.",
+            "en": "Your opponent attacks your bishop from the rim. Save it while giving check."
+          },
+          "solution": [
+            "c4b5"
+          ],
+          "accept": {
+            "moves": [
+              "c4b5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يستطيع فيلك إعطاء كش على القطر بين b5 وe8.",
+                "en": "Your bishop can check along the b5–e8 diagonal."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. ما زال بيدق d5 يسدّ طريق الفيل إلى f7، ففقدت فكرة التضحية على f7 دعمها. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
+            "en": "{sol0} saves your bishop with tempo. The pawn on d5 still blocks the route to f7, so the f7 sacrifice no longer has its support. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
+          },
+          "setup_move": "c6a5"
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+          "orientation": "white",
+          "prompt": {
+            "ar": "تدريب. استردّ خصمك على d5 بالحصان. نفّذ الشوكة على f7، ثم أدخل وزيرك بكش.",
+            "en": "Practice. The knight recaptured on d5. Find the f7 fork, then bring your queen in with check."
+          },
+          "solution": [
+            "g5f7",
+            "e8f7",
+            "d1f3"
+          ],
+          "accept": {
+            "moves": [
+              "g5f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "عُدّ أهداف الحصان من f7، ثم ابحث عن كش بالوزير.",
+                "en": "Count the knight’s targets from f7. Then look for a queen check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تهاجم بـ{sol0} الوزير والرخ معاً. بعد {sol1}، تعطي بـ{sol2} كشاً للملك المكشوف وتهاجم d5 على قطر f3–d5. يستطيع خصمك التوجّه بملكه نحو e6 للدفاع عن d5. احسب النقلات الإجبارية قبل التضحية بمزيد من القطع.",
+            "en": "{sol0} forks the queen and rook. After {sol1}, {sol2} checks the exposed king and attacks d5 along the f3–d5 diagonal. Your opponent can bring the king towards e6 to defend d5. Keep calculating forcing moves before committing more material."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.fried_liver.L02",
+      "title": {
+        "ar": "اقطع الهجوم",
+        "en": "Interrupt the attack"
+      },
+      "goal": {
+        "ar": "تقطع الهجوم وتكسب وقتاً بمهاجمة الفيل.",
+        "en": "You interrupt the attack and gain time against the bishop."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "idea",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+          "orientation": "black",
+          "text": {
+            "ar": "يهاجم خصمك f7 بالفيل والحصان. ملكك وحده يدافع عنه. اقطع قطر الفيل وافحص القطع التي يستطيع خصمك مهاجمتها بشوكة من f7.",
+            "en": "Your opponent attacks f7 with bishop and knight. Your king is its only defender. Interrupt the bishop’s diagonal and check which pieces the opponent can attack with a fork from f7."
+          },
+          "arrows": [
+            {
+              "from": "c4",
+              "to": "f7",
+              "kind": "idea"
+            },
+            {
+              "from": "g5",
+              "to": "f7",
+              "kind": "idea"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "block",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اسدُد قطر الفيل، ثم هاجم الفيل بعد أخذ البيدق.",
+            "en": "Block the bishop’s diagonal, then attack the bishop after the pawn capture."
+          },
+          "solution": [
+            "d7d5",
+            "e4d5",
+            "c6a5"
+          ],
+          "accept": {
+            "moves": [
+              "d7d5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "استخدم بيدق عمود d، ثم ابحث عن هجوم بالحصان على c4.",
+                "en": "Use your d-pawn, then look for a knight attack on c4."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تقطع بـ{sol0} قطر الفيل. بعد {sol1}، يبقى بيدق خصمك حاجزاً على القطر، فتكسب بـ{sol2} وقتاً بمهاجمة الفيل. الاسترداد بالحصان يعيد فتح القطر ويتيح الشوكة من f7.",
+            "en": "{sol0} interrupts the bishop. After {sol1}, your opponent’s pawn still blocks the diagonal, so {sol2} gains time against the bishop. Taking back with the knight would reopen the diagonal and allow the f7 fork."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "check",
+          "fen": "r1bqkb1r/ppp2ppp/5n2/n2Pp1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 1 6",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أعطاك خصمك كش بالفيل. صدّه ببيدق وهاجم الفيل.",
+            "en": "Your opponent checks with the bishop. Block with a pawn and attack it."
+          },
+          "solution": [
+            "c7c6"
+          ],
+          "accept": {
+            "moves": [
+              "c7c6"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أيّ بيدق يستطيع الوصول إلى c6؟",
+                "en": "Which pawn can reach c6?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تصدّ بـ{sol0} الكش وتهاجم b5. إذا أخذ خصمك ببيدق d5، يمكنك الاسترداد ببيدق عمود b ومهاجمة الفيل مجدداً. إذا تراجع الفيل، فأعد تقييم المركز وأكمل تطوير قطعك.",
+            "en": "{sol0} blocks the check and attacks b5. If your opponent takes from d5, you can recapture with your b-pawn and attack the bishop again. If the bishop retreats, reassess the centre and finish developing."
+          },
+          "setup_move": "c4b5"
+        },
+        {
+          "type": "find_move",
+          "id": "practice",
+          "fen": "r1bqkb1r/pp3ppp/2P2n2/nB2p1N1/8/8/PPPP1PPP/RNBQK2R b KQkq - 0 7",
+          "orientation": "black",
+          "prompt": {
+            "ar": "تدريب. أخذ خصمك على c6. استردّ البيدق مع كسب وقت.",
+            "en": "Practice. Your opponent captures on c6. Recover the pawn with tempo."
+          },
+          "solution": [
+            "b7c6"
+          ],
+          "accept": {
+            "moves": [
+              "b7c6"
+            ],
+            "rule": {
+              "max_winpct_drop": 5
+            }
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "يستطيع بيدق عمود b الاسترداد والهجوم قطرياً.",
+                "en": "Your b-pawn can recapture and attack diagonally."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "explain": {
+            "ar": "تستردّ بـ{sol0} بيدقاً وتهاجم b5. ما زلت متأخراً ببيدق. على خصمك مراعاة ذلك التهديد. استغل الوقت لتطوير قطعك، وافحص f7 مجدداً قبل تحريك أي مدافع.",
+            "en": "{sol0} recovers one pawn and attacks b5. You are still a pawn down. Your opponent has to account for that threat. Use the time to develop, and check f7 again before moving a defender."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}

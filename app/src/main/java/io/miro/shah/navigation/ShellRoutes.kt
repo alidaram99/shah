@@ -21,6 +21,7 @@ internal object ShellRoutes {
     const val PRACTICE = "practice"
     /** A course lesson, full screen. */
     const val LESSON = "lesson/{lessonId}"
+    const val OPENING_LIBRARY = "opening-library"
     fun lesson(lessonId: String) = "lesson/${encode(lessonId)}"
     /** The moment trainer on the selector's next untried moment. */
     const val MOMENTS_NEXT = "moments/next"

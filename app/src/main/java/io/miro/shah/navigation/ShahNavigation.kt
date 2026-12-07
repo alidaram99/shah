@@ -58,6 +58,8 @@ import io.miro.shah.feature.learn.PersonalCourseCard
 import io.miro.shah.feature.learn.PersonalCourseViewModel
 import io.miro.shah.feature.puzzles.PuzzleFilter
 import io.miro.shah.feature.learn.LearnLadder
+import io.miro.shah.feature.learn.OpeningLibraryLink
+import io.miro.shah.feature.learn.OpeningLibraryScreen
 import io.miro.shah.feature.learn.LearnViewModel
 import io.miro.shah.feature.learn.LessonScreen
 import io.miro.shah.feature.learn.lessonViewModelFactory
@@ -202,7 +204,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
                     memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
                     ask = { openCoach(null, it) },
-                ), progress = {
+                ), openingLibrary = { OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) } }, progress = {
                     ProgressCard(container.progress, ProgressSection.TRACKS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
                 }, personalCourse = {
                     val coachPrefs by container.coachSettings.settings.collectAsStateWithLifecycle()
@@ -240,13 +242,18 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     askNadeem = { fen, label, side -> openCoach(lessonAttachment(fen, label, side), null) },
                 )
             }
+            composable(ShellRoutes.OPENING_LIBRARY) {
+                OpeningLibraryScreen(container.courses, onBack = back, openLesson = { nav.navigate(ShellRoutes.lesson(it)) })
+            }
             composable(ShellRoutes.OPENINGS) {
                 OpeningsHub(viewModel(factory = HubsViewModel.factory(container.data)), OpeningsActions(
                     openGames = { opening, color -> nav.navigate(ShellRoutes.games(io.miro.shah.feature.me.MeGameFilter(opening = opening, color = color))) },
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
                     importGames = { nav.navigate(ShellRoutes.LIBRARY) },
                     ask = { openCoach(null, it) },
-                )) { ProgressCard(container.progress, ProgressSection.OPENINGS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding)) }
+                ), openingLibrary = { OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) } }) {
+                    ProgressCard(container.progress, ProgressSection.OPENINGS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
+                }
             }
             composable(ShellRoutes.PRACTICE) {
                 CardReviewScreen(
