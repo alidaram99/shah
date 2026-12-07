@@ -8,14 +8,14 @@
 - أثناء التجربة الحرة في المراجعة ووضع المدرّب والدروس تبقى النقلات التي تجرّبها تفريعاتٍ يمكنك الرجوع إليها، مع تصنيف كل نقلة وتقييمها بعد فحصها. وتُمحى هذه التفريعات عند العودة إلى المباراة أو الدرس.
 - يشرح نديم ما فعلته النقلة، وفكرة خصمك، والنقلة الأفضل، والخطة، وما يمكنك الانتباه إليه في المرة المقبلة.
 - تبقى الرقعة ظاهرة أثناء قراءة الشرح في الدرس، وقائمة التفريعات قابلة للتمرير وتتبع النقلة المحددة.
-- إصلاح لخطأ موجود في 0.4.0: حين يكون الملك في كش، كان المدرّب قد يعدّ القطع المحمية سائبة، فيقول إن نقلتك أنقذت قطعاً لم تكن في خطر أصلاً.
+- إصلاح لخطأ موجود في 0.4.0: حين يكون الملك في كش، كان المدرّب قد يعدّ القطع المحمية سائبة، فيقول إن النقلة أنقذت قطعاً لم تكن في خطر أصلاً.
 - إصلاح: لم يعد المدرّب يذكر خسارة أو كسب مئات النقاط (مثل «997 نقطة») حين يكون المقصود كش مات.
 
 ### en
 - While you explore in Review, Coach mode, and lessons, your tried moves stay as branches you can jump back to, each with a class and evaluation after the engine checks it. The branches are cleared when you go back to the game or lesson.
 - Nadeem explains what the move did, your opponent's idea, the better move, the plan, and what to look for next time.
 - The lesson board stays visible while you read the explanation. The variation list scrolls and follows the selected move.
-- Fixed a mistake that was also in 0.4.0: when a king was in check, the coach could treat defended pieces as loose and say your move saved pieces that were never in danger.
+- Fixed a mistake that was also in 0.4.0: when a king was in check, the coach could treat defended pieces as loose and say a move saved pieces that were never in danger.
 - Fixed: the coach no longer reports hundreds of points won or lost (such as "997 points") when it means checkmate.
 
 ## 0.4.0
