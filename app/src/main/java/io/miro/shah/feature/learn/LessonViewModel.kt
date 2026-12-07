@@ -380,7 +380,7 @@ class LessonViewModel(
             say(message)
             if (isTest) answer(message) else {
                 _state.update { it.copy(status = StepStatus.RETRY) }
-                if (reply != null) refreshOpponent()
+                refreshOpponent()
             }
         }
     }

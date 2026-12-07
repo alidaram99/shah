@@ -1,5 +1,6 @@
 package io.miro.shah.feature.learn
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,7 +113,10 @@ fun LessonScreen(vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -
             subtitle = if (s.lessonNumber > 0) "${s.courseTitle.get(arabic)} · ${tr(R.string.learn_lesson_of, s.lessonNumber, s.lessonTotal)}" else null,
         )
         val scroll = rememberScrollState()
-        LaunchedEffect(s.stepKey, s.phase) { scroll.scrollTo(0) }
+        // Opening or leaving the free board brings the board back into view.
+        LaunchedEffect(s.stepKey, s.phase, s.explore != null) { scroll.scrollTo(0) }
+        // The system back gesture leaves the free board first, not the lesson.
+        BackHandler(enabled = s.explore != null, onBack = vm::backToLesson)
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = ShahSpace.xl),
             verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),

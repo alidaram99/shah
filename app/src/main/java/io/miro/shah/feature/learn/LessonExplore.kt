@@ -162,17 +162,18 @@ class LessonExplorer(
         if (lab == null) return
         job = scope.launch {
             val here = read(x.fen)
-            judge(x.cursor - 1)
-            judge(x.cursor - 2)
             val now = get() ?: return@launch
             if (here == null) {
                 set(now.copy(thinking = false, noEngine = true))
                 return@launch
             }
+            // Arrows and evaluation first; the class badges follow as soon as the earlier positions are read.
             val played = now.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != you() }
                 ?.let { Move.parse(it.uci) }?.let { ArrowUi(it.from, it.to, ArrowType.OPPONENT) }
             set(now.copy(evaluation = here.evaluation, thinking = false, noEngine = false,
                 arrows = listOfNotNull(played) + labArrows(x.fen, here, you(), now.bestHidden)))
+            judge(x.cursor - 1)
+            judge(x.cursor - 2)
             if (answer && here.best != null) {
                 delay(replyDelayMs)
                 val next = get()?.takeIf { it.fen == x.fen }?.play(here.best!!, byEngine = true) ?: return@launch
