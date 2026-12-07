@@ -237,7 +237,8 @@ data class Step(
 
 /** What a refutation or explanation text says where it names a move. */
 object Placeholders {
-    private val pattern = Regex("\\{(sol|ref\\.)(\\d+)}")
+    // Android's regex engine needs the closing brace escaped too (desktop Java does not, so unit tests cannot tell).
+    private val pattern = Regex("\\{(sol|ref\\.)(\\d+)\\}")
 
     /** Replaces `{solN}` / `{ref.N}` with [sol] / [ref] (SAN, already isolated for bidi). Unknown indexes are dropped. */
     fun fill(text: String, sol: List<String>, ref: List<String> = emptyList()): String =
