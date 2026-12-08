@@ -2,6 +2,7 @@ package io.miro.shah.navigation
 
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
@@ -49,14 +50,16 @@ import io.miro.shah.feature.today.MomentTrainerScreen
 import io.miro.shah.feature.today.MomentTrainerViewModel
 import io.miro.shah.core.designsystem.components.BottomNavItem
 import io.miro.shah.core.designsystem.components.ShahBottomNav
-import io.miro.shah.feature.majlis.LearnHub
+import io.miro.shah.feature.learn.LearnHub
+import io.miro.shah.feature.learn.OpponentPrepScreen
+import io.miro.shah.feature.majlis.GamePracticeHub
 import io.miro.shah.feature.majlis.OpeningsHub
 import io.miro.shah.feature.majlis.PlayHub
 import io.miro.shah.feature.majlis.HubsViewModel
 import io.miro.shah.feature.majlis.LearnActions
 import io.miro.shah.feature.learn.CourseItemKind
 import io.miro.shah.feature.learn.CourseItem
-import io.miro.shah.feature.learn.PersonalCourseCard
+import io.miro.shah.feature.learn.PersonalCourseScreen
 import io.miro.shah.feature.learn.PersonalCourseViewModel
 import io.miro.shah.feature.puzzles.PuzzleFilter
 import io.miro.shah.feature.learn.LearnLadder
@@ -64,6 +67,7 @@ import io.miro.shah.feature.learn.OpeningLibraryLink
 import io.miro.shah.feature.learn.OpeningLibraryScreen
 import io.miro.shah.feature.learn.LearnViewModel
 import io.miro.shah.feature.learn.LessonScreen
+import io.miro.shah.feature.learn.LessonViewModel
 import io.miro.shah.feature.learn.lessonViewModelFactory
 import io.miro.shah.feature.majlis.OpeningsActions
 import io.miro.shah.feature.majlis.PlayActions
@@ -207,29 +211,46 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 )) { ProgressCard(container.progress, ProgressSection.PUZZLES, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding)) }
             }
             composable(ShellRoutes.LEARN) {
-                LearnHub(viewModel(factory = HubsViewModel.factory(container.data)), LearnActions(
-                    openMoment = openMoment, review = { nav.navigate(ShellRoutes.PRACTICE) },
-                    pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
-                    memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                    ask = { openCoach(null, it) },
-                ), openingLibrary = { OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) } }, progress = {
-                    ProgressCard(container.progress, ProgressSection.TRACKS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
-                }, personalCourse = {
-                    val coachPrefs by container.coachSettings.settings.collectAsStateWithLifecycle()
-                    PersonalCourseCard(
-                        viewModel(factory = PersonalCourseViewModel.factory(container)),
-                        coachSettings = coachPrefs,
-                        openCoachSettings = { nav.navigate(SettingsPage.AI.route) },
-                        open = { item, designed -> nav.navigate(item.courseRoute(designed)) },
-                        modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
-                    )
-                }) {
+                LearnHub(
+                    container, viewModel(factory = PersonalCourseViewModel.factory(container)),
+                    nadeem = { nav.navigate(ShellRoutes.NADEEM_COURSES) },
+                    courses = { nav.navigate(ShellRoutes.CURRICULUM) },
+                    openings = { nav.navigate(ShellRoutes.LEARN_OPENINGS) },
+                    puzzles = { openPuzzles(null, null, null) },
+                    prep = { nav.navigate(ShellRoutes.prep()) },
+                    ownGames = { nav.navigate(ShellRoutes.GAME_PRACTICE) },
+                )
+            }
+            composable(ShellRoutes.NADEEM_COURSES) { courseEntry ->
+                NadeemCourses(container, nav, courseEntry, back)
+            }
+            composable(ShellRoutes.NADEEM_HISTORY, arguments = listOf(navArgument("number") { type = NavType.IntType })) {
+                NadeemCourses(container, nav, it, back, it.arguments?.getInt("number"))
+            }
+            composable(ShellRoutes.CURRICULUM) {
+                ShellPage(R.string.learn_ladder_title, back) {
                     LearnLadder(
                         viewModel(factory = LearnViewModel.factory(container.data, container.courses)),
                         openLesson = { nav.navigate(ShellRoutes.lesson(it)) },
                         openGame = openReview,
                     )
+                    ProgressCard(container.progress, ProgressSection.TRACKS, nav::openSkillPractice)
                 }
+            }
+            composable(ShellRoutes.PREP, arguments = optionalStrings(listOf("opponent"))) {
+                OpponentPrepScreen(container.data, it.arguments.text("opponent"), back,
+                    addGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                    openOpponent = { name -> nav.navigate(ShellRoutes.prep(name)) },
+                    openGame = { key -> openReview(key, null) },
+                )
+            }
+            composable(ShellRoutes.GAME_PRACTICE) {
+                GamePracticeHub(viewModel(factory = HubsViewModel.factory(container.data)), LearnActions(
+                    openMoment = openMoment, review = { nav.navigate(ShellRoutes.PRACTICE) },
+                    pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
+                    memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                    ask = { openCoach(null, it) },
+                ), back)
             }
             composable(ShellRoutes.LESSON, arguments = listOf(navArgument("lessonId") { type = NavType.StringType }) +
                 optionalStrings(listOf(ShellRoutes.COURSE_ITEM_ARG))) {
@@ -244,14 +265,23 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     }
                 }
                 draft?.let { RepertoireEditor(it, container.repertoire) { draft = null } }
+                val courseToken = it.arguments.text(ShellRoutes.COURSE_ITEM_ARG)
+                val lesson: LessonViewModel = viewModel(key = "lesson-$id", factory = lessonViewModelFactory(
+                    id, container.data, container.courses, container.engine, replayFromStart = courseToken == COURSE_REPLAY,
+                ))
+                val leaveLesson: () -> Unit = {
+                    if (courseToken == null) back()
+                    else lesson.afterCompletionSaved { if (nav.currentBackStackEntry == it) back() }
+                }
+                BackHandler(enabled = courseToken != null, onBack = leaveLesson)
                 LessonScreen(
                     saveOpeningLine = { index ->
                         lessonLines[index]?.let { line ->
                             TextButton({ draft = line }) { Text(stringResource(R.string.rep_save)) }
                         }
                     },
-                    vm = viewModel(key = "lesson-$id", factory = lessonViewModelFactory(id, container.data, container.courses, container.engine)),
-                    onBack = back,
+                    vm = lesson,
+                    onBack = leaveLesson,
                     // The next lesson takes this one's place, so back always returns to the path.
                     openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
                     // Nadeem opens over the lesson with the position on its board (with or without an AI key).
@@ -275,7 +305,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     saveLine = { draft = it })
                 draft?.let { RepertoireEditor(it, container.repertoire) { draft = null } }
             }
-            composable(ShellRoutes.OPENINGS) {
+            listOf(ShellRoutes.OPENINGS, ShellRoutes.LEARN_OPENINGS).forEach { route -> composable(route) {
                 OpeningsHub(viewModel(factory = HubsViewModel.factory(container.data)), OpeningsActions(
                     openGames = { opening, color -> nav.navigate(ShellRoutes.games(io.miro.shah.feature.me.MeGameFilter(opening = opening, color = color))) },
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
@@ -289,10 +319,10 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                         onClick = { nav.navigate(ShellRoutes.REPERTOIRE) },
                     )
                     OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) }
-                }) {
+                }, onBack = back.takeIf { route == ShellRoutes.LEARN_OPENINGS }) {
                     ProgressCard(container.progress, ProgressSection.OPENINGS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
                 }
-            }
+            } }
             composable(ShellRoutes.PRACTICE) {
                 CardReviewScreen(
                     viewModel(factory = CardReviewViewModel.factory(container.data, container.engine, container.courses)), onBack = back,
@@ -536,8 +566,25 @@ private fun NavHostController.openTab(route: String, restore: Boolean = true) {
     }
 }
 
-private fun CourseItem.courseRoute(designed: Boolean): String {
-    val courseItem = key.takeIf { designed }
+@Composable
+private fun NadeemCourses(
+    container: AppContainer, nav: NavHostController, entry: NavBackStackEntry, back: () -> Unit, historyNumber: Int? = null,
+) {
+    val owner = remember(nav, entry) { nav.getBackStackEntry(ShellRoutes.LEARN) }
+    val coachPrefs by container.coachSettings.settings.collectAsStateWithLifecycle()
+    PersonalCourseScreen(
+        viewModel(viewModelStoreOwner = owner, factory = PersonalCourseViewModel.factory(container)),
+        coachPrefs, historyNumber, back,
+        open = { item, number, replay -> nav.navigate(item.courseRoute(number, replay)) { launchSingleTop = true } },
+        openHistory = { nav.navigate(ShellRoutes.nadeemHistory(it)) },
+        openCoachSettings = { nav.navigate(SettingsPage.AI.route) },
+    )
+}
+
+private const val COURSE_REPLAY = "replay"
+
+private fun CourseItem.courseRoute(number: Int, replay: Boolean = false): String {
+    val courseItem = if (replay) COURSE_REPLAY else "$number:$key"
     return when (kind) {
         CourseItemKind.LESSON -> ShellRoutes.lesson(ref, courseItem)
         CourseItemKind.MOMENT -> ShellRoutes.moment(momentKey(), courseItem)
@@ -547,13 +594,15 @@ private fun CourseItem.courseRoute(designed: Boolean): String {
 
 @Composable
 private fun courseAdvance(container: AppContainer, nav: NavHostController, entry: NavBackStackEntry): (() -> Unit)? {
-    val from = entry.arguments.text(ShellRoutes.COURSE_ITEM_ARG) ?: return null
+    val route = entry.arguments.text(ShellRoutes.COURSE_ITEM_ARG) ?: return null
+    val number = route.substringBefore(':').toIntOrNull() ?: return { nav.popBackStack() }
+    val from = route.substringAfter(':')
     val learn = remember(nav, entry) { nav.getBackStackEntry(ShellRoutes.LEARN) }
     val vm: PersonalCourseViewModel = viewModel(viewModelStoreOwner = learn, factory = PersonalCourseViewModel.factory(container))
     return {
-        vm.advance(from) { next ->
+        vm.advance(number, from) { next ->
             if (nav.currentBackStackEntry == entry && nav.popBackStack()) {
-                next?.let { nav.navigate(it.courseRoute(designed = true)) }
+                next?.let { nav.navigate(it.courseRoute(number)) }
             }
         }
     }

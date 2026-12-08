@@ -18,6 +18,7 @@ import io.miro.shah.core.coach.llm.ModelInfo
 import io.miro.shah.core.coach.llm.StopReason
 import io.miro.shah.core.coach.llm.Usage
 import io.miro.shah.core.data.db.PuzzleEntity
+import io.miro.shah.core.data.learning.LessonProgress
 import io.miro.shah.core.data.profile.SkillEstimate
 import io.miro.shah.core.data.profile.SkillKey
 import io.miro.shah.core.data.profile.SkillKind
@@ -34,7 +35,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class PersonalCourseTest {
@@ -43,12 +46,21 @@ class PersonalCourseTest {
     private val puzzle = CourseItem(CourseItemKind.PUZZLE, "puzzle")
     private val replacement = CourseItem(CourseItemKind.PUZZLE, "replacement")
 
-    @Test fun refreshKeepsFinishedAndStartedItemsWithoutRestoringOldRecommendations() {
-        val original = PersonalPlan(false, listOf(lesson, moment, puzzle), 800, "fork")
-        val revised = PersonalPlan(false, listOf(replacement), 900, "pin")
-        val result = refreshCourse(original, revised, setOf(moment.key), setOf(lesson.key), original.items.map { it.key }.toSet())
-        assertEquals(listOf(replacement, lesson, moment), result.items)
-        assertEquals(lesson, PersonalCourse(result, setOf(moment.key), setOf(lesson.key)).next)
+    @Test fun ladderHasOneCurrentItemAndLetsYouReplayCompletedLessons() {
+        val plan = PersonalPlan(false, listOf(moment, lesson, puzzle), 800, "fork")
+        val course = PersonalCourse(plan, setOf(moment.key), setOf(puzzle.key),
+            stages = mapOf(lesson.key to listOf(StepType.CONCEPT, StepType.FIND_MOVE, StepType.PLAYOUT)),
+            lessonProgress = mapOf(lesson.ref to LessonProgress(lesson.ref, step = 1)))
+        assertEquals(33, course.percent)
+        assertEquals(CourseItemState.DONE, course.state(moment))
+        assertTrue(course.canOpen(moment))
+        assertEquals(CourseItemState.CURRENT, course.state(lesson))
+        assertEquals(1, course.completedStages(lesson))
+        assertEquals(CourseItemState.LOCKED, course.state(puzzle))
+        assertFalse(course.canOpen(puzzle))
+        val missing = course.copy(unavailable = setOf(lesson.key))
+        assertEquals(CourseItemState.UNAVAILABLE, missing.state(lesson))
+        assertEquals(puzzle, missing.next)
     }
 
     @Test fun continuePrefersTheLastOpenedUnfinishedItem() {
@@ -57,13 +69,57 @@ class PersonalCourseTest {
         assertEquals(lesson, PersonalCourse(plan, setOf(puzzle.key), setOf(lesson.key), lastOpened = puzzle.key).next)
     }
 
-    @Test fun freshRationaleWinsForStableItemAndRemovedSourceIsNotRestored() {
-        val original = PersonalPlan(false, listOf(lesson, moment), 800, "fork")
-        val updatedLesson = lesson.copy(rating = 950)
-        val revised = PersonalPlan(false, listOf(updatedLesson), 900, "pin")
-        val result = refreshCourse(original, revised, setOf(lesson.key, moment.key), emptySet(), setOf(lesson.key))
-        assertEquals(listOf(updatedLesson), result.items)
-        assertNull(PersonalCourse(result, setOf(lesson.key, moment.key), emptySet()).next)
+    @Test fun legacyRulesAndAiOrderResumeAndProgressSurviveTheKvFormatChange() {
+        val legacyPlan = """{"starter":false,"items":[{"kind":"LESSON","ref":"S1.C1.L01"},{"kind":"PUZZLE","ref":"puzzle"}],"target":800,"theme":"fork"}"""
+        val rules = Json.decodeFromString<PersonalPlan>(legacyPlan)
+        val legacyVisits = CourseVisits.read(puzzle.key)
+        val seed = PersonalPlan(true, emptyList(), 700, "pin")
+        val importedRules = importPersonalCourse(rules, null, legacyVisits, seed)
+        assertEquals(listOf(lesson, puzzle), importedRules.active.plan.items)
+        assertEquals(puzzle.key, importedRules.active.visits.last)
+
+        val legacyAi = decodePersonalDesign(CourseDesignJson.encode(design(puzzle, lesson)))
+        val imported = importPersonalCourse(rules, legacyAi, legacyVisits, seed)
+        val roundTrip = Json.decodeFromString<CourseSeries>(Json.encodeToString(CourseSeries.serializer(), imported))
+        assertEquals(imported, roundTrip)
+        assertEquals(listOf(puzzle, lesson), roundTrip.active.plan.items)
+        assertEquals(puzzle.key, roundTrip.active.visits.last)
+        val progress = mapOf(lesson.ref to LessonProgress(lesson.ref, step = 2, credits = mapOf("prior" to 1.0)))
+        val view = PersonalCourse(roundTrip.active.plan, setOf(puzzle.key), roundTrip.active.visits.opened,
+            roundTrip.active.visits.last, roundTrip.active.design, lessonProgress = progress,
+            stages = mapOf(lesson.key to listOf(StepType.CONCEPT, StepType.FIND_MOVE, StepType.PLAYOUT)))
+        assertEquals(50, view.percent)
+        assertEquals(lesson, view.next)
+        assertEquals(2, view.completedStages(lesson))
+    }
+
+    @Test fun successorIsHarderAndArchivesTheExactPriorOrderAndResults() {
+        val first = PersonalPlan(false, listOf(lesson, puzzle.copy(rating = 900)), 800, "fork")
+        val series = CourseSeries(CourseEdition(1, courseLevel(first), first, visits = CourseVisits().visit(puzzle)))
+        val mastered = setOf(lesson.key, puzzle.key, moment.key)
+        val completed = PersonalCourse(first, mastered, emptySet(), level = 900)
+        val harder = replacement.copy(rating = 1100)
+        val plan = PersonalPlan(false, listOf(harder), nextCourseTarget(900, 1050), "pin")
+        val next = CourseEdition(2, 1100, plan)
+        assertEquals(1050, plan.target)
+        assertThrows(IllegalArgumentException::class.java) { series.advance(completed, next.copy(level = 900)) }
+        assertThrows(IllegalArgumentException::class.java) {
+            series.advance(completed, next.copy(plan = plan.copy(items = listOf(harder, moment))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            series.advance(completed, next.copy(plan = plan.copy(items = listOf(harder.copy(rating = 900)))))
+        }
+        assertThrows(IllegalArgumentException::class.java) { series.advance(completed.copy(done = setOf(lesson.key)), next) }
+        val updated = series.advance(completed, next)
+        val reopened = Json.decodeFromString<CourseSeries>(Json.encodeToString(CourseSeries.serializer(), updated))
+        assertEquals(next, reopened.active)
+        assertEquals(first, reopened.history.single().plan)
+        assertEquals(setOf(lesson.key, puzzle.key), reopened.history.single().completed)
+        assertEquals(puzzle.key, reopened.history.single().visits.last)
+        assertThrows(IllegalArgumentException::class.java) { reopened.advance(completed, next) }
+        val finishedSecond = PersonalCourse(plan, setOf(harder.key), emptySet(), number = 2, level = 1100)
+        val third = CourseEdition(3, 1200, plan.copy(items = listOf(puzzle.copy(rating = 1200))))
+        assertThrows(IllegalArgumentException::class.java) { reopened.advance(finishedSecond, third) }
     }
 
     @Test fun starterAndLevelUseWrittenPlayableLessons() {
@@ -106,7 +162,6 @@ class PersonalCourseTest {
         val course = PersonalCourse(PersonalPlan(false, restored.items, 800, "fork"), setOf(puzzle.key), restoredVisits.opened,
             lastOpened = restoredVisits.last, design = restored.design)
         assertEquals(opening, course.next)
-        assertEquals(moment, course.nextAfter(opening.key))
         assertEquals(moment, course.copy(done = setOf(puzzle.key, opening.key)).next)
         val unavailable = course.copy(unavailable = setOf(opening.key))
         assertEquals(2, unavailable.total)
@@ -166,6 +221,19 @@ class PersonalCourseTest {
         assertEquals(original, saved)
         assertNull(designAndSave(client(next), request) { saved = it })
         assertEquals(next.chapters, saved.chapters)
+    }
+
+    @Test fun aiSuccessorMustSelectARatedChallenge() = runTest {
+        val pack = CourseFactPack(emptyMap(), listOf(CourseFact("f1", "profile", emptyMap())), listOf(
+            CourseCandidate(lesson.candidateId, "curriculum_lesson", "Learn", emptyMap()),
+            CourseCandidate(puzzle.candidateId, "puzzle", "Train", mapOf("rating" to "1000")),
+        ), requireRatedPuzzle = true)
+        val request = CourseDesignRequest(pack, CoachSettings(provider = Provider.OPENAI, language = CoachLanguage.EN))
+        var saved: DesignedCourse? = null
+        assertEquals(CourseDesignProblem.REJECTED, designAndSave(client(design(lesson)), request) { saved = it })
+        assertNull(saved)
+        assertNull(designAndSave(client(design(lesson, puzzle)), request) { saved = it })
+        assertEquals(2, saved?.chapters?.size)
     }
 
     private fun design(vararg items: CourseItem): DesignedCourse = DesignedCourse("Fix the scan", listOf("f1"),

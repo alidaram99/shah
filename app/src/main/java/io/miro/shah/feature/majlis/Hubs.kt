@@ -117,14 +117,17 @@ data class OpeningsActions(
 // ------------------------------------------------------------------------------------------------ frame
 
 @Composable
-private fun HubFrame(title: String, vm: HubsViewModel, content: @Composable ColumnScope.(HubFacts) -> Unit) {
+private fun HubFrame(
+    title: String, vm: HubsViewModel, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.(HubFacts) -> Unit,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().background(ShahTheme.colors.bg).verticalScroll(rememberScrollState())
             .padding(top = ShahSpace.lg, bottom = ShahSpace.xl),
         verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
     ) {
-        Text(title, style = ShahTheme.type.headline, color = ShahTheme.colors.textPrimary,
+        if (onBack != null) io.miro.shah.core.designsystem.components.ShahTopBar(title, onBack = onBack)
+        else Text(title, style = ShahTheme.type.headline, color = ShahTheme.colors.textPrimary,
             modifier = Modifier.padding(horizontal = ShahLayout.screenPadding).semantics { heading() })
         when (val s = state) {
             // The shape of the page to come: Nadeem's bubble, then two cards.
@@ -239,14 +242,11 @@ private fun PuzzlesCard(onPuzzles: (String?) -> Unit) = HubCard(
 // ------------------------------------------------------------------------------------------------ Learn
 
 @Composable
-fun LearnHub(
+fun GamePracticeHub(
     vm: HubsViewModel,
     actions: LearnActions,
-    openingLibrary: @Composable () -> Unit,
-    progress: @Composable () -> Unit = {},
-    personalCourse: @Composable () -> Unit = {},
-    ladder: @Composable () -> Unit = {},
-) = HubFrame(tr(R.string.tab_learn), vm) { f ->
+    back: () -> Unit,
+) = HubFrame(tr(R.string.hub_section_from_games), vm, onBack = back) { f ->
     val line = HubsLogic.learnLine(f)
     val text = when (line) {
         is LearnLine.Pattern -> {
@@ -262,16 +262,7 @@ fun LearnHub(
     val askPrompt = tr(R.string.hub_ask_learn_prompt)
     HubNadeem(text, tr(R.string.hub_learn_kicker), onAsk = if (f.hasGames) ({ actions.ask(askPrompt) }) else null)
 
-    openingLibrary()
-    personalCourse()
-
-    // The courses (stage ladder and the current course's path); his own positions and puzzles follow.
-    HubSection(tr(R.string.learn_ladder_title))
-    ladder()
-    progress()
-
     if (f.hasGames) {
-        HubSection(tr(R.string.hub_section_from_games))
         val moment = f.nextMoments.firstOrNull() ?: f.decisive
         if (moment != null) HubCard(
             title = tr(R.string.hub_learn_moments), onClick = { actions.openMoment(moment.key) },
@@ -416,8 +407,9 @@ fun OpeningsHub(
     vm: HubsViewModel,
     actions: OpeningsActions,
     openingLibrary: @Composable () -> Unit,
+    onBack: (() -> Unit)? = null,
     progress: @Composable () -> Unit = {},
-) = HubFrame(tr(R.string.tab_openings), vm) { f ->
+) = HubFrame(tr(R.string.tab_openings), vm, onBack = onBack) { f ->
     val line = HubsLogic.openingsLine(f.openingsWhite, f.openingsBlack)
     val focus = when (line) { is OpeningsLine.Hardest -> line.record; is OpeningsLine.Most -> line.record; OpeningsLine.Empty -> null }
     val text = when (line) {
