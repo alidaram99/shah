@@ -159,7 +159,12 @@ internal fun repertoireSaveErrorRes(error: Throwable?): Int? = when (error) {
 }
 
 @Composable
-internal fun RepertoireEditor(initial: RepertoireLine, repository: RepertoireRepository, close: () -> Unit) {
+internal fun RepertoireEditor(
+    initial: RepertoireLine,
+    repository: RepertoireRepository,
+    onDrill: ((String) -> Unit)? = null,
+    close: () -> Unit,
+) {
     var draft by remember(initial.id) { mutableStateOf(initial) }
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<Int?>(null) }
@@ -196,15 +201,24 @@ internal fun RepertoireEditor(initial: RepertoireLine, repository: RepertoireRep
             }, label = { Text(stringResource(R.string.rep_name)) },
                 enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth())
             saveError?.let { Text(stringResource(it), color = ShahTheme.colors.danger) }
-            ShahButton(stringResource(R.string.rep_save), enabled = draft.answers.isNotEmpty() && !saving, fullWidth = true, onClick = {
+            fun save(drill: Boolean) {
                 saving = true
                 scope.launch {
                     val result = repertoireResult { repository.save(draft.copy(name = draft.name.trim())) }
                     saveError = repertoireSaveErrorRes(result.exceptionOrNull())
                     saving = false
-                    if (result.isSuccess) close()
+                    if (result.isSuccess) {
+                        close()
+                        if (drill) onDrill?.invoke(draft.id)
+                    }
                 }
-            })
+            }
+            val canSave = draft.answers.isNotEmpty() && !saving
+            ShahButton(stringResource(R.string.rep_save), { save(false) }, enabled = canSave, fullWidth = true)
+            if (onDrill != null) {
+                ShahButton(stringResource(R.string.opening_course_save_drill), { save(true) },
+                    enabled = canSave, fullWidth = true, variant = ButtonVariant.Secondary)
+            }
         }
     }
 }

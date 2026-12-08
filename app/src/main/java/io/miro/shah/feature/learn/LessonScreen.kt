@@ -149,9 +149,9 @@ fun LessonScreen(
                                 verticalArrangement = Arrangement.spacedBy(ShahLayout.itemGap),
                             ) {
                                 boardControls()
-                                saveOpeningLine(s.stepIndex)
                                 if (s.saveError) LessonSaveError()
                                 stepBody()
+                                saveOpeningLine(s.stepIndex)
                             }
                         }
                     }
@@ -303,7 +303,6 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
                 )
             }
         }
-        InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
         if (guided && x.cursor == 0) s.prompt?.let {
             Text(it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary)
         }
@@ -325,13 +324,16 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
         if (x.current?.byEngine != false && x.evaluation != null) {
             Text(evalText(x.evaluation, position.isCheckmate, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         }
+        if (guided) {
+            if (onLine && prefix == s.guidedLine.size) ShahButton(tr(R.string.opening_guided_finish), vm::next)
+            else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
+        }
         LessonBranchMoves(x, active = true, vm::exploreGoToNode)
+        InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
         if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
         Buttons {
             if (!guided) ShahButton(tr(R.string.lesson_back_lesson), vm::backToLesson)
-            else if (onLine && prefix == s.guidedLine.size) ShahButton(tr(R.string.opening_guided_finish), vm::next)
-            else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
             ShahButton(tr(R.string.lesson_x_prev), vm::exploreBack, variant = ButtonVariant.Secondary, enabled = x.cursor > 0)
             ShahButton(tr(R.string.lesson_x_next), vm::exploreForward, variant = ButtonVariant.Secondary, enabled = x.cursor < x.moves.size)
             if (x.cursor > 1) ShahButton(tr(R.string.lesson_x_start), vm::exploreStart, variant = ButtonVariant.Ghost)
@@ -595,7 +597,12 @@ private fun LessonBoard(
     belowBoard {
         // Named whenever the opponent has an arrow, so his best move and theirs are never confused.
         val kinds = decorations.arrows.map { it.kind }.distinct()
-        if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) ArrowLegend(kinds, minItems = 1)
+        if (intended != null) {
+            Text(tr(R.string.opening_guided_opponent), Modifier.padding(horizontal = ShahLayout.screenPadding),
+                style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary)
+        } else if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) {
+            ArrowLegend(kinds, minItems = 1)
+        }
         if (typed) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
             ShahButton(tr(R.string.lesson_enter_move), { typing = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }

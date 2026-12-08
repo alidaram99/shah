@@ -364,4 +364,6 @@
     <string name="opening_guided_title">Play through the line</string>
     <string name="opening_guided_next">Play the course move</string>
     <string name="opening_guided_finish">Finish lesson</string>
+    <string name="opening_course_save_drill">Save and drill</string>
+    <string name="opening_guided_opponent">Opponent’s course reply</string>
 </resources>

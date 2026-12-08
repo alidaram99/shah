@@ -463,4 +463,6 @@
     <string name="opening_guided_title">العب النقلات على الرقعة</string>
     <string name="opening_guided_next">العب نقلة الدرس</string>
     <string name="opening_guided_finish">أنه الدرس</string>
+    <string name="opening_course_save_drill">احفظ وتدرّب</string>
+    <string name="opening_guided_opponent">ردّ الخصم في الدرس</string>
 </resources>

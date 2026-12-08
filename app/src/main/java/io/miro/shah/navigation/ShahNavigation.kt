@@ -258,16 +258,20 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                         }.getOrDefault(emptyMap())
                     }
                 }
-                draft?.let { RepertoireEditor(it, container.repertoire) { draft = null } }
+                draft?.let { line ->
+                    RepertoireEditor(line, container.repertoire, onDrill = { lineId ->
+                        nav.navigate(ShellRoutes.repertoireDrill(lineId))
+                    }) { draft = null }
+                }
                 val courseToken = it.arguments.text(ShellRoutes.COURSE_ITEM_ARG)
                 val lesson: LessonViewModel = viewModel(key = "lesson-$id", factory = lessonViewModelFactory(
                     id, container.data, container.courses, container.engine, replayFromStart = courseToken == COURSE_REPLAY,
                 ))
                 val leaveLesson: () -> Unit = {
-                    if (courseToken == null) back()
+                    if (courseToken == null && !id.startsWith("OL.")) back()
                     else lesson.afterCompletionSaved { if (nav.currentBackStackEntry == it) back() }
                 }
-                BackHandler(enabled = courseToken != null, onBack = leaveLesson)
+                BackHandler(enabled = courseToken != null || id.startsWith("OL."), onBack = leaveLesson)
                 LessonScreen(
                     saveOpeningLine = { index ->
                         lessonLines[index]?.let { line ->
@@ -277,7 +281,13 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     vm = lesson,
                     onBack = leaveLesson,
                     // The next lesson takes this one's place, so back always returns to the path.
-                    openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
+                    openLesson = { next ->
+                        lesson.afterCompletionSaved {
+                            if (nav.currentBackStackEntry == it) {
+                                nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } }
+                            }
+                        }
+                    },
                     nextInCourse = courseAdvance(container, nav, it),
                 )
             }
