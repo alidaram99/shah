@@ -4667,6 +4667,13 @@
          "ar": "فرع التبديل ودفعة بانوف",
          "en": "Exchange branch and the Panov push"
         }
+       },
+       {
+        "id": "OL.caro.L04",
+        "title": {
+         "ar": "تجنّب مات الحصان على d6",
+         "en": "Avoid the knight mate on d6"
+        }
        }
       ]
      }

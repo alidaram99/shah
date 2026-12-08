@@ -393,6 +393,72 @@
           }
         }
       ]
+    },
+    {
+      "id": "OL.caro.L04",
+      "title": {
+        "ar": "تجنّب مات الحصان على d6",
+        "en": "Avoid the knight mate on d6"
+      },
+      "goal": {
+        "ar": "لاحظ البيدق المثبّت قبل أن تطوّر حصانك.",
+        "en": "Spot the pinned pawn before you develop your knight."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "trap",
+          "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+          "orientation": "black",
+          "text": {
+            "ar": "جرّب نقلة الحصان المغرية لترى الخطر بنفسك.",
+            "en": "Try the tempting knight move and see the danger yourself."
+          },
+          "solution": [
+            "g8f6",
+            "e4d6"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تطوّر حصانك، لكن وزير خصمك يثبّت بيدق e7 أمام ملكك. لا يستطيع البيدق الأخذ على d6.",
+              "en": "You develop your knight, but the queen pins your e7-pawn to your king. The pawn cannot capture on d6."
+            },
+            "2": {
+              "ar": "يميت خصمك ملكك بالحصان. قبل أن تطوّر قطعة أمام ملكك، ابحث عن كش لا يستطيع بيدقك المثبّت إيقافه.",
+              "en": "Your opponent gives mate with the knight. Before developing in front of your king, look for checks your pinned pawn cannot stop."
+            }
+          }
+        },
+        {
+          "type": "concept",
+          "id": "defence",
+          "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+          "orientation": "black",
+          "text": {
+            "ar": "افتح طريقاً لفيلك لكي يتمكن من أخذ الحصان على d6.",
+            "en": "Open a line for your bishop so it can take the knight on d6."
+          },
+          "solution": [
+            "e7e6",
+            "e4d6",
+            "f8d6"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تُخلي e7 لفيلك على f8. إذا أعطى الحصان كش على d6 يستطيع فيلك أخذه.",
+              "en": "You clear e7 for the f8 bishop. If the knight checks on d6, your bishop has a route to capture it."
+            },
+            "2": {
+              "ar": "يجرّب خصمك الكش نفسه. تتبّع قطر فيلك.",
+              "en": "Your opponent tries the same check. Look along the bishop’s diagonal."
+            },
+            "3": {
+              "ar": "تأخذ الحصان وتوقف الكش. فتح قطر الفيل هو ما غيّر النتيجة.",
+              "en": "You take the knight and stop the check. Opening the bishop’s diagonal changed the outcome."
+            }
+          }
+        }
+      ]
     }
   ]
 }
