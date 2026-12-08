@@ -136,7 +136,7 @@ fun LessonScreen(
         BackHandler(enabled = s.explore != null && s.guidedLine.isEmpty(), onBack = vm::backToLesson)
         val stepBody: @Composable () -> Unit = {
             val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
-            StepContent(s, vm, arabic, vm.coachAttachment(label))
+            StepContent(s, vm, arabic, vm.coachAttachment(label)) { saveOpeningLine(s.stepIndex) }
         }
         if (s.phase == LessonPhase.STEP && s.hasBoard) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -152,7 +152,7 @@ fun LessonScreen(
                                 boardControls()
                                 if (s.saveError) LessonSaveError()
                                 stepBody()
-                                saveOpeningLine(s.stepIndex)
+                                if (s.guidedLine.isEmpty()) saveOpeningLine(s.stepIndex)
                             }
                         }
                     }
@@ -192,12 +192,15 @@ private fun LessonSaveError() {
 }
 
 @Composable
-private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?) {
+private fun StepContent(
+    s: LessonUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?,
+    saveOpeningLine: @Composable () -> Unit,
+) {
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
     Progress(s)
     s.explore?.let {
-        ExplorePanel(s, it, vm, arabic, attachment)
+        ExplorePanel(s, it, vm, arabic, attachment, saveOpeningLine)
         return
     }
 
@@ -282,7 +285,10 @@ internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswe
 
 /** The free board's card: what happened, where he is in the line, and the way back to the lesson. */
 @Composable
-private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?) {
+private fun ExplorePanel(
+    s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?,
+    saveOpeningLine: @Composable () -> Unit,
+) {
     val c = ShahTheme.colors
     val position = remember(x.fen) { Position.fromFen(x.fen) }
     val guided = s.guidedLine.isNotEmpty()
@@ -319,7 +325,10 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             note?.let { Text(it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary) }
             if (!guided) LessonExplanation(t.context, arabic)
             else if (note == null) t.context?.let { context ->
-                val lead = remember(context, arabic) { lessonExplanation(context, arabic).short.text }
+                val lead = remember(context, arabic) {
+                    val explanation = lessonExplanation(context, arabic)
+                    explanation.rows.firstOrNull()?.sentences?.firstOrNull()?.text ?: explanation.short.text
+                }
                 Text(coachText(lead, null), style = ShahTheme.type.body, color = c.textPrimary)
             }
         }
@@ -334,7 +343,10 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
         }
         LessonBranchMoves(x, active = true, vm::exploreGoToNode)
-        if (guided) LessonExplanation(x.tried?.context, arabic, showLead = false)
+        if (guided) {
+            saveOpeningLine()
+            LessonExplanation(x.tried?.context, arabic, showLead = false)
+        }
         InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
         if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
@@ -371,13 +383,14 @@ private fun phaseName(s: LessonUi): Int = when {
 private fun Progress(s: LessonUi) {
     val c = ShahTheme.colors
     val label = tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)
+    val guidedComplete = s.guidedLine.isEmpty() || s.explore?.guidedPrefix(s.guidedLine) == s.guidedLine.size
     Row(
         Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding).clearAndSetSemantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         repeat(s.stepCount) { i ->
             val color = when {
-                i < s.stepIndex || (i == s.stepIndex && s.status == StepStatus.DONE) -> c.success
+                i < s.stepIndex || (i == s.stepIndex && s.status == StepStatus.DONE && guidedComplete) -> c.success
                 i == s.stepIndex -> c.primary
                 else -> c.surfaceSunken
             }
