@@ -78,6 +78,7 @@ private val ratingBands = (400..2600 step 200).map { it until it + 200 }
 @Composable
 internal fun PrepStudy(
     name: String, rapidRating: Int?, games: List<PrepGame>, dateRange: String, repertoire: List<RepertoireLine>, engine: Engine,
+    playShadow: (Side, List<String>) -> Unit = { _, _ -> },
     drill: suspend (RepertoireLine) -> Unit,
 ) {
     var you by remember { mutableStateOf(Side.WHITE) }
@@ -103,9 +104,10 @@ internal fun PrepStudy(
                     onClick = { band = range; pickBand = false })
             }
         }
+        ShahButton(tr(R.string.prep_play_shadow), { playShadow(you, emptyList()) }, fullWidth = true)
     }
     key(you) {
-        StudyBoard(name, you, sample, repertoire, engine, drill)
+        StudyBoard(name, you, sample, repertoire, engine, playShadow, drill)
     }
     val early = remember(sample) { clockHabit(sample, 1..10) }
     val late = remember(sample) { clockHabit(sample, 11..Int.MAX_VALUE) }
@@ -120,6 +122,7 @@ internal fun PrepStudy(
 @Composable
 private fun StudyBoard(
     name: String, you: Side, games: List<PrepGame>, repertoire: List<RepertoireLine>, engine: Engine,
+    playShadow: (Side, List<String>) -> Unit,
     drill: suspend (RepertoireLine) -> Unit,
 ) {
     var variation by remember { mutableStateOf(Variation(0, Position.START_FEN, emptyList(), 0)) }
@@ -275,6 +278,9 @@ private fun StudyBoard(
         }
         if (path != null && options.isNotEmpty() && path != anchor) {
             ShahButton(tr(R.string.prep_plan_here), { anchor = path }, variant = ButtonVariant.Secondary)
+        }
+        if (path != null && path.isNotEmpty()) {
+            ShahButton(tr(R.string.prep_play_shadow_here), { playShadow(you, path) }, variant = ButtonVariant.Secondary, fullWidth = true)
         }
         if (anchor.isNotEmpty()) ShahButton(tr(R.string.prep_plan_reset), { anchor = emptyList() }, variant = ButtonVariant.Secondary)
     }

@@ -41,6 +41,9 @@ data class ShadowOpponent(
     /** Number of cached games where this opponent actually played [opponentSide]. */
     val gamesForSide: Int get() = games.count { it.side == opponentSide }
 
+    /** Human-readable Lichess rating band label for the band-prior tier (e.g. "1000-1200"). */
+    val bandLabel: String get() = populationBands.getOrElse(bandIndex) { populationBands[3] }
+
     /** Calibrated Stockfish strength used for the engine fallback tier. */
     val strength: Strength get() = strengthForRating(estimatedRating)
 

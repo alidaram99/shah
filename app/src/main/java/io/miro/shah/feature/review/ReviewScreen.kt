@@ -99,6 +99,7 @@ import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.dayLabel
+import io.miro.shah.feature.games.formatPercent
 import io.miro.shah.feature.games.opponentName
 import io.miro.shah.feature.games.outcomeWord
 import io.miro.shah.feature.games.timeClassLabel
@@ -339,7 +340,7 @@ private fun AccuracyCell(who: String, value: Double?, running: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(who, style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary, maxLines = 1)
         when {
-            value != null -> Text(ltrIsolate(value.roundToInt().toString()), style = ShahTheme.type.number, color = ShahTheme.colors.textPrimary)
+            value != null -> Text(formatPercent(value.roundToInt()), style = ShahTheme.type.number, color = ShahTheme.colors.textPrimary)
             running -> SkeletonBlock(width = 48.dp, height = 34.dp)
             else -> Text("—", style = ShahTheme.type.number, color = ShahTheme.colors.textSecondary)
         }

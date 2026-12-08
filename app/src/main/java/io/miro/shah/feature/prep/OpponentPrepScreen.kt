@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import io.miro.shah.AppContainer
 import io.miro.shah.R
+import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.learning.RepertoireLine
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
@@ -54,7 +55,13 @@ import kotlinx.coroutines.launch
 private const val MONTHS_PER_BATCH = 6
 
 @Composable
-internal fun OpponentPrepScreen(container: AppContainer, opponent: String?, back: () -> Unit, drill: (String) -> Unit) {
+internal fun OpponentPrepScreen(
+    container: AppContainer,
+    opponent: String?,
+    back: () -> Unit,
+    playShadow: (username: String, yourSide: Side, rapidRating: Int?, lineUci: List<String>) -> Unit = { _, _, _, _ -> },
+    drill: (String) -> Unit,
+) {
     val context = LocalContext.current
     val connectivity = remember(context) { context.getSystemService(ConnectivityManager::class.java) }
     val source = remember(container) { PrepArchive(container.chessCom, File(context.cacheDir, "opponent-prep-v1")) }
@@ -159,7 +166,15 @@ internal fun OpponentPrepScreen(container: AppContainer, opponent: String?, back
         if (current != null && games.isNotEmpty()) {
             val range = loaded.keys.sorted().let { "${it.first().key} – ${it.last().key}" }
             key(current) {
-                PrepStudy(profile?.first ?: current, profile?.second, games, range, repertoire, container.engine) { draft ->
+                PrepStudy(
+                    name = profile?.first ?: current,
+                    rapidRating = profile?.second,
+                    games = games,
+                    dateRange = range,
+                    repertoire = repertoire,
+                    engine = container.engine,
+                    playShadow = { yourSide, lineUci -> playShadow(current, yourSide, profile?.second, lineUci) },
+                ) { draft ->
                     val repository = container.repertoire
                     val existing = repository.lines.first().firstOrNull { it.sameMoves(draft) }
                     if (existing != null) drill(existing.id)

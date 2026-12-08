@@ -76,9 +76,28 @@ import io.miro.shah.core.designsystem.components.ShahSegmentedControl
 import io.miro.shah.core.designsystem.components.ShahSlider
 import io.miro.shah.core.designsystem.components.ShahSwitchRow
 import io.miro.shah.core.designsystem.components.ShahTopBar
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import io.miro.shah.AppContainer
+import io.miro.shah.core.chess.Game
+import io.miro.shah.core.designsystem.icons.ShahIcons
+import io.miro.shah.core.designsystem.components.ShahListRow
+import io.miro.shah.core.designsystem.formatGameCount
 import io.miro.shah.core.designsystem.formatMoveCount
 import io.miro.shah.core.designsystem.ltrIsolate
+import io.miro.shah.core.sources.chesscom.ChessComClient
 import io.miro.shah.feature.games.GameLabels
+import io.miro.shah.feature.games.botPersonaNameRes
+import io.miro.shah.feature.games.formatPercent
+import io.miro.shah.feature.games.formatPercentText
+import io.miro.shah.feature.prep.PrepArchive
+import io.miro.shah.feature.prep.SavedOpponents
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val clocks = listOf(null, TimeControl(600, 5), TimeControl(900, 10), TimeControl(1800, 0))
@@ -89,6 +108,8 @@ fun PlayScreen(
     onReviewGame: (String) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    savedShadows: List<SavedShadowItem> = emptyList(),
+    onSelectSavedShadow: ((String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val session = state.session
@@ -132,6 +153,8 @@ fun PlayScreen(
                     selectCustomLevel = viewModel::selectCustomLevel,
                     setTalkLevel = viewModel::setTalkLevel,
                     start = viewModel::start,
+                    savedShadows = savedShadows,
+                    onSelectSavedShadow = onSelectSavedShadow,
                 )
                 session.result != null -> PlayFinished(state.settings, session, session.result, viewModel, onReviewGame)
                 else -> PlayBoard(state, session, viewModel) { resign = true }
@@ -149,12 +172,23 @@ private fun PlaySetup(
     selectCustomLevel: (Int) -> Unit,
     setTalkLevel: (CoachTalkLevel) -> Unit,
     start: () -> Unit,
+    savedShadows: List<SavedShadowItem> = emptyList(),
+    onSelectSavedShadow: ((String) -> Unit)? = null,
 ) {
     val c = ShahTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.md),
         verticalArrangement = Arrangement.spacedBy(ShahSpace.md),
     ) {
+        // 0. Active shadow opponent card (when launched from Opponent Prep or Play Hub shadows)
+        settings.shadow?.let { shadow ->
+            SelectedShadowCard(
+                shadow = shadow,
+                chosenSide = settings.color,
+                startLineUci = settings.startLineUci,
+            )
+        }
+
         // 1. Mode selector: «مباراة مع نديم» (Coached Game) vs «مباراة عادية» (Standard)
         SectionHeader(stringResource(R.string.play_mode_section))
         ModeSelectorCard(
@@ -163,19 +197,28 @@ private fun PlaySetup(
             onSelectTalkLevel = setTalkLevel,
         )
 
-        // 2. Bot personas + Custom level
+        // 2. Saved opponent shadows (quick switch)
+        if (savedShadows.isNotEmpty() && onSelectSavedShadow != null) {
+            OpponentShadowsSection(
+                items = savedShadows,
+                onSelectShadow = onSelectSavedShadow,
+                selectedUsername = settings.shadow?.username,
+            )
+        }
+
+        // 3. Bot personas + Custom level
         SectionHeader(stringResource(R.string.play_bots_section))
         Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
             BotCatalog.all.forEach { persona ->
                 BotPersonaCard(
                     persona = persona,
-                    selected = settings.personaId == persona.id,
+                    selected = settings.shadow == null && settings.personaId == persona.id,
                     onClick = { selectPersona(persona) },
                 )
             }
             CustomLevelCard(
                 settings = settings,
-                selected = settings.personaId == null,
+                selected = settings.shadow == null && settings.personaId == null,
                 onSelectCustom = { selectCustomLevel(settings.level) },
                 onLevelChange = selectCustomLevel,
             )
@@ -258,9 +301,11 @@ private fun PlaySetup(
             )
         }
 
-        val startLabel = settings.persona?.let {
-            stringResource(R.string.play_start_vs, stringResource(personaNameRes(it)))
-        } ?: stringResource(R.string.play_start)
+        val startLabel = when {
+            settings.shadow != null -> stringResource(R.string.play_start_vs, opponentDisplayName(settings))
+            settings.persona != null -> stringResource(R.string.play_start_vs, stringResource(botPersonaNameRes(settings.persona!!)))
+            else -> stringResource(R.string.play_start)
+        }
         ShahButton(startLabel, onClick = start, size = ButtonSize.Large, fullWidth = true)
         Spacer(Modifier.height(ShahSpace.md))
     }
@@ -359,7 +404,7 @@ private fun BotPersonaCard(
     val shape = ShahShape.card
     val fill = if (selected) c.primaryContainer else c.surface
     val border = if (selected) BorderStroke(2.dp, c.primary) else BorderStroke(1.dp, c.outline)
-    val name = stringResource(personaNameRes(persona))
+    val name = stringResource(botPersonaNameRes(persona))
     val initial = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
     val avatarBg = when (persona.style) {
         BotStyle.BEGINNER -> c.successContainer
@@ -624,6 +669,15 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
             }
         }
 
+        // Transparent Shadow Bot move-source attribution (archive -> Lichess band prior -> Stockfish)
+        session.shadow?.let { shadow ->
+            ShadowSourceCard(
+                shadow = shadow,
+                lastSan = session.lastShadowMoveSan,
+                lastSource = session.lastShadowSource,
+            )
+        }
+
         // Inline EXPLAINS coaching banner grounded strictly in cheap board facts
         if (session.mode == PlayMode.COACHED &&
             session.talkLevel == CoachTalkLevel.EXPLAINS &&
@@ -704,7 +758,7 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
             }
             if (state.settings.takebacks) {
                 val canUndo = session.pendingBlunderGate != null ||
-                    session.turns.dropLast(1).any { it.position.sideToMove == session.side }
+                    session.turns.dropLast(1).withIndex().any { (i, t) -> i >= session.minTurnIndex && t.position.sideToMove == session.side }
                 val undoLabel = if (session.takebacksUsed > 0) {
                     stringResource(R.string.play_undo_counted, ltrIsolate(session.takebacksUsed.toString()))
                 } else {
@@ -1013,20 +1067,10 @@ private fun SummaryStatTile(value: Int, label: String, modifier: Modifier = Modi
 }
 
 @Composable
-private fun opponentDisplayName(settings: PlaySettings): String =
-    settings.persona?.let { stringResource(personaNameRes(it)) }
-        ?: stringResource(R.string.play_engine, settings.level)
-
-@StringRes
-private fun personaNameRes(persona: BotPersona): Int = when (persona.id) {
-    "layla" -> R.string.play_bot_layla_name
-    "tareq" -> R.string.play_bot_tareq_name
-    "reem" -> R.string.play_bot_reem_name
-    "zaid" -> R.string.play_bot_zaid_name
-    "salma" -> R.string.play_bot_salma_name
-    "omar" -> R.string.play_bot_omar_name
-    "harith" -> R.string.play_bot_harith_name
-    else -> R.string.play_bot_reem_name
+private fun opponentDisplayName(settings: PlaySettings): String = when {
+    settings.shadow != null -> stringResource(R.string.play_shadow_name, ltrIsolate(settings.shadow.username))
+    settings.persona != null -> stringResource(botPersonaNameRes(settings.persona!!))
+    else -> stringResource(R.string.play_engine, settings.level)
 }
 
 @StringRes
@@ -1100,4 +1144,244 @@ private fun formatCoachNote(note: CoachNote): String = when (note) {
     )
     is CoachNote.OpponentCastled -> stringResource(R.string.play_note_opp_castle, ltrIsolate(note.san))
     is CoachNote.OpponentMoved -> stringResource(R.string.play_note_opp_moved, ltrIsolate(note.san))
+}
+
+/** Summary of a saved opponent available as a Shadow Bot in Play Hub and Play Setup. */
+data class SavedShadowItem(
+    val username: String,
+    val totalGames: Int,
+    val estimatedRating: Int?,
+)
+
+@Composable
+fun rememberSavedShadows(container: AppContainer): List<SavedShadowItem> {
+    val context = LocalContext.current
+    val store = remember(container) { SavedOpponents(container.data.db) }
+    val names by remember(store) { store.names.catch { emit(emptyList()) } }.collectAsState(emptyList())
+    val archive = remember(container, context) { PrepArchive(container.chessCom, File(context.cacheDir, "opponent-prep-v1")) }
+    val items by produceState<List<SavedShadowItem>>(emptyList(), names, archive) {
+        value = withContext(Dispatchers.IO) {
+            names.map { raw ->
+                val key = ChessComClient.normalizeUsername(raw) ?: raw
+                val cached = runCatching { archive.cachedGames(key).values.flatten() }.getOrDefault(emptyList())
+                val ratings = cached.mapNotNull { it.rating }.sorted()
+                val median = ratings.takeIf { it.isNotEmpty() }?.let { it[it.size / 2] }
+                SavedShadowItem(username = raw, totalGames = cached.size, estimatedRating = median)
+            }
+        }
+    }
+    return items
+}
+
+/** Compact «ظلّ خصومك» / "Opponent shadows" section shared by Play Hub and Play Setup. */
+@Composable
+fun OpponentShadowsSection(
+    items: List<SavedShadowItem>,
+    onSelectShadow: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenPrep: (() -> Unit)? = null,
+    selectedUsername: String? = null,
+    showEmptyCard: Boolean = false,
+) {
+    val c = ShahTheme.colors
+    if (items.isEmpty() && !showEmptyCard) return
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        SectionHeader(stringResource(R.string.play_shadow_section))
+        if (items.isEmpty()) {
+            ShahCard {
+                Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                    Text(
+                        stringResource(R.string.play_shadow_empty_sub),
+                        style = ShahTheme.type.bodySmall,
+                        color = c.textSecondary,
+                    )
+                    if (onOpenPrep != null) {
+                        ShahButton(
+                            text = stringResource(R.string.play_shadow_open_prep),
+                            onClick = onOpenPrep,
+                            variant = ButtonVariant.Secondary,
+                            size = ButtonSize.Small,
+                        )
+                    }
+                }
+            }
+        } else {
+            ShahCard(contentPadding = ShahSpace.sm) {
+                items.forEach { item ->
+                    val summary = if (item.totalGames > 0) {
+                        val cachedText = stringResource(R.string.play_shadow_cached_games, formatGameCount(item.totalGames))
+                        item.estimatedRating?.let { rating ->
+                            "$cachedText · ${ltrIsolate(stringResource(R.string.play_bot_rating_badge, rating))}"
+                        } ?: cachedText
+                    } else {
+                        stringResource(R.string.play_shadow_no_cache)
+                    }
+                    val isSelected = selectedUsername != null && selectedUsername.equals(item.username, ignoreCase = true)
+                    ShahListRow(
+                        title = stringResource(R.string.play_shadow_name, ltrIsolate(item.username)),
+                        summary = summary,
+                        leadingIcon = ShahIcons.Target,
+                        trailing = if (isSelected) {
+                            {
+                                Text(
+                                    stringResource(R.string.play_shadow_badge),
+                                    style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Bold),
+                                    color = c.primary,
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = { onSelectShadow(item.username) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectedShadowCard(
+    shadow: ShadowOpponent,
+    chosenSide: Side?,
+    startLineUci: List<String>,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.coachCard
+    val sideGames = chosenSide?.let { side ->
+        shadow.games.count { it.side == side.opposite }
+    } ?: shadow.games.size
+    val prefixSan = remember(startLineUci) {
+        if (startLineUci.isEmpty()) null
+        else runCatching {
+            val sanMoves = Game.fromUci(startLineUci).sanMoves
+            Notation.numbered(Position.fromFen(Position.START_FEN), sanMoves)
+        }.getOrNull()
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.primaryContainer)
+            .border(1.5.dp, c.primary, shape)
+            .padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.xs),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.play_shadow_name, ltrIsolate(shadow.username)),
+                style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = c.onPrimaryContainer,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                ltrIsolate(stringResource(R.string.play_bot_rating_badge, shadow.estimatedRating)),
+                style = ShahTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                color = c.onPrimaryContainer,
+            )
+        }
+        Text(
+            stringResource(R.string.play_shadow_card_sub, ltrIsolate(shadow.username), ltrIsolate(shadow.bandLabel)),
+            style = ShahTheme.type.bodySmall,
+            color = c.onPrimaryContainer,
+        )
+        Text(
+            if (sideGames > 0) {
+                stringResource(R.string.play_shadow_cached_games, formatGameCount(sideGames))
+            } else {
+                stringResource(R.string.play_shadow_no_cache)
+            },
+            style = ShahTheme.type.caption,
+            color = c.onPrimaryContainer,
+        )
+        if (!prefixSan.isNullOrBlank()) {
+            Text(
+                stringResource(R.string.play_shadow_prefix_note, ltrIsolate(prefixSan)),
+                style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Medium),
+                color = c.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShadowSourceCard(
+    shadow: ShadowOpponent,
+    lastSan: String?,
+    lastSource: ShadowMoveSource?,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.card
+    val message = when (lastSource) {
+        null -> {
+            val sideCount = shadow.gamesForSide
+            if (sideCount > 0) {
+                stringResource(
+                    R.string.play_shadow_intro_archive,
+                    ltrIsolate(shadow.username),
+                    formatGameCount(sideCount),
+                )
+            } else {
+                stringResource(
+                    R.string.play_shadow_intro_nocache,
+                    ltrIsolate(shadow.username),
+                    ltrIsolate(shadow.bandLabel),
+                )
+            }
+        }
+        is ShadowMoveSource.OpponentArchive -> stringResource(
+            R.string.play_shadow_source_archive,
+            ltrIsolate(lastSan.orEmpty()),
+            lastSource.count,
+            lastSource.total,
+            formatPercent(lastSource.percent),
+            ltrIsolate(lastSource.username),
+        )
+        is ShadowMoveSource.BandPrior -> {
+            val pctText = if (lastSource.percent > 0) formatPercent(lastSource.percent) else formatPercentText("<1")
+            val gamesText = ltrIsolate(String.format(Locale.US, "%,d", lastSource.games))
+            stringResource(
+                R.string.play_shadow_source_band,
+                ltrIsolate(lastSan.orEmpty()),
+                ltrIsolate(lastSource.bandLabel),
+                pctText,
+                gamesText,
+            )
+        }
+        is ShadowMoveSource.Engine -> stringResource(
+            R.string.play_shadow_source_engine,
+            ltrIsolate(lastSan.orEmpty()),
+            lastSource.estimatedRating,
+        )
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .border(1.dp, c.outline, shape)
+            .padding(horizontal = ShahSpace.md, vertical = ShahSpace.sm + 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
+        Text(
+            stringResource(R.string.play_shadow_badge),
+            style = ShahTheme.type.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = c.primary,
+            modifier = Modifier
+                .clip(ShahShape.chip)
+                .background(c.primaryContainer)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+        )
+        Text(
+            message,
+            style = ShahTheme.type.bodySmall,
+            color = c.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+    }
 }

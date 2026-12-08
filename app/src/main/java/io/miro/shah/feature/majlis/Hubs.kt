@@ -70,6 +70,7 @@ import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.dayLabel
+import io.miro.shah.feature.games.formatPercent
 import io.miro.shah.feature.games.opponentName
 import io.miro.shah.feature.memory.patternName
 import io.miro.shah.feature.play.PlaySettings
@@ -305,7 +306,7 @@ fun GamePracticeHub(
 // ------------------------------------------------------------------------------------------------ Play
 
 @Composable
-fun PlayHub(vm: HubsViewModel, actions: PlayActions, progress: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_play), vm) { f ->
+fun PlayHub(vm: HubsViewModel, actions: PlayActions, shadows: @Composable () -> Unit = {}, progress: @Composable () -> Unit = {}) = HubFrame(tr(R.string.tab_play), vm) { f ->
     val text = when (val line = HubsLogic.playLine(f)) {
         is PlayLine.Rematch -> {
             val opp = line.opponent?.let { ltrIsolate(opponentName(it)) } ?: tr(R.string.majlis_opponent_unknown)
@@ -355,6 +356,8 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions, progress: @Composable () ->
         { actions.playLevel(level) },
         Modifier.padding(horizontal = ShahLayout.screenPadding), icon = ShahIcons.Play, fullWidth = true)
 
+    shadows()
+
     HubSection(tr(R.string.hub_section_purpose))
     if (!f.hasGames) {
         AddGamesCard(tr(R.string.hub_purpose_empty_sub), actions.addGames)
@@ -394,7 +397,7 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions, progress: @Composable () ->
                         Outcome.DRAW -> GameResultKind.Draw; Outcome.UNKNOWN -> GameResultKind.Unknown
                     },
                     onClick = { actions.openGame(g.key) },
-                    trailing = g.accuracy?.let { String.format(java.util.Locale.ROOT, "%.1f", it) },
+                    trailing = g.accuracy?.let { formatPercent(it, decimals = 1) },
                 )
             }
         }

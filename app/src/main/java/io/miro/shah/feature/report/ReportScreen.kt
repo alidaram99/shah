@@ -73,6 +73,7 @@ import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.dayLabel
+import io.miro.shah.feature.games.formatPercent
 import io.miro.shah.feature.games.opponentName
 import io.miro.shah.feature.games.outcomeWord
 import io.miro.shah.feature.games.timeClassLabel
@@ -207,7 +208,7 @@ private fun NadeemSummary(s: ReportUi.Ready) {
     val game = s.game
     val r = s.report
     val text = buildString {
-        r.myAccuracy?.roundToInt()?.let { append(stringResource(R.string.report_summary_accuracy, ltrIsolate("$it%"))).append(' ') }
+        r.myAccuracy?.roundToInt()?.let { append(stringResource(R.string.report_summary_accuracy, formatPercent(it))).append(' ') }
         val ply = r.decisivePly?.takeIf { s.decisiveText != null }
         when {
             ply != null -> {
@@ -243,7 +244,7 @@ private fun PhaseChapters(phases: List<PhaseRow>, total: Int) {
 private fun StatBox(label: String, value: Double?, modifier: Modifier) {
     ShahCard(modifier) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (value != null) Text(ltrIsolate("%.1f".format(java.util.Locale.ROOT, value)), style = ShahTheme.type.number, color = ShahTheme.colors.textPrimary)
+            if (value != null) Text(formatPercent(value, decimals = 1), style = ShahTheme.type.number, color = ShahTheme.colors.textPrimary)
             else Text("—", style = ShahTheme.type.number, color = ShahTheme.colors.textSecondary)
             Text(label, style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

@@ -31,7 +31,16 @@ import io.miro.shah.feature.memory.MemoryViewModel
 import io.miro.shah.feature.memory.PatternDetailScreen
 import io.miro.shah.feature.memory.PatternDetailViewModel
 import io.miro.shah.feature.review.RepeatCardViewModel
+import io.miro.shah.core.chess.Side
+import io.miro.shah.core.sources.chesscom.ChessComClient
+import io.miro.shah.feature.play.OpponentShadowsSection
 import io.miro.shah.feature.play.PlayScreen
+import io.miro.shah.feature.play.ShadowOpponent
+import io.miro.shah.feature.play.rememberSavedShadows
+import io.miro.shah.feature.prep.PrepArchive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import io.miro.shah.sound.PlaySoundEffect
 import io.miro.shah.sound.PuzzleSoundEffect
 import io.miro.shah.sound.ReviewSoundEffect
@@ -199,13 +208,26 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 MajlisRoute(container, nav, openReview, openPuzzles, updateNotes) { homeContext = it }
             }
             composable(ShellRoutes.PLAY_HUB) {
-                PlayHub(viewModel(factory = HubsViewModel.factory(container.data)), PlayActions(
-                    playLevel = { nav.navigate(ShellRoutes.playLevel(it)) },
-                    playFrom = { fen, level -> nav.navigate(ShellRoutes.playFrom(fen, level)) },
-                    puzzles = { openPuzzles(it, null, null) },
-                    openGame = { openReview(it, null) },
-                    addGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                )) { ProgressCard(container.progress, ProgressSection.PUZZLES, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding)) }
+                val savedShadows = rememberSavedShadows(container)
+                PlayHub(
+                    viewModel(factory = HubsViewModel.factory(container.data)),
+                    PlayActions(
+                        playLevel = { nav.navigate(ShellRoutes.playLevel(it)) },
+                        playFrom = { fen, level -> nav.navigate(ShellRoutes.playFrom(fen, level)) },
+                        puzzles = { openPuzzles(it, null, null) },
+                        openGame = { openReview(it, null) },
+                        addGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                    ),
+                    shadows = {
+                        OpponentShadowsSection(
+                            items = savedShadows,
+                            onSelectShadow = { username -> nav.navigate(ShellRoutes.playShadow(username)) },
+                            onOpenPrep = { nav.navigate(ShellRoutes.prep()) },
+                            modifier = Modifier.padding(horizontal = ShahLayout.screenPadding),
+                            showEmptyCard = true,
+                        )
+                    },
+                ) { ProgressCard(container.progress, ProgressSection.PUZZLES, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding)) }
             }
             composable(ShellRoutes.LEARN) {
                 LearnHub(
@@ -235,7 +257,14 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 }
             }
             composable(ShellRoutes.PREP, arguments = optionalStrings(listOf("opponent"))) {
-                OpponentPrepScreen(container, it.arguments.text("opponent"), back) { id ->
+                OpponentPrepScreen(
+                    container = container,
+                    opponent = it.arguments.text("opponent"),
+                    back = back,
+                    playShadow = { username, yourSide, rating, lineUci ->
+                        nav.navigate(ShellRoutes.playShadow(username, yourSide, rating, lineUci))
+                    },
+                ) { id ->
                     nav.navigate(ShellRoutes.repertoireDrill(id))
                 }
             }
@@ -467,16 +496,77 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
             composable(ShellRoutes.PLAY_LEVEL, arguments = listOf(navArgument("level") { type = NavType.IntType })) {
                 val level = (it.arguments?.getInt("level") ?: PlaySettings().level).coerceIn(1, 10)
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
+                val savedShadows = rememberSavedShadows(container)
+                val scope = rememberCoroutineScope()
+                val context = LocalContext.current
                 // Once per entry: a later change on the setup screen survives rotation.
                 var applied by rememberSaveable { mutableStateOf(false) }
                 LaunchedEffect(play) { if (!applied) { play.configure(play.state.value.settings.withLevel(level)); applied = true } }
                 PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
-                PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)
+                PlayScreen(
+                    viewModel = play,
+                    onReviewGame = { openReview(it, null) },
+                    onBack = back,
+                    savedShadows = savedShadows,
+                    onSelectSavedShadow = { username ->
+                        scope.launch { selectCachedShadow(container, context.cacheDir, play, username) }
+                    },
+                )
             }
             composable(ShellRoutes.PLAY) {
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
+                val savedShadows = rememberSavedShadows(container)
+                val scope = rememberCoroutineScope()
+                val context = LocalContext.current
                 PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
-                PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)
+                PlayScreen(
+                    viewModel = play,
+                    onReviewGame = { openReview(it, null) },
+                    onBack = back,
+                    savedShadows = savedShadows,
+                    onSelectSavedShadow = { username ->
+                        scope.launch { selectCachedShadow(container, context.cacheDir, play, username) }
+                    },
+                )
+            }
+            composable(
+                ShellRoutes.PLAY_SHADOW,
+                arguments = listOf(navArgument("opponent") { type = NavType.StringType }) +
+                    optionalStrings(listOf("side", "rating", "lineUci")),
+            ) { entry ->
+                val opponent = requireNotNull(entry.arguments.text("opponent"))
+                val yourSide = Side.entries.firstOrNull { it.name == entry.arguments.text("side") }
+                val rating = entry.arguments.text("rating")?.toIntOrNull()
+                val lineUci = remember(entry) { ShellRoutes.unpack(entry.arguments.text("lineUci")) }
+                val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
+                val savedShadows = rememberSavedShadows(container)
+                val scope = rememberCoroutineScope()
+                val context = LocalContext.current
+                var applied by rememberSaveable(opponent, yourSide, rating, lineUci) { mutableStateOf(false) }
+                LaunchedEffect(play, opponent, yourSide, rating, lineUci) {
+                    if (!applied) {
+                        selectCachedShadow(
+                            container = container,
+                            cacheDir = context.cacheDir,
+                            play = play,
+                            username = opponent,
+                            yourSide = yourSide,
+                            profileRating = rating,
+                            startLineUci = lineUci,
+                        )
+                        applied = true
+                    }
+                }
+                PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
+                PlayScreen(
+                    viewModel = play,
+                    onReviewGame = { openReview(it, null) },
+                    onBack = back,
+                    savedShadows = savedShadows,
+                    onSelectSavedShadow = { username ->
+                        scope.launch { selectCachedShadow(container, context.cacheDir, play, username) }
+                    },
+                )
             }
             composable(ShellRoutes.POSITION, arguments = fenArgument() + optionalStrings(listOf("lineUci"))) {
                 PositionRoute(requireNotNull(it.arguments.text("fen")),
@@ -634,4 +724,29 @@ private fun PositionRoute(fen: String, moves: List<String>, prefs: AppPrefs, bac
             }
         }
     }
+}
+
+private suspend fun selectCachedShadow(
+    container: AppContainer,
+    cacheDir: File,
+    play: PlayViewModel,
+    username: String,
+    yourSide: Side? = play.state.value.settings.color,
+    profileRating: Int? = null,
+    startLineUci: List<String> = emptyList(),
+) {
+    val key = ChessComClient.normalizeUsername(username) ?: username
+    val cached = withContext(Dispatchers.IO) {
+        runCatching {
+            PrepArchive(container.chessCom, File(cacheDir, "opponent-prep-v1"))
+                .cachedGames(key).values.flatten()
+        }.getOrDefault(emptyList())
+    }
+    val shadow = ShadowOpponent.fromCached(
+        username = username,
+        opponentSide = (yourSide ?: Side.WHITE).opposite,
+        games = cached,
+        explicitRating = profileRating,
+    )
+    play.selectShadow(shadow, yourSide = yourSide, lineUci = startLineUci)
 }

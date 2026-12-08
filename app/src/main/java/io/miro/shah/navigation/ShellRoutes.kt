@@ -2,6 +2,7 @@ package io.miro.shah.navigation
 
 import io.miro.shah.core.chess.Notation
 import io.miro.shah.core.chess.Position
+import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.data.profile.ErrorType
 import io.miro.shah.feature.me.MeGameFilter
@@ -55,6 +56,19 @@ internal object ShellRoutes {
     /** An engine game with the strength picked on the Play hub (colour and clock still chosen on the setup screen). */
     const val PLAY_LEVEL = "play-level/{level}"
     fun playLevel(level: Int) = "play-level/$level"
+    /** «العب ضد ظلّه»: Shadow Bot game built from a scouted opponent's archive + Lichess band prior + Stockfish. */
+    val PLAY_SHADOW = pattern("play-shadow/{opponent}", listOf("side", "rating", "lineUci"))
+    fun playShadow(
+        opponent: String,
+        side: Side? = null,
+        rating: Int? = null,
+        lineUci: List<String> = emptyList(),
+    ) = route(
+        "play-shadow/${encode(opponent)}",
+        "side" to side?.name,
+        "rating" to rating?.toString(),
+        "lineUci" to pack(lineUci),
+    )
     /** v0.2 "What the coach remembers" (M1) and its pattern detail (M2). */
     const val MEMORY = "memory"
     const val MEMORY_PATTERN = "memory/pattern/{key}"

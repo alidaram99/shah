@@ -52,4 +52,6 @@
     <string name="prep_more_replies">اعرض كل النقلات المرصودة</string>
     <string name="prep_alternative">استعدّ لنقلة %1$s · &#x2066;%2$d%%&#x2069;</string>
     <string name="prep_reply_plan">عندما يصل خصمك إلى هذا الوضع، ابدأ ردّك بـ %1$s.</string>
+    <string name="prep_play_shadow">العب ضد ظلّه</string>
+    <string name="prep_play_shadow_here">العب ضد ظلّه من هنا</string>
 </resources>

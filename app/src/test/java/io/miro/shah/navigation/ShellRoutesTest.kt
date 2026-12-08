@@ -1,6 +1,7 @@
 package io.miro.shah.navigation
 
 import io.miro.shah.core.chess.Position
+import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.data.profile.ErrorType
 import io.miro.shah.feature.me.MeGameFilter
@@ -129,6 +130,19 @@ class ShellRoutesTest {
         assertEquals(listOf(Position.START, Position.START.play("e2e4"), Position.START.play("e2e4").play("e7e5")),
             positionLine(fen, moves))
         assertTrue(positionLine("invalid", moves).isEmpty())
+    }
+
+    @Test fun playShadowRouteEncodesOpponentSideRatingAndLine() {
+        val line = listOf("e2e4", "c7c5", "g1f3")
+        val r = ShellRoutes.playShadow("Samer_IQ", Side.WHITE, 1480, line)
+        assertTrue(r.startsWith("play-shadow/Samer_IQ?"))
+        val q = query(r)
+        assertEquals("WHITE", q["side"])
+        assertEquals("1480", q["rating"])
+        assertEquals(line, ShellRoutes.unpack(q["lineUci"]))
+
+        val minimal = ShellRoutes.playShadow("ali-baghdad")
+        assertEquals("play-shadow/ali-baghdad", minimal)
     }
 
     private fun query(route: String) = ShellRoutes.queryArguments(URI(route).rawQuery)
