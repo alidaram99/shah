@@ -178,6 +178,7 @@ val ArrowKind.labelRes: Int?
         ArrowKind.Threat -> R.string.arrow_threat
         ArrowKind.Idea -> R.string.arrow_idea
         ArrowKind.ObservedOpponent -> R.string.arrow_observed_opponent
+        ArrowKind.Population -> R.string.arrow_population
         ArrowKind.ObservedField -> R.string.arrow_observed_field
         ArrowKind.Danger -> R.string.arrow_danger
         ArrowKind.OpponentBest -> R.string.arrow_opponent_best

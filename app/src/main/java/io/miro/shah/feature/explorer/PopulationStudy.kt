@@ -105,7 +105,7 @@ internal fun populationArrows(
         .filter { reply -> arrows.none { it.from == reply.move.from && it.to == reply.move.to } }
         .take(ArrowGeometry.maxVisible - arrows.size)
     return arrows + extra.map {
-        BoardArrow(it.move.from, it.move.to, ArrowKind.ObservedField, populationLabel(it, data.games))
+        BoardArrow(it.move.from, it.move.to, ArrowKind.Population, populationLabel(it, data.games))
     }
 }
 
