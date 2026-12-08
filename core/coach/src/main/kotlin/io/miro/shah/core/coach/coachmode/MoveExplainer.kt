@@ -216,7 +216,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
                                 val rFirst = n(Notation.numbered(child, reply.san.take(1)))
                                 val rid = g.add("replyAllow") { line(reply.copy(uci = reply.uci.take(1), san = reply.san.take(1))) }
                                 why += Sentence(if (!mine) t("This lets you answer with $rFirst: ${replyIdea.text}.",
-                                    "تتيح هذه النقلة لك الرد بـ$rFirst: ${replyIdea.text}.",
+                                    "تتيح لك هذه النقلة الرد بـ$rFirst: ${replyIdea.text}.",
                                     "هالنقلة تخليك ترد بـ$rFirst: ${replyIdea.text}.")
                                 else t("This lets your opponent answer with $rFirst: ${replyIdea.text}.",
                                     "تتيح هذه النقلة لخصمك الرد بـ$rFirst: ${replyIdea.text}.",

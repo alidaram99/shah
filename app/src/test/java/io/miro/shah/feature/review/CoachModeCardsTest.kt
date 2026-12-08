@@ -5,6 +5,8 @@ import io.miro.shah.core.coach.coachmode.MoveExplanation
 import io.miro.shah.core.coach.coachmode.RowKind
 import io.miro.shah.core.coach.coachmode.Sentence
 import io.miro.shah.core.coach.coachmode.Verdict
+import io.miro.shah.R
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,5 +37,13 @@ class CoachModeCardsTest {
         val think = Sentence("In quiet positions, pick 2-3 candidate moves.", emptyList())
         val e = explanation("Blunder.", listOf(CoachRow(RowKind.THINK, listOf(think))))
         assertFalse(shortRepeatsRow(e))
+    }
+
+    @Test
+    fun opponentRowLabelSwitchesToYourReplyForOpponentMoves() {
+        assertEquals(R.string.cm_row_your_opponent, rowLabelRes(RowKind.OPPONENT, moverIsOpponent = false))
+        assertEquals(R.string.cm_row_your_reply, rowLabelRes(RowKind.OPPONENT, moverIsOpponent = true))
+        assertEquals(R.string.cm_row_why, rowLabelRes(RowKind.WHY, moverIsOpponent = true))
+        assertEquals(R.string.cm_row_better, rowLabelRes(RowKind.BETTER, moverIsOpponent = true))
     }
 }

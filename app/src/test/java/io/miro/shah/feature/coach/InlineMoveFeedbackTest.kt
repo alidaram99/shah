@@ -23,7 +23,10 @@ import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.ports.CoachPorts
 import io.miro.shah.core.coach.template.TemplateChat
 import io.miro.shah.core.coach.template.TemplateCoach
+import io.miro.shah.core.analysis.EngineFact
+import io.miro.shah.core.coach.coachmode.RowKind
 import io.miro.shah.feature.learn.lessonExplanation
+import io.miro.shah.feature.today.ArrowType
 import java.io.File
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -136,5 +139,59 @@ class InlineMoveFeedbackTest {
                 }
         }
         assertEquals(InlineCoachAnswer.Ready(expected), answerInline(conversation, InlineCoachRequest("Why does this move work?", attachment)))
+    }
+
+    @Test fun inlineLineArrowsHighlightNextPlyWithPerspectiveColour() {
+        val afterE4 = Position.START.playSan("e4")
+        val afterF6 = afterE4.play("f7f6")
+        val whiteNext = inlineLineArrows(afterF6, "d2d4", Side.WHITE)
+        assertEquals(1, whiteNext.size)
+        assertEquals(ArrowType.BEST, whiteNext.single().type)
+
+        val blackNext = inlineLineArrows(afterE4, "f7f6", Side.WHITE)
+        assertEquals(1, blackNext.size)
+        assertEquals(ArrowType.OPPONENT, blackNext.single().type)
+
+        assertTrue(inlineLineArrows(afterF6, null, Side.WHITE).isEmpty())
+    }
+
+    @Test fun offLessonOpponentMovesShowFullExplanationAcrossSharedSurfaces() {
+        val app = File("src/main/java/io/miro/shah")
+        val lesson = app.resolve("feature/learn/LessonScreen.kt").readText()
+        assertTrue("Guided off-lesson moves must render full LessonExplanation", "if (!guided || note == null) LessonExplanation(t.context, arabic)" in lesson)
+        assertFalse("Guided off-lesson moves must not truncate to first sentence only", "explanation.rows.firstOrNull()?.sentences?.firstOrNull()" in lesson)
+
+        val rep = app.resolve("feature/repertoire/RepertoireScreen.kt").readText()
+        assertTrue("Repertoire drill must render ExplanationRows inline", "ExplanationRows(explanation, null)" in rep)
+        assertTrue("Repertoire drill must render InlineLines inline", "InlineLines(" in rep)
+        assertFalse("Repertoire drill must not hide explanation behind Explain more toggle", "R.string.cm_more" in rep)
+
+        for (dir in listOf("values", "values-ar")) {
+            val explore = File("src/main/res/$dir/strings_explore.xml").readText()
+            assertTrue("cm_row_your_reply missing in $dir", "cm_row_your_reply" in explore)
+        }
+
+        // End-to-end lessonExplanation check on an off-lesson opponent move (1. e4 f6? and 1. e4 c5)
+        val afterE4 = Position.START.playSan("e4")
+        val f6Reply = requireNotNull(VerifiedLine.of(afterE4.play("f7f6"), listOf("d2d4", "e7e6")))
+        val best = requireNotNull(VerifiedLine.of(afterE4, listOf("e7e5", "g1f3")))
+        val errCtx = MoveContext(afterE4.fen, "f7f6", Verdict.MISTAKE,
+            facts = listOf(EngineFact(47.0, 35.0, 12.0, best, f6Reply, null, null)),
+            bestLine = best.uci, winBest = 47.0, winPlayed = 35.0, you = Side.WHITE)
+        val c5Reply = requireNotNull(VerifiedLine.of(afterE4.play("c7c5"), listOf("g1f3", "d7d6")))
+        val goodCtx = MoveContext(afterE4.fen, "c7c5", Verdict.EXCELLENT,
+            facts = listOf(EngineFact(50.0, 49.0, 1.0, best, c5Reply, null, null)),
+            bestLine = best.uci, winBest = 50.0, winPlayed = 49.0, you = Side.WHITE)
+
+        for (arabic in listOf(false, true)) {
+            val errExp = lessonExplanation(errCtx, arabic)
+            assertTrue(errExp.moverIsOpponent)
+            assertTrue(errExp.rows.any { it.kind == RowKind.WHY && it.sentences.any { s -> "d4" in s.text } })
+            assertTrue(errExp.lines.any { it.steps.map { s -> s.uci }.take(2) == listOf("f7f6", "d2d4") })
+
+            val goodExp = lessonExplanation(goodCtx, arabic)
+            assertTrue(goodExp.moverIsOpponent)
+            assertTrue(goodExp.rows.any { it.kind == RowKind.WHY && it.sentences.any { s -> "d4" in s.text } })
+        }
     }
 }
