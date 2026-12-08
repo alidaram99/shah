@@ -464,6 +464,8 @@ enum class ArrowKind(
     Played(Color(0xFFC62F3A).copy(alpha = 0.60f), false, shaftOfSquare = ArrowGeometry.playedShaft),
     Threat(Color(0xFFE8792F).copy(alpha = 0.90f), true),
     Idea(Color(0xFF7B45C2).copy(alpha = 0.85f), false),
+    ObservedOpponent(Color(0xFF7B45C2).copy(alpha = 0.85f), false),
+    ObservedField(Color(0xFF7B45C2).copy(alpha = 0.85f), false),
     User(Color(0xFFE0A526).copy(alpha = 0.90f), false),
     /** v1.1: trap or recurring-danger replies (solid red). Different from [Threat] (orange dashed = what the opponent threatens now). */
     Danger(Color(0xFFC62F3A).copy(alpha = 0.85f), false),

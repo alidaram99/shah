@@ -189,7 +189,7 @@ private fun StudyBoard(
     val arrows = buildList {
         val bestKind = if (position.sideToMove == you) ArrowKind.Best else ArrowKind.OpponentBest
         // Observed-frequency arrows stay purple for both sides so they never look like the engine-best arrow (green / plum).
-        val observedKind = ArrowKind.Idea
+        val observedKind = if (position.sideToMove == you) ArrowKind.ObservedField else ArrowKind.ObservedOpponent
         val best = currentEval?.bestUci
         if (best != null) {
             val frequency = options.firstOrNull { it.uci == best }?.let { tr(R.string.prep_percent, it.percent) }
@@ -351,7 +351,7 @@ private fun PrepBoard(position: Position, you: Side, last: Move?, evaluation: Ev
         board.setPosition(BoardPosition.fromPosition(position), last, BoardAnimation.ReviewStep)
     }
     BoardWithEvalBar(evaluation = evaluation, modifier = modifier, whiteAtBottom = you == Side.WHITE,
-        showEvalBar = true, showNumber = true, decorations = decorations, lastMove = last) { modifier ->
+        showEvalBar = true, showNumber = true, decorations = decorations, lastMove = last, legendForSingleKind = true) { modifier ->
         ChessBoard(board, modifier = modifier, legalMoves = remember(position.fen) { anyColourProvider(position) },
             interaction = BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK)), decorations = decorations,
             onMove = { play(it.uci) })
