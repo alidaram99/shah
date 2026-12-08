@@ -194,6 +194,7 @@ private fun PlayFinished(session: PlaySession, result: PlayResult, vm: PlayViewM
         FinishReason.MATERIAL -> R.string.play_material
         FinishReason.REPETITION -> R.string.play_repetition
         FinishReason.MOVE_LIMIT -> R.string.play_move_limit
+        FinishReason.DRAW_AGREED -> R.string.play_draw
     }
     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(title), style = ShahTheme.type.title)
