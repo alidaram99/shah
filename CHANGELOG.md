@@ -3,6 +3,19 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.6.0
+### ar
+- مركز اللعب الجديد: «مباراة مع نديم» أو «مباراة عادية»، وسبعة خصوم بأسماء وتقييمات تقريبية (من ~450 إلى ~2200) أو مستوى مخصّص من 400 إلى 2400، مع اللون والوقت ومفاتيح المساعدة: عين التهديد، التلميحات، التراجع المحسوب، تأكيد النقلة، الترقية التلقائية لوزير.
+- «مباراة مع نديم»: إذا كانت نقلتك تترك قطعة بقيمة 3 بيادق أو أكثر أو تسمح بمات في نقلة أو نقلتين، يوقفها نديم ببطاقة تحت الرقعة («متأكد؟») دون أن يكشف ردّ خصمك، فتختار «تراجع وفكّر» أو «العبها». ومستوى كلامه: صامت، عند الخطر، أو يشرح النقلات، وتبدّله أثناء المباراة.
+- أثناء المباراة: سهم تلميح لأفضل نقلة، وعين التهديد تُظهر الكش وتهديد المات والقطع المعلّقة، والتراجع يُعدّ، وعرض التعادل متاح من النقلة 15. وملخّص بعد المباراة مع زر «راجع المباراة».
+- الأسهم المتقاطعة لم تعد تغطي نسبها بعضها بعضاً، وكل النسب داخل حدود الرقعة. وشرح المدرّب يكتب النسبة بنفس شكل الأسهم (٪) ولا يكرّر انخفاض فرصة الفوز.
+
+### en
+- New Play hub: "Game with Nadeem" or "Standard game", seven named opponents with approximate ratings (~450 to ~2200) or a custom level from 400 to 2400, plus colour, time control and assistance switches: threat eye, hints, counted takebacks, move confirmation, auto-queen.
+- Game with Nadeem: if your move leaves a piece worth 3 pawns or more en prise or allows mate in one or two, Nadeem pauses it with a card under the board ("Sure?") without revealing your opponent's reply; choose "Take back & rethink" or "Play anyway". His talk level (silent, at danger, explains moves) can be changed mid-game.
+- In game: a hint arrow for the best move, a threat eye for checks, mate threats and hanging pieces, counted takebacks, and draw offers from move 15. A post-game summary links straight to the game review.
+- Crossing arrows no longer cover each other's percentages, and every percentage stays inside the board. Coach text writes percentages the same way as the arrows and no longer repeats the win-chance drop.
+
 ## 0.5.2
 ### ar
 - نسب لاعبي Lichess على الأسهم: في الكورسات ورقعة التحليل وتحضير الخصم، كل سهم يحمل نسبة من لعبوا هذا الردّ من لاعبين بمستواك، وتختار التقييم (من أقل من 400 إلى 2000+) والسرعة (فائق السرعة، خاطف، سريع). تعمل بلا إنترنت.

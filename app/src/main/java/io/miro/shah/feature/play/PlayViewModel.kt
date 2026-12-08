@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.miro.shah.core.chess.Game
 import io.miro.shah.core.chess.GameMove
 import io.miro.shah.core.chess.GameResult
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Outcome
 import io.miro.shah.core.chess.Pgn
 import io.miro.shah.core.chess.PgnTag
@@ -38,6 +39,17 @@ import kotlin.random.Random
 private val levelRatings = listOf(400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2400)
 private val beginnerSkills = listOf(0, 1, 2, 4, 6)
 
+enum class PlayMode {
+    COACHED,
+    STANDARD,
+}
+
+enum class CoachTalkLevel {
+    SILENT,
+    AT_DANGER,
+    EXPLAINS,
+}
+
 data class PlaySettings(
     val level: Int = 4,
     val color: Side? = null,
@@ -45,18 +57,78 @@ data class PlaySettings(
     val takebacks: Boolean = true,
     /** «العب من هنا»: the game starts from this position (default: the normal start). */
     val startFen: String = Position.START_FEN,
+    val personaId: String? = null,
+    val mode: PlayMode = PlayMode.COACHED,
+    val talkLevel: CoachTalkLevel = CoachTalkLevel.AT_DANGER,
+    val threatEye: Boolean = false,
+    val hintsEnabled: Boolean = true,
+    val moveConfirmation: Boolean = false,
+    val autoQueen: Boolean = true,
 ) {
     init { require(level in 1..10) }
-    val approximateRating: Int get() = levelRatings[level - 1]
-    val strength: Strength get() = if (level <= beginnerSkills.size) Strength.Skill(beginnerSkills[level - 1]) else Strength.Elo(approximateRating)
+
+    val persona: BotPersona? get() = personaId?.let(BotCatalog::byId)
+
+    val approximateRating: Int get() = persona?.rating ?: levelRatings[level - 1]
+
+    val strength: Strength
+        get() = persona?.strength
+            ?: if (level <= beginnerSkills.size) Strength.Skill(beginnerSkills[level - 1]) else Strength.Elo(levelRatings[level - 1])
+
+    val searchLimit: SearchLimit
+        get() = persona?.searchLimit ?: SearchLimit.MoveTime(350)
+
+    fun withPersona(persona: BotPersona): PlaySettings =
+        copy(personaId = persona.id, level = persona.level)
+
+    fun withCustomLevel(level: Int): PlaySettings =
+        copy(personaId = null, level = level.coerceIn(1, 10))
+
+    fun withLevel(level: Int): PlaySettings {
+        val clamped = level.coerceIn(1, 10)
+        val matched = BotCatalog.forLevel(clamped)
+        return copy(level = clamped, personaId = matched?.id)
+    }
 }
 
 data class PlayTurn(val position: Position, val move: GameMove?, val whiteMs: Long?, val blackMs: Long?) {
     fun remaining(side: Side): Long? = if (side == Side.WHITE) whiteMs else blackMs
 }
 
-enum class FinishReason { CHECKMATE, RESIGNED, TIMEOUT, STALEMATE, MATERIAL, REPETITION, MOVE_LIMIT }
-data class PlayResult(val winner: Side?, val reason: FinishReason, val savedId: String? = null, val saveFailed: Boolean = false)
+enum class FinishReason {
+    CHECKMATE,
+    RESIGNED,
+    TIMEOUT,
+    STALEMATE,
+    MATERIAL,
+    REPETITION,
+    MOVE_LIMIT,
+    DRAW_AGREED,
+}
+
+data class PlayResult(
+    val winner: Side?,
+    val reason: FinishReason,
+    val savedId: String? = null,
+    val saveFailed: Boolean = false,
+)
+
+data class PendingBlunderGate(
+    val uci: String,
+    val san: String,
+    val kind: BlunderGateKind,
+)
+
+data class PendingMoveConfirm(
+    val uci: String,
+    val san: String,
+)
+
+enum class DrawOfferStatus {
+    NONE,
+    CHECKING,
+    DECLINED,
+}
 
 data class PlaySession(
     val id: String,
@@ -66,13 +138,33 @@ data class PlaySession(
     val result: PlayResult? = null,
     val engineError: Boolean = false,
     val flipped: Boolean = false,
+    val mode: PlayMode = PlayMode.COACHED,
+    val talkLevel: CoachTalkLevel = CoachTalkLevel.AT_DANGER,
+    val threatEye: Boolean = false,
+    val threatOverlay: ThreatOverlay = ThreatOverlay.Empty,
+    val hintMove: Move? = null,
+    val hintLoading: Boolean = false,
+    val hintsUsed: Int = 0,
+    val takebacksUsed: Int = 0,
+    val blunderGateTriggers: Int = 0,
+    val blunderGateTakebacks: Int = 0,
+    val pendingBlunderGate: PendingBlunderGate? = null,
+    val pendingConfirmMove: PendingMoveConfirm? = null,
+    val coachNote: CoachNote? = null,
+    /** In EXPLAINS mode: the note on your own last move, kept on screen after the bot replies. */
+    val previousCoachNote: CoachNote? = null,
+    val drawOfferStatus: DrawOfferStatus = DrawOfferStatus.NONE,
 ) {
     val turn get() = turns.last()
     val moves get() = turns.mapNotNull { it.move }
     val humanTurn get() = result == null && turn.position.sideToMove == side
 }
 
-data class PlayState(val settings: PlaySettings = PlaySettings(), val session: PlaySession? = null, val elapsedMs: Long = 0)
+data class PlayState(
+    val settings: PlaySettings = PlaySettings(level = BotCatalog.DEFAULT.level, personaId = BotCatalog.DEFAULT.id),
+    val session: PlaySession? = null,
+    val elapsedMs: Long = 0,
+)
 
 fun interface PlayGameStore {
     suspend fun save(game: GameEntity)
@@ -93,11 +185,14 @@ class PlayViewModel(
     private var search: Job? = null
     private var ticker: Job? = null
     private var saveJob: Job? = null
+    private var hintJob: Job? = null
+    private var drawJob: Job? = null
     private var myName: String? = null
 
     init {
         viewModelScope.launch { myName = runCatching { playerName() }.getOrNull()?.takeIf { it.isNotBlank() } }
     }
+
     private var pendingGame: GameEntity? = null
     private var turnStarted = 0L
 
@@ -105,8 +200,67 @@ class PlayViewModel(
         if (state.value.session == null) mutableState.update { it.copy(settings = settings) }
     }
 
+    fun selectPersona(persona: BotPersona) {
+        if (state.value.session == null) {
+            mutableState.update { it.copy(settings = it.settings.withPersona(persona)) }
+        }
+    }
+
+    fun selectCustomLevel(level: Int) {
+        if (state.value.session == null) {
+            mutableState.update { it.copy(settings = it.settings.withCustomLevel(level)) }
+        }
+    }
+
+    fun setTalkLevel(level: CoachTalkLevel) {
+        mutableState.update { current ->
+            val updatedSettings = current.settings.copy(talkLevel = level)
+            val session = current.session
+            if (session == null || session.result != null) {
+                current.copy(settings = updatedSettings)
+            } else {
+                val clearedGate = if (level == CoachTalkLevel.SILENT) null else session.pendingBlunderGate
+                val clearedNote = if (level != CoachTalkLevel.EXPLAINS) null else session.coachNote
+                val clearedPrevious = if (level != CoachTalkLevel.EXPLAINS) null else session.previousCoachNote
+                current.copy(
+                    settings = updatedSettings,
+                    session = session.copy(
+                        talkLevel = level,
+                        pendingBlunderGate = clearedGate,
+                        coachNote = clearedNote,
+                        previousCoachNote = clearedPrevious,
+                    ),
+                )
+            }
+        }
+    }
+
+    fun toggleThreatEye() {
+        mutableState.update { current ->
+            val session = current.session
+            if (session == null || session.result != null) {
+                current.copy(settings = current.settings.copy(threatEye = !current.settings.threatEye))
+            } else {
+                val enabled = !session.threatEye
+                val overlay = if (enabled && session.humanTurn) {
+                    PlayCoach.threatOverlay(session.turn.position, session.side)
+                } else {
+                    ThreatOverlay.Empty
+                }
+                current.copy(
+                    settings = current.settings.copy(threatEye = enabled),
+                    session = session.copy(threatEye = enabled, threatOverlay = overlay),
+                )
+            }
+        }
+    }
+
     fun setup() {
-        if (state.value.session?.result?.savedId != null) mutableState.update { it.copy(session = null, elapsedMs = 0) }
+        if (state.value.session?.result?.savedId != null) {
+            hintJob?.cancel()
+            drawJob?.cancel()
+            mutableState.update { it.copy(session = null, elapsedMs = 0) }
+        }
     }
 
     fun start() {
@@ -115,22 +269,194 @@ class PlayViewModel(
         val settings = state.value.settings
         val clock = settings.time?.baseMs
         val turn = PlayTurn(Position.fromFen(settings.startFen), null, clock, clock)
-        val session = PlaySession("shah:${UUID.randomUUID()}", settings.color ?: chooseSide(), listOf(turn), now())
+        val session = PlaySession(
+            id = "shah:${UUID.randomUUID()}",
+            side = settings.color ?: chooseSide(),
+            turns = listOf(turn),
+            started = now(),
+            mode = settings.mode,
+            talkLevel = settings.talkLevel,
+            threatEye = settings.threatEye,
+        )
         newTurn(session)
     }
 
     fun move(uci: String) {
         val session = state.value.session ?: return
-        if (session.humanTurn) play(session, uci)
+        if (!session.humanTurn || session.pendingBlunderGate != null) return
+        val position = session.turn.position
+        if (!position.isLegal(uci) || expire(session)) return
+
+        if (state.value.settings.moveConfirmation) {
+            val san = position.uciToSan(uci)
+            mutableState.update {
+                it.copy(session = session.copy(pendingConfirmMove = PendingMoveConfirm(uci, san), drawOfferStatus = DrawOfferStatus.NONE))
+            }
+            return
+        }
+        submitHumanMove(session, uci, bypassGate = false)
+    }
+
+    fun confirmPendingMove() {
+        val session = state.value.session ?: return
+        val pending = session.pendingConfirmMove ?: return
+        if (!session.humanTurn || expire(session)) return
+        val cleared = session.copy(pendingConfirmMove = null)
+        submitHumanMove(cleared, pending.uci, bypassGate = false)
+    }
+
+    fun cancelPendingMove() {
+        mutableState.update { s ->
+            val session = s.session ?: return@update s
+            s.copy(session = session.copy(pendingConfirmMove = null))
+        }
+    }
+
+    fun blunderGateTakeBack() {
+        val session = state.value.session ?: return
+        if (session.pendingBlunderGate == null || session.result != null) return
+        mutableState.update { s ->
+            s.copy(
+                session = session.copy(
+                    pendingBlunderGate = null,
+                    blunderGateTakebacks = session.blunderGateTakebacks + 1,
+                ),
+            )
+        }
+    }
+
+    fun blunderGatePlayAnyway() {
+        val session = state.value.session ?: return
+        val gate = session.pendingBlunderGate ?: return
+        if (!session.humanTurn || expire(session)) return
+        val cleared = session.copy(pendingBlunderGate = null)
+        submitHumanMove(cleared, gate.uci, bypassGate = true)
+    }
+
+    private fun submitHumanMove(session: PlaySession, uci: String, bypassGate: Boolean) {
+        if (!bypassGate && session.mode == PlayMode.COACHED && session.talkLevel != CoachTalkLevel.SILENT) {
+            val warning = PlayCoach.checkBlunderGate(session.turn.position, uci)
+            if (warning != null) {
+                mutableState.update { s ->
+                    s.copy(
+                        session = session.copy(
+                            pendingBlunderGate = PendingBlunderGate(warning.uci, warning.san, warning.kind),
+                            pendingConfirmMove = null,
+                            blunderGateTriggers = session.blunderGateTriggers + 1,
+                        ),
+                    )
+                }
+                return
+            }
+        }
+        play(
+            session.copy(
+                pendingBlunderGate = null,
+                pendingConfirmMove = null,
+                hintMove = null,
+                drawOfferStatus = DrawOfferStatus.NONE,
+            ),
+            uci,
+        )
+    }
+
+    fun requestHint() {
+        val session = state.value.session ?: return
+        if (!session.humanTurn || !state.value.settings.hintsEnabled || session.hintLoading || session.pendingBlunderGate != null) return
+        if (expire(session)) return
+        hintJob?.cancel()
+        val fen = session.turn.position.fen
+        mutableState.update { s -> s.copy(session = s.session?.copy(hintLoading = true)) }
+        hintJob = viewModelScope.launch {
+            val uci = try {
+                withTimeoutOrNull(8_000) {
+                    engine.bestMove(
+                        state.value.settings.startFen,
+                        SearchLimit.MoveTime(400),
+                        Strength.Full,
+                        session.moves.map { it.uci },
+                    ).move
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            val current = state.value.session ?: return@launch
+            if (current.id != session.id || current.turn.position.fen != fen || current.result != null) return@launch
+            val move = uci?.let(Move::parse)?.takeIf { current.turn.position.isLegal(it) }
+            mutableState.update { s ->
+                s.copy(
+                    session = current.copy(
+                        hintMove = move,
+                        hintLoading = false,
+                        hintsUsed = if (move != null) current.hintsUsed + 1 else current.hintsUsed,
+                    ),
+                )
+            }
+        }
     }
 
     fun takeback() {
         val session = state.value.session ?: return
         if (session.result != null || !state.value.settings.takebacks || expire(session)) return
+        if (session.pendingBlunderGate != null) {
+            blunderGateTakeBack()
+            return
+        }
         val index = (session.turns.lastIndex - 1 downTo 0).firstOrNull {
             session.turns[it].position.sideToMove == session.side
         } ?: return
-        newTurn(session.copy(turns = session.turns.take(index + 1), engineError = false))
+        hintJob?.cancel()
+        drawJob?.cancel()
+        newTurn(
+            session.copy(
+                turns = session.turns.take(index + 1),
+                engineError = false,
+                takebacksUsed = session.takebacksUsed + 1,
+                hintMove = null,
+                hintLoading = false,
+                pendingConfirmMove = null,
+                pendingBlunderGate = null,
+                coachNote = null,
+                previousCoachNote = null,
+                drawOfferStatus = DrawOfferStatus.NONE,
+            ),
+        )
+    }
+
+    fun offerDraw() {
+        val session = state.value.session ?: return
+        if (!session.humanTurn || session.result != null || session.drawOfferStatus == DrawOfferStatus.CHECKING || expire(session)) return
+        val position = session.turn.position
+        // Too early to offer a draw: the button is disabled until move 15; nothing is "declined".
+        if (position.fullmoveNumber < PlayCoach.MIN_DRAW_OFFER_MOVE) return
+        drawJob?.cancel()
+        val fen = position.fen
+        mutableState.update { s -> s.copy(session = session.copy(drawOfferStatus = DrawOfferStatus.CHECKING)) }
+        drawJob = viewModelScope.launch {
+            val best = try {
+                withTimeoutOrNull(5_000) {
+                    engine.bestMove(
+                        state.value.settings.startFen,
+                        SearchLimit.MoveTime(200),
+                        Strength.Full,
+                        session.moves.map { it.uci },
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            val current = state.value.session ?: return@launch
+            if (current.id != session.id || current.turn.position.fen != fen || current.result != null) return@launch
+            if (PlayCoach.shouldAcceptDraw(current.turn.position, current.side.opposite, best?.eval)) {
+                finish(current.copy(drawOfferStatus = DrawOfferStatus.NONE), null, FinishReason.DRAW_AGREED)
+            } else {
+                mutableState.update { s -> s.copy(session = current.copy(drawOfferStatus = DrawOfferStatus.DECLINED)) }
+            }
+        }
     }
 
     fun resign() {
@@ -159,9 +485,23 @@ class PlayViewModel(
     private fun newTurn(session: PlaySession) {
         ticker?.cancel()
         search?.cancel()
+        hintJob?.cancel()
+        drawJob?.cancel()
         turnStarted = monotonicMs()
-        mutableState.update { it.copy(session = session, elapsedMs = 0) }
-        if (session.turn.whiteMs != null) {
+        val overlay = if (session.humanTurn && session.threatEye) {
+            PlayCoach.threatOverlay(session.turn.position, session.side)
+        } else {
+            ThreatOverlay.Empty
+        }
+        val prepared = session.copy(
+            threatOverlay = overlay,
+            hintMove = null,
+            hintLoading = false,
+            pendingConfirmMove = null,
+            drawOfferStatus = DrawOfferStatus.NONE,
+        )
+        mutableState.update { it.copy(session = prepared, elapsedMs = 0) }
+        if (prepared.turn.whiteMs != null) {
             ticker = viewModelScope.launch {
                 while (true) {
                     delay(100)
@@ -171,12 +511,18 @@ class PlayViewModel(
                 }
             }
         }
-        if (!session.humanTurn) {
+        if (!prepared.humanTurn) {
             search = viewModelScope.launch {
-                val fen = session.turn.position.fen
+                val fen = prepared.turn.position.fen
+                val settings = state.value.settings
                 val uci = try {
                     withTimeoutOrNull(10_000) {
-                        engine.bestMove(state.value.settings.startFen, SearchLimit.MoveTime(350), state.value.settings.strength, session.moves.map { it.uci }).move
+                        engine.bestMove(
+                            settings.startFen,
+                            settings.searchLimit,
+                            settings.strength,
+                            prepared.moves.map { it.uci },
+                        ).move
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -184,7 +530,7 @@ class PlayViewModel(
                     null
                 }
                 val current = state.value.session ?: return@launch
-                if (current.id != session.id || current.turn.position.fen != fen || current.result != null) return@launch
+                if (current.id != prepared.id || current.turn.position.fen != fen || current.result != null) return@launch
                 if (uci != null && current.turn.position.isLegal(uci)) {
                     play(current, uci)
                 } else if (!expire(current)) {
@@ -201,16 +547,26 @@ class PlayViewModel(
     private fun play(session: PlaySession, uci: String) {
         val turn = session.turn
         val position = turn.position
-        if (!position.isLegal(uci) || expire(session)) return
+        val parsed = Move.parse(uci) ?: return
+        if (!position.isLegal(parsed) || expire(session)) return
         val side = position.sideToMove
         val time = state.value.settings.time
         val remaining = turn.remaining(side)?.let { (it - elapsed()).coerceAtLeast(0) + (time?.incrementMs ?: 0) }
+        val nextPos = position.play(parsed)
+        val san = position.uciToSan(uci)
         val next = PlayTurn(
-            position.play(uci), GameMove(uci, position.uciToSan(uci), clockMs = remaining),
+            nextPos, GameMove(uci, san, clockMs = remaining),
             if (side == Side.WHITE) remaining else turn.whiteMs,
             if (side == Side.BLACK) remaining else turn.blackMs,
         )
-        val updated = session.copy(turns = session.turns + next)
+        val note = if (session.mode == PlayMode.COACHED && session.talkLevel == CoachTalkLevel.EXPLAINS) {
+            PlayCoach.explainMove(position, nextPos, parsed, san, session.side)
+        } else {
+            null
+        }
+        // Keep the note on your own move visible after the bot answers (player note, then the reply's note).
+        val previous = if (note != null && side != session.side) session.coachNote else null
+        val updated = session.copy(turns = session.turns + next, coachNote = note, previousCoachNote = previous)
         val repetitions = updated.turns.count { it.position.key == next.position.key }
         when (next.position.status(repetitions).outcome) {
             Outcome.CHECKMATE -> finish(updated, side, FinishReason.CHECKMATE)
@@ -225,6 +581,8 @@ class PlayViewModel(
     private fun finish(session: PlaySession, winner: Side?, reason: FinishReason) {
         search?.cancel()
         ticker?.cancel()
+        hintJob?.cancel()
+        drawJob?.cancel()
         val finished = PlayResult(winner, reason)
         val settings = state.value.settings
         val result = when (winner) {
@@ -232,7 +590,7 @@ class PlayViewModel(
             Side.BLACK -> GameResult.BLACK_WINS
             null -> GameResult.DRAW
         }
-        val engineName = "Engine L${settings.level}"
+        val engineName = settings.persona?.pgnName ?: "Engine L${settings.level}"
         val me = myName
         val white = if (session.side == Side.WHITE) me else engineName
         val black = if (session.side == Side.BLACK) me else engineName
@@ -252,7 +610,20 @@ class PlayViewModel(
             plies = session.moves.size, endTimeMs = end, createdAt = session.started, updatedAt = end,
             human = false, // Keep human-game and rating statistics separate from practice.
         )
-        mutableState.update { it.copy(session = session.copy(result = finished), elapsedMs = 0) }
+        mutableState.update {
+            it.copy(
+                session = session.copy(
+                    result = finished,
+                    threatOverlay = ThreatOverlay.Empty,
+                    hintMove = null,
+                    hintLoading = false,
+                    pendingBlunderGate = null,
+                    pendingConfirmMove = null,
+                    drawOfferStatus = DrawOfferStatus.NONE,
+                ),
+                elapsedMs = 0,
+            )
+        }
         save()
     }
 

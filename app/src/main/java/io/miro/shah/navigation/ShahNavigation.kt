@@ -469,7 +469,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
                 // Once per entry: a later change on the setup screen survives rotation.
                 var applied by rememberSaveable { mutableStateOf(false) }
-                LaunchedEffect(play) { if (!applied) { play.configure(play.state.value.settings.copy(level = level)); applied = true } }
+                LaunchedEffect(play) { if (!applied) { play.configure(play.state.value.settings.withLevel(level)); applied = true } }
                 PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
                 PlayScreen(play, onReviewGame = { openReview(it, null) }, onBack = back)
             }

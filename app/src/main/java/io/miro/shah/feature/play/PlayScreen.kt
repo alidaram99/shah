@@ -1,40 +1,82 @@
 package io.miro.shah.feature.play
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Notation
+import io.miro.shah.core.chess.PieceKind
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.TimeControl
+import io.miro.shah.core.designsystem.ArrowKind
+import io.miro.shah.core.designsystem.ShahLayout
+import io.miro.shah.core.designsystem.ShahShape
+import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
+import io.miro.shah.core.designsystem.board.BoardArrow
+import io.miro.shah.core.designsystem.board.BoardDecorations
 import io.miro.shah.core.designsystem.board.BoardInteraction
 import io.miro.shah.core.designsystem.board.BoardPosition
 import io.miro.shah.core.designsystem.board.ChessBoard
+import io.miro.shah.core.designsystem.board.LegalMoveProvider
 import io.miro.shah.core.designsystem.board.NoLegalMoves
 import io.miro.shah.core.designsystem.board.legalMovesOf
 import io.miro.shah.core.designsystem.board.rememberChessBoardState
+import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
+import io.miro.shah.core.designsystem.components.CardStyle
 import io.miro.shah.core.designsystem.components.ClockState
+import io.miro.shah.core.designsystem.components.NadeemAvatar
+import io.miro.shah.core.designsystem.components.NadeemState
 import io.miro.shah.core.designsystem.components.PlayerStrip
+import io.miro.shah.core.designsystem.components.SectionHeader
 import io.miro.shah.core.designsystem.components.ShahButton
+import io.miro.shah.core.designsystem.components.ShahCard
+import io.miro.shah.core.designsystem.components.ShahFilterChip
+import io.miro.shah.core.designsystem.components.ShahSegmentedControl
+import io.miro.shah.core.designsystem.components.ShahSlider
+import io.miro.shah.core.designsystem.components.ShahSwitchRow
 import io.miro.shah.core.designsystem.components.ShahTopBar
+import io.miro.shah.core.designsystem.formatMoveCount
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
 import kotlin.math.roundToInt
@@ -67,13 +109,31 @@ fun PlayScreen(
     }
     LaunchedEffect(session?.result) { if (session?.result != null) resign = false }
 
+    val opponentName = opponentDisplayName(state.settings)
+    val title = if (session == null) stringResource(R.string.play_title) else opponentName
+    val subtitle = when {
+        session != null && session.mode == PlayMode.COACHED -> stringResource(R.string.play_mode_coached)
+        session != null -> ltrIsolate(stringResource(R.string.play_bot_rating_badge, state.settings.approximateRating))
+        else -> null
+    }
+
     Column(modifier.fillMaxSize().background(ShahTheme.colors.bg)) {
-        val title = if (session == null) stringResource(R.string.play_title) else stringResource(R.string.play_engine, state.settings.level)
-        ShahTopBar(title = title, onBack = if (session != null && session.result == null) ({ resign = true }) else onBack)
+        ShahTopBar(
+            title = title,
+            subtitle = subtitle,
+            onBack = if (session != null && session.result == null) ({ resign = true }) else onBack,
+        )
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             when {
-                session == null -> PlaySetup(state.settings, viewModel::configure, viewModel::start)
-                session.result != null -> PlayFinished(session, session.result, viewModel, onReviewGame)
+                session == null -> PlaySetup(
+                    settings = state.settings,
+                    configure = viewModel::configure,
+                    selectPersona = viewModel::selectPersona,
+                    selectCustomLevel = viewModel::selectCustomLevel,
+                    setTalkLevel = viewModel::setTalkLevel,
+                    start = viewModel::start,
+                )
+                session.result != null -> PlayFinished(state.settings, session, session.result, viewModel, onReviewGame)
                 else -> PlayBoard(state, session, viewModel) { resign = true }
             }
         }
@@ -82,38 +142,381 @@ fun PlayScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlaySetup(settings: PlaySettings, configure: (PlaySettings) -> Unit, start: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.play_level, settings.level), style = ShahTheme.type.title)
-        Slider(
-            value = settings.level.toFloat(), onValueChange = { configure(settings.copy(level = it.roundToInt())) },
-            valueRange = 1f..10f, steps = 8,
+private fun PlaySetup(
+    settings: PlaySettings,
+    configure: (PlaySettings) -> Unit,
+    selectPersona: (BotPersona) -> Unit,
+    selectCustomLevel: (Int) -> Unit,
+    setTalkLevel: (CoachTalkLevel) -> Unit,
+    start: () -> Unit,
+) {
+    val c = ShahTheme.colors
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.md),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.md),
+    ) {
+        // 1. Mode selector: «مباراة مع نديم» (Coached Game) vs «مباراة عادية» (Standard)
+        SectionHeader(stringResource(R.string.play_mode_section))
+        ModeSelectorCard(
+            settings = settings,
+            onSelectMode = { configure(settings.copy(mode = it)) },
+            onSelectTalkLevel = setTalkLevel,
         )
-        Text(stringResource(R.string.play_rating, settings.approximateRating), style = ShahTheme.type.bodySmall)
-        Text(stringResource(R.string.play_color), style = ShahTheme.type.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Side.WHITE to R.string.games_white, null to R.string.play_random, Side.BLACK to R.string.games_black).forEach { (side, label) ->
-                FilterChip(settings.color == side, { configure(settings.copy(color = side)) }, { Text(stringResource(label)) })
+
+        // 2. Bot personas + Custom level
+        SectionHeader(stringResource(R.string.play_bots_section))
+        Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            BotCatalog.all.forEach { persona ->
+                BotPersonaCard(
+                    persona = persona,
+                    selected = settings.personaId == persona.id,
+                    onClick = { selectPersona(persona) },
+                )
+            }
+            CustomLevelCard(
+                settings = settings,
+                selected = settings.personaId == null,
+                onSelectCustom = { selectCustomLevel(settings.level) },
+                onLevelChange = selectCustomLevel,
+            )
+        }
+
+        // 3. Colour & Time control
+        ShahCard {
+            Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+                Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                    Text(stringResource(R.string.play_color), style = ShahTheme.type.titleSmall, color = c.textPrimary)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                        verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                    ) {
+                        listOf(
+                            Side.WHITE to R.string.games_white,
+                            null to R.string.play_random,
+                            Side.BLACK to R.string.games_black,
+                        ).forEach { (side, label) ->
+                            ShahFilterChip(
+                                label = stringResource(label),
+                                selected = settings.color == side,
+                                onClick = { configure(settings.copy(color = side)) },
+                            )
+                        }
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                    Text(stringResource(R.string.play_clock), style = ShahTheme.type.titleSmall, color = c.textPrimary)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                        verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                    ) {
+                        clocks.forEach { clock ->
+                            val label = clock?.let { GameLabels.timeControl(it.pgn) }?.let(::ltrIsolate)
+                                ?: stringResource(R.string.games_time_none)
+                            ShahFilterChip(
+                                label = label,
+                                selected = settings.time == clock,
+                                onClick = { configure(settings.copy(time = clock)) },
+                            )
+                        }
+                    }
+                }
             }
         }
-        Text(stringResource(R.string.play_clock), style = ShahTheme.type.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            clocks.forEach { clock ->
-                val label = clock?.let { GameLabels.timeControl(it.pgn) }?.let(::ltrIsolate) ?: stringResource(R.string.games_time_none)
-                FilterChip(settings.time == clock, { configure(settings.copy(time = clock)) }, { Text(label) })
+
+        // 4. Assistance toggles
+        SectionHeader(stringResource(R.string.play_assistance_section))
+        ShahCard(contentPadding = ShahSpace.sm) {
+            ShahSwitchRow(
+                title = stringResource(R.string.play_threat_eye),
+                summary = stringResource(R.string.play_threat_eye_sub),
+                checked = settings.threatEye,
+                onCheckedChange = { configure(settings.copy(threatEye = it)) },
+            )
+            ShahSwitchRow(
+                title = stringResource(R.string.play_hints_toggle),
+                summary = stringResource(R.string.play_hints_toggle_sub),
+                checked = settings.hintsEnabled,
+                onCheckedChange = { configure(settings.copy(hintsEnabled = it)) },
+            )
+            ShahSwitchRow(
+                title = stringResource(R.string.play_takebacks),
+                summary = stringResource(R.string.play_takebacks_sub),
+                checked = settings.takebacks,
+                onCheckedChange = { configure(settings.copy(takebacks = it)) },
+            )
+            ShahSwitchRow(
+                title = stringResource(R.string.play_move_confirm),
+                summary = stringResource(R.string.play_move_confirm_sub),
+                checked = settings.moveConfirmation,
+                onCheckedChange = { configure(settings.copy(moveConfirmation = it)) },
+            )
+            ShahSwitchRow(
+                title = stringResource(R.string.play_auto_queen),
+                summary = stringResource(R.string.play_auto_queen_sub),
+                checked = settings.autoQueen,
+                onCheckedChange = { configure(settings.copy(autoQueen = it)) },
+            )
+        }
+
+        val startLabel = settings.persona?.let {
+            stringResource(R.string.play_start_vs, stringResource(personaNameRes(it)))
+        } ?: stringResource(R.string.play_start)
+        ShahButton(startLabel, onClick = start, size = ButtonSize.Large, fullWidth = true)
+        Spacer(Modifier.height(ShahSpace.md))
+    }
+}
+
+@Composable
+private fun ModeSelectorCard(
+    settings: PlaySettings,
+    onSelectMode: (PlayMode) -> Unit,
+    onSelectTalkLevel: (CoachTalkLevel) -> Unit,
+) {
+    val c = ShahTheme.colors
+    val coached = settings.mode == PlayMode.COACHED
+    val shape = ShahShape.coachCard
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .then(
+                if (coached) Modifier.background(c.coachSurfaceBrush).border(1.5.dp, c.coachEdge, shape)
+                else Modifier.background(c.surface).border(1.dp, c.outline, shape),
+            )
+            .padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.md),
+    ) {
+        ShahSegmentedControl(
+            options = listOf(
+                stringResource(R.string.play_mode_coached),
+                stringResource(R.string.play_mode_standard),
+            ),
+            selectedIndex = if (coached) 0 else 1,
+            onSelect = { idx -> onSelectMode(if (idx == 0) PlayMode.COACHED else PlayMode.STANDARD) },
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.md),
+        ) {
+            if (coached) {
+                NadeemAvatar(size = 40.dp, state = NadeemState.Idle, contentDescription = null)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(if (coached) R.string.play_mode_coached else R.string.play_mode_standard),
+                    style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = c.textPrimary,
+                )
+                Text(
+                    stringResource(if (coached) R.string.play_mode_coached_sub else R.string.play_mode_standard_sub),
+                    style = ShahTheme.type.bodySmall,
+                    color = c.textSecondary,
+                )
             }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(stringResource(R.string.play_takebacks))
-            Switch(settings.takebacks, { configure(settings.copy(takebacks = it)) })
+        if (coached) {
+            Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+                Text(
+                    stringResource(R.string.play_talk_section),
+                    style = ShahTheme.type.labelSmall,
+                    color = c.primary,
+                )
+                TalkLevelControl(
+                    talkLevel = settings.talkLevel,
+                    onSelect = onSelectTalkLevel,
+                )
+            }
         }
-        ShahButton(stringResource(R.string.play_start), onClick = start, fullWidth = true)
+    }
+}
+
+@Composable
+private fun TalkLevelControl(
+    talkLevel: CoachTalkLevel,
+    onSelect: (CoachTalkLevel) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val levels = CoachTalkLevel.entries
+    ShahSegmentedControl(
+        options = listOf(
+            stringResource(R.string.play_talk_silent),
+            stringResource(R.string.play_talk_at_danger),
+            stringResource(R.string.play_talk_explains),
+        ),
+        selectedIndex = levels.indexOf(talkLevel).coerceAtLeast(0),
+        onSelect = { idx -> onSelect(levels[idx]) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun BotPersonaCard(
+    persona: BotPersona,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.card
+    val fill = if (selected) c.primaryContainer else c.surface
+    val border = if (selected) BorderStroke(2.dp, c.primary) else BorderStroke(1.dp, c.outline)
+    val name = stringResource(personaNameRes(persona))
+    val initial = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+    val avatarBg = when (persona.style) {
+        BotStyle.BEGINNER -> c.successContainer
+        BotStyle.CASUAL -> c.primaryContainer
+        BotStyle.CLUB -> c.coachSurface
+        BotStyle.TACTICAL -> c.warningContainer
+        BotStyle.POSITIONAL -> c.surfaceSunken
+        BotStyle.ENDGAME -> c.primaryContainer
+        BotStyle.MASTER -> c.dangerContainer
+    }
+    val avatarFg = when (persona.style) {
+        BotStyle.BEGINNER -> c.onSuccessContainer
+        BotStyle.CASUAL -> c.onPrimaryContainer
+        BotStyle.CLUB -> c.primary
+        BotStyle.TACTICAL -> c.onWarningContainer
+        BotStyle.POSITIONAL -> c.textPrimary
+        BotStyle.ENDGAME -> c.onPrimaryContainer
+        BotStyle.MASTER -> c.onDangerContainer
+    }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(fill)
+            .border(border, shape)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = ShahSpace.md, vertical = ShahSpace.sm + 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.md),
+    ) {
+        Box(
+            Modifier.size(42.dp).clip(CircleShape).background(avatarBg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(initial, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = avatarFg)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+            ) {
+                Text(
+                    name,
+                    style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = if (selected) c.onPrimaryContainer else c.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(styleTagRes(persona.style)),
+                    style = ShahTheme.type.labelSmall,
+                    color = c.primary,
+                    modifier = Modifier
+                        .clip(ShahShape.chip)
+                        .background(c.surface)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
+            Text(
+                stringResource(personaStyleRes(persona)),
+                style = ShahTheme.type.bodySmall,
+                color = if (selected) c.onPrimaryContainer.copy(alpha = 0.85f) else c.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(
+            ltrIsolate(stringResource(R.string.play_bot_rating_badge, persona.rating)),
+            style = ShahTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
+            color = if (selected) c.onPrimaryContainer else c.textPrimary,
+            modifier = Modifier
+                .clip(ShahShape.chip)
+                .background(if (selected) c.surface else c.surfaceSunken)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun CustomLevelCard(
+    settings: PlaySettings,
+    selected: Boolean,
+    onSelectCustom: () -> Unit,
+    onLevelChange: (Int) -> Unit,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.card
+    val fill = if (selected) c.primaryContainer else c.surface
+    val border = if (selected) BorderStroke(2.dp, c.primary) else BorderStroke(1.dp, c.outline)
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(fill)
+            .border(border, shape)
+            .clickable(role = Role.RadioButton, onClick = onSelectCustom)
+            .padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(R.string.play_bot_custom),
+                    style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = if (selected) c.onPrimaryContainer else c.textPrimary,
+                )
+                Text(
+                    stringResource(R.string.play_bot_custom_sub),
+                    style = ShahTheme.type.bodySmall,
+                    color = if (selected) c.onPrimaryContainer.copy(alpha = 0.85f) else c.textSecondary,
+                )
+            }
+            if (selected) {
+                Text(
+                    ltrIsolate(stringResource(R.string.play_bot_rating_badge, settings.approximateRating)),
+                    style = ShahTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
+                    color = c.onPrimaryContainer,
+                    modifier = Modifier
+                        .clip(ShahShape.chip)
+                        .background(c.surface)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (selected) {
+            ShahSlider(
+                value = settings.level.toFloat(),
+                onValueChange = { onLevelChange(it.roundToInt()) },
+                valueRange = 1f..10f,
+                steps = 8,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    stringResource(R.string.play_level, settings.level),
+                    style = ShahTheme.type.bodySmall,
+                    color = c.onPrimaryContainer,
+                )
+                Text(
+                    stringResource(R.string.play_rating, settings.approximateRating),
+                    style = ShahTheme.type.bodySmall,
+                    color = c.onPrimaryContainer,
+                )
+            }
+        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel, onResign: () -> Unit) {
+    val c = ShahTheme.colors
     val turn = session.turn
     val position = turn.position
     val bottom = if (session.flipped) session.side.opposite else session.side
@@ -122,15 +525,118 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
         board.orientation = bottom
         board.setPosition(BoardPosition.fromPosition(position), turn.move?.move)
     }
-    val legal = remember(position, session.humanTurn) { if (session.humanTurn) legalMovesOf(position) else NoLegalMoves }
+
+    val canMove = session.humanTurn && session.pendingBlunderGate == null
+    val autoQueen = state.settings.autoQueen
+    val legal: LegalMoveProvider = remember(position, canMove, autoQueen) {
+        if (!canMove) {
+            NoLegalMoves
+        } else if (!autoQueen) {
+            legalMovesOf(position)
+        } else {
+            val base = legalMovesOf(position)
+            val provider: LegalMoveProvider = { from -> base(from).filter { it.promotion == null || it.promotion == PieceKind.QUEEN } }
+            provider
+        }
+    }
+
+    val decorations = remember(
+        session.hintMove,
+        session.threatEye,
+        session.threatOverlay,
+        session.pendingBlunderGate,
+        session.pendingConfirmMove,
+    ) {
+        val arrows = mutableListOf<BoardArrow>()
+        var pulse: Int? = null
+        var hintSq: Int? = null
+
+        if (session.threatEye && !session.threatOverlay.isEmpty) {
+            session.threatOverlay.arrows.forEach { t ->
+                arrows += BoardArrow(t.from, t.to, if (t.isUrgent) ArrowKind.Danger else ArrowKind.Threat)
+            }
+            pulse = session.threatOverlay.pulseSquare
+        }
+        session.hintMove?.let { hm ->
+            arrows += BoardArrow(hm.from, hm.to, ArrowKind.Best)
+            hintSq = hm.from
+        }
+        val pausedUci = session.pendingBlunderGate?.uci ?: session.pendingConfirmMove?.uci
+        pausedUci?.let(Move::parse)?.let { pm ->
+            arrows += BoardArrow(pm.from, pm.to, ArrowKind.User)
+        }
+        BoardDecorations(arrows = arrows, hint = hintSq, pulse = pulse)
+    }
+
+    if (session.mode == PlayMode.COACHED) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        ) {
+            NadeemAvatar(
+                size = 28.dp,
+                state = if (session.pendingBlunderGate != null) NadeemState.Talking else NadeemState.Idle,
+                contentDescription = null,
+            )
+            TalkLevelControl(
+                talkLevel = session.talkLevel,
+                onSelect = vm::setTalkLevel,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+
     PlayPlayer(state, session, bottom.opposite)
     ChessBoard(
-        state = board, modifier = Modifier.fillMaxWidth(), legalMoves = legal,
-        interaction = if (session.humanTurn) BoardInteraction(movableSides = setOf(session.side)) else BoardInteraction.ReadOnly,
+        state = board,
+        modifier = Modifier.fillMaxWidth(),
+        legalMoves = legal,
+        interaction = if (canMove) BoardInteraction(movableSides = setOf(session.side)) else BoardInteraction.ReadOnly,
+        decorations = decorations,
         onMove = { vm.move(it.uci) },
     )
     PlayPlayer(state, session, bottom)
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.sm),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
+        // Inline D4 Blunder-Check Gate card (COACH-BRAIN §4.2) — never spoils the opponent's reply.
+        session.pendingBlunderGate?.let { gate ->
+            BlunderGateCard(
+                san = gate.san,
+                onTakeBack = vm::blunderGateTakeBack,
+                onPlayAnyway = vm::blunderGatePlayAnyway,
+            )
+        }
+
+        // Inline Move Confirmation card
+        if (session.pendingBlunderGate == null) {
+            session.pendingConfirmMove?.let { pending ->
+                MoveConfirmCard(
+                    san = pending.san,
+                    onConfirm = vm::confirmPendingMove,
+                    onCancel = vm::cancelPendingMove,
+                )
+            }
+        }
+
+        // Inline EXPLAINS coaching banner grounded strictly in cheap board facts
+        if (session.mode == PlayMode.COACHED &&
+            session.talkLevel == CoachTalkLevel.EXPLAINS &&
+            session.pendingBlunderGate == null
+        ) {
+            session.previousCoachNote?.let { note ->
+                CoachNoteBanner(note = note)
+            }
+            session.coachNote?.let { note ->
+                CoachNoteBanner(note = note)
+            }
+        }
+
         if (session.moves.isNotEmpty()) {
             val scroll = rememberScrollState()
             LaunchedEffect(scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
@@ -138,32 +644,233 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
                 Notation.numbered(Position.fromFen(state.settings.startFen), session.moves.map { it.san })
             }
             Text(
-                ltrIsolate(san), Modifier.fillMaxWidth().horizontalScroll(scroll),
-                style = ShahTheme.type.notation, maxLines = 1,
+                ltrIsolate(san),
+                Modifier.fillMaxWidth().horizontalScroll(scroll),
+                style = ShahTheme.type.notation,
+                color = c.textSecondary,
+                maxLines = 1,
             )
         }
-        val status = when {
-            session.engineError -> R.string.play_engine_error
-            !session.humanTurn -> R.string.play_thinking
-            position.inCheck -> R.string.play_check
-            else -> R.string.play_your_move
+
+        val botName = opponentDisplayName(state.settings)
+        val statusText = when {
+            session.engineError -> stringResource(R.string.play_engine_error)
+            session.drawOfferStatus == DrawOfferStatus.CHECKING -> stringResource(R.string.play_draw_checking)
+            session.drawOfferStatus == DrawOfferStatus.DECLINED -> stringResource(R.string.play_draw_declined)
+            session.hintLoading -> stringResource(R.string.play_hint_loading)
+            !session.humanTurn -> stringResource(R.string.play_thinking_bot, botName)
+            position.inCheck -> stringResource(R.string.play_check)
+            else -> stringResource(R.string.play_your_move)
         }
-        Text(stringResource(status), style = ShahTheme.type.titleSmall)
-        if (session.engineError) ShahButton(stringResource(R.string.games_retry), onClick = vm::retryEngine)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onResign) { Text(stringResource(R.string.play_resign)) }
-            if (state.settings.takebacks) {
-                val canUndo = session.turns.dropLast(1).any { it.position.sideToMove == session.side }
-                TextButton(onClick = vm::takeback, enabled = canUndo) { Text(stringResource(R.string.play_undo)) }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(statusText, style = ShahTheme.type.titleSmall, color = c.textPrimary)
+            if (session.threatEye && session.humanTurn) {
+                Text(
+                    stringResource(
+                        if (session.threatOverlay.isEmpty) R.string.play_threat_none else R.string.play_threat_active,
+                    ),
+                    style = ShahTheme.type.caption,
+                    color = if (session.threatOverlay.isEmpty) c.textSecondary else c.warning,
+                )
             }
-            TextButton(onClick = vm::flip) { Text(stringResource(R.string.play_flip)) }
+        }
+
+        if (session.engineError) {
+            ShahButton(stringResource(R.string.games_retry), onClick = vm::retryEngine, size = ButtonSize.Small)
+        }
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+            verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        ) {
+            ShahFilterChip(
+                label = stringResource(R.string.play_threat_eye),
+                selected = session.threatEye,
+                onClick = vm::toggleThreatEye,
+            )
+            if (state.settings.hintsEnabled) {
+                ShahButton(
+                    text = stringResource(R.string.play_hint),
+                    onClick = vm::requestHint,
+                    variant = ButtonVariant.Secondary,
+                    size = ButtonSize.Small,
+                    enabled = canMove && !session.hintLoading,
+                    loading = session.hintLoading,
+                )
+            }
+            if (state.settings.takebacks) {
+                val canUndo = session.pendingBlunderGate != null ||
+                    session.turns.dropLast(1).any { it.position.sideToMove == session.side }
+                val undoLabel = if (session.takebacksUsed > 0) {
+                    stringResource(R.string.play_undo_counted, ltrIsolate(session.takebacksUsed.toString()))
+                } else {
+                    stringResource(R.string.play_undo)
+                }
+                ShahButton(
+                    text = undoLabel,
+                    onClick = vm::takeback,
+                    variant = ButtonVariant.Secondary,
+                    size = ButtonSize.Small,
+                    enabled = canUndo,
+                )
+            }
+            val drawAllowed = position.fullmoveNumber >= PlayCoach.MIN_DRAW_OFFER_MOVE
+            ShahButton(
+                text = if (drawAllowed) {
+                    stringResource(R.string.play_offer_draw)
+                } else {
+                    stringResource(R.string.play_offer_draw_later, ltrIsolate(PlayCoach.MIN_DRAW_OFFER_MOVE.toString()))
+                },
+                onClick = vm::offerDraw,
+                variant = ButtonVariant.Outline,
+                size = ButtonSize.Small,
+                enabled = canMove && drawAllowed && session.drawOfferStatus != DrawOfferStatus.CHECKING,
+            )
+            ShahButton(
+                text = stringResource(R.string.play_flip),
+                onClick = vm::flip,
+                variant = ButtonVariant.Ghost,
+                size = ButtonSize.Small,
+            )
+            ShahButton(
+                text = stringResource(R.string.play_resign),
+                onClick = onResign,
+                variant = ButtonVariant.Ghost,
+                size = ButtonSize.Small,
+                contentColor = c.danger,
+            )
         }
     }
 }
 
 @Composable
+private fun BlunderGateCard(
+    san: String,
+    onTakeBack: () -> Unit,
+    onPlayAnyway: () -> Unit,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.coachCard
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.coachSurfaceBrush)
+            .border(2.dp, c.warning, shape)
+            .padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        ) {
+            NadeemAvatar(size = 36.dp, state = NadeemState.Talking, contentDescription = null)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.play_blunder_gate_title),
+                    style = ShahTheme.type.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = c.warning,
+                )
+                Text(
+                    stringResource(R.string.play_blunder_gate_body),
+                    style = ShahTheme.type.body,
+                    color = c.textPrimary,
+                )
+            }
+            Text(
+                ltrIsolate(san),
+                style = ShahTheme.type.notation.copy(fontWeight = FontWeight.SemiBold),
+                color = c.textPrimary,
+                modifier = Modifier
+                    .clip(ShahShape.chip)
+                    .background(c.surface)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        ) {
+            ShahButton(
+                text = stringResource(R.string.play_blunder_gate_takeback),
+                onClick = onTakeBack,
+                variant = ButtonVariant.Primary,
+                size = ButtonSize.Small,
+                modifier = Modifier.weight(1f),
+            )
+            ShahButton(
+                text = stringResource(R.string.play_blunder_gate_play),
+                onClick = onPlayAnyway,
+                variant = ButtonVariant.Outline,
+                size = ButtonSize.Small,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoveConfirmCard(
+    san: String,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val c = ShahTheme.colors
+    ShahCard(style = CardStyle.Hero) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.play_confirm_prompt, ltrIsolate(san)),
+                style = ShahTheme.type.titleSmall,
+                color = c.textPrimary,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                ShahButton(
+                    text = stringResource(R.string.play_cancel),
+                    onClick = onCancel,
+                    variant = ButtonVariant.Ghost,
+                    size = ButtonSize.Small,
+                )
+                ShahButton(
+                    text = stringResource(R.string.play_confirm_btn),
+                    onClick = onConfirm,
+                    variant = ButtonVariant.Primary,
+                    size = ButtonSize.Small,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoachNoteBanner(note: CoachNote) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.coachCard
+    val message = formatCoachNote(note)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.coachSurfaceBrush)
+            .border(1.dp, c.coachEdge, shape)
+            .padding(horizontal = ShahSpace.md, vertical = ShahSpace.sm + 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+    ) {
+        NadeemAvatar(size = 28.dp, state = NadeemState.Idle, contentDescription = null)
+        Text(message, style = ShahTheme.type.bodySmall, color = c.textPrimary, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
 private fun PlayPlayer(state: PlayState, session: PlaySession, side: Side) {
-    val name = if (side == session.side) stringResource(R.string.review_you) else stringResource(R.string.play_engine, state.settings.level)
+    val name = if (side == session.side) stringResource(R.string.review_you) else opponentDisplayName(state.settings)
     val captured = remember(session.turn) { GameLabels.captured(session.turn.position.fen) }
     val clock = session.turn.remaining(side)?.let { ms ->
         val active = session.turn.position.sideToMove == side && !session.engineError
@@ -180,11 +887,19 @@ private fun PlayPlayer(state: PlayState, session: PlaySession, side: Side) {
 }
 
 @Composable
-private fun PlayFinished(session: PlaySession, result: PlayResult, vm: PlayViewModel, onReviewGame: (String) -> Unit) {
+private fun PlayFinished(
+    settings: PlaySettings,
+    session: PlaySession,
+    result: PlayResult,
+    vm: PlayViewModel,
+    onReviewGame: (String) -> Unit,
+) {
+    val c = ShahTheme.colors
+    val opponentName = opponentDisplayName(settings)
     val title = when (result.winner) {
-        null -> R.string.play_draw
-        session.side -> R.string.play_win
-        else -> R.string.play_loss
+        null -> stringResource(R.string.play_draw)
+        session.side -> stringResource(R.string.play_win)
+        else -> stringResource(R.string.play_loss_bot, opponentName)
     }
     val reason = when (result.reason) {
         FinishReason.CHECKMATE -> R.string.play_checkmate
@@ -194,23 +909,195 @@ private fun PlayFinished(session: PlaySession, result: PlayResult, vm: PlayViewM
         FinishReason.MATERIAL -> R.string.play_material
         FinishReason.REPETITION -> R.string.play_repetition
         FinishReason.MOVE_LIMIT -> R.string.play_move_limit
+        FinishReason.DRAW_AGREED -> R.string.play_draw_agreed
     }
-    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(title), style = ShahTheme.type.title)
-        Text(stringResource(reason) + " · " + io.miro.shah.core.designsystem.formatMoveCount(session.moves.size))
+
+    Column(
+        Modifier.fillMaxWidth().padding(ShahLayout.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.md),
+    ) {
+        ShahCard(style = CardStyle.Hero) {
+            Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+                Text(title, style = ShahTheme.type.headline, color = c.textPrimary)
+                Text(
+                    stringResource(reason) + " · " + formatMoveCount(session.moves.size),
+                    style = ShahTheme.type.body,
+                    color = c.textSecondary,
+                )
+                Text(
+                    opponentName + " · " + ltrIsolate(stringResource(R.string.play_bot_rating_badge, settings.approximateRating)),
+                    style = ShahTheme.type.bodySmall,
+                    color = c.textSecondary,
+                )
+            }
+        }
+
+        // Post-game practice summary counters
+        ShahCard {
+            Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                Text(
+                    stringResource(R.string.play_summary_title),
+                    style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = c.textPrimary,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                    SummaryStatTile(
+                        value = session.takebacksUsed,
+                        label = stringResource(R.string.play_summary_takebacks),
+                        modifier = Modifier.weight(1f),
+                    )
+                    SummaryStatTile(
+                        value = session.hintsUsed,
+                        label = stringResource(R.string.play_summary_hints),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (session.mode == PlayMode.COACHED) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+                        SummaryStatTile(
+                            value = session.blunderGateTriggers,
+                            label = stringResource(R.string.play_summary_gate_triggers),
+                            modifier = Modifier.weight(1f),
+                        )
+                        SummaryStatTile(
+                            value = session.blunderGateTakebacks,
+                            label = stringResource(R.string.play_summary_gate_saved),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+
         val savedId = result.savedId
         when {
             result.saveFailed -> {
-                Text(stringResource(R.string.play_save_error))
-                ShahButton(stringResource(R.string.games_retry), onClick = vm::save)
+                Text(stringResource(R.string.play_save_error), color = c.danger)
+                ShahButton(stringResource(R.string.games_retry), onClick = vm::save, fullWidth = true)
             }
-            savedId == null -> Text(stringResource(R.string.play_saving))
+            savedId == null -> Text(stringResource(R.string.play_saving), color = c.textSecondary)
             else -> {
-                if (session.moves.isEmpty()) Text(stringResource(R.string.play_no_moves))
+                if (session.moves.isEmpty()) Text(stringResource(R.string.play_no_moves), color = c.textSecondary)
                 ShahButton(stringResource(R.string.play_review), onClick = { onReviewGame(savedId) }, fullWidth = true)
                 ShahButton(stringResource(R.string.play_rematch), onClick = vm::start, variant = ButtonVariant.Secondary, fullWidth = true)
                 ShahButton(stringResource(R.string.play_new_settings), onClick = vm::setup, variant = ButtonVariant.Ghost, fullWidth = true)
             }
         }
     }
+}
+
+@Composable
+private fun SummaryStatTile(value: Int, label: String, modifier: Modifier = Modifier) {
+    val c = ShahTheme.colors
+    Column(
+        modifier
+            .clip(ShahShape.card)
+            .background(c.surfaceSunken)
+            .padding(horizontal = ShahSpace.sm, vertical = ShahSpace.sm + 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            ltrIsolate(value.toString()),
+            style = ShahTheme.type.title.copy(fontWeight = FontWeight.Bold),
+            color = c.textPrimary,
+        )
+        Text(
+            label,
+            style = ShahTheme.type.caption,
+            color = c.textSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun opponentDisplayName(settings: PlaySettings): String =
+    settings.persona?.let { stringResource(personaNameRes(it)) }
+        ?: stringResource(R.string.play_engine, settings.level)
+
+@StringRes
+private fun personaNameRes(persona: BotPersona): Int = when (persona.id) {
+    "layla" -> R.string.play_bot_layla_name
+    "tareq" -> R.string.play_bot_tareq_name
+    "reem" -> R.string.play_bot_reem_name
+    "zaid" -> R.string.play_bot_zaid_name
+    "salma" -> R.string.play_bot_salma_name
+    "omar" -> R.string.play_bot_omar_name
+    "harith" -> R.string.play_bot_harith_name
+    else -> R.string.play_bot_reem_name
+}
+
+@StringRes
+private fun personaStyleRes(persona: BotPersona): Int = when (persona.id) {
+    "layla" -> R.string.play_bot_layla_style
+    "tareq" -> R.string.play_bot_tareq_style
+    "reem" -> R.string.play_bot_reem_style
+    "zaid" -> R.string.play_bot_zaid_style
+    "salma" -> R.string.play_bot_salma_style
+    "omar" -> R.string.play_bot_omar_style
+    "harith" -> R.string.play_bot_harith_style
+    else -> R.string.play_bot_reem_style
+}
+
+@StringRes
+private fun styleTagRes(style: BotStyle): Int = when (style) {
+    BotStyle.BEGINNER -> R.string.play_style_beginner
+    BotStyle.CASUAL -> R.string.play_style_casual
+    BotStyle.CLUB -> R.string.play_style_club
+    BotStyle.TACTICAL -> R.string.play_style_tactical
+    BotStyle.POSITIONAL -> R.string.play_style_positional
+    BotStyle.ENDGAME -> R.string.play_style_endgame
+    BotStyle.MASTER -> R.string.play_style_master
+}
+
+@StringRes
+private fun pieceNameRes(kind: PieceKind): Int = when (kind) {
+    PieceKind.PAWN -> R.string.play_piece_pawn
+    PieceKind.KNIGHT -> R.string.play_piece_knight
+    PieceKind.BISHOP -> R.string.play_piece_bishop
+    PieceKind.ROOK -> R.string.play_piece_rook
+    PieceKind.QUEEN -> R.string.play_piece_queen
+    PieceKind.KING -> R.string.play_piece_king
+}
+
+@Composable
+private fun formatCoachNote(note: CoachNote): String = when (note) {
+    is CoachNote.PlayerCheck -> stringResource(R.string.play_note_player_check, ltrIsolate(note.san))
+    is CoachNote.PlayerCastled -> stringResource(
+        if (note.kingSide) R.string.play_note_player_castle_k else R.string.play_note_player_castle_q,
+        ltrIsolate(note.san),
+    )
+    is CoachNote.PlayerCaptured -> stringResource(
+        R.string.play_note_player_capture,
+        ltrIsolate(note.san),
+        stringResource(pieceNameRes(note.capturedKind)),
+    )
+    is CoachNote.PlayerLeftHanging -> stringResource(
+        R.string.play_note_player_hanging,
+        ltrIsolate(note.san),
+        stringResource(pieceNameRes(note.pieceKind)),
+        ltrIsolate(note.square),
+    )
+    is CoachNote.PlayerDeveloped -> stringResource(
+        R.string.play_note_player_develop,
+        ltrIsolate(note.san),
+        stringResource(pieceNameRes(note.pieceKind)),
+    )
+    is CoachNote.PlayerQuiet -> stringResource(R.string.play_note_player_quiet, ltrIsolate(note.san))
+    is CoachNote.OpponentCheck -> stringResource(R.string.play_note_opp_check, ltrIsolate(note.san))
+    is CoachNote.OpponentThreatensHanging -> stringResource(
+        R.string.play_note_opp_threat,
+        ltrIsolate(note.san),
+        stringResource(pieceNameRes(note.pieceKind)),
+        ltrIsolate(note.square),
+    )
+    is CoachNote.OpponentCaptured -> stringResource(
+        R.string.play_note_opp_capture,
+        ltrIsolate(note.san),
+        stringResource(pieceNameRes(note.capturedKind)),
+    )
+    is CoachNote.OpponentCastled -> stringResource(R.string.play_note_opp_castle, ltrIsolate(note.san))
+    is CoachNote.OpponentMoved -> stringResource(R.string.play_note_opp_moved, ltrIsolate(note.san))
 }
