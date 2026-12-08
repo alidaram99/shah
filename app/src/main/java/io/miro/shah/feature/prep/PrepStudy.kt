@@ -4,6 +4,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LinearProgressIndicator
@@ -207,7 +208,8 @@ private fun StudyBoard(
             guidedIds = emptyList()
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
         ShahButton(tr(R.string.prep_start), { variation = variation.selectCursor(0) }, size = ButtonSize.Small, variant = ButtonVariant.Secondary)
         ShahButton(tr(R.string.prep_previous), { variation = variation.step(-1) }, enabled = !variation.atStart, size = ButtonSize.Small,
             variant = ButtonVariant.Secondary)
