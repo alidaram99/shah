@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.8
+### ar
+- «ذخيرتي» في افتتاحيات: تحفظ خطوطك بالأبيض وبالأسود، من رقعة فارغة أو من درس افتتاحي أو لوحة التحليل أو مراجعة مباراة، وتسمّيها وتعدّلها وتحذفها.
+- تمرين الذخيرة: يلعب التطبيق نقلات خصمك وأنت تتذكّر نقلتك. إذا لعبت غيرها تجرّبها كتفريعة بتقييم المحرّك وشرحه، أو تطلب النقلة المحفوظة.
+- تكرار متباعد لكل خط (جديد، تتعلّمه، ثابت)، وعدد الخطوط المستحقة يظهر في المجلس. بلا إنترنت وبلا مفتاح AI.
+- المراجعة تخبرك إلى أي نقلة بقيت مباراتك ضمن ذخيرتك، ونتائج التمرين تدخل في مهارة الافتتاحيات.
+- حدود: لم يُجرَّب بعد على هاتف حقيقي، والتفريعات داخل التمرين لا تُحفظ بعد الخروج، والنسخة الاحتياطية لا تشمل الذخيرة بعد.
+
+### en
+- My repertoire in Openings: save your lines as White and Black from an empty board, an opening lesson, the analysis board or a game review, then name, edit or remove them.
+- Repertoire drill: the app plays your opponent's moves and you recall yours. Play something else and explore it as a variation with engine evaluation and explanation, or reveal the saved move.
+- Spaced repetition per line (new, learning, solid), with the number of due lines shown in the Majlis. Works offline without an AI key.
+- Review tells you up to which move your game stayed in your repertoire, and drill results feed your openings skill.
+- Limits: not yet tried on a real phone, variations inside the drill are not kept after you leave, and the backup does not include the repertoire yet.
+
 ## 0.4.7
 ### ar
 - إصلاح: أي نقلة تعطي كش مات تُحسب حلاً صحيحاً في الألغاز، حتى لو كان الحل المخزّن كش مات آخر، ولا تُسجَّل عليك محاولة فاشلة.
