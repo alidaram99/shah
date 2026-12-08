@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.core.data.learning.LessonProgressRepository
 import io.miro.shah.R
@@ -97,6 +98,7 @@ internal fun OpeningLibraryScreen(
                         modifier = Modifier.fillMaxWidth(),
                         color = ShahTheme.colors.primary,
                         trackColor = ShahTheme.colors.progressTrack,
+                        gapSize = 0.dp, drawStopIndicator = {},
                     )
                     course.lessons.forEachIndexed { index, lesson ->
                         val saved = progress[lesson.id]

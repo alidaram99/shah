@@ -259,5 +259,5 @@
     <string name="repeat_status_didnt_repeat">لم يتكرّر</string>
     <string name="repeat_status_mixed">تكرّر وتجنّبته</string>
     <string name="arrow_observed_opponent">لعبها الخصم</string>
-    <string name="arrow_observed_field">لعبها الآخرون</string>
+    <string name="arrow_observed_field">لعبها منافسوه</string>
 </resources>

@@ -3,6 +3,19 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.5.1
+### ar
+- كورسات افتتاحيات تفاعلية: مكتبة الافتتاحيات صارت خمسة كورسات مرقّمة (الإيطالي، لندن، الكبد المقلي، كارو–كان، فخاخ للمبتدئ) فيها 21 درساً، مع شريط تقدّم. كل درس يفتح بأي ترتيب، والمكتمل تعيده من البداية.
+- في الدرس تلعب أي نقلة للونين: كل نقلة تأخذ حكمها وسببها في نفس البطاقة، والتفريعات تبقى في قائمة النقلات، وسهم يبيّن ردّ خصمك المتوقّع. «العب نقلة الدرس» يرجعك للخط.
+- «احفظ وتدرّب»: تحفظ خط الدرس في «ذخيرتي» وتبدأ تمرين التذكّر عليه مباشرة.
+- الاستعادة من النسخة الاحتياطية تعدّ خطوط الذخيرة وسجلات الدروس. وشرح الأسهم في تحضير الخصم يميّز ما لعبه خصمك عمّا لعبه منافسوه.
+
+### en
+- Interactive opening courses: the Opening Library is now five numbered courses (Italian, London, Fried Liver, Caro-Kann, beginner traps) with 21 lessons and a progress bar. Every lesson opens in any order, and a finished one replays from the start.
+- In a lesson you can play any move for either side: each move gets its verdict and reason in the same card, variations stay in the move list, and an arrow shows your opponent's expected reply. "Play the course move" brings you back to the line.
+- "Save and drill": save the lesson line to your repertoire and start a recall drill on it right away.
+- Backup restore now counts repertoire lines and lesson records. The opponent-prep arrow legend separates what your opponent played from what their opponents played.
+
 ## 0.5.0
 ### ar
 - تحضير الخصم: اكتب اسم خصمك على Chess.com فتجلب مبارياته المصنّفة وتُظهر افتتاحياته بالأبيض والأسود بنسب على الأسهم، وخطه المتوقّع، وكيف يستخدم وقته، مع خطة وتمرين على الخط. حدود: النسب من مباريات خصمك وحده، وفحص الأخطاء على الخط المتوقّع فقط.

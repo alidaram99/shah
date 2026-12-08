@@ -199,5 +199,5 @@
     <string name="repeat_status_didnt_repeat">Didn\'t repeat</string>
     <string name="repeat_status_mixed">Repeated and avoided</string>
     <string name="arrow_observed_opponent">Opponent played</string>
-    <string name="arrow_observed_field">Others played</string>
+    <string name="arrow_observed_field">Their opponents played</string>
 </resources>
