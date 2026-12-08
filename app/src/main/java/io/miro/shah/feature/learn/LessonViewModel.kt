@@ -584,8 +584,9 @@ class LessonViewModel(
         val child = before.play(uci)
         show(child, uci, BoardMotion.USER, input = BoardInput.NONE)
         _state.update { it.copy(status = StepStatus.BUSY) }
-        if (uci in option.firstMoves) {
-            solved(note(NoteKind.CORRECT, Tone.GOOD, san), badge = Move.parse(uci)?.let { it.to to BadgeType.BEST })
+        if (uci in option.firstMoves || child.isCheckmate) {
+            val kind = if (uci in option.firstMoves) NoteKind.CORRECT else NoteKind.ALSO_GOOD
+            solved(note(kind, Tone.GOOD, san), badge = Move.parse(uci)?.let { it.to to BadgeType.BEST })
             return
         }
         position = before
@@ -726,13 +727,15 @@ class LessonViewModel(
         val before = position
         val gameMove = guessMoves[guessPly]
         val mine = san(before, uci)
-        show(before.play(uci), uci, BoardMotion.USER, input = BoardInput.NONE)
+        val child = before.play(uci)
+        show(child, uci, BoardMotion.USER, input = BoardInput.NONE)
         _state.update { it.copy(status = StepStatus.BUSY) }
         job = viewModelScope.launch {
-            val verdict = if (uci == gameMove) null else verdict(before, uci)
+            val verdict = if (uci == gameMove || child.isCheckmate) null else verdict(before, uci)
             val gameVerdict = if (uci == gameMove || verdict == null) null else verdict(before, gameMove)
             val (kind, score) = when {
                 uci == gameMove -> NoteKind.GUESS_GAME_MOVE to 1.0
+                child.isCheckmate -> NoteKind.GUESS_AS_GOOD to 1.0
                 verdict == null -> NoteKind.GUESS_OTHER to 0.0
                 // Compared with the better of the engine's best and the master's move.
                 else -> {

@@ -90,12 +90,63 @@ class CardReviewViewModelTest {
         assertTrue("the removed one got no grade", port.reviewed.none { it.first == 6L })
     }
 
+    // After the setup move a2a3 Black has two mates in one: Rd1# and Re1#.
+    private val twoRooks = "3rr1k1/8/8/8/8/8/P4PPP/6K1 w - - 0 1"
+    private fun after(vararg moves: String) = moves.fold(Position.fromFen(twoRooks)) { p, m -> p.play(m) }
+
+    private fun puzzleReview(): Pair<CardReviewViewModel, FakePort> {
+        val port = FakePort(listOf(ReviewCardEntity(id = 3, kind = CardKind.PUZZLE.name, refKey = "demo", due = now - 1, createdAt = 0, updatedAt = 0)))
+        port.stored = PuzzleEntity("demo", twoRooks, "a2a3 g8h8 a3a4 d8d1", 900, 60, 80, 20, "mate")
+        return CardReviewViewModel(port, judge = null, undoDelayMs = 0, replyDelayMs = 0, snackMs = 1) to port
+    }
+
+    @Test fun anotherMateSolvesAPuzzleCardAtAnyStepAndUndoKeepsHisMove() = runTest {
+        for (line in listOf(listOf("e8e1"), listOf("g8h8", "e8e1"))) {
+            val (vm, port) = puzzleReview()
+            advanceUntilIdle()
+            line.forEach { vm.onMove(it); advanceUntilIdle() }
+            val end = if (line.size == 1) after("a2a3", "e8e1") else after("a2a3", "g8h8", "a3a4", "e8e1")
+            assertEquals(CardReviewPhase.FOUND, vm.state.value.phase)
+            assertEquals(end.fen, vm.state.value.board.fen)
+            assertTrue(port.reviewed.isEmpty())
+            val san = vm.state.value.foundSan
+            vm.rate(Rating.GOOD); advanceUntilIdle()
+            vm.undo(); advanceUntilIdle()
+            assertEquals(end.fen, vm.state.value.board.fen)
+            assertEquals("e8e1", vm.state.value.board.lastMoveUci)
+            assertEquals(san, vm.state.value.foundSan)
+        }
+    }
+
+    @Test fun aPuzzleCardMoveThatDoesNotMateIsStillMissed() = runTest {
+        val (vm, port) = puzzleReview()
+        advanceUntilIdle()
+        vm.onMove("e8e2"); advanceUntilIdle()
+        assertEquals(CardReviewPhase.MISSED, vm.state.value.phase)
+        assertEquals(listOf(3L to Rating.AGAIN), port.reviewed)
+    }
+
+    @Test fun anotherMateSolvesAMomentCardWithoutAskingTheEngine() = runTest {
+        val port = FakePort(listOf(card(1, due = now - 1)))
+        port.fen = after("a2a3").fen
+        port.best = "d8d1"
+        val vm = CardReviewViewModel(port, judge = null, undoDelayMs = 0, replyDelayMs = 0, snackMs = 1)
+        advanceUntilIdle()
+        vm.onMove("e8e1"); advanceUntilIdle()
+        assertEquals(CardReviewPhase.FOUND, vm.state.value.phase)
+        assertEquals("Re1#", vm.state.value.foundSan)
+        assertTrue(port.reviewed.isEmpty())
+    }
+
     private fun card(id: Long, due: Long) = ReviewCardEntity(id = id, kind = CardKind.MOMENT.name, refKey = "g$id@1", gameKey = "g$id",
         ply = 1, due = due, createdAt = 0, updatedAt = 0)
 
     private inner class FakePort(cards: List<ReviewCardEntity>) : CardReviewPort {
         val cards = cards.associateBy { it.id }.toMutableMap()
         val reviewed = mutableListOf<Pair<Long, Rating>>()
+        var stored: PuzzleEntity? = null
+        var fen = Position.START.fen
+        var best = "e2e4"
         override val zone: ZoneId = ZoneId.of("UTC")
         override fun now() = now
         override suspend fun card(id: Long) = cards[id]
@@ -110,9 +161,10 @@ class CardReviewViewModelTest {
         }
         override suspend fun undo(previous: ReviewCardEntity, result: ScheduleResult) { cards[previous.id] = previous }
         override suspend fun lastTime(card: ReviewCardEntity): LastTime? = null
-        override suspend fun moment(key: MomentKey) = TrainingMoment(key, "synthetic", Position.START.fen, "d2d4", "e2e4",
-            listOf("e2e4"), listOf("e2e4"), "MISTAKE", "MISTAKE", 20.0, emptyList(), emptyList(), "Example", 900, "rapid", 100, Side.WHITE)
-        override suspend fun puzzle(id: String): PuzzleEntity? = null
+        override suspend fun moment(key: MomentKey) = TrainingMoment(key, "synthetic", fen, "d2d4", best,
+            listOf(best), listOf(best), "MISTAKE", "MISTAKE", 20.0, emptyList(), emptyList(), "Example", 900, "rapid", 100,
+            Position.fromFen(fen).sideToMove)
+        override suspend fun puzzle(id: String): PuzzleEntity? = stored
         override suspend fun lesson(ref: String): LessonPosition? =
             if (ref == "S1.T1.L01/m1") LessonPosition(Position.START.fen, Side.WHITE, listOf("e2e4"), emptyList()) else null
         override suspend fun puzzleForPattern(pattern: String, exclude: Set<String>): PuzzleEntity? = null

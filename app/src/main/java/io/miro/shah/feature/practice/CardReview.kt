@@ -156,9 +156,12 @@ class CardReviewViewModel(
     private var step = 0
     private var misTapUsed = false
     private var autoAgain: Pair<ReviewCardEntity, ScheduleResult>? = null
-    private data class Rated(val before: ReviewCardEntity, val result: ScheduleResult, val task: ReviewTask, val hintUsed: Boolean)
+    private data class Rated(val before: ReviewCardEntity, val result: ScheduleResult, val task: ReviewTask, val hintUsed: Boolean,
+        val otherMate: Pair<String, String>?, val foundSan: String?)
     private var lastRated: Rated? = null
     private var pendingRating: Rating? = null
+    /** The position and move of a checkmate that was not the stored answer, so undoing a grade shows the move played. */
+    private var otherMate: Pair<String, String>? = null
     private var snackJob: Job? = null
     private var judging: Job? = null
 
@@ -207,7 +210,7 @@ class CardReviewViewModel(
     }
 
     private fun show(task: ReviewTask) {
-        step = 0; misTapUsed = false; autoAgain = null
+        step = 0; misTapUsed = false; autoAgain = null; otherMate = null
         _state.update {
             it.copy(phase = CardReviewPhase.SOLVING, task = task, hintLevel = 0, usedHint = false, continued = false,
                 intervals = emptyMap(), wrongSan = null, answerSan = null, foundSan = null, revealed = false,
@@ -269,7 +272,11 @@ class CardReviewViewModel(
         val first = !t.isPuzzle || step == 0
         _state.update { it.copy(board = BoardUi(after.fen, uci, BoardMotion.USER, it.board.version + 1), checkError = false,
             foundSan = if (first) san else it.foundSan) }
+        // A move that mates is never wrong, whatever the stored answer is.
+        val mate = after.isCheckmate && uci != (if (t.isPuzzle) t.line[step] else t.best)
+        if (mate) otherMate = after.fen to uci
         if (t.isPuzzle) {
+            if (mate) { found(); return }
             if (uci != t.line[step]) { missed(san, wrongMove = uci, before = pos); return }
             step++
             if (step >= t.line.size) { found(); return }
@@ -283,7 +290,7 @@ class CardReviewViewModel(
             }
             return
         }
-        if (uci in t.solutions) { found(); return }
+        if (uci in t.solutions || mate) { found(); return }
         val j = judge
         if (j == null) { missed(san, uci, pos); return }
         _state.update { it.copy(phase = CardReviewPhase.CHECKING) }
@@ -407,7 +414,7 @@ class CardReviewViewModel(
             val before = port.card(t.card.id) ?: t.card
             val r = port.review(t.card.id, rating)
             pendingRating = null
-            lastRated = Rated(before, r, t, _state.value.hintUsed)
+            lastRated = Rated(before, r, t, _state.value.hintUsed, otherMate, _state.value.foundSan)
             showSnack(RatedSnack(rating, r.log.scheduledDays.coerceAtLeast(1)))
             advance(t)
         } catch (e: CancellationException) {
@@ -449,10 +456,12 @@ class CardReviewViewModel(
                 done -= rated.before.id
                 val task = rated.task.copy(card = rated.before)
                 val intervals = runCatching { port.preview(rated.before.id) }.getOrDefault(emptyMap())
-                val solved = finalPosition(task)
+                otherMate = rated.otherMate
+                val solved = rated.otherMate ?: finalPosition(task)
                 _state.update {
                     it.copy(phase = CardReviewPhase.FOUND, task = task, intervals = intervals, snack = null, count = (it.count - 1).coerceAtLeast(0),
-                        foundSan = task.best?.let { b -> runCatching { Position.fromFen(task.fen).uciToSan(b) }.getOrNull() },
+                        foundSan = if (rated.otherMate != null) rated.foundSan
+                            else task.best?.let { b -> runCatching { Position.fromFen(task.fen).uciToSan(b) }.getOrNull() },
                         hintLevel = 0, usedHint = rated.hintUsed, continued = false, revealed = false, wrongSan = null, misTapAvailable = false,
                         board = BoardUi(solved.first, solved.second, BoardMotion.NONE, it.board.version + 1))
                 }
