@@ -918,7 +918,7 @@ private class BoardRender(
         drawContext.canvas.restore()
         val label = a.label
         if (label != null && progress >= 0.99f) {
-            val point = layout.headTip * 0.60f + layout.shaft.first() * 0.40f
+            val point = ArrowLayouts.labelCenter(layout)
             val paint = c.arrowLabel
             paint.textSize = sq * 0.29f
             val radius = sq * 0.05f

@@ -163,6 +163,13 @@ object ArrowLayouts {
         }
     }
 
+    /** Position the label along the arrow's centre line, including a knight's bend. */
+    fun labelCenter(layout: ArrowLayout): Offset {
+        val points = layout.shaft + layout.headTip
+        val length = points.zipWithNext { a, b -> (b - a).getDistance() }.sum()
+        return truncate(points, length * 0.60f).last()
+    }
+
     internal fun truncate(points: List<Offset>, length: Float): List<Offset> {
         val out = ArrayList<Offset>(points.size)
         out += points.first()

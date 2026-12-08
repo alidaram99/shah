@@ -46,6 +46,13 @@ class ArrowLayoutTest {
         assertNear(g.center(sq("d1")), b.shaft[1]) // horizontal 2-square leg first
     }
 
+    @Test fun knightArrowLabelSitsOnTheFirstLeg() {
+        val arrow = ArrowLayouts.layout(g, sq("g1"), sq("f3"))!!
+        val label = ArrowLayouts.labelCenter(arrow)
+        assertEquals(g.center(sq("g3")).x, label.x, eps)
+        assertTrue(label.y in arrow.shaft[1].y..arrow.shaft.first().y)
+    }
+
     @Test fun nonKnightDiagonalIsStraight() {
         assertFalse(ArrowLayouts.isKnightJump(sq("a1"), sq("h8")))
         assertEquals(2, ArrowLayouts.layout(g, sq("a1"), sq("h8"))!!.shaft.size)
