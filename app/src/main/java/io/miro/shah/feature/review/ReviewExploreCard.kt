@@ -77,8 +77,10 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
             val e = cur.explanation
             when {
                 e != null -> {
-                    Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = c.textPrimary,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    if (!shortRepeatsRow(e)) {
+                        Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = c.textPrimary,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
                     ExplanationRows(e, vm::showSan)
                     InlineLines(e.lines.map { line -> InlineLine(line.title, line.startFen,
                         line.steps.map { it.uci }, line.steps.map { it.caption }) }, me)

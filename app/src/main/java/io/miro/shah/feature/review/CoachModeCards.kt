@@ -118,7 +118,7 @@ internal fun ExplanationRows(e: MoveExplanation, onSan: ((String) -> Unit)?) {
     val stackLabels = density.fontScale >= 1.3f
     val labelStyle = ShahTheme.type.label
     val measurer = rememberTextMeasurer()
-    val labels = e.rows.map { rowLabel(it.kind) }
+    val labels = e.rows.map { rowLabel(it.kind, e.moverIsOpponent) }
     // Align the label column across rows at normal font scales; at large font scales (1.3x and above), stack the pill
     // above the body text so labels never clip or crowd the explanation column.
     val sharedLabelWidth = if (stackLabels) null else remember(labels, labelStyle, density) {
@@ -140,14 +140,16 @@ internal fun ExplanationRows(e: MoveExplanation, onSan: ((String) -> Unit)?) {
     }
 }
 
-@Composable
-private fun rowLabel(kind: RowKind): String = when (kind) {
-    RowKind.WHY -> stringResource(R.string.cm_row_why)
-    RowKind.OPPONENT -> stringResource(R.string.cm_row_your_opponent)
-    RowKind.BETTER -> stringResource(R.string.cm_row_better)
-    RowKind.PLAN -> stringResource(R.string.cm_row_plan)
-    RowKind.THINK -> stringResource(R.string.cm_row_think)
+internal fun rowLabelRes(kind: RowKind, moverIsOpponent: Boolean): Int = when (kind) {
+    RowKind.WHY -> R.string.cm_row_why
+    RowKind.OPPONENT -> if (moverIsOpponent) R.string.cm_row_your_reply else R.string.cm_row_your_opponent
+    RowKind.BETTER -> R.string.cm_row_better
+    RowKind.PLAN -> R.string.cm_row_plan
+    RowKind.THINK -> R.string.cm_row_think
 }
+
+@Composable
+private fun rowLabel(kind: RowKind, moverIsOpponent: Boolean): String = stringResource(rowLabelRes(kind, moverIsOpponent))
 
 @Composable
 private fun RowView(row: CoachRow, label: String, sharedLabelWidth: Dp?, onSan: ((String) -> Unit)?) {

@@ -70,6 +70,7 @@ import io.miro.shah.feature.coach.InlineCoach
 import io.miro.shah.feature.coach.InlineLine
 import io.miro.shah.feature.coach.InlineLines
 import io.miro.shah.feature.review.ExplanationRows
+import io.miro.shah.feature.review.shortRepeatsRow
 import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
@@ -276,7 +277,7 @@ private fun evalText(e: Evaluation, mate: Boolean, you: Side): String {
 internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false, showLead: Boolean = true) {
     if (context == null) return
     val explanation = remember(context, arabic, hideAnswer) { lessonExplanation(context, arabic, hideAnswer) }
-    if (showLead) Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
+    if (showLead && !shortRepeatsRow(explanation)) Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     ExplanationRows(explanation, null)
     InlineLines(explanation.lines.map { line -> InlineLine(line.title, line.startFen, line.steps.map { it.uci },
@@ -323,14 +324,7 @@ private fun ExplorePanel(
             if (t.passed) Text(tr(R.string.lesson_x_passed), style = ShahTheme.type.bodySmall, color = c.textSecondary)
             val note = s.guidedNotes[prefix.toString()].takeIf { guided && onLine }
             note?.let { Text(it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary) }
-            if (!guided) LessonExplanation(t.context, arabic)
-            else if (note == null) t.context?.let { context ->
-                val lead = remember(context, arabic) {
-                    val explanation = lessonExplanation(context, arabic)
-                    explanation.rows.firstOrNull()?.sentences?.firstOrNull()?.text ?: explanation.short.text
-                }
-                Text(coachText(lead, null), style = ShahTheme.type.body, color = c.textPrimary)
-            }
+            if (!guided || note == null) LessonExplanation(t.context, arabic)
         }
         x.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != s.orientation }?.let {
             Text(tr(R.string.lesson_their_reply, ltrIsolate(it.san)), style = ShahTheme.type.body, color = c.textPrimary)
@@ -347,10 +341,12 @@ private fun ExplorePanel(
         LessonBranchMoves(x, active = true, vm::exploreGoToNode)
         if (guided) {
             saveOpeningLine()
-            LessonExplanation(x.tried?.context, arabic, showLead = false)
+            if (onLine && s.guidedNotes[prefix.toString()] != null) {
+                LessonExplanation(x.tried?.context, arabic, showLead = false)
+            }
         }
         InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
-        if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+        if (x.thinking || (x.judging && x.tried?.context == null)) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
         Buttons {
             if (!guided) ShahButton(tr(R.string.lesson_back_lesson), vm::backToLesson)

@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.miro.shah.R
 import io.miro.shah.core.analysis.VerifiedLine
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAction
@@ -35,6 +36,8 @@ import io.miro.shah.core.designsystem.components.ButtonVariant
 import io.miro.shah.core.designsystem.components.ShahButton
 import io.miro.shah.core.designsystem.components.ShahSuggestionChip
 import io.miro.shah.core.designsystem.components.coachText
+import io.miro.shah.feature.today.ArrowType
+import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BoardMotion
 import io.miro.shah.feature.today.BoardUi
 import io.miro.shah.feature.today.TrainingBoard
@@ -142,6 +145,7 @@ internal fun InlineCoach(
     }
 }
 
+
 internal data class InlineLine(
     val title: String,
     val fen: String,
@@ -161,6 +165,7 @@ internal fun InlineLines(lines: List<InlineLine>, side: Side) {
     }
     Column(Modifier.widthIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
         TrainingBoard(BoardUi(positions[index].fen, lastMoveUci = verified.uci.getOrNull(index - 1),
+            arrows = inlineLineArrows(positions[index], verified.uci.getOrNull(index), side),
             motion = BoardMotion.STEP, version = index), side, {})
         verified.san.getOrNull(index - 1)?.let {
             Text(san(it), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
@@ -173,4 +178,10 @@ internal fun InlineLines(lines: List<InlineLine>, side: Side) {
             ShahButton(tr(R.string.cm_next), { index++ }, enabled = index < verified.size, size = ButtonSize.Small, variant = ButtonVariant.Secondary)
         }
     }
+}
+
+internal fun inlineLineArrows(position: Position, nextUci: String?, side: Side): List<ArrowUi> {
+    val move = nextUci?.let(Move::parse)?.takeIf(position::isLegal) ?: return emptyList()
+    val type = if (position.sideToMove == side) ArrowType.BEST else ArrowType.OPPONENT
+    return listOf(ArrowUi(move.from, move.to, type))
 }

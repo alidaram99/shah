@@ -12,6 +12,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.miro.shah.R
@@ -30,19 +38,23 @@ import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.board.*
 import io.miro.shah.core.designsystem.components.*
+import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.SearchLimit
 import io.miro.shah.core.coach.coachmode.MoveExplainer
-import io.miro.shah.core.coach.coachmode.ShownLine
-import io.miro.shah.core.coach.coachmode.label
 import io.miro.shah.core.coach.template.TemplateCoach
+import io.miro.shah.feature.coach.InlineLine
+import io.miro.shah.feature.coach.InlineLines
 import io.miro.shah.feature.games.GameLabels
+import io.miro.shah.feature.review.ExplanationRows
 import io.miro.shah.feature.review.ExploreEngine
 import io.miro.shah.feature.review.PositionEval
 import io.miro.shah.feature.review.Variation
 import io.miro.shah.feature.review.VariationJudge
+import io.miro.shah.feature.review.numberedMove
 import io.miro.shah.feature.review.plyOf
+import io.miro.shah.feature.review.shortRepeatsRow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
@@ -323,8 +335,6 @@ private fun RecallLine(
     var cursor by remember { mutableIntStateOf(0) }
     var shown by remember { mutableIntStateOf(0) }
     var session by remember { mutableStateOf(DrillSession(branches = initialBranches)) }
-    var full by remember { mutableStateOf(false) }
-    var shownLine by remember { mutableStateOf<ShownLine?>(null) }
     var evals by remember { mutableStateOf<Map<String, PositionEval>>(emptyMap()) }
     var missed by remember { mutableStateOf(false) }
     var revealed by remember { mutableStateOf(false) }
@@ -506,42 +516,33 @@ private fun RecallLine(
             },
         )
     }
-    if (exploring && activeBranch != null) activeBranch.current?.explanation?.let { explanation ->
-        Text(coachText(explanation.short.text, null), color = ShahTheme.colors.textPrimary)
-        if (explanation.rows.isNotEmpty() || explanation.lines.isNotEmpty()) {
-            TextButton({ full = !full }) {
-                Text(stringResource(if (full) R.string.cm_less else R.string.cm_more))
-            }
-            if (full) {
-                val coach = TemplateCoach(if (arabic) io.miro.shah.core.coach.config.CoachLanguage.AR else io.miro.shah.core.coach.config.CoachLanguage.EN)
-                for (row in explanation.rows) {
-                    Text(row.kind.label(coach), style = ShahTheme.type.label, color = ShahTheme.colors.textSecondary)
-                    for (sentence in row.sentences) {
-                        Text(coachText(sentence.text, null), color = ShahTheme.colors.textPrimary)
-                    }
-                }
-                for (verified in explanation.lines) {
-                    TextButton({ shownLine = verified }) { Text(verified.title) }
-                }
-            }
+    if (exploring && activeBranch != null) activeBranch.current?.let { cur ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            cur.label?.let { MoveQualityBadge(GameLabels.quality(it)) }
+            Text(
+                buildAnnotatedString {
+                    cur.label?.let { withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(GameLabels.quality(it).label()) }; append(" · ") }
+                    append(ltrIsolate(numberedMove(cur.fenBefore, cur.san)))
+                },
+                style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary,
+            )
         }
-    }
-    shownLine?.let { verified ->
-        Dialog(onDismissRequest = { shownLine = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            RepertoirePage(verified.title, { shownLine = null }) {
-                var step by remember(verified) { mutableIntStateOf(0) }
-                val current = verified.steps.getOrNull(step - 1)
-                val board = Position.fromFen(current?.fenAfter ?: verified.startFen)
-                RepertoireBoard(board, line.side, current?.uci, enabled = false) {}
-                current?.let {
-                    Text(ltrIsolate(it.numbered), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
-                    it.caption?.let { caption -> Text(caption, color = ShahTheme.colors.textSecondary) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-                    TextButton({ step-- }, enabled = step > 0) { Text(stringResource(R.string.review_nav_prev)) }
-                    TextButton({ step++ }, enabled = step < verified.steps.size) { Text(stringResource(R.string.review_nav_next)) }
-                }
+        Text(
+            stringResource(if (cur.side == line.side) R.string.review_explore_yours else R.string.review_explore_theirs),
+            style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary,
+        )
+        val explanation = cur.explanation
+        if (explanation != null) {
+            if (!shortRepeatsRow(explanation)) {
+                Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
+            ExplanationRows(explanation, null)
+            InlineLines(explanation.lines.map { verified ->
+                InlineLine(verified.title, verified.startFen, verified.steps.map { it.uci }, verified.steps.map { it.caption })
+            }, line.side)
+        } else {
+            Text(stringResource(R.string.review_explore_checking), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
         }
     }
 }

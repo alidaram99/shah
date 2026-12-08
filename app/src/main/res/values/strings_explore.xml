@@ -24,6 +24,7 @@
     <string name="review_arrows_opponent_show">Show your opponent’s arrows</string>
     <string name="review_reason_your_opponent">Your opponent</string>
     <string name="cm_row_your_opponent">Opponent</string>
+    <string name="cm_row_your_reply">Your reply</string>
     <string name="report_row_cd_yours">%1$s: you %2$d, your opponent %3$d</string>
     <string name="report_phase_cd_yours">%1$s: you %2$s, your opponent %3$s</string>
     <string name="review_explore_passed_theirs">Played out of turn: your opponent’s turn was passed.</string>
