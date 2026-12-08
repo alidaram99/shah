@@ -285,7 +285,7 @@ private fun ChangeLines(p: RestorePreview, mode: RestoreMode) {
             ChangeLine("+", pluralStringResource(R.plurals.mem_bk_new, p.newPositions, p.newPositions.toString()))
             ChangeLine("↻", pluralStringResource(R.plurals.mem_bk_updated, p.updatedPositions, p.updatedPositions.toString()))
             ChangeLine("=", pluralStringResource(R.plurals.mem_bk_same, p.upToDatePositions, p.upToDatePositions.toString()))
-            ChangeLine("↻", stringResource(R.string.mem_bk_course_changes,
+            ChangeLine("↻", stringResource(R.string.mem_bk_course_preview,
                 p.repertoire.added + p.repertoire.replaced, p.lessons.added + p.lessons.replaced))
             if (p.pendingLinks > 0) ChangeLine("⧗", pluralStringResource(R.plurals.mem_bk_pending, p.pendingLinks, p.pendingLinks.toString()))
         }
