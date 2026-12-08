@@ -56,8 +56,9 @@ class PersonalCourseTest {
         assertTrue(course.canOpen(moment))
         assertEquals(CourseItemState.CURRENT, course.state(lesson))
         assertEquals(1, course.completedStages(lesson))
-        assertEquals(CourseItemState.LOCKED, course.state(puzzle))
-        assertFalse(course.canOpen(puzzle))
+        // R19: later items are not locked; Ali can open any of them.
+        assertEquals(CourseItemState.UPCOMING, course.state(puzzle))
+        assertTrue(course.canOpen(puzzle))
         val missing = course.copy(unavailable = setOf(lesson.key))
         assertEquals(CourseItemState.UNAVAILABLE, missing.state(lesson))
         assertEquals(puzzle, missing.next)

@@ -71,7 +71,7 @@ internal data class PersonalCourse(
         item.key in unavailable -> CourseItemState.UNAVAILABLE
         item.key in done -> CourseItemState.DONE
         item.key == next?.key -> CourseItemState.CURRENT
-        else -> CourseItemState.LOCKED
+        else -> CourseItemState.UPCOMING
     }
 
     fun completedStages(item: CourseItem): Int {
@@ -80,10 +80,11 @@ internal data class PersonalCourse(
         return lessonResumeStep(lessonProgress[item.ref], count)
     }
 
-    fun canOpen(item: CourseItem) = state(item) in setOf(CourseItemState.DONE, CourseItemState.CURRENT)
+    /** R19: no locks. Every lesson that still exists can be opened, in any order. */
+    fun canOpen(item: CourseItem) = state(item) != CourseItemState.UNAVAILABLE
 }
 
-internal enum class CourseItemState { DONE, CURRENT, LOCKED, UNAVAILABLE }
+internal enum class CourseItemState { DONE, CURRENT, UPCOMING, UNAVAILABLE }
 
 @Serializable
 internal data class CourseEdition(

@@ -1,6 +1,7 @@
 package io.miro.shah.feature.learn
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,8 +96,9 @@ internal fun PersonalCourseScreen(
                     CourseCopy(tr(R.string.personal_course_level, course.level))
                     CourseCopy(tr(R.string.personal_course_progress_percent, course.completedCount, course.total, course.percent))
                     LinearProgressIndicator(
-                        progress = { course.percent / 100f }, modifier = Modifier.fillMaxWidth(),
-                        color = ShahTheme.colors.primary, trackColor = ShahTheme.colors.outline,
+                        progress = { course.percent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp),
+                        color = ShahTheme.colors.primary, trackColor = ShahTheme.colors.progressTrack,
+                        gapSize = 0.dp, drawStopIndicator = {},
                     )
                     if (course.complete) {
                         Text(tr(R.string.personal_course_finished), style = ShahTheme.type.label, color = ShahTheme.colors.success)
@@ -240,7 +242,7 @@ private fun LadderLesson(
                 val status = tr(when (state) {
                     CourseItemState.DONE -> R.string.personal_course_done
                     CourseItemState.CURRENT -> R.string.personal_course_you_are_here
-                    CourseItemState.LOCKED -> R.string.personal_course_locked
+                    CourseItemState.UPCOMING -> R.string.personal_course_locked
                     CourseItemState.UNAVAILABLE -> R.string.personal_course_unavailable
                 })
                 Text(if (steps.isEmpty()) status else tr(R.string.personal_course_row_status, status, completed, steps.size),
@@ -249,7 +251,7 @@ private fun LadderLesson(
             Icon(when (state) {
                 CourseItemState.DONE -> ShahIcons.CheckCircle
                 CourseItemState.CURRENT -> ShahIcons.Target
-                CourseItemState.LOCKED -> ShahIcons.Lock
+                CourseItemState.UPCOMING -> ShahIcons.SmallDot
                 CourseItemState.UNAVAILABLE -> ShahIcons.Warning
             }, contentDescription = null, tint = color)
         }
@@ -279,8 +281,8 @@ private fun LadderLesson(
                 } else if (course.design == null) CourseCopy(courseReason(item, course.plan.starter))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-                if (current || done) ShahButton(tr(if (done) R.string.personal_course_replay else R.string.personal_course_open_lesson),
-                    open, size = ButtonSize.Small, variant = ButtonVariant.Secondary)
+                if (state != CourseItemState.UNAVAILABLE) ShahButton(tr(if (done) R.string.personal_course_replay else R.string.personal_course_open_lesson),
+                    open, size = ButtonSize.Small, variant = if (current) ButtonVariant.Secondary else ButtonVariant.Ghost)
                 ShahButton(tr(if (expanded) R.string.personal_course_hide_stages else R.string.personal_course_show_stages),
                     { expanded = !expanded }, size = ButtonSize.Small, variant = ButtonVariant.Ghost)
             }
