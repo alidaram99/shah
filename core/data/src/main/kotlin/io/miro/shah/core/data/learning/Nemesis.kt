@@ -279,14 +279,16 @@ class NemesisRepository(
             for (state in matched) {
                 val key = state.patternKey
                 val current = records[key] ?: NemesisSealRecord(patternKey = key, cycle = 1)
+                var itemChanged = false
                 val next = if (NemesisSeal.PUZZLE in current.seals || current.broken) {
                     current
                 } else {
                     changed = true
+                    itemChanged = true
                     applySeal(current, NemesisSeal.PUZZLE, puzzleId, now).also { records[key] = it }
                 }
                 val pattern = patternsByKey[key]
-                if (changed && pattern != null && pattern.trainedSince == null) {
+                if (itemChanged && pattern != null && pattern.trainedSince == null) {
                     markTrainedLocked(db, key, now)
                 }
                 out += toState(key, pattern, next)

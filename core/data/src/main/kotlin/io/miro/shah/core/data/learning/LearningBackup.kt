@@ -470,7 +470,11 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                         val brokenAt = if (broken) {
                             listOfNotNull(local.brokenAt, rec.brokenAt).minOrNull() ?: maxOf(local.updatedAt, rec.updatedAt)
                         } else null
-                        val timesBroken = maxOf(local.timesBroken, rec.timesBroken, if (broken) 1 else 0)
+                        val timesBroken = when {
+                            !broken -> maxOf(local.timesBroken, rec.timesBroken)
+                            local.broken || rec.broken -> maxOf(local.timesBroken, rec.timesBroken, 1)
+                            else -> maxOf(local.timesBroken, rec.timesBroken) + 1
+                        }
                         local.copy(
                             seals = unionSeals,
                             evidence = evidence,

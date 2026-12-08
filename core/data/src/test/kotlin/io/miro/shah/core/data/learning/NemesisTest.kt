@@ -452,6 +452,18 @@ class NemesisTest {
         assertEquals(3, bForkCycle2.power)
         assertFalse(bForkCycle2.broken)
 
+        // Cycle-2 cross-device union break increments timesBroken from 1 to 2
+        now += 1_000
+        a.nemeses.recordSeal("FORK", NemesisSeal.PUZZLE, "p-fork-c2")
+        a.nemeses.recordBotGameClean("FORK", "play:a-c2")
+        now += 1_000
+        b.nemeses.recordSeal("FORK", NemesisSeal.REAL_GAME, "chesscom:b-c2")
+        assertEquals(RestoreReport.Status.OK, b.learningBackup.restore(a.learningBackup.exportJson("0.6.1")).status)
+        val bForkCycle2Broken = b.nemeses.get("FORK")!!
+        assertTrue(bForkCycle2Broken.broken)
+        assertEquals(2, bForkCycle2Broken.cycle)
+        assertEquals(2, NemesisRepository.decode(dbB.sync().get(NemesisRepository.KEY)).getValue("FORK").timesBroken)
+
         // Old backup JSON without "nemeses" field restores cleanly: MERGE keeps local, REPLACE wipes local
         val oldBackup = """{"schema":"shah.learning/v1","exportedAt":1}"""
         val oldMerge = b.learningBackup.restore(oldBackup, RestoreMode.MERGE)
