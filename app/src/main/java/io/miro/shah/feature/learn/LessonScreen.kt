@@ -339,8 +339,10 @@ private fun ExplorePanel(
             Text(evalText(x.evaluation, position.isCheckmate, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         }
         if (guided) {
-            if (onLine && prefix == s.guidedLine.size) ShahButton(tr(R.string.opening_guided_finish), vm::next)
-            else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
+            if (onLine && prefix == s.guidedLine.size) {
+                val action = if (s.stepIndex + 1 < s.stepCount) R.string.lesson_continue else R.string.opening_guided_finish
+                ShahButton(tr(action), vm::next)
+            } else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
         }
         LessonBranchMoves(x, active = true, vm::exploreGoToNode)
         if (guided) {
