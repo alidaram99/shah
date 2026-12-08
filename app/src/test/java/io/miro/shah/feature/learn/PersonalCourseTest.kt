@@ -140,6 +140,15 @@ class PersonalCourseTest {
         assertTrue(items.all { it.theme == "pin" && it.skillSamples == 8 })
     }
 
+    @Test fun writtenSuccessorUsesItsOwnDifficultyWithoutMislabelingYourRating() {
+        val focus = CourseFocus(null, null, "fork")
+        val catalog = BundledCourses.catalog
+        val items = focus.written(catalog, 830, levelTarget = 1400)
+        assertTrue(items.first().ref.startsWith("S3."))
+        assertTrue(items.all { it.rating == 830 })
+        assertTrue(focus.written(catalog, null, levelTarget = 1400).all { it.rating == null })
+    }
+
     @Test fun finishedLessonsMakeWayForTheNextOnes() {
         val focus = CourseFocus(null, null, "fork")
         val first = focus.written(BundledCourses.catalog, null)

@@ -178,7 +178,7 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
     val starter = skill == null && pattern == null
 
     /** Rank playable lessons around the learner's current evidence, excluding already mastered material. */
-    fun written(catalog: Catalog, rating: Int?, done: Set<String> = emptySet(), preferLevel: Boolean = false): List<CourseItem> {
+    fun written(catalog: Catalog, rating: Int?, done: Set<String> = emptySet(), levelTarget: Int? = null): List<CourseItem> {
         val candidates = catalog.map.stages.flatMapIndexed { stage, entry ->
             entry.courses.flatMap { course ->
                 val content = catalog.courses[course.id] ?: return@flatMap emptyList()
@@ -201,9 +201,9 @@ internal data class CourseFocus(val skill: SkillEstimate?, val pattern: PatternS
                 }
             }
         }
-        val suitableStage = (((rating ?: 600) - 600) / 300).coerceIn(0, 4)
+        val suitableStage = (((levelTarget ?: rating ?: 600) - 600) / 300).coerceIn(0, 4)
         val ranked = candidates.sortedWith(compareBy<Triple<CourseItem, Int, Boolean>>(
-            { if (preferLevel) kotlin.math.abs(suitableStage - it.second) else 0 },
+            { if (levelTarget != null) kotlin.math.abs(suitableStage - it.second) else 0 },
             { !it.third }, { kotlin.math.abs(suitableStage - it.second) },
         ))
         val first = ranked.firstOrNull() ?: return emptyList()

@@ -146,7 +146,7 @@ internal class PersonalCourseSource(
             }
         }
         if (puzzles.isEmpty()) return@withContext null
-        val written = evidence.focus.written(catalog, maxOf(evidence.rating ?: 0, target), excluded, preferLevel = true)
+        val written = evidence.focus.written(catalog, evidence.rating, excluded, levelTarget = target)
         val moments = ownTrainingMoments().first().filter { isTrainingMistake(it) && it.courseItem().key !in excluded }
         val selected = selectCourseMoments(moments, themes, excluded)
         val compact = written + selected.take(1).map { it.courseItem() } + puzzles.take(2).map { (puzzle, theme) ->
