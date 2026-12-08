@@ -270,10 +270,10 @@ private fun evalText(e: Evaluation, mate: Boolean, you: Side): String {
 }
 
 @Composable
-internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false) {
+internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false, showLead: Boolean = true) {
     if (context == null) return
     val explanation = remember(context, arabic, hideAnswer) { lessonExplanation(context, arabic, hideAnswer) }
-    Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
+    if (showLead) Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     ExplanationRows(explanation, null)
     InlineLines(explanation.lines.map { line -> InlineLine(line.title, line.startFen, line.steps.map { it.uci },
@@ -317,7 +317,11 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             if (t.passed) Text(tr(R.string.lesson_x_passed), style = ShahTheme.type.bodySmall, color = c.textSecondary)
             val note = s.guidedNotes[prefix.toString()].takeIf { guided && onLine }
             note?.let { Text(it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary) }
-            LessonExplanation(t.context, arabic)
+            if (!guided) LessonExplanation(t.context, arabic)
+            else if (note == null) t.context?.let { context ->
+                val lead = remember(context, arabic) { lessonExplanation(context, arabic).short.text }
+                Text(coachText(lead, null), style = ShahTheme.type.body, color = c.textPrimary)
+            }
         }
         x.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != s.orientation }?.let {
             Text(tr(R.string.lesson_their_reply, ltrIsolate(it.san)), style = ShahTheme.type.body, color = c.textPrimary)
@@ -330,6 +334,7 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
         }
         LessonBranchMoves(x, active = true, vm::exploreGoToNode)
+        if (guided) LessonExplanation(x.tried?.context, arabic, showLead = false)
         InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
         if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)

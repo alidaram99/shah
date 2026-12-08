@@ -95,6 +95,8 @@ internal fun OpeningLibraryScreen(
                     LinearProgressIndicator(
                         progress = { if (course.lessons.isEmpty()) 0f else done.toFloat() / course.lessons.size },
                         modifier = Modifier.fillMaxWidth(),
+                        color = ShahTheme.colors.primary,
+                        trackColor = ShahTheme.colors.progressTrack,
                     )
                     course.lessons.forEachIndexed { index, lesson ->
                         val saved = progress[lesson.id]
