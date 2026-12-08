@@ -61,7 +61,7 @@ class CourseContentTest {
     @Test fun shippedLessonCount() {
         val written = catalog.courses.values.flatMap { it.lessons }
         assertEquals(70, written.count { it.id.startsWith("S1.") })
-        assertEquals(84, written.size)
+        assertEquals(98, written.size)
     }
 
     @Test fun theContentExercisesEveryFormatButDrill() {
