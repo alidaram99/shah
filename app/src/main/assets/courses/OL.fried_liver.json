@@ -49,8 +49,8 @@
               "en": "You block the bishop’s diagonal and attack the bishop on c4. Look for the opponent’s central capture."
             },
             "4": {
-              "ar": "يأخذ خصمك بيدقك، لكن بيدقه على d5 ما زال يسد قطر الفيل. إذا استرددت بالحصان هناك، سينفتح طريق الفيل نحو f7.",
-              "en": "Your opponent takes your pawn, but the pawn now on d5 still blocks the bishop. If your knight recaptures there, the bishop’s path to f7 will reopen."
+              "ar": "يأخذ خصمك بيدقك، لكن بيدقه على d5 ما زال يسد قطر الفيل. قبل الاسترداد بحصانك، احسب شوكة f7 وكش الوزير الذي قد يتبعها.",
+              "en": "Your opponent takes your pawn, but the pawn now on d5 still blocks the bishop. Before recapturing with your knight, calculate the fork on f7 and the queen check that can follow."
             },
             "5": {
               "ar": "تهاجم الفيل. على خصمك أن يحسب حساب التهديد على c4.",
@@ -128,8 +128,8 @@
             }
           ],
           "explain": {
-            "ar": "تزيل بـ{sol0} البيدق الذي سدّ القطر. يستطيع خصمك كسب وقت بمهاجمة فيلك عوضاً عن الاسترداد. افحص سلامة الفيل قبل التوجّه إلى f7.",
-            "en": "{sol0} removes the blocker. Your opponent can gain time by attacking your bishop instead of taking back. Check that bishop’s safety before going after f7."
+            "ar": "تأخذ بـ{sol0} بيدق خصمك، ويظلّ قطر الفيل مسدوداً ببيدقك على d5. يستطيع خصمك كسب وقت بمهاجمة فيلك عوضاً عن الاسترداد. افحص سلامة الفيل قبل التوجّه إلى f7.",
+            "en": "{sol0} takes the opponent’s pawn. Your pawn on d5 now blocks the diagonal instead. Your opponent can gain time by attacking your bishop instead of taking back. Check that bishop’s safety before going after f7."
           },
           "setup_move": "d7d5"
         },
@@ -139,8 +139,8 @@
           "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
           "orientation": "white",
           "text": {
-            "ar": "جرّب نقلتي الحصان على الرقعة الحرّة. من a5 يهاجم حصان خصمك فيلك بينما يظلّ بيدقك على d5 حاجزاً على القطر. إذا أخذ الحصان الآخر على d5، عاد فيلك ليراقب f7. افحص القطر قبل اختيار تكملتك.",
-            "en": "Try both knight moves on the free board. From a5, your opponent’s knight attacks your bishop and your d5 pawn still blocks its diagonal. If the other knight captures on d5, your bishop can see f7 again. Check that diagonal before you choose how to continue."
+            "ar": "جرّب نقلتي الحصان على الرقعة الحرّة. من a5 يهاجم حصان خصمك فيلك بينما يظلّ بيدقك على d5 حاجزاً على القطر. إذا أخذ الحصان الآخر على d5، ظلّ القطر مسدوداً، لكن حصانك يستطيع تنفيذ شوكة على f7. احسب كش الوزير إذا أخذ الملك حصانك.",
+            "en": "Try both knight moves on the free board. From a5, your opponent’s knight attacks your bishop and your d5 pawn still blocks its diagonal. If the other knight captures on d5, it still blocks the diagonal, but your knight can fork on f7. Calculate your queen check if the king takes it."
           },
           "arrows": [
             {
@@ -190,8 +190,8 @@
             }
           ],
           "explain": {
-            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. ما زال بيدق d5 يسدّ طريق الفيل إلى f7، ففقدت فكرة التضحية على f7 دعمها. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
-            "en": "{sol0} saves your bishop with tempo. The pawn on d5 still blocks the route to f7, so the f7 sacrifice no longer has its support. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
+            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. بيدقك ما زال على d5، فلا حصان لخصمك هناك كي يهاجمه وزيرك من f3. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
+            "en": "{sol0} saves your bishop with tempo. Your pawn remains on d5, so a later queen on f3 would have no enemy knight on d5 to attack. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
           },
           "setup_move": "c6a5"
         },
@@ -311,8 +311,8 @@
             }
           ],
           "explain": {
-            "ar": "تقطع بـ{sol0} قطر الفيل. بعد {sol1}، يبقى بيدق خصمك حاجزاً على القطر، فتكسب بـ{sol2} وقتاً بمهاجمة الفيل. الاسترداد بالحصان يعيد فتح القطر ويتيح الشوكة من f7.",
-            "en": "{sol0} interrupts the bishop. After {sol1}, your opponent’s pawn still blocks the diagonal, so {sol2} gains time against the bishop. Taking back with the knight would reopen the diagonal and allow the f7 fork."
+            "ar": "تقطع بـ{sol0} قطر الفيل. بعد {sol1}، يبقى بيدق خصمك حاجزاً على القطر، فتكسب بـ{sol2} وقتاً بمهاجمة الفيل. إذا استرددت بالحصان فسيظل القطر مسدوداً، لكن خصمك يستطيع تنفيذ شوكة على f7. إذا أخذ ملكك الحصان، يستطيع خصمك إعطاء كش بالوزير ومهاجمة حصانك على d5.",
+            "en": "{sol0} interrupts the bishop. After {sol1}, your opponent’s pawn still blocks the diagonal, so {sol2} gains time against the bishop. Taking back with the knight would keep the diagonal blocked, but still allow the f7 fork. If your king takes the knight, your opponent can check with the queen and attack the knight on d5."
           }
         },
         {
