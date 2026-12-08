@@ -194,6 +194,8 @@ class LessonViewModel(
             options = s.options, saveError = keep.saveError,
             guidedLine = s.solution.takeIf { s.type == StepType.CONCEPT }.orEmpty(),
             guidedNotes = s.perPlyExplain,
+            threatOn = lessonId.startsWith("OL.") && s.fen != null &&
+                (s.type != StepType.CONCEPT || s.solution.isEmpty()),
             hintsTotal = hintsFor(s).size, canReveal = !isTest && s.type in REVEALABLE,
             board = BoardUi(Position.START_FEN, version = keep.board.version),
         )
@@ -213,8 +215,6 @@ class LessonViewModel(
                 }
                 if (s.solution.isNotEmpty()) {
                     explorer.open(position.fen, manual = true)
-                } else if (lessonId.startsWith("OL.") && s.fen != null) {
-                    refreshOpponent()
                 }
             }
             StepType.FIND_MOVE, StepType.SELECT_MOVES -> {
