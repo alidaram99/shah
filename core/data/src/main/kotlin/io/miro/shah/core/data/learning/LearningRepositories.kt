@@ -317,6 +317,7 @@ class LearningLoop internal constructor(
     private val reviews: ReviewRepository,
     private val model: PlayerModelRepository,
     private val probe: PositionProbe = BoardProbe,
+    private val nemeses: NemesisRepository? = null,
 ) {
     /** [rebuild] = false skips the model rebuild (the caller already did it, see [catchUp]). */
     suspend fun onGameAnalysed(gameKey: String, rebuild: Boolean = true): LearningUpdate {
@@ -368,6 +369,11 @@ class LearningLoop internal constructor(
                             gameKey = gameKey, ply = ply, due = now, createdAt = now, updatedAt = now))
                     }
                 }
+            }
+        }
+        if (nemeses != null) {
+            for (f in findings) {
+                nemeses.onRecurrence(f.patternKey, f.outcome, gameKey)
             }
         }
         return LearningUpdate(gameKey, LearningUpdate.Status.UPDATED, findings)

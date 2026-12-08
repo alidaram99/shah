@@ -60,9 +60,11 @@ class ShahData(
     val memory: io.miro.shah.core.data.learning.MemoryControls by lazy { io.miro.shah.core.data.learning.MemoryControls(db, clock) }
     /** Course lessons: where he is and what he finished (travels in the learning backup). */
     val lessons: io.miro.shah.core.data.learning.LessonProgressRepository by lazy { io.miro.shah.core.data.learning.LessonProgressRepository(db, clock) }
+    /** Recurring-weakness Nemesis system (3-seal progression, stored in kv without schema change). */
+    val nemeses: io.miro.shah.core.data.learning.NemesisRepository by lazy { io.miro.shah.core.data.learning.NemesisRepository(db, clock) }
     /** "Did it repeat?" after each analysed game (called by the analysis pipeline). */
     val learningLoop: io.miro.shah.core.data.learning.LearningLoop by lazy {
-        io.miro.shah.core.data.learning.LearningLoop(db, clock, reviews, playerModel)
+        io.miro.shah.core.data.learning.LearningLoop(db, clock, reviews, playerModel, nemeses = nemeses)
     }
 
     private val pipeline by lazy { AnalysisPipeline(db, evaluatorFactory(), clock, onAnalysed = { key ->

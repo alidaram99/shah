@@ -20,6 +20,7 @@ import io.miro.shah.core.data.db.SessionStepKind
 import io.miro.shah.core.data.db.ShahDatabase
 import io.miro.shah.core.data.db.StepStatus
 import io.miro.shah.core.data.db.transaction
+import io.miro.shah.core.data.profile.ProfileAggregates
 import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.serialization.SerializationException
@@ -53,6 +54,8 @@ data class LearningBackupFile(
     val lessons: List<LessonProgress> = emptyList(),
     /** Saved opening repertoire lines and recall schedule. Older files omit this field and default to empty. */
     val repertoire: List<RepertoireLine> = emptyList(),
+    /** Nemesis 3-seal progression records (`nemesis.seals.v1`). Older files omit this field and default to empty. */
+    val nemeses: List<NemesisSealRecord> = emptyList(),
 ) {
     /** [goalMinutes] is legacy (v0.2 daily session): older files may carry it; it is never written or restored. */
     @Serializable data class Settings(val retention: Double? = null, val goalMinutes: Int? = null)
@@ -105,6 +108,7 @@ data class BackupSummary(
     val hiddenPatterns: Int,
     val lessons: Int = 0,
     val repertoire: Int = 0,
+    val nemeses: Int = 0,
 )
 
 /**
@@ -128,6 +132,7 @@ data class RestorePreview(
     val nothingToMerge: Boolean = false,
     val lessons: MergeCount = MergeCount(),
     val repertoire: MergeCount = MergeCount(),
+    val nemeses: MergeCount = MergeCount(),
 )
 
 /** Counts per table: rows added, rows replaced by a newer copy, rows kept because the local copy was newer/equal, rows refused. */
@@ -144,6 +149,7 @@ data class RestoreReport(
     val sessions: MergeCount = MergeCount(),
     val repertoire: MergeCount = MergeCount(),
     val lessons: MergeCount = MergeCount(),
+    val nemeses: MergeCount = MergeCount(),
 ) {
     enum class Status { OK, NOT_A_BACKUP, UNSUPPORTED_VERSION, INVALID }
 }
@@ -193,6 +199,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
             hiddenPatterns = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS)).toList(),
             lessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values.sortedBy { it.lessonId },
             repertoire = RepertoireRepository.decode(db.sync().get(RepertoireRepository.KEY)).sortedBy { it.id },
+            nemeses = NemesisRepository.decode(db.sync().get(NemesisRepository.KEY)).values.sortedBy { it.patternKey },
         )
     }
 
@@ -262,11 +269,13 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val hiddenBefore = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
         val localLessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY))
         val localRepertoire = RepertoireRepository.decodePreserving(db.sync().get(RepertoireRepository.KEY)).lines
+        val localNemeses = NemesisRepository.decodePreserving(db.sync().get(NemesisRepository.KEY)).records
         val changes = dryRun(file)
         val mergeChanges = changes.cards.added + changes.cards.replaced + changes.logs.added + changes.patterns.added +
             changes.patterns.replaced + changes.facts.added + changes.facts.replaced + changes.recurrences.added +
             changes.recurrences.replaced + changes.sessions.added + changes.sessions.replaced +
             changes.repertoire.added + changes.repertoire.replaced +
+            changes.nemeses.added + changes.nemeses.replaced +
             (file.hiddenPatterns.toSet() - hiddenBefore).size + changes.lessons.added + changes.lessons.replaced
         return RestorePreview(
             status = RestoreReport.Status.OK, message = null,
@@ -275,19 +284,19 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 positions = file.cards.count { it.kind in POSITION_KINDS },
                 patterns = file.patterns.count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = file.hiddenPatterns.size,
-                lessons = file.lessons.size, repertoire = file.repertoire.size,
+                lessons = file.lessons.size, repertoire = file.repertoire.size, nemeses = file.nemeses.size,
             ),
             phone = BackupSummary(
                 exportedAt = null, app = null,
                 positions = localCards.size,
                 patterns = dao.patterns().count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = hiddenBefore.size,
-                lessons = localLessons.size, repertoire = localRepertoire.size,
+                lessons = localLessons.size, repertoire = localRepertoire.size, nemeses = localNemeses.size,
             ),
             newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
-            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty() && file.repertoire.isEmpty(),
+            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty() && file.repertoire.isEmpty() && file.nemeses.isEmpty(),
             nothingToMerge = mergeChanges == 0,
-            lessons = changes.lessons, repertoire = changes.repertoire,
+            lessons = changes.lessons, repertoire = changes.repertoire, nemeses = changes.nemeses,
         )
     }
 
@@ -316,6 +325,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, ""))
         db.sync().remove(LessonProgressRepository.KEY)
         db.sync().remove(RepertoireRepository.KEY)
+        db.sync().remove(NemesisRepository.KEY)
     }
 
     suspend fun merge(file: LearningBackupFile, mode: RestoreMode = RestoreMode.MERGE): RestoreReport = db.transaction {
@@ -417,7 +427,71 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         if (hiddenAll != hiddenNow) db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, hiddenAll.sorted().joinToString(",")))
         val lessons = mergeLessons(file.lessons)
         val repertoire = mergeRepertoire(file.repertoire)
-        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire, lessons)
+        val nemeses = mergeNemeses(file.nemeses)
+        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire, lessons, nemeses)
+    }
+
+    /**
+     * Merges backed-up Nemesis seal records into `nemesis.seals.v1` without overwriting unreadable rows.
+     * Higher cycle wins (preserving max timesBroken); within the same cycle seals are unioned so progress
+     * earned on either device is never lost (R10).
+     */
+    private suspend fun mergeNemeses(incoming: List<NemesisSealRecord>): MergeCount {
+        if (incoming.isEmpty()) return MergeCount()
+        val state = NemesisRepository.decodePreserving(db.sync().get(NemesisRepository.KEY))
+        if (state.corruptRoot) return MergeCount(rejected = incoming.size)
+        val localByKey = state.records.associateBy { it.patternKey }
+        val merged = localByKey.toMutableMap()
+        var count = MergeCount()
+        for (raw in incoming) {
+            if (raw.patternKey.isBlank() || raw.cycle < 1 || raw.timesBroken < 0) {
+                count = count.copy(rejected = count.rejected + 1)
+                continue
+            }
+            val key = ProfileAggregates.pattern(raw.patternKey)
+            val rec = raw.copy(patternKey = key)
+            val local = merged[key]
+            if (local == null) {
+                merged[key] = rec
+                count = count.copy(added = count.added + 1)
+            } else {
+                val next = when {
+                    rec.cycle > local.cycle -> rec.copy(timesBroken = maxOf(local.timesBroken, rec.timesBroken))
+                    local.cycle > rec.cycle -> local.copy(timesBroken = maxOf(local.timesBroken, rec.timesBroken))
+                    else -> {
+                        val unionSeals = local.seals + rec.seals
+                        val evidence = LinkedHashMap<NemesisSeal, String>()
+                        val preferIncoming = rec.updatedAt > local.updatedAt
+                        for (s in unionSeals) {
+                            val chosen = if (preferIncoming) rec.evidence[s] ?: local.evidence[s] else local.evidence[s] ?: rec.evidence[s]
+                            if (chosen != null) evidence[s] = chosen
+                        }
+                        val broken = unionSeals.size >= NemesisRules.MAX_POWER
+                        val brokenAt = if (broken) {
+                            listOfNotNull(local.brokenAt, rec.brokenAt).minOrNull() ?: maxOf(local.updatedAt, rec.updatedAt)
+                        } else null
+                        val timesBroken = maxOf(local.timesBroken, rec.timesBroken, if (broken) 1 else 0)
+                        local.copy(
+                            seals = unionSeals,
+                            evidence = evidence,
+                            brokenAt = brokenAt,
+                            timesBroken = timesBroken,
+                            updatedAt = maxOf(local.updatedAt, rec.updatedAt),
+                        )
+                    }
+                }
+                if (next != local) {
+                    merged[key] = next
+                    count = count.copy(replaced = count.replaced + 1)
+                } else {
+                    count = count.copy(kept = count.kept + 1)
+                }
+            }
+        }
+        if (merged != localByKey) {
+            db.sync().put(KvEntity(NemesisRepository.KEY, NemesisRepository.encode(merged.values, state.preserved)))
+        }
+        return count
     }
 
     /**
