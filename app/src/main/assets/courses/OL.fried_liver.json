@@ -49,8 +49,8 @@
               "en": "You block the bishop’s diagonal and attack the bishop on c4. Look for the opponent’s central capture."
             },
             "4": {
-              "ar": "يعيد خصمك فتح قطر فيله. يستطيع حصانك الأخذ على d5، لكن افحص أولاً التهديد على f7.",
-              "en": "Your opponent opens the bishop’s diagonal again. Your knight can capture on d5, but first check the threat to f7."
+              "ar": "يأخذ خصمك بيدقك، لكن بيدقه على d5 ما زال يسد قطر الفيل. إذا استرددت بالحصان هناك، سينفتح طريق الفيل نحو f7.",
+              "en": "Your opponent takes your pawn, but the pawn now on d5 still blocks the bishop. If your knight recaptures there, the bishop’s path to f7 will reopen."
             },
             "5": {
               "ar": "تهاجم الفيل. على خصمك أن يحسب حساب التهديد على c4.",
