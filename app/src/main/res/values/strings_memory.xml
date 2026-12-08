@@ -298,4 +298,6 @@
     <string name="mem_bk_err_update">Check for updates</string>
     <string name="mem_bk_err_details">Details</string>
     <string name="mem_bk_err_copy">Copy details</string>
+    <string name="mem_bk_course_counts">Repertoire lines %1$d · Lesson records %2$d</string>
+    <string name="mem_bk_course_changes">Repertoire lines applied %1$d · Lesson records applied %2$d</string>
 </resources>

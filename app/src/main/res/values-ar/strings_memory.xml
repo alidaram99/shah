@@ -357,4 +357,6 @@
     <string name="mem_bk_err_update">ابحث عن تحديث</string>
     <string name="mem_bk_err_details">التفاصيل</string>
     <string name="mem_bk_err_copy">انسخ التفاصيل</string>
+    <string name="mem_bk_course_counts">خطوط الذخيرة %1$d · سجلات الدروس %2$d</string>
+    <string name="mem_bk_course_changes">خطوط الذخيرة المستعادة %1$d · سجلات الدروس المستعادة %2$d</string>
 </resources>

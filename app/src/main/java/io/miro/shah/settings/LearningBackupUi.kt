@@ -239,6 +239,8 @@ private fun PreviewContent(flow: RestoreFlow.Preview, vm: LearningBackupViewMode
 @Composable
 private fun SummaryBox(s: BackupSummary) {
     Column(Modifier.fillMaxWidth().background(ShahTheme.colors.surfaceSunken, ShahShape.card).padding(ShahSpace.lg), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+        Text(stringResource(R.string.mem_bk_course_counts, s.repertoire, s.lessons),
+            style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textPrimary)
         Text(stringResource(R.string.mem_bk_sum_positions, formatPositionCount(s.positions)), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textPrimary)
         Text(
             if (s.hiddenPatterns > 0) stringResource(R.string.mem_bk_sum_patterns_hidden, formatPatternCount(s.patterns), s.hiddenPatterns.toString())
@@ -283,6 +285,8 @@ private fun ChangeLines(p: RestorePreview, mode: RestoreMode) {
             ChangeLine("+", pluralStringResource(R.plurals.mem_bk_new, p.newPositions, p.newPositions.toString()))
             ChangeLine("↻", pluralStringResource(R.plurals.mem_bk_updated, p.updatedPositions, p.updatedPositions.toString()))
             ChangeLine("=", pluralStringResource(R.plurals.mem_bk_same, p.upToDatePositions, p.upToDatePositions.toString()))
+            ChangeLine("↻", stringResource(R.string.mem_bk_course_changes,
+                p.repertoire.added + p.repertoire.replaced, p.lessons.added + p.lessons.replaced))
             if (p.pendingLinks > 0) ChangeLine("⧗", pluralStringResource(R.plurals.mem_bk_pending, p.pendingLinks, p.pendingLinks.toString()))
         }
     } else {
@@ -296,6 +300,8 @@ private fun ChangeLines(p: RestorePreview, mode: RestoreMode) {
                     style = ShahTheme.type.bodySmall, color = c.danger,
                 )
             }
+            ChangeLine("−", stringResource(R.string.mem_bk_course_counts, phone?.repertoire ?: 0, phone?.lessons ?: 0))
+            ChangeLine("+", stringResource(R.string.mem_bk_course_counts, file?.repertoire ?: 0, file?.lessons ?: 0))
             ChangeLine("+", stringResource(R.string.mem_bk_replace_adds, formatPositionCount(file?.positions ?: 0), formatPatternCount(file?.patterns ?: 0)))
         }
     }
@@ -327,6 +333,8 @@ private fun DoneContent(done: RestoreFlow.Done, vm: LearningBackupViewModel, ope
                 else stringResource(R.string.mem_bk_done_replace, formatPositionCount(r.newPositions)),
                 style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
             )
+            Text(stringResource(R.string.mem_bk_course_changes, r.repertoireChanges, r.lessonChanges),
+                style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textPrimary)
             if (r.pendingLinks > 0) Text(pluralStringResource(R.plurals.mem_bk_pending_after, r.pendingLinks, r.pendingLinks.toString()),
                 style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
         }

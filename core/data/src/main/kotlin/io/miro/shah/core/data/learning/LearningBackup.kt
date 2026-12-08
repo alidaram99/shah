@@ -103,6 +103,8 @@ data class BackupSummary(
     /** Patterns the coach has trained or mastered (the ones that carry learning state). */
     val patterns: Int,
     val hiddenPatterns: Int,
+    val lessons: Int = 0,
+    val repertoire: Int = 0,
 )
 
 /**
@@ -124,6 +126,8 @@ data class RestorePreview(
     val emptyFile: Boolean = false,
     /** Merging would change nothing (B3e "same as phone"). */
     val nothingToMerge: Boolean = false,
+    val lessons: MergeCount = MergeCount(),
+    val repertoire: MergeCount = MergeCount(),
 )
 
 /** Counts per table: rows added, rows replaced by a newer copy, rows kept because the local copy was newer/equal, rows refused. */
@@ -139,6 +143,7 @@ data class RestoreReport(
     val recurrences: MergeCount = MergeCount(),
     val sessions: MergeCount = MergeCount(),
     val repertoire: MergeCount = MergeCount(),
+    val lessons: MergeCount = MergeCount(),
 ) {
     enum class Status { OK, NOT_A_BACKUP, UNSUPPORTED_VERSION, INVALID }
 }
@@ -256,13 +261,13 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         }
         val hiddenBefore = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
         val localLessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY))
-        val newerLessons = file.lessons.count { l -> localLessons[l.lessonId].let { it == null || l.updatedAt > it.updatedAt } }
+        val localRepertoire = RepertoireRepository.decodePreserving(db.sync().get(RepertoireRepository.KEY)).lines
         val changes = dryRun(file)
         val mergeChanges = changes.cards.added + changes.cards.replaced + changes.logs.added + changes.patterns.added +
             changes.patterns.replaced + changes.facts.added + changes.facts.replaced + changes.recurrences.added +
             changes.recurrences.replaced + changes.sessions.added + changes.sessions.replaced +
             changes.repertoire.added + changes.repertoire.replaced +
-            (file.hiddenPatterns.toSet() - hiddenBefore).size + newerLessons
+            (file.hiddenPatterns.toSet() - hiddenBefore).size + changes.lessons.added + changes.lessons.replaced
         return RestorePreview(
             status = RestoreReport.Status.OK, message = null,
             file = BackupSummary(
@@ -270,16 +275,19 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 positions = file.cards.count { it.kind in POSITION_KINDS },
                 patterns = file.patterns.count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = file.hiddenPatterns.size,
+                lessons = file.lessons.size, repertoire = file.repertoire.size,
             ),
             phone = BackupSummary(
                 exportedAt = null, app = null,
                 positions = localCards.size,
                 patterns = dao.patterns().count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = hiddenBefore.size,
+                lessons = localLessons.size, repertoire = localRepertoire.size,
             ),
             newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
             emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty() && file.repertoire.isEmpty(),
             nothingToMerge = mergeChanges == 0,
+            lessons = changes.lessons, repertoire = changes.repertoire,
         )
     }
 
@@ -407,9 +415,9 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val hiddenNow = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS))
         val hiddenAll = hiddenNow + file.hiddenPatterns.filter { it.isNotBlank() }
         if (hiddenAll != hiddenNow) db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, hiddenAll.sorted().joinToString(",")))
-        mergeLessons(file.lessons)
+        val lessons = mergeLessons(file.lessons)
         val repertoire = mergeRepertoire(file.repertoire)
-        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire)
+        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire, lessons)
     }
 
     /**
@@ -454,13 +462,18 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
     }
 
     /** The newer copy of a lesson wins; a completion, a pass and the best score are never lost by either side. */
-    private suspend fun mergeLessons(file: List<LessonProgress>) {
-        if (file.isEmpty()) return
+    private suspend fun mergeLessons(file: List<LessonProgress>): MergeCount {
+        if (file.isEmpty()) return MergeCount()
         val local = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY))
         val merged = local.toMutableMap()
-        for (l in file.filter { it.lessonId.isNotBlank() }) {
+        var count = MergeCount()
+        for (l in file) {
+            if (l.lessonId.isBlank()) {
+                count = count.copy(rejected = count.rejected + 1)
+                continue
+            }
             val mine = merged[l.lessonId]
-            merged[l.lessonId] = if (mine == null) l else {
+            val next = if (mine == null) l else {
                 val newer = if (l.updatedAt > mine.updatedAt) l else mine
                 newer.copy(
                     completedAt = listOfNotNull(mine.completedAt, l.completedAt).minOrNull(),
@@ -469,9 +482,16 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                     runs = maxOf(mine.runs, l.runs),
                 )
             }
+            count = when {
+                mine == null -> count.copy(added = count.added + 1)
+                next != mine -> count.copy(replaced = count.replaced + 1)
+                else -> count.copy(kept = count.kept + 1)
+            }
+            merged[l.lessonId] = next
         }
         if (merged != local) db.sync().put(KvEntity(LessonProgressRepository.KEY, LessonProgressRepository.encode(merged.values)))
         dao.putFacts(LessonFacts.from(merged.values, clock()))
+        return count
     }
 
     companion object {
