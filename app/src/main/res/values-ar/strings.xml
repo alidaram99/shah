@@ -542,7 +542,7 @@
     <string name="play_shadow_intro_archive">تواجه ظلّ %1$s · %2$s بهذا اللون في الأرشيف.</string>
     <string name="play_shadow_intro_nocache">تواجه ظلّ %1$s · لا توجد مباريات مخبّأة بهذا اللون؛ يعتمد على فئة %2$s ثم المحرّك.</string>
     <string name="play_shadow_source_archive">%1$s — من أرشيف %5$s (%2$d من %3$d · %4$s).</string>
-    <string name="play_shadow_source_band">%1$s — خارج أرشيف خصمك؛ من فئة Lichess %2$s (%3$s من %4$s مباراة).</string>
+    <string name="play_shadow_source_band">%1$s — خارج أرشيف خصمك؛ من فئة Lichess %2$s (%3$s من %4$s).</string>
     <string name="play_shadow_source_engine">%1$s — خارج الأرشيف وكتاب الفئة؛ نقلة Stockfish (~%2$d).</string>
     <string name="nav_moment_unavailable">لم يعد هذا الموقف التدريبي متاحًا.</string>
     <string name="onb_step_language">اللغة</string>

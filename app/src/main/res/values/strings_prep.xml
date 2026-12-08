@@ -52,6 +52,6 @@
     <string name="prep_more_replies">Show all observed moves</string>
     <string name="prep_alternative">Prepare for %1$s · %2$d%%</string>
     <string name="prep_reply_plan">When your opponent reaches this position, start your response with %1$s.</string>
-    <string name="prep_play_shadow">Play his shadow</string>
-    <string name="prep_play_shadow_here">Play his shadow from here</string>
+    <string name="prep_play_shadow">Play their shadow</string>
+    <string name="prep_play_shadow_here">Play their shadow from here</string>
 </resources>

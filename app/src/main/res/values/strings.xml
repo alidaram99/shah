@@ -443,7 +443,7 @@
     <string name="play_shadow_intro_archive">Facing %1$s’s shadow · %2$s on this side in archive.</string>
     <string name="play_shadow_intro_nocache">Facing %1$s’s shadow · no archived games on this side; using %2$s band prior and Stockfish.</string>
     <string name="play_shadow_source_archive">%1$s — observed in %2$d of %3$d games (%4$s) by %5$s.</string>
-    <string name="play_shadow_source_band">%1$s — not in your opponent’s archive; from Lichess %2$s band (%3$s of %4$s games).</string>
+    <string name="play_shadow_source_band">%1$s — not in your opponent’s archive; from Lichess %2$s band (%3$s of %4$s).</string>
     <string name="play_shadow_source_engine">%1$s — out of archive and band book; Stockfish move (~%2$d).</string>
     <string name="nav_moment_unavailable">This training moment is no longer available.</string>
     <string name="onb_step_language">Language</string>

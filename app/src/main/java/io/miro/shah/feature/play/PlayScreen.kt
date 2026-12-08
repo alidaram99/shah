@@ -97,7 +97,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Locale
 import kotlin.math.roundToInt
 
 private val clocks = listOf(null, TimeControl(600, 5), TimeControl(900, 10), TimeControl(1800, 0))
@@ -1164,8 +1163,7 @@ fun rememberSavedShadows(container: AppContainer): List<SavedShadowItem> {
             names.map { raw ->
                 val key = ChessComClient.normalizeUsername(raw) ?: raw
                 val cached = runCatching { archive.cachedGames(key).values.flatten() }.getOrDefault(emptyList())
-                val ratings = cached.mapNotNull { it.rating }.sorted()
-                val median = ratings.takeIf { it.isNotEmpty() }?.let { it[it.size / 2] }
+                val median = ShadowOpponent.medianRating(cached)
                 SavedShadowItem(username = raw, totalGames = cached.size, estimatedRating = median)
             }
         }
@@ -1343,7 +1341,7 @@ private fun ShadowSourceCard(
         )
         is ShadowMoveSource.BandPrior -> {
             val pctText = if (lastSource.percent > 0) formatPercent(lastSource.percent) else formatPercentText("<1")
-            val gamesText = ltrIsolate(String.format(Locale.US, "%,d", lastSource.games))
+            val gamesText = formatGameCount(lastSource.games)
             stringResource(
                 R.string.play_shadow_source_band,
                 ltrIsolate(lastSan.orEmpty()),
