@@ -7,12 +7,12 @@ import io.miro.shah.core.coach.config.Dialect
 import io.miro.shah.core.coach.template.TemplateCoach
 
 /** The label of a row in chat text (the coach-mode card shows the same labels as pills). */
-fun RowKind.label(coach: TemplateCoach): String {
+fun RowKind.label(coach: TemplateCoach, moverIsOpponent: Boolean = false): String {
     val ar = coach.language == CoachLanguage.AR
     val iq = ar && coach.dialect == Dialect.IRAQI
     return when (this) {
         RowKind.WHY -> if (ar) (if (iq) "ليش" else "السبب") else "Why"
-        RowKind.OPPONENT -> if (ar) "خصمك" else "Your opponent"
+        RowKind.OPPONENT -> if (moverIsOpponent) (if (ar) "ردّك" else "Your reply") else (if (ar) "خصمك" else "Your opponent")
         RowKind.BETTER -> if (ar) (if (iq) "الأحسن" else "الأفضل") else "Better"
         RowKind.PLAN -> if (ar) "الخطة" else "The plan"
         RowKind.THINK -> if (ar) "التفكير" else "Thinking"
@@ -31,7 +31,7 @@ fun MoveExplanation.plainText(coach: TemplateCoach): String = buildString {
         // A sentence the verdict line already says is not repeated.
         val said = r.sentences.filterNot { it.text.isNotBlank() && short.text.endsWith(it.text) }
         if (said.isEmpty()) continue
-        append("\n\n").append(r.kind.label(coach)).append(": ")
+        append("\n\n").append(r.kind.label(coach, moverIsOpponent)).append(": ")
         append(said.joinToString(" ") { it.text })
     }
     val results = lines.mapNotNull { it.result?.text }
@@ -56,7 +56,7 @@ fun MoveExplanation.followUps(coach: TemplateCoach): List<String> {
     val out = ArrayList<String>()
     val best = lines.firstOrNull { it.kind == LineKind.BEST }?.steps?.firstOrNull()?.san
     if (best != null) out += if (ar) "لماذا ${coach.n(best)} أفضل؟" else "Why is $best better?"
-    if (rows.any { it.kind == RowKind.OPPONENT }) out += if (ar) "ماذا كان يريد خصمي هنا؟" else "What did my opponent want here?"
+    if (rows.any { it.kind == RowKind.OPPONENT }) out += if (moverIsOpponent) (if (ar) "ما أفضل رد لي هنا؟" else "What is my best reply here?") else (if (ar) "ماذا كان يريد خصمي هنا؟" else "What did my opponent want here?")
     if (rows.any { it.kind == RowKind.PLAN }) out += if (ar) "ما الخطة بعد هذه النقلة؟" else "What is the plan after this move?"
     if (lines.any { it.kind == LineKind.PUNISHMENT }) out += if (ar) "امشِ معي في خط العقاب نقلة نقلة." else "Walk me through the punishment line."
     return out.take(3)

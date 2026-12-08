@@ -82,7 +82,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
         if (verdict == Verdict.FORCED || (verdict == null && parent.legalMoves().size == 1)) {
             short = Sentence(t("The only legal move: there was nothing else.", "النقلة الوحيدة الممكنة: لم يكن هناك غيرها.",
                 "ماكو غيرها: هاي النقلة الوحيدة الممكنة."), listOf(played))
-            return MoveExplanation(Verdict.FORCED, numbered, short, emptyList(), emptyList(), emptyList(), g.map, emptyList(), null, null)
+            return MoveExplanation(Verdict.FORCED, numbered, short, emptyList(), emptyList(), emptyList(), g.map, emptyList(), null, null, moverIsOpponent = !mine)
         }
 
         // What the move itself does (rules-verified), said first: the coach acknowledges the idea before the problem.
@@ -100,6 +100,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
             val why = ArrayList<Sentence>()
             var gist: Sentence? = null
             var punishment: VerifiedLine? = null
+            var replyIdeaUsedInWhy = false
             if (own != null) why += Sentence(t("What ${n(san)} does: ${own.text}.", "ما تفعله ${n(san)}: ${own.text}.", "شنو تسوي ${n(san)}: ${own.text}."), listOf(played, own.ref))
             when (main) {
                 is MissedThreatFact -> {
@@ -183,30 +184,62 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     }
                 }
                 else -> {
-                    // No board-proven cause: what the engine's punishment line costs, in words, then how it starts.
+                    // No board-proven tactical motif: state verified drawbacks, what the reply does, and what the line costs.
                     var lost: Int? = null
                     val capture = reply?.let { directCapture(child, it, you, g) }
+                    val drawback = moveDrawback(parent, move, child, you, g)
+                    val replyIdea = if (capture == null && reply != null) {
+                        Move.parse(reply.uci.first())?.takeIf { child.isLegal(it) }?.let { ideaOf(child, it, you, g, "replyWhy") }
+                    } else null
                     if (reply != null) {
                         // Counted from before the move: what the move itself took is part of the balance.
                         val walk = LineWalk.material(VerifiedLine.of(parent, listOf(ctx.uci) + reply.uci) ?: reply, mover)
                         val id = g.add("reply") { line(reply); number(-walk.net) }
-                        why += Sentence(if (walk.net < 0 && !mine) t("Your opponent loses ${pts(-walk.net)} of material here.",
-                            "يخسر خصمك هنا ${pts(-walk.net)} من القطع.", "خصمك يخسر هنا ${pts(-walk.net)} من القطع.")
-                        else if (walk.net < 0) t("You lose ${pts(-walk.net)} of material here.",
-                            "تخسر هنا ${pts(-walk.net)} من القطع.", "تخسر هنا ${pts(-walk.net)} من القطع.")
-                        else if (!mine) t("No material is lost yet, but your opponent's position gets worse.",
-                            "لا خسارة قطع بعد، لكن موقف خصمك يصبح أسوأ.", "بعد ما خسر قطع، بس موقف خصمك يصير أسوأ.")
-                        else t("No material is lost yet, but your position gets worse.",
-                            "لا خسارة قطع بعد، لكن موقفك يصبح أسوأ.", "بعد ما خسرت قطع، بس موقفك يصير أسوأ."), listOf(id))
-                        why += capture
-                            ?: Sentence(coach.lineStart(reply), listOf(id))
-                        if (walk.net < 0) { lost = -walk.net; gist = Sentence(lossClause(mine, null, lost, inLine = true), listOf(id)) }
+                        if (walk.net < 0) {
+                            why += Sentence(if (!mine) t("Your opponent loses ${pts(-walk.net)} of material here.",
+                                "يخسر خصمك هنا ${pts(-walk.net)} من القطع.", "خصمك يخسر هنا ${pts(-walk.net)} من القطع.")
+                            else t("You lose ${pts(-walk.net)} of material here.",
+                                "تخسر هنا ${pts(-walk.net)} من القطع.", "تخسر هنا ${pts(-walk.net)} من القطع."), listOf(id))
+                            why += capture ?: Sentence(coach.lineStart(reply), listOf(id))
+                            lost = -walk.net
+                            gist = Sentence(lossClause(mine, null, lost, inLine = true), listOf(id))
+                        } else {
+                            if (drawback != null) why += drawback
+                            if (capture != null) {
+                                why += Sentence(if (!mine) t("No material is lost yet, but your opponent's position gets worse.",
+                                    "لا خسارة قطع بعد، لكن موقف خصمك يصبح أسوأ.", "بعد ما خسر قطع، بس موقف خصمك يصير أسوأ.")
+                                else t("No material is lost yet, but your position gets worse.",
+                                    "لا خسارة قطع بعد، لكن موقفك يصبح أسوأ.", "بعد ما خسرت قطع، بس موقفك يصير أسوأ."), listOf(id))
+                                why += capture
+                            } else if (replyIdea != null) {
+                                replyIdeaUsedInWhy = true
+                                val rFirst = n(Notation.numbered(child, reply.san.take(1)))
+                                val rid = g.add("replyAllow") { line(reply.copy(uci = reply.uci.take(1), san = reply.san.take(1))) }
+                                why += Sentence(if (!mine) t("This lets you answer with $rFirst: ${replyIdea.text}.",
+                                    "تتيح هذه النقلة لك الرد بـ$rFirst: ${replyIdea.text}.",
+                                    "هالنقلة تخليك ترد بـ$rFirst: ${replyIdea.text}.")
+                                else t("This lets your opponent answer with $rFirst: ${replyIdea.text}.",
+                                    "تتيح هذه النقلة لخصمك الرد بـ$rFirst: ${replyIdea.text}.",
+                                    "هالنقلة تخلي خصمك يرد بـ$rFirst: ${replyIdea.text}."), listOf(played, rid, replyIdea.ref))
+                                if (reply.size >= 2) why += Sentence(coach.lineStart(reply), listOf(id))
+                            } else {
+                                if (drawback == null) why += Sentence(if (!mine) t("No material is lost yet, but your opponent's position gets worse.",
+                                    "لا خسارة قطع بعد، لكن موقف خصمك يصبح أسوأ.", "بعد ما خسر قطع، بس موقف خصمك يصير أسوأ.")
+                                else t("No material is lost yet, but your position gets worse.",
+                                    "لا خسارة قطع بعد، لكن موقفك يصبح أسوأ.", "بعد ما خسرت قطع، بس موقفك يصير أسوأ."), listOf(id))
+                                why += Sentence(coach.lineStart(reply), listOf(id))
+                            }
+                        }
                         punishment = reply
                         threatUci = reply.uci.first()
+                    } else if (drawback != null) {
+                        why += drawback
                     }
-                    if (capture == null) why += Sentence(t("The tactical cause is unverified: no single trick explains it, so step through the line on the board.",
-                        "سبب الخطأ التكتيكي غير مؤكّد: لا توجد ضربة واحدة تشرحه، فتابع الخط نقلة نقلة على الرقعة.",
-                        "سبب الغلط التكتيكي بعده مو مؤكّد: ماكو ضربة وحدة تشرحه، فمشّي الخط نقلة نقلة على الرقعة."), listOf(played))
+                    if (capture == null && (verdict == Verdict.BLUNDER || (replyIdea == null && drawback == null))) {
+                        why += Sentence(t("The tactical cause is unverified: no single trick explains it, so step through the line on the board.",
+                            "سبب الخطأ التكتيكي غير مؤكّد: لا توجد ضربة واحدة تشرحه، فتابع الخط نقلة نقلة على الرقعة.",
+                            "سبب الغلط التكتيكي بعده مو مؤكّد: ماكو ضربة وحدة تشرحه، فمشّي الخط نقلة نقلة على الرقعة."), listOf(played))
+                    }
                     if (ctx.winBest != null && ctx.winPlayed != null && why.isEmpty().not()) {
                         val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
                         val id = g.add("win") { number(a, b) }
@@ -223,7 +256,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
 
             // What the opponent wanted: his threat before the move (if not already the cause) or his best answer.
             val oppRow = ArrayList<Sentence>()
-            if (main !is MissedThreatFact) opponentAnswer(child, reply, you, g)?.let { oppRow += it }
+            if (main !is MissedThreatFact) opponentAnswer(child, reply, you, g, omitIdea = replyIdeaUsedInWhy)?.let { oppRow += it }
             if (oppRow.isNotEmpty()) rows += CoachRow(RowKind.OPPONENT, oppRow)
 
             // The better move and its own idea.
@@ -349,6 +382,24 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 why.add(0, Sentence(ctx.opening?.let { t("Opening theory: ${n(it)}.", "نقلة من نظرية الافتتاح: ${n(it)}.", "نقلة كتاب: من افتتاح ${n(it)}.") }
                     ?: t("A known opening move.", "نقلة افتتاح معروفة.", "نقلة افتتاح معروفة."), listOf(oid)))
             }
+            var stoppedInWhy = false
+            if (why.isEmpty() && threat != null && threatStill == false) {
+                val tid = g.add("threatStopped") { line(threat.line); pieces(threat.targets); motif(MotifWord.THREAT); motifOf(threat.motif) }
+                val stopped = t("${n(san)} stops the threat ${n(threat.line.san.first())}.",
+                    "توقف ${n(san)} تهديد ${n(threat.line.san.first())}.")
+                val defence = Sentence(stopped, listOf(played, tid))
+                why += defence
+                stoppedInWhy = true
+                if (gist == null) gist = Sentence(stopped.removeSuffix("."), defence.refs)
+                if (threatUci == null) threatUci = threat.line.uci.first()
+            } else if (why.isEmpty() && ctx.winPlayed != null) {
+                val b = ctx.winPlayed.roundToInt()
+                val wid = g.add("winHold") { san(san); number(b) }
+                why += Sentence(if (mine) t("${n(san)} keeps your winning chances at ${pct(b)}.",
+                    "تحافظ ${n(san)} على فرص فوزك عند ${pct(b)}.", "${n(san)} تخلّي فرصة فوزك ${pct(b)}.")
+                else t("${n(san)} keeps your opponent's winning chances at ${pct(b)}.",
+                    "تحافظ ${n(san)} على فرص فوز خصمك عند ${pct(b)}.", "${n(san)} تخلّي فرصة فوز خصمك ${pct(b)}."), listOf(played, wid))
+            }
             if (why.isNotEmpty()) rows += CoachRow(RowKind.WHY, why)
 
             // The opponent's threat before the move and whether this move answered it; then the best answer to it.
@@ -358,7 +409,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 val opp = whoOpp(threat.side, you)
                 oppRow += Sentence(if (isYou(threat.side, you)) t("You were threatening ${q(threat.line)}.", "كنت تهدد بـ${q(threat.line)}.", "چنت تهدد بـ${q(threat.line)}.")
                     else t("${cap(opp)} was threatening ${q(threat.line)}.", "كان $opp يهدد بـ${q(threat.line)}.", "$opp چان يهدد بـ${q(threat.line)}."), listOf(tid))
-                if (threatStill == false) {
+                if (threatStill == false && !stoppedInWhy) {
                     val stopped = t("${n(san)} stops the threat ${n(threat.line.san.first())}.",
                         "توقف ${n(san)} تهديد ${n(threat.line.san.first())}.")
                     val defence = Sentence(stopped, listOf(played, tid))
@@ -487,7 +538,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val tidyShort = short.tidy()
         val all = (listOf(tidyShort) + tidyRows.flatMap { it.sentences } + lines.mapNotNull { it.result }).joinToString(" ") { it.text }
         val bestUci = best?.uci?.first()
-        return MoveExplanation(verdict, numbered, tidyShort, tidyRows, lines, Glossary.termsIn(all, coach), g.map, keySquares.toList(), bestUci, threatUci)
+        return MoveExplanation(verdict, numbered, tidyShort, tidyRows, lines, Glossary.termsIn(all, coach), g.map, keySquares.toList(), bestUci, threatUci, moverIsOpponent = !mine)
     }
 
     private fun immediatelyRecaptured(line: VerifiedLine): Boolean {
@@ -861,11 +912,11 @@ class MoveExplainer(private val coach: TemplateCoach) {
     }
 
     /** The opponent's best answer to an error, and what it does on the board. */
-    private fun opponentAnswer(child: Position, reply: VerifiedLine?, you: Side?, g: Grounds): Sentence? {
+    private fun opponentAnswer(child: Position, reply: VerifiedLine?, you: Side?, g: Grounds, omitIdea: Boolean = false): Sentence? {
         if (reply == null || child.legalMoves().isEmpty()) return null
         val m = Move.parse(reply.uci.first()) ?: return null
         if (!child.isLegal(m)) return null
-        val does = ideaOf(child, m, you, g, "replyIdea")
+        val does = if (omitIdea) null else ideaOf(child, m, you, g, "replyIdea")
         val id = g.add("replyMove") { line(reply.copy(uci = reply.uci.take(1), san = reply.san.take(1))) }
         val first = n(Notation.numbered(child, reply.san.take(1)))
         val opp = whoOpp(child.sideToMove, you)
@@ -908,9 +959,103 @@ class MoveExplainer(private val coach: TemplateCoach) {
             if (f.code == FindingCode.DISCOVERED_ATTACK) b.motif(MotifWord.DISCOVERED)
             if (f.code == FindingCode.ATTACKS_UNDEFENDED || f.code == FindingCode.SECURES_PIECE) b.motif(MotifWord.FREE_PIECE)
         }
+        val hasCentre = fs.any { it.code == FindingCode.INCREASES_CENTRE_CONTROL }
+        if (texts.size < max) {
+            for (extra in boardIdeas(pos, move, child, side, you, hasCentre, b)) {
+                if (texts.size >= max) break
+                texts += extra
+            }
+        }
         if (texts.isEmpty()) return null
         val ref = g.put(b.build())
         return Idea(texts.joinToString(t(", and ", "، و", "، و")), ref)
+    }
+
+    /** Rules-verified board ideas not emitted by Understanding.move (single-square centre occupation/control, opening a bishop diagonal). */
+    private fun boardIdeas(
+        pos: Position, move: Move, child: Position, side: Side, you: Side?, hasCentre: Boolean, b: GroundBuilder? = null,
+    ): List<String> {
+        val out = ArrayList<String>()
+        val moverPiece = pos[move.from]
+        if (!hasCentre) {
+            if (moverPiece?.kind == PieceKind.PAWN && move.to in CENTRE_SQUARES) {
+                val toName = Squares.name(move.to)
+                b?.piece(PieceOn.at(child, move.to))
+                out += t("places a pawn in the centre on ${n(toName)}", "يضع بيدقاً في المركز على ${n(toName)}", "يحط بيدق بالمركز على ${n(toName)}")
+            } else {
+                val gained = CENTRE_SQUARES.filter { Board.attackers(child, it, side).size > Board.attackers(pos, it, side).size }
+                if (gained.isNotEmpty()) {
+                    val names = gained.map(Squares::name)
+                    b?.squares(names)
+                    out += if (names.size == 1) {
+                        t("controls the central square ${n(names[0])}", "يسيطر على المربع المركزي ${n(names[0])}", "يسيطر على المربع المركزي ${n(names[0])}")
+                    } else {
+                        t("controls the central squares ${and(names.map(::n))}",
+                            if (names.size == 2) "يسيطر على المربعين المركزيين ${and(names.map(::n))}" else "يسيطر على المربعات المركزية ${and(names.map(::n))}")
+                    }
+                }
+            }
+        }
+        if (moverPiece?.kind == PieceKind.PAWN) {
+            val homes = if (side == Side.WHITE) WHITE_BISHOP_HOMES else BLACK_BISHOP_HOMES
+            for (bSq in homes) {
+                val bp = child[bSq] ?: continue
+                if (bp.side != side || bp.kind != PieceKind.BISHOP || pos[bSq] != bp) continue
+                val beforeOpen = Board.attacks(pos, bSq).count { pos[it]?.side != side }
+                val afterOpen = Board.attacks(child, bSq).count { child[it]?.side != side }
+                if (beforeOpen == 0 && afterOpen > 0) {
+                    val pieceOn = PieceOn.of(bp, bSq)
+                    b?.piece(pieceOn)
+                    val bpText = coach.piece(pieceOn, you)
+                    out += t("opens a diagonal for $bpText", "يفتح وتراً لـ$bpText", "يفتح وتر لـ$bpText")
+                    break
+                }
+            }
+        }
+        return out
+    }
+
+    /** Verified positional drawbacks of an erroneous move (when no single tactic explains it). */
+    private fun moveDrawback(parent: Position, move: Move, child: Position, you: Side?, g: Grounds): Sentence? {
+        val side = parent.sideToMove
+        val mine = you == null || you == side
+        val san = parent.san(move)
+        val findings = Understanding.move(parent, move, depth = 0).findings.filter { it.side == side }
+        findings.firstOrNull { it.code == FindingCode.WEAKENS_KING_SHELTER }?.let { f ->
+            val id = g.add("drawbackShelter") { san(san); squares(f.squares) }
+            return Sentence(if (mine) t("This weakens the pawn shelter in front of your king.",
+                "تُضعف هذه النقلة غطاء البيادق أمام ملكك.", "هالنقلة تضعّف غطاء البيادق گدام ملكك.")
+            else t("This weakens the pawn shelter in front of your opponent's king.",
+                "تُضعف هذه النقلة غطاء البيادق أمام ملك خصمك.", "هالنقلة تضعّف غطاء البيادق گدام ملك خصمك."), listOf(id))
+        }
+        findings.firstOrNull { it.code == FindingCode.DELAYS_DEVELOPMENT }?.let { f ->
+            val pieceOn = PieceOn.at(child, move.to) ?: return@let
+            val id = g.add("drawbackDev") { san(san); squares(f.squares); piece(pieceOn) }
+            val p = coach.piece(pieceOn, you)
+            return Sentence(if (mine) t("This moves $p early while minor pieces are still undeveloped.",
+                "تحرّك هذه النقلة $p مبكراً بينما ما زالت قطعك الخفيفة لم تنتشر.",
+                "هالنقلة تحرّك $p من وكت وقطعك الخفيفة بعدها ما طلعت.")
+            else t("This moves $p early while your opponent's minor pieces are still undeveloped.",
+                "تحرّك هذه النقلة $p مبكراً بينما ما زالت قطع خصمك الخفيفة لم تنتشر.",
+                "هالنقلة تحرّك $p من وكت وقطع خصمك الخفيفة بعدها ما طلعت."), listOf(id))
+        }
+        findings.firstOrNull { it.code == FindingCode.ISOLATED_PAWN && it.certainty == FindingCertainty.VERIFIED }?.let { f ->
+            val sq = f.squares.firstOrNull() ?: return@let
+            val id = g.add("drawbackIso") { san(san); squares(f.squares); piecesAt(child, f.squares) }
+            return Sentence(if (mine) t("This leaves you with an isolated pawn on ${n(sq)}.",
+                "تتركك هذه النقلة ببيدق معزول على ${n(sq)}.", "هالنقلة تخلّيلك بيدق معزول على ${n(sq)}.")
+            else t("This leaves your opponent with an isolated pawn on ${n(sq)}.",
+                "تترك هذه النقلة خصمك ببيدق معزول على ${n(sq)}.", "هالنقلة تخلّي لخصمك بيدق معزول على ${n(sq)}."), listOf(id))
+        }
+        findings.firstOrNull { it.code == FindingCode.DOUBLED_PAWNS && it.certainty == FindingCertainty.VERIFIED }?.let { f ->
+            val sq = f.squares.firstOrNull() ?: return@let
+            val id = g.add("drawbackDoubled") { san(san); squares(f.squares); piecesAt(child, f.squares) }
+            return Sentence(if (mine) t("This creates doubled pawns on ${n(sq)}.",
+                "تسبّب هذه النقلة بيادق مزدوجة على ${n(sq)}.", "هالنقلة تسوّي بيادق مزدوجة على ${n(sq)}.")
+            else t("This gives your opponent doubled pawns on ${n(sq)}.",
+                "تسبّب هذه النقلة لخصمك بيادق مزدوجة على ${n(sq)}.", "هالنقلة تسوّي لخصمك بيادق مزدوجة على ${n(sq)}."), listOf(id))
+        }
+        return null
     }
 
     private fun phrase(f: Finding, child: Position, pos: Position, side: Side, you: Side?): String? {
@@ -942,6 +1087,9 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 else if (you == null) t("brings a piece closer to the enemy king", "يقرّب قطعة من ملك الخصم", "يقرّب قطعة من ملك الخصم")
                 else t("brings a piece closer to your opponent's king", "يقرّب قطعة من ملك خصمك", "يقرّب قطعة من ملك خصمك")
             FindingCode.ROOK_ON_OPEN_FILE -> t("puts the rook on an open file", "يضع الرخ على عمود مفتوح", "يحط الرخ على عمود مفتوح")
+            FindingCode.ROOK_ON_HALF_OPEN_FILE -> t("puts the rook on a half-open file", "يضع الرخ على عمود شبه مفتوح", "يحط الرخ على عمود شبه مفتوح")
+            FindingCode.ADVANCES_PASSER -> sq.getOrNull(1)?.let { to -> t("pushes the passed pawn to ${n(to)}", "يدفع البيدق السالك إلى ${n(to)}", "يدفع البيدق السالك إلى ${n(to)}") }
+            FindingCode.PASSED_PAWN_CREATED -> sq.firstOrNull()?.let { s -> t("creates a passed pawn on ${n(s)}", "ينشئ بيدقاً سالكاً على ${n(s)}", "يصنع بيدق سالك على ${n(s)}") }
             else -> null
         }
     }
@@ -1037,11 +1185,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
     private fun stepIdea(pos: Position, move: Move, you: Side?): String? {
         val side = pos.sideToMove
         val child = pos.play(move)
-        return Understanding.move(pos, move, depth = 0).findings
+        val fs = Understanding.move(pos, move, depth = 0).findings
             .filter { it.certainty == FindingCertainty.VERIFIED && it.side == side && it.code in IDEA_CODES }
             .filterNot { (it.code == FindingCode.PIN && it.detail["pinned"] == "pawn") || (it.code == FindingCode.SKEWER && it.detail["behind"] == "pawn") }
             .sortedByDescending { it.weight }
-            .firstNotNullOfOrNull { phrase(it, child, pos, side, you) }
+        return fs.firstNotNullOfOrNull { phrase(it, child, pos, side, you) }
+            ?: boardIdeas(pos, move, child, side, you, fs.any { it.code == FindingCode.INCREASES_CENTRE_CONTROL }).firstOrNull()
     }
 
     private fun replyFromFacts(facts: List<Fact>, child: Position): VerifiedLine? {
@@ -1160,14 +1309,19 @@ class MoveExplainer(private val coach: TemplateCoach) {
          * What an ERROR does, said before its problem: plain facts only. Tactic and "attacks a loose piece" findings are
          * left out there (the engine line shows they do not work, or the piece is only loose because of a check).
          */
+        private val CENTRE_SQUARES = listOf("d4", "e4", "d5", "e5").map { Squares.sq(it) }
+        private val WHITE_BISHOP_HOMES = listOf("c1", "f1").map { Squares.sq(it) }
+        private val BLACK_BISHOP_HOMES = listOf("c8", "f8").map { Squares.sq(it) }
         private val PLAIN_CODES = setOf(FindingCode.CHECK, FindingCode.CAPTURES, FindingCode.PROMOTES, FindingCode.CASTLES,
             FindingCode.SECURES_PIECE, FindingCode.ADDS_DEFENDER, FindingCode.ANSWERS_CHECK, FindingCode.DEVELOPS,
-            FindingCode.INCREASES_CENTRE_CONTROL, FindingCode.ADDS_ATTACKER_NEAR_KING, FindingCode.ROOK_ON_OPEN_FILE)
+            FindingCode.INCREASES_CENTRE_CONTROL, FindingCode.ADDS_ATTACKER_NEAR_KING, FindingCode.ROOK_ON_OPEN_FILE,
+            FindingCode.ROOK_ON_HALF_OPEN_FILE, FindingCode.ADVANCES_PASSER, FindingCode.PASSED_PAWN_CREATED)
         private val IDEA_CODES = setOf(
             FindingCode.CHECKMATE, FindingCode.CHECK, FindingCode.CAPTURES, FindingCode.PROMOTES, FindingCode.CASTLES,
             FindingCode.FORK, FindingCode.PIN, FindingCode.SKEWER, FindingCode.DISCOVERED_ATTACK, FindingCode.ATTACKS_UNDEFENDED,
             FindingCode.ATTACKS_COSTLIER_PIECE, FindingCode.SECURES_PIECE, FindingCode.ADDS_DEFENDER, FindingCode.ANSWERS_CHECK,
             FindingCode.DEVELOPS, FindingCode.INCREASES_CENTRE_CONTROL, FindingCode.ADDS_ATTACKER_NEAR_KING, FindingCode.ROOK_ON_OPEN_FILE,
+            FindingCode.ROOK_ON_HALF_OPEN_FILE, FindingCode.ADVANCES_PASSER, FindingCode.PASSED_PAWN_CREATED,
         )
     }
 }

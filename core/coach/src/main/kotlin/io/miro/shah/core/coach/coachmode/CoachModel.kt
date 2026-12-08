@@ -197,6 +197,8 @@ data class MoveExplanation(
     /** Arrows: the better move, the opponent's threat/answer (UCI). */
     val bestUci: String?,
     val threatUci: String?,
+    /** R16: true when the explained move belongs to the student's opponent (so RowKind.OPPONENT is the student's reply). */
+    val moverIsOpponent: Boolean = false,
 ) {
     val allSentences: List<Sentence> get() = listOf(short) + rows.flatMap { it.sentences } + lines.mapNotNull { it.result }
 }
