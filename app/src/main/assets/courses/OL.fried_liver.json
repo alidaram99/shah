@@ -9,6 +9,58 @@
   },
   "lessons": [
     {
+      "id": "OL.fried_liver.L00",
+      "title": {
+        "ar": "لماذا تراقب f7",
+        "en": "Why f7 needs attention"
+      },
+      "goal": {
+        "ar": "العب للطرفين لترى كيف يبدأ الهجوم بقفزة حصان وكيف تقطع قطر الفيل.",
+        "en": "Play both sides to see why the attack starts with a knight jump and how you block the bishop."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "black",
+          "text": {
+            "ar": "العب للطرفين لترى كيف يبدأ الهجوم بقفزة حصان وكيف تقطع قطر الفيل.",
+            "en": "Play both sides to see why the attack starts with a knight jump and how you block the bishop."
+          },
+          "solution": [
+            "g8f6",
+            "f3g5",
+            "d7d5",
+            "e4d5",
+            "c6a5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تطوّر حصانك وتهدد e4. قبل أن تختار نقلتك التالية راقب f7.",
+              "en": "You develop with an attack on e4. Before committing to your next move, watch f7."
+            },
+            "2": {
+              "ar": "يضيف خصمك مهاجماً ثانياً إلى f7. إذا أخذ الحصان هناك فسيهاجم وزيرك ورخك.",
+              "en": "Your opponent adds a second attacker to f7. A knight capture there would attack your queen and rook."
+            },
+            "3": {
+              "ar": "تقطع قطر الفيل وتهاجم الفيل على c4. توقّع أن يأخذ خصمك في المركز.",
+              "en": "You block the bishop’s diagonal and attack the bishop on c4. Look for the opponent’s central capture."
+            },
+            "4": {
+              "ar": "يعيد خصمك فتح قطر فيله. يستطيع حصانك الأخذ على d5، لكن افحص أولاً التهديد على f7.",
+              "en": "Your opponent opens the bishop’s diagonal again. Your knight can capture on d5, but first check the threat to f7."
+            },
+            "5": {
+              "ar": "تهاجم الفيل. على خصمك أن يحسب حساب التهديد على c4.",
+              "en": "You attack the bishop instead. Make your opponent respond to the threat against c4."
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "OL.fried_liver.L01",
       "title": {
         "ar": "عاقب الاسترداد بالحصان",
@@ -343,6 +395,53 @@
           },
           "drill": {
             "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.fried_liver.L03",
+      "title": {
+        "ar": "طوّر قطعك بكسب الوقت بعد التضحية بالبيدق",
+        "en": "Develop with tempo after the pawn sacrifice"
+      },
+      "goal": {
+        "ar": "اكسب وقتاً لتطوير قطعك بمهاجمة حصان خصمك المكشوف.",
+        "en": "Gain time for development by attacking the exposed knight."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkb1r/p4ppp/2p2n2/nB2p1N1/8/8/PPPP1PPP/RNBQK2R w KQkq - 0 8",
+          "orientation": "black",
+          "text": {
+            "ar": "اكسب وقتاً لتطوير قطعك بمهاجمة حصان خصمك المكشوف.",
+            "en": "Gain time for development by attacking the exposed knight."
+          },
+          "solution": [
+            "b5e2",
+            "h7h6",
+            "g5f3",
+            "e5e4"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "ينقذ خصمك فيله. ما زال حصانه على g5 بعيداً عن بقية قطعه.",
+              "en": "Your opponent saves the bishop. The knight on g5 is still far from the other pieces."
+            },
+            "2": {
+              "ar": "تهاجم الحصان ببيدق. انتبه لاحتمال أن يصنع الحصان تهديداً عند تراجعه.",
+              "en": "You attack the knight with a pawn. Check whether the retreat comes with a counter-threat."
+            },
+            "3": {
+              "ar": "ينقذ خصمك حصانه ويهاجم e5 مجدداً.",
+              "en": "Your opponent saves the knight and attacks e5 again."
+            },
+            "4": {
+              "ar": "تحرّك البيدق المهدَّد وتهاجم الحصان مجدداً. استغل وقت تراجعه في تطوير قطعك.",
+              "en": "You move the threatened pawn and attack the knight again. Keep developing while the opponent repositions it."
+            }
           }
         }
       ]

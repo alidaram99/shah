@@ -4503,10 +4503,31 @@
       },
       "lessons": [
        {
+        "id": "OL.italian.L00",
+        "title": {
+         "ar": "من النقلة الأولى",
+         "en": "From the first move"
+        }
+       },
+       {
         "id": "OL.italian.L01",
         "title": {
          "ar": "طوّر قطعك وهيّئ المركز",
          "en": "Develop and prepare the centre"
+        }
+       },
+       {
+        "id": "OL.italian.L02",
+        "title": {
+         "ar": "حين يهاجم الحصان بيدق e4",
+         "en": "When the knight attacks e4"
+        }
+       },
+       {
+        "id": "OL.italian.L03",
+        "title": {
+         "ar": "هيّئ دفعة d4",
+         "en": "Prepare the d4 break"
         }
        }
       ]
@@ -4528,10 +4549,31 @@
       },
       "lessons": [
        {
+        "id": "OL.london.L00",
+        "title": {
+         "ar": "ابنِ نظام لندن من الصفر",
+         "en": "Build the London from zero"
+        }
+       },
+       {
         "id": "OL.london.L01",
         "title": {
          "ar": "ابنِ مثلث البيادق وراقب b2",
          "en": "Build the triangle, watch b2"
+        }
+       },
+       {
+        "id": "OL.london.L02",
+        "title": {
+         "ar": "واجه ضغط بيدق c",
+         "en": "Meet the c-pawn challenge"
+        }
+       },
+       {
+        "id": "OL.london.L03",
+        "title": {
+         "ar": "بدّل الفيل وأمّن ملكك",
+         "en": "Trade bishops and secure your king"
         }
        }
       ]
@@ -4553,6 +4595,13 @@
       },
       "lessons": [
        {
+        "id": "OL.fried_liver.L00",
+        "title": {
+         "ar": "لماذا تراقب f7",
+         "en": "Why f7 needs attention"
+        }
+       },
+       {
         "id": "OL.fried_liver.L01",
         "title": {
          "ar": "عاقب الاسترداد بالحصان",
@@ -4564,6 +4613,13 @@
         "title": {
          "ar": "اقطع الهجوم",
          "en": "Interrupt the attack"
+        }
+       },
+       {
+        "id": "OL.fried_liver.L03",
+        "title": {
+         "ar": "طوّر قطعك بكسب الوقت بعد التضحية بالبيدق",
+         "en": "Develop with tempo after the pawn sacrifice"
         }
        }
       ]
@@ -4585,10 +4641,31 @@
       },
       "lessons": [
        {
+        "id": "OL.caro.L00",
+        "title": {
+         "ar": "لماذا تبدأ بـ c6؟",
+         "en": "Why play c6 first?"
+        }
+       },
+       {
         "id": "OL.caro.L01",
         "title": {
          "ar": "نافس على المركز",
          "en": "Challenge the centre"
+        }
+       },
+       {
+        "id": "OL.caro.L02",
+        "title": {
+         "ar": "فرع التقدّم ودفعة c5",
+         "en": "Advance branch and the c5 break"
+        }
+       },
+       {
+        "id": "OL.caro.L03",
+        "title": {
+         "ar": "فرع التبديل ودفعة بانوف",
+         "en": "Exchange branch and the Panov push"
         }
        }
       ]
@@ -4621,6 +4698,20 @@
         "title": {
          "ar": "تعرّف على فخ بلاكبيرن",
          "en": "Recognise the Blackburne Shilling trap"
+        }
+       },
+       {
+        "id": "OL.traps_gambits.L03",
+        "title": {
+         "ar": "حين يأتي الوزير إلى f3",
+         "en": "The queen comes to f3"
+        }
+       },
+       {
+        "id": "OL.traps_gambits.L04",
+        "title": {
+         "ar": "فخ بلاكبيرن: انقل ملكك إلى الأمان",
+         "en": "Blackburne Shilling: move the king to safety"
         }
        }
       ]

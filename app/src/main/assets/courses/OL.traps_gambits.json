@@ -278,6 +278,95 @@
           }
         }
       ]
+    },
+    {
+      "id": "OL.traps_gambits.L03",
+      "title": {
+        "ar": "حين يأتي الوزير إلى f3",
+        "en": "The queen comes to f3"
+      },
+      "goal": {
+        "ar": "دافع عن f7 في ترتيب آخر لنقلات مات الراعي.",
+        "en": "Defend f7 in the second Scholar’s Mate move order."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+          "orientation": "black",
+          "text": {
+            "ar": "دافع عن f7 في ترتيب آخر لنقلات مات الراعي.",
+            "en": "Defend f7 in the second Scholar’s Mate move order."
+          },
+          "solution": [
+            "d1f3",
+            "g8f6",
+            "b1c3",
+            "c6d4"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يهدد خصمك بالمات على f7 بتعاون الوزير والفيل.",
+              "en": "Your opponent threatens mate on f7 with the queen and bishop working together."
+            },
+            "2": {
+              "ar": "تضع حصانك بين الوزير وf7 فتقطع طريق الوزير وتطوّر الحصان.",
+              "en": "You put your knight between the queen and f7, blocking the queen’s path. Your knight also develops."
+            },
+            "3": {
+              "ar": "يطوّر خصمك حصانه ويدعم e4. لاحظ أن الوزير ما زال يشغل مربع التطوير الطبيعي لحصان g1.",
+              "en": "Your opponent develops and supports e4. Check whether the queen is still blocking the g1-knight’s natural square."
+            },
+            "4": {
+              "ar": "يهاجم حصانك الوزير على f3. افحص ردود الوزير قبل أن تختار متابعتك.",
+              "en": "Your knight attacks the queen on f3. Check the opponent’s queen replies before choosing a follow-up."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.traps_gambits.L04",
+      "title": {
+        "ar": "فخ بلاكبيرن: انقل ملكك إلى الأمان",
+        "en": "Blackburne Shilling: move the king to safety"
+      },
+      "goal": {
+        "ar": "تدرّب على رد هادئ حين يعرض خصمك بيدق e5.",
+        "en": "Practise a calm alternative when the opponent offers e5."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "text": {
+            "ar": "تدرّب على رد هادئ حين يعرض خصمك بيدق e5.",
+            "en": "Practise a calm alternative when the opponent offers e5."
+          },
+          "solution": [
+            "e1g1",
+            "d4f3",
+            "d1f3"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تبيّت وتُبعد ملكك عن المركز. افحص تهديدات الحصان قبل أخذ بيدق e5.",
+              "en": "You castle and move the king away from the centre. Check the knight’s threats before taking the pawn on e5."
+            },
+            "2": {
+              "ar": "يبدّل خصمك الحصانين مع كش. ابحث عن استرداد يعيد توازن القطع.",
+              "en": "Your opponent exchanges knights with check. Look for a recapture that restores the material."
+            },
+            "3": {
+              "ar": "تسترد بوزيرك فيشارك الفيل في مهاجمة f7. على خصمك الآن أن يحسب حساب هذا التهديد.",
+              "en": "Your queen recaptures and joins the bishop in attacking f7. Your opponent now has to account for that threat."
+            }
+          }
+        }
+      ]
     }
   ]
 }

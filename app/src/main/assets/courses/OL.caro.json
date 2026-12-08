@@ -9,6 +9,53 @@
   },
   "lessons": [
     {
+      "id": "OL.caro.L00",
+      "title": {
+        "ar": "لماذا تبدأ بـ c6؟",
+        "en": "Why play c6 first?"
+      },
+      "goal": {
+        "ar": "العب النقلات الأولى لترى كيف يساعدك بيدق c على تحدّي المركز.",
+        "en": "Play the first moves and see how your c-pawn helps challenge the centre."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "orientation": "black",
+          "text": {
+            "ar": "العب النقلات الأولى لترى كيف يساعدك بيدق c على تحدّي المركز.",
+            "en": "Play the first moves and see how your c-pawn helps challenge the centre."
+          },
+          "solution": [
+            "e2e4",
+            "c7c6",
+            "d2d4",
+            "d7d5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يحتل خصمك المركز ويفتح طريقاً لفيله.",
+              "en": "Your opponent occupies the centre and opens a route for the bishop."
+            },
+            "2": {
+              "ar": "تهيّئ دفعة d5 بدعم بيدق يمكنك الاسترداد به إذا أخذ خصمك على d5.",
+              "en": "You prepare d5 with pawn support. You can use that support if the opponent trades on d5."
+            },
+            "3": {
+              "ar": "يضع خصمك بيدقاً ثانياً في المركز.",
+              "en": "Your opponent puts a second pawn in the centre."
+            },
+            "4": {
+              "ar": "تهاجم e4. قارن بين دفع خصمك للبيدق وتبديله.",
+              "en": "You challenge e4. Compare the reply that advances the pawn with the reply that exchanges it."
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "OL.caro.L01",
       "title": {
         "ar": "نافس على المركز",
@@ -229,6 +276,120 @@
           },
           "drill": {
             "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.caro.L02",
+      "title": {
+        "ar": "فرع التقدّم ودفعة c5",
+        "en": "Advance branch and the c5 break"
+      },
+      "goal": {
+        "ar": "طوّر فيلك إلى الخارج ثم هاجم قاعدة سلسلة البيادق.",
+        "en": "Develop your bishop outside and then attack the base of the pawn chain."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+          "orientation": "black",
+          "text": {
+            "ar": "طوّر فيلك إلى الخارج ثم هاجم قاعدة سلسلة البيادق.",
+            "en": "Develop your bishop outside and then attack the base of the pawn chain."
+          },
+          "solution": [
+            "e4e5",
+            "c8f5",
+            "g1f3",
+            "e7e6",
+            "f1e2",
+            "c6c5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يكسب خصمك مساحة. يدعم d4 بيدق e5، فابحث عن طريقة لمهاجمة d4.",
+              "en": "Your opponent gains space. The e5-pawn is backed by d4, so look for a way to attack d4."
+            },
+            "2": {
+              "ar": "تطوّر فيلك قبل أن تغلق دفعة e6 طريقه.",
+              "en": "You develop your bishop before e6 can close its route."
+            },
+            "3": {
+              "ar": "يطوّر خصمك حصانه ويضيف مدافعاً عن d4.",
+              "en": "Your opponent develops and adds another defender to d4."
+            },
+            "4": {
+              "ar": "تدعم d5 وقد أصبح فيلك على f5 خارج سلسلة البيادق.",
+              "en": "You support d5. Your f5 bishop is already outside the pawn chain."
+            },
+            "5": {
+              "ar": "يخلي خصمك f1 استعداداً للتبييت. أعد النظر في قاعدة سلسلة البيادق.",
+              "en": "Your opponent clears f1 for castling. Look again at the base of the pawn chain."
+            },
+            "6": {
+              "ar": "تهاجم d4 ببيدق c. ترقّب الأخذ على c5 وانظر كيف يستطيع فيلك على f8 الاسترداد.",
+              "en": "You attack d4 with your c-pawn. Watch for dxc5 and consider how your f8 bishop could recapture."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.caro.L03",
+      "title": {
+        "ar": "فرع التبديل ودفعة بانوف",
+        "en": "Exchange branch and the Panov push"
+      },
+      "goal": {
+        "ar": "لاحظ كيف تغيّر دفعة c4 المبكرة شكل المركز بعد التبديل.",
+        "en": "Watch how an early c4 changes the centre after the exchange."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+          "orientation": "black",
+          "text": {
+            "ar": "لاحظ كيف تغيّر دفعة c4 المبكرة شكل المركز بعد التبديل.",
+            "en": "Watch how an early c4 changes the centre after the exchange."
+          },
+          "solution": [
+            "c2c4",
+            "g8f6",
+            "b1c3",
+            "e7e6",
+            "c4d5",
+            "e6d5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يهاجم خصمك بيدق d5 فوراً ببيدق c.",
+              "en": "Your opponent immediately challenges the d5-pawn with the c-pawn."
+            },
+            "2": {
+              "ar": "تطوّر حصاناً وتضيف مدافعاً عن d5.",
+              "en": "You develop a knight and add a defender to d5."
+            },
+            "3": {
+              "ar": "يطوّر خصمك حصاناً ويضيف مهاجماً على d5.",
+              "en": "Your opponent develops a knight and adds an attacker to d5."
+            },
+            "4": {
+              "ar": "تدعم d5 ببيدق آخر وتفتح طريقاً لفيلك على f8.",
+              "en": "You support d5 with another pawn and open a path for your f8 bishop."
+            },
+            "5": {
+              "ar": "يستبدل خصمك بيدق c ببيدق d لديك. احسب القطع التي تستطيع الاسترداد.",
+              "en": "Your opponent trades the c-pawn for your d-pawn. Count which pieces can recapture."
+            },
+            "6": {
+              "ar": "تسترد البيدق. يصبح عمود e نصف مفتوح لك وعمود c نصف مفتوح لخصمك.",
+              "en": "You recover the pawn. You now have a half-open e-file, while your opponent has a half-open c-file."
+            }
           }
         }
       ]
