@@ -15,8 +15,8 @@ enum class NodeState {
     DONE,
     /** The lesson to do now. */
     CURRENT,
-    /** Comes after the current one (or after a prerequisite course); can still be opened. */
-    LOCKED,
+    /** R8/R19: later in the suggested order (or after a prerequisite course); never locked and always opens on tap. */
+    UPCOMING,
     /** On the map, not written yet. */
     UNWRITTEN,
 }
@@ -31,7 +31,10 @@ data class NodeUi(
     val inProgress: Boolean = false,
     /** Tests: best first-try score so far. */
     val bestScore: Double? = null,
-)
+) {
+    /** R8/R19: no written lesson is ever locked; every written lesson opens in any order. */
+    val canOpen: Boolean get() = state != NodeState.UNWRITTEN
+}
 
 enum class ProofState {
     /** The course is not finished. */
@@ -171,7 +174,7 @@ object LearnModel {
                     lesson == null -> NodeState.UNWRITTEN
                     saved?.done == true -> NodeState.DONE
                     !current && unmet == null -> NodeState.CURRENT.also { current = true }
-                    else -> NodeState.LOCKED
+                    else -> NodeState.UPCOMING
                 }
                 NodeUi(entry.id, number, lesson?.title ?: entry.title, state, chapter.title.takeIf { i == 0 },
                     isTest = lesson?.isTest == true, inProgress = saved?.started == true, bestScore = saved?.bestScore)

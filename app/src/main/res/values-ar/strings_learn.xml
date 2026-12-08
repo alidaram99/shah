@@ -13,10 +13,10 @@
     <string name="learn_node_done">منجز</string>
     <string name="learn_node_current">دورك الآن</string>
     <string name="learn_node_resume">أكمل من حيث توقفت</string>
-    <string name="learn_node_locked">بالدور بعده</string>
+    <string name="learn_node_upcoming">لاحقًا في الكورس</string>
     <string name="learn_node_unwritten">لم يُكتب بعد</string>
     <string name="learn_node_test">اختبار</string>
-    <string name="learn_node_best">أفضل محاولة أولى %1$s%%</string>
+    <string name="learn_node_best">أفضل محاولة أولى &#x2066;%1$s%%&#x2069;</string>
     <string name="learn_proof_title">أثبتها في مباراة حقيقية</string>
     <string name="learn_proof_locked">تبدأ عند إكمال الكورس: %1$s</string>
     <string name="learn_proof_watching">نديم يراقب مبارياتك القادمة: %1$s</string>
@@ -145,7 +145,7 @@
     <string name="lesson_unfinished_body">ما زالت هناك مواجهة لم تُكمل، لذلك يبقى الدرس مفتوحاً. العبها متى تشاء.</string>
     <string name="lesson_test_passed">نجحت في الاختبار</string>
     <string name="lesson_test_failed">لم تنجح بعد</string>
-    <string name="lesson_test_score">%1$s من %2$s من أول محاولة. حد النجاح %3$s%%.</string>
+    <string name="lesson_test_score">%1$s من %2$s من أول محاولة. حد النجاح &#x2066;%3$s%%&#x2069;.</string>
     <string name="lesson_score">%1$s من %2$s دون مساعدة.</string>
     <string name="lesson_next">الدرس التالي</string>
     <string name="lesson_again">أعد الدرس</string>

@@ -5,7 +5,9 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.db.CardState
 import io.miro.shah.core.data.db.Rating
+import io.miro.shah.core.data.learning.DuplicateRepertoireLineException
 import io.miro.shah.core.data.learning.FsrsScheduler
+import io.miro.shah.feature.review.MoveLabel
 import io.miro.shah.core.data.learning.RepertoireIdea
 import io.miro.shah.core.data.learning.RepertoireLine
 import io.miro.shah.core.data.learning.repertoireMatch
@@ -126,5 +128,58 @@ class RepertoireTest {
         assertEquals(0, repertoireMatch(line.fen, played, Side.BLACK, listOf(line)))
         val segment = line.copy(fen = line.positions[2].fen, moves = game.drop(2))
         assertEquals(4, repertoireMatch(line.fen, game, Side.WHITE, listOf(segment)))
+    }
+
+    @Test fun duplicateSaveErrorMapsToAlreadySavedMessageInArabicAndEnglish() {
+        assertNull(repertoireSaveErrorRes(null))
+        assertEquals(R.string.rep_duplicate_error, repertoireSaveErrorRes(DuplicateRepertoireLineException()))
+        assertEquals(R.string.rep_save_error, repertoireSaveErrorRes(IllegalStateException("disk")))
+        for ((folder, phrase) in listOf("values" to "already saved", "values-ar" to "محفوظ في ذخيرتك بالفعل")) {
+            val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(File("src/main/res/$folder/repertoire.xml")).getElementsByTagName("string")
+            val strings = (0 until xml.length).associate {
+                val node = xml.item(it)
+                node.attributes.getNamedItem("name").nodeValue to node.textContent
+            }
+            assertTrue("$folder rep_duplicate_error", strings.getValue("rep_duplicate_error").contains(phrase))
+        }
+    }
+
+    @Test fun drillSessionKeepsTriedVariationsAsBranchesAcrossMovesAndQuestions() {
+        val line = RepertoireLine(moves = game, side = Side.WHITE)
+        val anchor0 = line.positions[0].fen
+        val anchor2 = line.positions[2].fen
+
+        // Try 1. d4 d5 at question 0, then return and try 1. c4 as a sibling branch.
+        var session = DrillSession()
+        session = session.startOrAddBranch(0, anchor0, "d2d4")!!
+        val d4Id = session.activeBranch!!.model.currentId
+        session = session.playOnActiveBranch("d7d5")!!
+        session = session.returnToLine()
+        assertFalse(session.exploring)
+        session = session.startOrAddBranch(0, anchor0, "c2c4")!!
+        val q0Rows = session.branches.getValue(0).rows()
+        assertEquals(listOf("d4", "c4", "d5"), q0Rows.map { it.node.move!!.san })
+        assertTrue("second try at root is a sibling branch", q0Rows[1].branch)
+
+        // Jump back to 1. d4 and play 1... Nf6 — adds a sibling continuation without wiping 1... d5.
+        session = session.selectNode(0, d4Id)
+        session = session.playOnActiveBranch("g8f6")!!
+        assertEquals(listOf("d4", "c4", "d5", "Nf6"), session.branches.getValue(0).rows().map { it.node.move!!.san })
+
+        // Advance to question 2 (after 1. e4 e5) and try 2. Bc4: question 0's branch tree stays kept!
+        session = session.returnToLine()
+        session = session.startOrAddBranch(2, anchor2, "f1c4")!!
+        assertEquals(listOf(0, 2), session.orderedBranches().map { it.anchor })
+
+        // Reopen 1. d4 from question 0, then apply delayed judgements from an older snapshot: newer moves stay intact.
+        val snapshot = session.branches.getValue(0)
+        val judged = snapshot.selectNode(d4Id).withLabel(MoveLabel.GOOD)
+        session = session.selectNode(0, d4Id)
+        session = session.playOnActiveBranch("e7e6")!!
+        session = session.applyJudgements(0, judged)
+        val afterJudge = session.branches.getValue(0)
+        assertEquals(MoveLabel.GOOD, afterJudge.model.nodes.getValue(d4Id).move!!.label)
+        assertEquals(listOf("d4", "c4", "d5", "Nf6", "e6"), afterJudge.rows().map { it.node.move!!.san })
     }
 }

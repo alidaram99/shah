@@ -13,7 +13,7 @@
     <string name="learn_node_done">Done</string>
     <string name="learn_node_current">Do this now</string>
     <string name="learn_node_resume">Continue where you stopped</string>
-    <string name="learn_node_locked">Next in line</string>
+    <string name="learn_node_upcoming">Upcoming</string>
     <string name="learn_node_unwritten">Not written yet</string>
     <string name="learn_node_test">Test</string>
     <string name="learn_node_best">Best first try %1$s%%</string>

@@ -189,11 +189,8 @@ private fun CoursePath(course: CourseUi, arabic: Boolean, openLesson: (String) -
             // A lesson without a title in his language is only a number until it is written.
             if (untranslated && node.title.ar == null) return@forEach
             LessonNode(node, arabic, ZIG_ZAG[shown++ % ZIG_ZAG.size]) {
-                when (node.state) {
-                    // No gating: a later lesson opens like any other.
-                    NodeState.DONE, NodeState.CURRENT, NodeState.LOCKED -> openLesson(node.lessonId)
-                    NodeState.UNWRITTEN -> Unit
-                }
+                // R8/R19: no gating — every written lesson opens in any order.
+                if (node.canOpen) openLesson(node.lessonId)
             }
         }
         course.proof?.let { ProofNode(it, course.done, course.total, openGame) }
@@ -206,13 +203,13 @@ private fun LessonNode(node: NodeUi, arabic: Boolean, indent: Int, onClick: () -
     val (fill, edge, tint, icon) = when (node.state) {
         NodeState.DONE -> NodeStyle(c.successContainer, c.success, c.onSuccessContainer, ShahIcons.Check)
         NodeState.CURRENT -> NodeStyle(c.primary, c.primaryContainer, c.onPrimary, ShahIcons.Play)
-        NodeState.LOCKED -> NodeStyle(c.surface, c.outlineStrong, c.textSecondary, ShahIcons.BookOpen)
+        NodeState.UPCOMING -> NodeStyle(c.surface, c.outlineStrong, c.textPrimary, ShahIcons.BookOpen)
         NodeState.UNWRITTEN -> NodeStyle(c.surfaceSunken, c.outline, c.textSecondary, ShahIcons.HourglassEmpty)
     }
     val status = when (node.state) {
         NodeState.DONE -> tr(R.string.learn_node_done)
         NodeState.CURRENT -> tr(if (node.inProgress) R.string.learn_node_resume else R.string.learn_node_current)
-        NodeState.LOCKED -> tr(R.string.learn_node_locked)
+        NodeState.UPCOMING -> tr(if (node.inProgress) R.string.learn_node_resume else R.string.learn_node_upcoming)
         NodeState.UNWRITTEN -> tr(R.string.learn_node_unwritten)
     }
     val subtitle = listOfNotNull(
@@ -222,7 +219,7 @@ private fun LessonNode(node: NodeUi, arabic: Boolean, indent: Int, onClick: () -
         status,
     ).joinToString(" · ")
     PathRow(node.title.get(arabic), subtitle, indent, fill, edge, tint, icon, halo = node.state == NodeState.CURRENT,
-        enabled = node.state != NodeState.UNWRITTEN, dim = node.state == NodeState.UNWRITTEN, onClick = onClick)
+        enabled = node.canOpen, dim = !node.canOpen, onClick = onClick)
 }
 
 private data class NodeStyle(val fill: Color, val edge: Color, val tint: Color, val icon: ImageVector)

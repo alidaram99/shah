@@ -39,6 +39,8 @@
     <string name="personal_course_show_stages">View stages</string>
     <string name="personal_course_hide_stages">Hide stages</string>
     <string name="personal_course_open_lesson">Open lesson</string>
+    <string name="personal_course_open_puzzle">Solve puzzle</string>
+    <string name="personal_course_open_moment">Open position</string>
     <string name="personal_course_replay">Replay</string>
     <string name="personal_course_history">Your course history</string>
     <string name="personal_course_next_title">Your next course</string>

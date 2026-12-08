@@ -133,8 +133,8 @@ class TemplateCoachTest {
             bestScore = Score.Cp(34), playedScore = Score.Cp(905))
         check(f, Side.BLACK, Side.BLACK,
             en to "The engine's best move was 2... Nc6.", en to "Your winning chances went from 47% to 4%.", en to "The strongest answer is 3. Nxh4.",
-            ar to "أفضل نقلة حسب المحرّك كانت ${ltr("2... Nc6")}", ar to "انخفضت فرص فوزك من 47% إلى 4%.",
-            iq to "چانت", iq to "فرصة فوزك نزلت من 47% إلى 4%.")
+            ar to "أفضل نقلة حسب المحرّك كانت ${ltr("2... Nc6")}", ar to "انخفضت فرص فوزك من ${ltr("47%")} إلى ${ltr("4%")}.",
+            iq to "چانت", iq to "فرصة فوزك نزلت من ${ltr("47%")} إلى ${ltr("4%")}.")
         assertTrue(en.fact(f, Side.WHITE, Side.BLACK).contains("Your opponent's winning chances"))
 
         val greek = listOf("e4", "e6", "d4", "d5", "Nc3", "Nf6", "e5", "Nfd7", "Nf3", "Be7", "Bd3", "O-O").fold(Position.START) { p, s -> p.playSan(s) }

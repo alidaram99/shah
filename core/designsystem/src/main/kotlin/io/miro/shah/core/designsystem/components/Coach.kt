@@ -71,6 +71,10 @@ internal fun coachAvatarBackground(colors: ShahColors): Color =
 private val SAN_TOKEN_REGEX = Regex(
     "(?<![A-Za-z0-9-])(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?(?![A-Za-z0-9=])",
 )
+private val PERCENT_TOKEN_REGEX = Regex(
+    """(?<!\u2066)(?<![A-Za-z0-9.])\d{1,3}(?:[.,]\d{1,2})?%(?!\u2069)""",
+)
+private val INLINE_TOKEN_REGEX = Regex("${SAN_TOKEN_REGEX.pattern}|${PERCENT_TOKEN_REGEX.pattern}")
 private val BARE_SQUARE_REGEX = Regex("^[a-h][1-8]$")
 private val MOVE_NUMBER_PREFIX_REGEX = Regex("""\d+\.(?:\.\.|…)?\s*$""")
 
@@ -79,7 +83,8 @@ private val MOVE_NUMBER_PREFIX_REGEX = Regex("""\d+\.(?:\.\.|…)?\s*$""")
  * - SAN moves (`Nxe5`, `Qg5`, `exd5`, `e8=Q+`, `O-O`, `1. e4`) are wrapped in [ltrIsolate], styled
  *   with Inter (`tnum`) + `surfaceSunken` background, and linked via [LinkAnnotation.Clickable]
  *   calling [onSan].
- * - Bare square names (`g2`, `e5`) receive [ltrIsolate] and Inter (`tnum`) without a link or chip fill.
+ * - Bare square names (`g2`, `e5`) and unisolated percentages (`53%`) receive [ltrIsolate] and
+ *   Inter (`tnum`) without a link or chip fill so RTL text never flips `%` to the left (`%53`).
  */
 @Composable
 fun coachText(raw: String, onSan: ((String) -> Unit)?): AnnotatedString =
@@ -91,23 +96,27 @@ fun coachText(raw: String, chipBackground: Color, onSan: ((String) -> Unit)?): A
     val chipStyle = notationStyle.copy(background = chipBackground)
     return buildAnnotatedString {
         var cursor = 0
-        for (match in SAN_TOKEN_REGEX.findAll(raw)) {
+        for (match in INLINE_TOKEN_REGEX.findAll(raw)) {
             val start = match.range.first
             val end = match.range.last + 1
             if (start > cursor) append(raw.substring(cursor, start))
             val token = match.value
-            val isBareSquare = BARE_SQUARE_REGEX.matches(token) &&
-                !MOVE_NUMBER_PREFIX_REGEX.containsMatchIn(raw.substring(0, start))
-            if (isBareSquare || onSan == null) {
+            if (token.endsWith("%")) {
                 withStyle(notationStyle) { append(ltrIsolate(token)) }
             } else {
-                withLink(
-                    LinkAnnotation.Clickable(
-                        tag = token,
-                        styles = TextLinkStyles(style = chipStyle),
-                    ) { onSan(token) },
-                ) {
-                    withStyle(chipStyle) { append(ltrIsolate(token)) }
+                val isBareSquare = BARE_SQUARE_REGEX.matches(token) &&
+                    !MOVE_NUMBER_PREFIX_REGEX.containsMatchIn(raw.substring(0, start))
+                if (isBareSquare || onSan == null) {
+                    withStyle(notationStyle) { append(ltrIsolate(token)) }
+                } else {
+                    withLink(
+                        LinkAnnotation.Clickable(
+                            tag = token,
+                            styles = TextLinkStyles(style = chipStyle),
+                        ) { onSan(token) },
+                    ) {
+                        withStyle(chipStyle) { append(ltrIsolate(token)) }
+                    }
                 }
             }
             cursor = end

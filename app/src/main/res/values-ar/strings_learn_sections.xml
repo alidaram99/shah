@@ -2,7 +2,7 @@
 <resources>
     <string name="learn_nadeem_title">دورات نديم</string>
     <string name="learn_nadeem_purpose">تدرّب بدورة مبنية على لعبك.</string>
-    <string name="learn_nadeem_progress">الدورة %1$d · أنجزت %2$d%%</string>
+    <string name="learn_nadeem_progress">الدورة %1$d · أنجزت &#x2066;%2$d%%&#x2069;</string>
     <string name="learn_courses_purpose">طوّر لعبك عبر منهج متدرّج.</string>
     <string name="learn_lessons_complete">الدروس التي أنهيتها: %1$d</string>
     <string name="learn_openings_purpose">تعلّم الافتتاحيات وتدرّب على خطوطك.</string>
@@ -28,7 +28,7 @@
     <string name="personal_course_edition">دورتك الشخصية %1$d</string>
     <string name="personal_course_level">مستوى التدريب %1$d</string>
     <string name="personal_course_focus_title">محور تدريبك · %1$s</string>
-    <string name="personal_course_progress_percent">أنهيت %1$d من %2$d من الدروس · %3$d%%</string>
+    <string name="personal_course_progress_percent">أنهيت %1$d من %2$d من الدروس · &#x2066;%3$d%%&#x2069;</string>
     <string name="personal_course_finished">أكملت الدورة</string>
     <string name="personal_course_where">أنت هنا · الدرس %1$d، المرحلة %2$d</string>
     <string name="personal_course_you_are_here">أنت هنا</string>
@@ -39,6 +39,8 @@
     <string name="personal_course_show_stages">اعرض المراحل</string>
     <string name="personal_course_hide_stages">أخفِ المراحل</string>
     <string name="personal_course_open_lesson">افتح الدرس</string>
+    <string name="personal_course_open_puzzle">حلّ اللغز</string>
+    <string name="personal_course_open_moment">افتح الوضعية</string>
     <string name="personal_course_replay">أعد التدريب</string>
     <string name="personal_course_history">دوراتك السابقة</string>
     <string name="personal_course_next_title">دورتك التالية</string>

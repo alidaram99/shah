@@ -65,10 +65,10 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     private fun onlyMove(f: OnlyMoveFact): String {
         val next = f.second?.let { n(firstMove(it)) }
-        val a = f.winBest.roundToInt(); val b = f.winSecond.roundToInt()
-        return if (next != null) t("The only good move: the next best, $next, keeps only $b% instead of $a%.",
-            "النقلة الجيدة الوحيدة: ثاني أفضل نقلة، $next، تُبقي $b% فقط بدل $a%.",
-            "النقلة الزينة الوحيدة: ثاني أحسن نقلة، $next، تخلّي $b% بس بدل $a%.")
+        val a = percent(f.winBest.roundToInt()); val b = percent(f.winSecond.roundToInt())
+        return if (next != null) t("The only good move: the next best, $next, keeps only $b instead of $a.",
+            "النقلة الجيدة الوحيدة: ثاني أفضل نقلة، $next، تُبقي $b فقط بدل $a.",
+            "النقلة الزينة الوحيدة: ثاني أحسن نقلة، $next، تخلّي $b بس بدل $a.")
         else t("The only good move.", "النقلة الجيدة الوحيدة.", "النقلة الزينة الوحيدة.")
     }
 
@@ -177,15 +177,15 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
             else t("The engine's best move was $first.", "أفضل نقلة حسب المحرّك كانت $first.", "أحسن نقلة حسب المحرّك چانت $first.")
         }
         if (f.loss >= Thresholds.INACCURACY) {
-            val a = f.winBest.roundToInt(); val b = f.winPlayed.roundToInt()
+            val a = percent(f.winBest.roundToInt()); val b = percent(f.winPlayed.roundToInt())
             parts += when {
-                mover != null && you == mover -> t("Your winning chances went from $a% to $b%.", "انخفضت فرص فوزك من $a% إلى $b%.",
-                    "فرصة فوزك نزلت من $a% إلى $b%.")
-                mover != null && you != null -> t("Your opponent's winning chances went from $a% to $b%.",
-                    "انخفضت فرص فوز خصمك من $a% إلى $b%.", "فرصة فوز خصمك نزلت من $a% إلى $b%.")
-                mover != null -> t("${sideEn(mover)}'s winning chances went from $a% to $b%.",
-                    "انخفضت فرص فوز ${sideAr(mover)} من $a% إلى $b%.", "فرصة فوز ${sideAr(mover)} نزلت من $a% إلى $b%.")
-                else -> t("The winning chances went from $a% to $b%.", "انخفضت فرص الفوز من $a% إلى $b%.", "فرصة الفوز نزلت من $a% إلى $b%.")
+                mover != null && you == mover -> t("Your winning chances went from $a to $b.", "انخفضت فرص فوزك من $a إلى $b.",
+                    "فرصة فوزك نزلت من $a إلى $b.")
+                mover != null && you != null -> t("Your opponent's winning chances went from $a to $b.",
+                    "انخفضت فرص فوز خصمك من $a إلى $b.", "فرصة فوز خصمك نزلت من $a إلى $b.")
+                mover != null -> t("${sideEn(mover)}'s winning chances went from $a to $b.",
+                    "انخفضت فرص فوز ${sideAr(mover)} من $a إلى $b.", "فرصة فوز ${sideAr(mover)} نزلت من $a إلى $b.")
+                else -> t("The winning chances went from $a to $b.", "انخفضت فرص الفوز من $a إلى $b.", "فرصة الفوز نزلت من $a إلى $b.")
             }
         }
         if (f.loss >= Thresholds.MISTAKE) f.reply?.let { r ->
@@ -256,7 +256,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     /** 1–3 sentences for the review summary card and the "Explain my last game" chip. */
     fun gameSummary(a: GameAnalysis, you: Side): String {
         val parts = ArrayList<String>()
-        a.accuracy[you]?.roundToInt()?.let { parts += t("Your accuracy: $it%.", "دقتك: $it%.", "دقتك: $it%.") }
+        a.accuracy[you]?.roundToInt()?.let { val p = percent(it); parts += t("Your accuracy: $p.", "دقتك: $p.", "دقتك: $p.") }
         val mine = a.keyMoments.filter { it.side == you && it.moveClass?.isError == true }.maxByOrNull { it.priority }
         if (mine == null) {
             parts += t("No big mistakes from you in this game. Well played!", "لا أخطاء كبيرة منك في هذه المباراة. أحسنت!",
@@ -508,6 +508,7 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     /** Notation (moves, squares) inside Arabic text is isolated left-to-right. */
     fun n(s: String) = if (ar) "⁦$s⁩" else s
+    private fun percent(value: Int) = n("$value%")
 
     private fun firstMove(l: VerifiedLine) = Notation.numbered(Position.fromFen(l.startFen), l.san.take(1))
 

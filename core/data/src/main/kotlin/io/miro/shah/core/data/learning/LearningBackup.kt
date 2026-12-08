@@ -51,6 +51,8 @@ data class LearningBackupFile(
     val hiddenPatterns: List<String> = emptyList(),
     /** Course lesson progress. Added with the lesson player; older files do not have it and older builds ignore it. */
     val lessons: List<LessonProgress> = emptyList(),
+    /** Saved opening repertoire lines and recall schedule. Older files omit this field and default to empty. */
+    val repertoire: List<RepertoireLine> = emptyList(),
 ) {
     /** [goalMinutes] is legacy (v0.2 daily session): older files may carry it; it is never written or restored. */
     @Serializable data class Settings(val retention: Double? = null, val goalMinutes: Int? = null)
@@ -136,6 +138,7 @@ data class RestoreReport(
     val facts: MergeCount = MergeCount(),
     val recurrences: MergeCount = MergeCount(),
     val sessions: MergeCount = MergeCount(),
+    val repertoire: MergeCount = MergeCount(),
 ) {
     enum class Status { OK, NOT_A_BACKUP, UNSUPPORTED_VERSION, INVALID }
 }
@@ -184,6 +187,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
             },
             hiddenPatterns = MemoryControls.parseHidden(db.sync().get(Keys.KV_HIDDEN_PATTERNS)).toList(),
             lessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values.sortedBy { it.lessonId },
+            repertoire = RepertoireRepository.decode(db.sync().get(RepertoireRepository.KEY)).sortedBy { it.id },
         )
     }
 
@@ -257,6 +261,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val mergeChanges = changes.cards.added + changes.cards.replaced + changes.logs.added + changes.patterns.added +
             changes.patterns.replaced + changes.facts.added + changes.facts.replaced + changes.recurrences.added +
             changes.recurrences.replaced + changes.sessions.added + changes.sessions.replaced +
+            changes.repertoire.added + changes.repertoire.replaced +
             (file.hiddenPatterns.toSet() - hiddenBefore).size + newerLessons
         return RestorePreview(
             status = RestoreReport.Status.OK, message = null,
@@ -273,7 +278,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 hiddenPatterns = hiddenBefore.size,
             ),
             newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
-            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty(),
+            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty() && file.repertoire.isEmpty(),
             nothingToMerge = mergeChanges == 0,
         )
     }
@@ -302,6 +307,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         dao.deleteAllSteps(); dao.deleteAllSessions()
         db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, ""))
         db.sync().remove(LessonProgressRepository.KEY)
+        db.sync().remove(RepertoireRepository.KEY)
     }
 
     suspend fun merge(file: LearningBackupFile, mode: RestoreMode = RestoreMode.MERGE): RestoreReport = db.transaction {
@@ -402,7 +408,49 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val hiddenAll = hiddenNow + file.hiddenPatterns.filter { it.isNotBlank() }
         if (hiddenAll != hiddenNow) db.sync().put(KvEntity(Keys.KV_HIDDEN_PATTERNS, hiddenAll.sorted().joinToString(",")))
         mergeLessons(file.lessons)
-        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions)
+        val repertoire = mergeRepertoire(file.repertoire)
+        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire)
+    }
+
+    /**
+     * Merges backed-up repertoire lines into local storage without deleting unreadable rows.
+     * Matching lines (by move order + side, or by id) keep the copy with the newer review history.
+     */
+    private suspend fun mergeRepertoire(incoming: List<RepertoireLine>): MergeCount {
+        if (incoming.isEmpty()) return MergeCount()
+        val state = RepertoireRepository.decodePreserving(db.sync().get(RepertoireRepository.KEY))
+        if (state.corruptRoot) return MergeCount(rejected = incoming.size)
+        val merged = state.lines.toMutableList()
+        var count = MergeCount()
+        for (line in incoming) {
+            val valid = runCatching { line.positions; line.answers.isNotEmpty() }.getOrDefault(false)
+            if (!valid) {
+                count = count.copy(rejected = count.rejected + 1)
+                continue
+            }
+            val byMoves = merged.indexOfFirst { it.sameMoves(line) }
+            val byId = merged.indexOfFirst { it.id == line.id }
+            val idx = if (byMoves >= 0) byMoves else byId
+            if (idx < 0) {
+                merged += line
+                count = count.copy(added = count.added + 1)
+            } else {
+                val local = merged[idx]
+                val incomingReview = line.lastReview ?: -1L
+                val localReview = local.lastReview ?: -1L
+                val newer = incomingReview > localReview || (incomingReview == localReview && line.reps > local.reps)
+                if (newer) {
+                    merged[idx] = if (byMoves >= 0) line.copy(id = local.id) else line
+                    count = count.copy(replaced = count.replaced + 1)
+                } else {
+                    count = count.copy(kept = count.kept + 1)
+                }
+            }
+        }
+        if (merged != state.lines) {
+            db.sync().put(KvEntity(RepertoireRepository.KEY, RepertoireRepository.encode(merged, state.preserved)))
+        }
+        return count
     }
 
     /** The newer copy of a lesson wins; a completion, a pass and the best score are never lost by either side. */
