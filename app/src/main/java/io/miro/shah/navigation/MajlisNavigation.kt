@@ -77,6 +77,9 @@ internal fun MajlisRoute(
         ),
         updateNotes = updateNotes,
         progress = {
+            io.miro.shah.feature.prep.SavedPrepTile(container, Modifier.padding(horizontal = ShahLayout.screenPadding)) {
+                nav.navigate(ShellRoutes.prep(it))
+            }
             ProgressCard(container.progress, ProgressSection.HIGHLIGHTS, nav::openSkillPractice,
                 Modifier.padding(horizontal = ShahLayout.screenPadding), onDetails = { nav.navigate(ShellRoutes.ME) })
         },

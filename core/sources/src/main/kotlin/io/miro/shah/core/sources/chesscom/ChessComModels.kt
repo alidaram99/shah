@@ -69,7 +69,7 @@ data class ChessComStats(
 /** One month in `/games/archives`. */
 data class ArchiveMonth(val year: Int, val month: Int, val url: String) : Comparable<ArchiveMonth> {
     /** "YYYY/MM", as used in the API path. */
-    val key: String get() = "%04d/%02d".format(year, month)
+    val key: String get() = "${year.toString().padStart(4, '0')}/${month.toString().padStart(2, '0')}"
     override fun compareTo(other: ArchiveMonth): Int = compareValuesBy(this, other, { it.year }, { it.month })
 }
 

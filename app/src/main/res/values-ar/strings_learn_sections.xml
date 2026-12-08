@@ -10,8 +10,8 @@
     <string name="learn_puzzles_purpose">تدرّب حسب التصنيف أو الفكرة أو النمط.</string>
     <string name="learn_puzzles_progress">الألغاز التي حللتها: %1$d</string>
     <string name="learn_prep_title">التحضير للخصم</string>
-    <string name="learn_prep_purpose">ادرس افتتاحيات خصومك من مبارياتك.</string>
-    <string name="learn_prep_progress">خصومك في المباريات: %1$d</string>
+    <string name="learn_prep_purpose">ادرس مباريات خصمك العامة على Chess.com.</string>
+    <string name="learn_prep_progress">خصومك المحفوظون · %1$d</string>
     <string name="learn_games_purpose">راجع مواضعك وأخطاءك المتكرّرة.</string>
     <string name="learn_games_progress">مبارياتك في المكتبة: %1$d</string>
     <string name="learn_progress_loading">جارٍ تحميل تقدّمك…</string>

@@ -94,7 +94,7 @@ class BoardPosition(cells: List<Piece?>, val sideToMove: Side = Side.WHITE, val 
 }
 
 @Immutable
-data class BoardArrow(val from: Int, val to: Int, val kind: ArrowKind)
+data class BoardArrow(val from: Int, val to: Int, val kind: ArrowKind, val label: String? = null)
 
 /** A key-square ring (3dp inner stroke in the arrow colour it relates to). */
 @Immutable
