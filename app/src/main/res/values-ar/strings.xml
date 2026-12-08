@@ -500,7 +500,7 @@
     <string name="play_undo_counted">تراجع (%1$s)</string>
     <string name="play_confirm_prompt">تثبيت النقلة %1$s؟</string>
     <string name="play_confirm_btn">تأكيد</string>
-    <string name="play_loss_bot">فاز %1$s</string>
+    <string name="play_loss_bot">الفوز لـ%1$s</string>
     <string name="play_blunder_gate_title">نديم أوقف نقلتك للحظة</string>
     <string name="play_blunder_gate_body">متأكد؟ شوف شنو يگدر الخصم يسوي بعدها</string>
     <string name="play_blunder_gate_takeback">تراجع وفكّر</string>
