@@ -30,6 +30,7 @@ import io.miro.shah.core.designsystem.components.ShahCard
 import io.miro.shah.core.designsystem.components.ShahListRow
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.today.tr
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -102,6 +103,8 @@ internal fun populationArrows(
     }
 }
 
+private fun formattedGames(games: Int): String = ltrIsolate(String.format(Locale.US, "%,d", games))
+
 @Composable
 internal fun PopulationPanel(
     study: PopulationStudy, position: Position, lookup: PopulationLookup,
@@ -149,7 +152,7 @@ internal fun PopulationPanel(
                 else -> R.string.population_no_sample
             }), style = ShahTheme.type.bodySmall)
         } else {
-            Text(tr(R.string.population_games, data.games), style = ShahTheme.type.bodySmall)
+            Text(tr(R.string.population_games, formattedGames(data.games)), style = ShahTheme.type.bodySmall)
             if (!showMoves) {
                 ShahButton(tr(R.string.population_show_replies), { showMoves = true },
                     size = ButtonSize.Small, variant = ButtonVariant.Ghost)
@@ -159,7 +162,7 @@ internal fun PopulationPanel(
             shown.forEach { reply ->
                 val san = if (position.isLegal(reply.move)) position.san(reply.move) else reply.move.uci
                 ShahListRow(ltrIsolate(san), summary = tr(R.string.population_move_games,
-                    populationLabel(reply, data.games), reply.games),
+                    populationLabel(reply, data.games), formattedGames(reply.games)),
                     onClick = onPlay?.let { play -> { play(reply.move.uci) } })
             }
             if (data.replies.size > 3) {

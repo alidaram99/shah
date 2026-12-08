@@ -8,7 +8,7 @@
     <string name="population_percent">%1$s%%</string>
     <string name="population_games">%1$s games with a reply here</string>
     <string name="population_move_games">%1$s · %2$s games</string>
-    <string name="population_no_sample">No replies with at least 100 games in this sample.</string>
+    <string name="population_no_sample">No replies with at least 30 games in this sample.</string>
     <string name="population_loading">Loading opening replies…</string>
     <string name="population_unavailable">Opening data is unavailable.</string>
     <string name="population_show_own">Show opponent-game arrows</string>

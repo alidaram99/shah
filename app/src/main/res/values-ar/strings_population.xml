@@ -8,7 +8,7 @@
     <string name="population_percent">%1$s٪</string>
     <string name="population_games">%1$s مباراة لها ردّ في هذا الوضع</string>
     <string name="population_move_games">%1$s · %2$s مباراة</string>
-    <string name="population_no_sample">لا ردود سُجِّلت في ١٠٠ مباراة على الأقل في هذه العيّنة.</string>
+    <string name="population_no_sample">لا ردود سُجِّلت في ٣٠ مباراة على الأقل في هذه العيّنة.</string>
     <string name="population_loading">جارٍ تحميل ردود الافتتاح…</string>
     <string name="population_unavailable">بيانات الافتتاح غير متاحة.</string>
     <string name="population_show_own">إظهار أسهم مباريات الخصم</string>
