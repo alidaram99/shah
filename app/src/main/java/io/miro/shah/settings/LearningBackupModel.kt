@@ -51,7 +51,8 @@ class ShahBackupPort(private val data: ShahData) : BackupPort {
     override suspend fun exportText(): String = data.learningBackup.exportJson(BuildConfig.VERSION_NAME)
     override suspend fun hasAnythingToSave(): Boolean {
         val file = data.learningBackup.export()
-        return file.cards.isNotEmpty() || file.patterns.isNotEmpty() || file.sessions.any { it.completedAt != null }
+        return file.cards.isNotEmpty() || file.patterns.isNotEmpty() || file.sessions.any { it.completedAt != null } ||
+            file.lessons.isNotEmpty() || file.repertoire.isNotEmpty()
     }
     override suspend fun preview(text: String) = data.learningBackup.preview(text)
     override suspend fun restore(text: String, mode: RestoreMode) = data.learningBackup.restore(text, mode)

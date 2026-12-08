@@ -208,7 +208,7 @@
 
     <!-- ===================== B1 Learning backup ===================== -->
     <string name="mem_bk_title">Learning backup</string>
-    <string name="mem_bk_info">Save what Nadeem remembers to a file: your review positions and patterns. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
+    <string name="mem_bk_info">Save what Nadeem remembers to a file: your review positions and patterns, lesson progress and repertoire. Keep it in your Drive or on a computer. Your games aren\'t in it: they come back when you link Chess.com.</string>
     <string name="mem_bk_included_link">What\'s included?</string>
     <string name="mem_bk_included_title">What\'s in the file?</string>
     <string name="mem_bk_in_head">Saved</string>

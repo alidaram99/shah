@@ -239,7 +239,7 @@
 
     <!-- ===================== B1 نسخة احتياطية للتعلّم ===================== -->
     <string name="mem_bk_title">نسخة احتياطية للتعلّم</string>
-    <string name="mem_bk_info">احفظ ما يتذكّره نديم في ملف: مواقف المراجعة والأنماط. احفظه في Drive أو على حاسوبك. مبارياتك ليست فيه: تعود عندما تربط Chess.com.</string>
+    <string name="mem_bk_info">احفظ ما يتذكّره نديم في ملف: مواقف المراجعة والأنماط وتقدّم دروسك وذخيرتك. احفظه في Drive أو على حاسوبك. مبارياتك ليست فيه: تعود عندما تربط Chess.com.</string>
     <string name="mem_bk_included_link">ما الذي يُحفظ؟</string>
     <string name="mem_bk_included_title">ما الذي في الملف؟</string>
     <string name="mem_bk_in_head">يُحفظ</string>
