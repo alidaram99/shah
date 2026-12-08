@@ -48,6 +48,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private const val MONTHS_PER_BATCH = 6
@@ -86,11 +87,6 @@ internal fun OpponentPrepScreen(container: AppContainer, opponent: String?, back
         task?.cancel()
         keyboard?.hide()
         query = username
-        if (offline()) {
-            running = false
-            failure = R.string.prep_offline
-            return
-        }
         if (name != username || refresh) {
             profile = null
             name = username
@@ -101,13 +97,17 @@ internal fun OpponentPrepScreen(container: AppContainer, opponent: String?, back
         failure = null
         task = scope.launch {
             try {
+                if (offline()) {
+                    loaded = loaded + source.cachedGames(username)
+                    failure = if (loaded.values.any { it.isNotEmpty() }) R.string.prep_using_cached else R.string.prep_offline
+                    return@launch
+                }
                 val archive = months ?: source.months(username).also { months = it }
                 savedStore.save(username)
                 for (month in archive.filterNot { it in loaded }.take(MONTHS_PER_BATCH)) {
                     loaded = loaded + (month to source.games(username, month))
                 }
                 if (profile == null) profile = source.profile(username)
-                running = false
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ArchiveException) {
@@ -119,10 +119,14 @@ internal fun OpponentPrepScreen(container: AppContainer, opponent: String?, back
                     } else R.string.prep_failure
                     else -> R.string.prep_failure
                 }
-                running = false
+                if (failure == R.string.prep_offline) {
+                    loaded = loaded + source.cachedGames(username)
+                    if (loaded.values.any { it.isNotEmpty() }) failure = R.string.prep_using_cached
+                }
             } catch (_: Exception) {
                 failure = R.string.prep_failure
-                running = false
+            } finally {
+                if (isActive) running = false
             }
         }
     }

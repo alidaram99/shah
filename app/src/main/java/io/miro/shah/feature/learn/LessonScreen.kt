@@ -106,6 +106,10 @@ import io.miro.shah.feature.today.decorations
 import io.miro.shah.feature.today.isArabicUi
 import io.miro.shah.feature.today.tr
 import io.miro.shah.feature.today.trPlural
+import io.miro.shah.feature.explorer.PopulationPanel
+import io.miro.shah.feature.explorer.populationArrows
+import io.miro.shah.feature.explorer.populationLookup
+import io.miro.shah.feature.explorer.rememberPopulationStudy
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -602,7 +606,12 @@ private fun LessonBoard(
         if (intended == null) board else board.copy(arrows = board.arrows.filterNot { it.type == ArrowType.OPPONENT } +
             ArrowUi(intended.from, intended.to, ArrowType.OPPONENT))
     } else board.copy(arrows = (board.arrows + s.opponent).distinct())
-    val base = shown.decorations()
+    val population = rememberPopulationStudy()
+    val lookup = if (hidden) null else populationLookup(population.cell, position)
+    val original = shown.decorations()
+    val base = if (lookup == null) original else original.copy(
+        arrows = populationArrows(original.arrows, lookup.data, addReplies = x != null),
+    )
     val decorations = base.copy(circles = circles, badge = badge?.let { BoardBadge(it.first, it.second) } ?: base.badge)
     BoardWithEvalBar(x?.evaluation, s.orientation == Side.WHITE, modifier = modifier, showEvalBar = x != null) { slot ->
         Box(slot) {
@@ -617,13 +626,19 @@ private fun LessonBoard(
     }
     belowBoard {
         // Named whenever the opponent has an arrow, so his best move and theirs are never confused.
-        val kinds = decorations.arrows.map { it.kind }.distinct()
+        val kinds = original.arrows.map { it.kind }.distinct()
         if (intended != null) {
             Text(tr(R.string.opening_guided_opponent), Modifier.padding(horizontal = ShahLayout.screenPadding),
                 style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary)
         } else if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) {
             ArrowLegend(kinds, minItems = 1)
         }
+        if (lookup != null) PopulationPanel(
+            population, position, lookup,
+            Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding),
+            onPlay = onMove.takeIf { x != null },
+            initiallyShowMoves = x != null,
+        )
         if (typed) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
             ShahButton(tr(R.string.lesson_enter_move), { typing = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }

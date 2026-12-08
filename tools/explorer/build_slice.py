@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import itertools
 import json
 import sqlite3
 import struct
@@ -23,6 +24,7 @@ def build(source, destination, minimum):
         raise FileExistsError(destination)
     mapping = json.loads(Path(__file__).with_name("lichess_to_chesscom.json").read_text(encoding="utf-8"))
     with sqlite3.connect(source.resolve().as_uri() + "?mode=ro&immutable=1", uri=True) as src:
+        src.execute("PRAGMA mmap_size=1073741824")
         metadata = dict(src.execute("SELECT key, value FROM metadata"))
         if (metadata["population"] != "lichess" or metadata["rating_bands"] != BANDS
                 or metadata["rating_scale"] != "Chess.com estimate (" + mapping["name"].split(" (")[0] + ")"
@@ -45,28 +47,24 @@ def build(source, destination, minimum):
             """)
             for speed, band, games in samples:
                 cell = SPEEDS.index(speed) * 10 + band
-                seen = kept = edges = shown = total_shown = 0
+                kept = edges = shown = total_shown = 0
                 rows = src.execute("""
-                    SELECT epd, SUM(n), MAX(n) FROM replies
-                    WHERE speed=? AND band=? GROUP BY epd
-                """, (speed, band))
-                for epd, total, largest in rows:
-                    seen += total
-                    if largest < minimum:
-                        continue
-                    replies = src.execute("""
-                        SELECT uci, n FROM replies
-                        WHERE speed=? AND band=? AND epd=? AND n>=?
-                        ORDER BY n DESC, uci
-                    """, (speed, band, epd, minimum)).fetchall()
-                    packed = b"".join(struct.pack("<HI", move_code(uci), n) for uci, n in replies)
+                    SELECT epd, uci, n FROM replies
+                    WHERE speed=? AND band=? AND n>=? ORDER BY epd, uci
+                """, (speed, band, minimum))
+                for epd, group in itertools.groupby(rows, key=lambda row: row[0]):
+                    replies = sorted(group, key=lambda row: (-row[2], row[1]))
+                    total, = src.execute("""
+                        SELECT SUM(n) FROM replies WHERE speed=? AND band=? AND epd=?
+                    """, (speed, band, epd)).fetchone()
+                    packed = b"".join(struct.pack("<HI", move_code(uci), n) for _, uci, n in replies)
                     out.execute("INSERT INTO positions VALUES (?, ?, ?, ?)", (cell, epd, total, packed))
                     kept += 1
                     edges += len(replies)
-                    shown += sum(n for _, n in replies)
+                    shown += sum(n for _, _, n in replies)
                     total_shown += total
                 print(speed, band, f"games={games} positions={kept} moves={edges} "
-                      f"retained_replies={shown}/{seen} position_replies={total_shown}/{seen}", flush=True)
+                      f"retained_replies={shown}/{total_shown}", flush=True)
             out.commit()
             out.execute("VACUUM")
     with destination.open("rb") as data:
@@ -77,7 +75,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--minimum", type=int, default=30)
+    parser.add_argument("--minimum", type=int, default=100)
     args = parser.parse_args()
     if args.minimum < 30:
         parser.error("minimum must be at least 30")
