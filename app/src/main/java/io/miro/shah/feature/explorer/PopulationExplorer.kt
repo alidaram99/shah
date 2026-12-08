@@ -44,6 +44,8 @@ internal fun decodePopulationPosition(total: Int, packed: ByteArray): Population
     return PopulationPosition(total, replies)
 }
 
+internal data class PopulationSample(val games: Int, val position: PopulationPosition?)
+
 internal object PopulationExplorer {
     private const val asset = "explorer/lichess-2026-11.sqlite"
     private var database: SQLiteDatabase? = null
@@ -51,7 +53,7 @@ internal object PopulationExplorer {
     @Synchronized
     private fun open(context: Context): SQLiteDatabase {
         database?.let { return it }
-        val file = File(context.noBackupFilesDir, "population-2026-11-v1.sqlite")
+        val file = File(context.noBackupFilesDir, "population-2026-11-v2.sqlite")
         if (!file.exists()) {
             val partial = File(context.noBackupFilesDir, "${file.name}.partial")
             context.assets.open(asset).use { input ->
@@ -63,9 +65,14 @@ internal object PopulationExplorer {
             .also { database = it }
     }
 
-    fun lookup(context: Context, cell: PopulationCell, position: Position): PopulationPosition? =
-        open(context).rawQuery("SELECT total, moves FROM positions WHERE cell=? AND epd=?",
-            arrayOf(cell.id.toString(), position.key)).use { row ->
-            if (row.moveToFirst()) decodePopulationPosition(row.getInt(0), row.getBlob(1)) else null
+    fun lookup(context: Context, cell: PopulationCell, position: Position): PopulationSample =
+        open(context).rawQuery("""
+            SELECT s.games, p.total, p.moves
+            FROM samples s LEFT JOIN positions p ON p.cell = s.cell AND p.epd = ?
+            WHERE s.cell = ?
+        """.trimIndent(), arrayOf(position.key, cell.id.toString())).use { row ->
+            check(row.moveToFirst())
+            val data = if (row.isNull(1)) null else decodePopulationPosition(row.getInt(1), row.getBlob(2))
+            PopulationSample(row.getInt(0), data)
         }
 }

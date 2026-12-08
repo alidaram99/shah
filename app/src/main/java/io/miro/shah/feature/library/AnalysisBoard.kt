@@ -59,6 +59,10 @@ import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.EngineEval
 import io.miro.shah.core.engine.Score
 import io.miro.shah.core.engine.SearchLimit
+import io.miro.shah.feature.explorer.PopulationPanel
+import io.miro.shah.feature.explorer.populationArrows
+import io.miro.shah.feature.explorer.populationLookup
+import io.miro.shah.feature.explorer.rememberPopulationStudy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -206,9 +210,15 @@ fun AnalysisBoardScreen(
     }
     LaunchedEffect(state.flipped) { boardState.orientation = if (state.flipped) Side.BLACK else Side.WHITE }
     val legal = remember(state.position.fen) { legalMovesOf(state.position) }
-    val decorations = BoardDecorations(
-        arrows = listOfNotNull(state.bestLine.firstOrNull()?.let(Move::parse)?.let { BoardArrow(it.from, it.to, ArrowKind.Best) }),
-    )
+    val population = rememberPopulationStudy()
+    val position = state.position
+    val lookup = populationLookup(population.cell, position)
+    val inOpening = position.fullmoveNumber <= 8 || lookup.data != null
+    val engineArrows = listOfNotNull(state.bestLine.firstOrNull()?.let(Move::parse)
+        ?.let { BoardArrow(it.from, it.to, ArrowKind.Best) })
+    val decorations = BoardDecorations(arrows = if (inOpening) {
+        populationArrows(engineArrows, lookup.data, addReplies = true)
+    } else engineArrows)
     Column(Modifier.fillMaxSize().background(ShahTheme.colors.bg)) {
         ShahTopBar(stringResource(R.string.lib_board_screen_title), onBack = onBack, actions = {
             ShahIconButton(ShahIcons.BoardFlip, stringResource(DsR.string.board_flip), viewModel::flip)
@@ -226,6 +236,8 @@ fun AnalysisBoardScreen(
                     decorations = decorations,
                 )
             }
+            if (inOpening) PopulationPanel(population, position, lookup,
+                Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding), onPlay = viewModel::move)
             if (state.moves.isNotEmpty()) {
                 val start = Position.fromFen(state.startFen)
                 val sans = remember(state.moves) { sanLine(start, state.moves) }

@@ -290,7 +290,10 @@ private fun StudyBoard(
             if (replyPly < expected.size) {
                 val forkPosition = Game.fromUci(fork).positions().last()
                 replies(games, fork).filterNot { it.uci == expected[replyPly] }.take(2).forEach { alternative ->
-                    ShahListRow(tr(R.string.prep_alternative, ltrIsolate(forkPosition.uciToSan(alternative.uci)), alternative.percent),
+                    val move = ltrIsolate(forkPosition.uciToSan(alternative.uci))
+                    val title = if (alternative.total >= 10) tr(R.string.prep_alternative, move, alternative.percent)
+                        else tr(R.string.prep_alternative_small_sample, move)
+                    ShahListRow(title,
                         onClick = {
                             anchor = fork + alternative.uci
                             showOnBoard(fromRoot(anchor), anchor.size)

@@ -1,11 +1,11 @@
 """Export a compact lookup database from the pre-banded Lichess snapshot."""
 
 import argparse
-from collections import Counter
 import hashlib
 import json
 import sqlite3
 import struct
+from collections import Counter
 from pathlib import Path
 
 import chess  # python-chess, also used by the source database builder
@@ -70,12 +70,15 @@ def build(source, destination, courses):
         destination.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(destination) as out:
             out.executescript("""
-                PRAGMA user_version=1;
+                PRAGMA user_version=2;
+                CREATE TABLE samples (cell INTEGER PRIMARY KEY, games INTEGER NOT NULL);
                 CREATE TABLE positions (
                     cell INTEGER, epd TEXT, total INTEGER, moves BLOB,
                     PRIMARY KEY (cell, epd)
                 ) WITHOUT ROWID;
             """)
+            out.executemany("INSERT INTO samples VALUES (?, ?)",
+                            ((index, samples[cell]) for index, cell in enumerate(cells)))
             start = chess.Board()
             layer = {start.epd(): start}
             seen = set()

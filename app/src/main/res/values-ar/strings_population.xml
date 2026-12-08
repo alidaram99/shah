@@ -6,15 +6,17 @@
     <string name="population_blitz">خاطف</string>
     <string name="population_rapid">سريع</string>
     <string name="population_percent">%1$s٪</string>
-    <string name="population_games">%1$s مباراة لها ردّ في هذا الوضع</string>
-    <string name="population_move_games">%1$s · %2$s مباراة</string>
+    <string name="population_games">عدد الردود في هذا الوضع %1$s</string>
+    <string name="population_move_games">%1$s · عدد المرّات %2$s</string>
     <string name="population_no_sample">لا ردود سُجِّلت في ٣٠ مباراة على الأقل في هذه العيّنة.</string>
     <string name="population_loading">جارٍ تحميل ردود الافتتاح…</string>
     <string name="population_unavailable">بيانات الافتتاح غير متاحة.</string>
     <string name="population_show_own">إظهار أسهم مباريات الخصم</string>
     <string name="population_show_field">إظهار أسهم Lichess</string>
     <string name="population_own_source">نسب الأسهم من مباريات الخصم</string>
-    <string name="prep_reply_small_count">%1$s من %2$s مباراة</string>
+    <string name="prep_reply_small_count">عدد المباريات %1$s من %2$s</string>
     <string name="population_show_replies">إظهار ردود لاعبي Lichess</string>
     <string name="prep_using_cached">تُعرَض مباريات الخصم المحفوظة دون اتصال.</string>
+    <string name="population_cell_games">عدد مباريات هذه الفئة · %1$s</string>
+    <string name="prep_alternative_small_sample">استعد للنقلة %1$s</string>
 </resources>

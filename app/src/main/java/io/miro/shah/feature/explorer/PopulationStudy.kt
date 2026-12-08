@@ -49,7 +49,13 @@ internal class PopulationStudy(context: Context) {
     }
 }
 
-internal data class PopulationLookup(val data: PopulationPosition? = null, val pending: Boolean = true, val failed: Boolean = false)
+internal data class PopulationLookup(
+    val sample: PopulationSample? = null,
+    val pending: Boolean = true,
+    val failed: Boolean = false,
+) {
+    val data: PopulationPosition? get() = sample?.position
+}
 
 @Composable
 internal fun rememberPopulationStudy(): PopulationStudy {
@@ -92,7 +98,7 @@ internal fun populationArrows(
 ): List<BoardArrow> {
     val arrows = existing.map { arrow ->
         val reply = data?.reply(arrow.from, arrow.to)
-        arrow.copy(label = if (reply == null || data == null) "—" else populationLabel(reply, data.games))
+        arrow.copy(label = if (reply == null) "—" else populationLabel(reply, data.games))
     }
     if (!addReplies || data == null || arrows.size >= ArrowGeometry.maxVisible) return arrows
     val extra = data.replies.distinctBy { it.move.from to it.move.to }
@@ -143,6 +149,10 @@ internal fun PopulationPanel(
                     }
                 }
             }
+        }
+        lookup.sample?.let {
+            Text(tr(R.string.population_cell_games, formattedGames(it.games)),
+                style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
         }
         val data = lookup.data
         if (data == null) {
