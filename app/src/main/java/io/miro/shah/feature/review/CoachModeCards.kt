@@ -53,6 +53,7 @@ import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
+import io.miro.shah.feature.coach.InlineCoach
 
 /**
  * Coach mode, depth 1 → 3 (COACH-MODE.md §2): the short line always; "Explain more" opens the rows
@@ -61,7 +62,7 @@ import io.miro.shah.feature.games.GameLabels
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, ask: () -> Unit, fallback: @Composable () -> Unit) {
+internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, fallback: @Composable () -> Unit) {
     val e = state.coachMode
     val p = state.currentPly
     if (p == null || (e == null && !state.coachLoading)) { fallback(); return }
@@ -75,15 +76,14 @@ internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, ask: () ->
         if (!state.fullDepth || !shortRepeatsRow(e)) {
             Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
         }
-        if (e.rows.isNotEmpty()) ShahSuggestionChip(stringResource(if (state.fullDepth) R.string.cm_less else R.string.cm_more), vm::toggleDepth)
-        if (state.fullDepth) ExplanationRows(e, vm::showSan)
+        ExplanationRows(e, vm::showSan)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
             for (l in e.lines) ShahSuggestionChip(l.title, onClick = { vm.playLine(l.kind) })
             if (p.owner && e.verdict != null && (e.verdict!!.isError || e.verdict == io.miro.shah.core.coach.coachmode.Verdict.GREAT ||
                     e.verdict == io.miro.shah.core.coach.coachmode.Verdict.BRILLIANT)) ShahSuggestionChip(stringResource(R.string.cm_quiz_me), vm::quizMe)
             if (p.label?.isError == true && state.canRetry) ShahSuggestionChip(stringResource(R.string.review_try_best), vm::tryBestMove)
-            ShahSuggestionChip(stringResource(R.string.review_ask_coach), ask)
         }
+        state.game?.let { InlineCoach(reviewAttachment(it, p)) }
         if (state.game?.shahAnalysed == true) Text(stringResource(R.string.cm_checked), style = ShahTheme.type.caption, color = ShahTheme.colors.success)
         if (p.labelSource == LabelSource.CHESSKEY) {
             Text(stringResource(R.string.review_label_from_chesskey), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)

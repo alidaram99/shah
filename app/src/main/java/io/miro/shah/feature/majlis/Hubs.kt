@@ -55,6 +55,7 @@ import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
 import io.miro.shah.core.designsystem.components.ChipRow
 import io.miro.shah.core.designsystem.components.CoachLine
+import io.miro.shah.feature.coach.InlineCoach
 import io.miro.shah.core.designsystem.components.ErrorState
 import io.miro.shah.core.designsystem.components.GameResultKind
 import io.miro.shah.core.designsystem.components.GameRow
@@ -95,7 +96,6 @@ data class LearnActions(
     val puzzles: (theme: String?) -> Unit,
     val memory: () -> Unit,
     val addGames: () -> Unit,
-    val ask: (prompt: String) -> Unit,
 )
 
 data class PlayActions(
@@ -111,7 +111,6 @@ data class OpeningsActions(
     val openGames: (opening: String, color: String) -> Unit,
     val board: () -> Unit,
     val importGames: () -> Unit,
-    val ask: (prompt: String) -> Unit,
 )
 
 // ------------------------------------------------------------------------------------------------ frame
@@ -144,12 +143,14 @@ private fun HubFrame(title: String, vm: HubsViewModel, content: @Composable Colu
 
 /** Nadeem's line on a hub, with an optional "Ask Nadeem" reply under the bubble. */
 @Composable
-private fun HubNadeem(text: AnnotatedString, kicker: String, onAsk: (() -> Unit)? = null) {
+private fun HubNadeem(text: AnnotatedString, kicker: String, question: String? = null) {
     Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
         CoachLine(text, kicker = kicker, maxLines = 6)
-        if (onAsk != null) {
+        if (question != null) {
             // Under the bubble: avatar (54) + gap (10).
-            Row(Modifier.padding(start = 64.dp)) { ShahSuggestionChip(tr(R.string.hub_ask_nadeem), onAsk) }
+            Column(Modifier.padding(start = 64.dp)) {
+                InlineCoach(null, question = question, label = tr(R.string.hub_ask_nadeem))
+            }
         }
     }
 }
@@ -260,7 +261,7 @@ fun LearnHub(
         LearnLine.NoGames -> AnnotatedString(tr(R.string.hub_learn_line_empty))
     }
     val askPrompt = tr(R.string.hub_ask_learn_prompt)
-    HubNadeem(text, tr(R.string.hub_learn_kicker), onAsk = if (f.hasGames) ({ actions.ask(askPrompt) }) else null)
+    HubNadeem(text, tr(R.string.hub_learn_kicker), question = askPrompt.takeIf { f.hasGames })
 
     openingLibrary()
     personalCourse()
@@ -437,7 +438,7 @@ fun OpeningsHub(
     }
     // The offline coach answers from his own record in the opening (and the analysed games); with a key the chat uses the AI.
     val askPrompt = focus?.let { tr(R.string.hub_ask_open_prompt, ltrIsolate(it.name), asColor(it.color)) }
-    HubNadeem(text, tr(R.string.hub_open_kicker), onAsk = askPrompt?.let { p -> { actions.ask(p) } })
+    HubNadeem(text, tr(R.string.hub_open_kicker), question = askPrompt)
 
     openingLibrary()
     progress()

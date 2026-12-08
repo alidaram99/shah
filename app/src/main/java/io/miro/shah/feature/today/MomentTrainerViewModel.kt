@@ -75,6 +75,7 @@ data class MomentTrainerUi(
     val wrongTries: Int = 0,
     /** Template-coach sentences from the verified facts (shown after the moment ends, and as "Why?" after a wrong try). */
     val explanation: String? = null,
+    val moveContext: io.miro.shah.core.coach.coachmode.MoveContext? = null,
     val ai: AiExplanation? = null,
     val aiAvailable: Boolean = false,
     val summary: List<SummaryItem> = emptyList(),
@@ -193,7 +194,7 @@ class MomentTrainerViewModel(
                 undo(m)
                 return@launch
             }
-            if (verdict.loss <= SUCCESS_LOSS) { solved(m, uci, san, best = false); return@launch }
+            if (verdict.loss <= SUCCESS_LOSS) { solved(m, uci, san, best = false, reply = verdict.reply); return@launch }
             val tries = _state.value.wrongTries + 1
             val line = Notation.sanLine(after, verdict.reply.take(REFUTATION_PLIES)).orEmpty()
             replay = buildReplay(pos, listOf(uci) + verdict.reply.take(line.size))
@@ -201,6 +202,7 @@ class MomentTrainerViewModel(
                 it.copy(
                     phase = TrainerPhase.WRONG, wrongTries = tries,
                     feedback = MomentFeedback.Wrong(san, line.firstOrNull(), line, uci == m.playedUci, tries),
+                    moveContext = m.practiceMove(uci, io.miro.shah.core.coach.coachmode.Verdict.MISTAKE, verdict.reply),
                     board = it.board.copy(badge = Move.parse(uci)!!.to to BadgeType.MISTAKE),
                 )
             }
@@ -286,6 +288,7 @@ class MomentTrainerViewModel(
             it.copy(
                 phase = TrainerPhase.REVEALED,
                 feedback = MomentFeedback.Revealed(pos.uciToSan(best)),
+                moveContext = m.practiceMove(best, io.miro.shah.core.coach.coachmode.Verdict.BEST),
                 board = BoardUi(after.fen, best, BoardMotion.OPPONENT, it.board.version + 1,
                     arrows = listOfNotNull(Move.parse(best)?.let { mv -> ArrowUi(mv.from, mv.to, ArrowType.BEST) })),
             )
@@ -293,13 +296,15 @@ class MomentTrainerViewModel(
         record(m, found = false, revealed = true)
     }
 
-    private fun solved(m: TrainingMoment, uci: String, san: String, best: Boolean) {
+    private fun solved(m: TrainingMoment, uci: String, san: String, best: Boolean, reply: List<String> = emptyList()) {
         val s = _state.value
         val to = Move.parse(uci)!!.to
         _state.update {
             it.copy(
                 phase = TrainerPhase.SOLVED,
                 feedback = MomentFeedback.Correct(san, best, if (best) null else m.bestSan),
+                moveContext = m.practiceMove(uci, if (best) io.miro.shah.core.coach.coachmode.Verdict.BEST
+                    else io.miro.shah.core.coach.coachmode.Verdict.EXCELLENT, reply),
                 board = it.board.copy(interactive = false, hintSquare = null, badge = to to if (best) BadgeType.BEST else BadgeType.EXCELLENT,
                     arrows = if (best) emptyList() else listOfNotNull(m.bestUci?.let(Move::parse)?.let { mv -> ArrowUi(mv.from, mv.to, ArrowType.BEST) })),
             )

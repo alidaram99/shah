@@ -66,8 +66,8 @@ data class TriedUi(
     val context: MoveContext? = null,
     /** Not what the step asked for. */
     val wrong: Boolean = true,
-    /** The course file already says why: the engine's words are not added to it. */
-    val authored: Boolean = false,
+    val fenBefore: String? = null,
+    val line: List<String> = emptyList(),
 )
 
 data class PlayoutUi(

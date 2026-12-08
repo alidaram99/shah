@@ -25,4 +25,9 @@
     <string name="coach_sees_screen">يرى الآن: %1$s</string>
     <string name="coach_sees_move">يرى الآن: مباراتك · النقلة %1$d</string>
     <string name="coach_sees_position">يرى الآن: وضعية اخترتها</string>
+    <string name="coach_inline_why">لماذا تنجح هذه النقلة أو تفشل؟</string>
+    <string name="coach_inline_loading">نديم يراجع الموقف…</string>
+    <string name="coach_inline_empty">لم يصل رد من نديم.</string>
+    <string name="coach_inline_line">شغّل الخط %1$s</string>
+    <string name="coach_inline_previous">السابق</string>
 </resources>

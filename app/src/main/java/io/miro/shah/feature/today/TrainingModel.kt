@@ -1,6 +1,13 @@
 package io.miro.shah.feature.today
 
 import io.miro.shah.core.analysis.Fact
+import io.miro.shah.core.analysis.EngineFact
+import io.miro.shah.core.analysis.MoveClass
+import io.miro.shah.core.analysis.VerifiedLine
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.core.coach.coachmode.MoveAlternative
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.coach.coachmode.Verdict
 import io.miro.shah.core.analysis.HangingPieceFact
 import io.miro.shah.core.analysis.MissedThreatFact
 import io.miro.shah.core.analysis.Motif
@@ -52,6 +59,44 @@ data class TrainingMoment(
     val moveNumber: Int get() = position?.fullmoveNumber ?: ((key.ply + 1) / 2)
     val playedSan: String? get() = san(playedUci)
     val bestSan: String? get() = san(bestUci)
+
+    internal fun recordedMove(): MoveContext? {
+        val played = playedUci ?: return null
+        val verdict = moveClass?.let { name -> MoveClass.entries.firstOrNull { it.name == name } }?.let(Verdict::of)
+            ?: when (kind) {
+                "BLUNDER", "blunder" -> Verdict.BLUNDER
+                "MISSED_WIN", "missed" -> Verdict.MISS
+                "MISTAKE", "mistake" -> Verdict.MISTAKE
+                else -> null
+            }
+        val engine = facts.filterIsInstance<EngineFact>().firstOrNull()
+        return MoveContext(fen, played, verdict, facts, line, engine?.winBest, engine?.winPlayed, mySide)
+    }
+
+    internal fun practiceMove(
+        uci: String, verdict: Verdict, response: List<String> = emptyList(),
+        assessed: List<Fact> = emptyList(),
+    ): MoveContext {
+        val pos = requireNotNull(position)
+        val recorded = facts.filterIsInstance<EngineFact>().firstOrNull()
+        val engine = assessed.filterIsInstance<EngineFact>().firstOrNull()
+        val original = playedUci?.takeIf { it != uci && !verdict.isError }
+        val alternative = original?.let { played ->
+            recorded?.reply?.takeIf { it.startFen == pos.play(played).fen }
+                ?.let { VerifiedLine.of(pos, listOf(played) + it.uci) }
+                ?.let { MoveAlternative(it, recorded.winPlayed, fromGame = true) }
+        }
+        return MoveContext(fen, uci, verdict, assessed, line, engine?.winBest ?: recorded?.winBest,
+            engine?.winPlayed ?: recorded?.winBest?.takeIf { uci == bestUci }, mySide,
+            alternatives = listOfNotNull(alternative),
+            continuation = if (line.firstOrNull() == uci) line else listOf(uci) + response)
+    }
+
+    internal fun coachAttachment(move: MoveContext?): CoachAttachment {
+        val response = move?.facts?.filterIsInstance<EngineFact>()?.firstOrNull()?.reply?.uci.orEmpty()
+        val playedLine = move?.continuation.orEmpty().ifEmpty { listOfNotNull(move?.uci) + response }
+        return CoachAttachment(fen, key.gameKey, key.ply, san(move?.uci), mySide, move?.uci, playedLine, move)
+    }
 
     fun san(uci: String?): String? = uci?.let { u -> position?.takeIf { it.isLegal(u) }?.uciToSan(u) }
 

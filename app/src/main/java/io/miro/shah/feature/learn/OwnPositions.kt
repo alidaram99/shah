@@ -1,10 +1,12 @@
 package io.miro.shah.feature.learn
 
+import io.miro.shah.core.analysis.EngineFact
+import io.miro.shah.core.analysis.PvCauseFact
 import io.miro.shah.core.chess.Side
 
 /*
  * A position from his own analysed games at the end of a lesson that trains the mistake he made there. The position,
- * the move he played and the better move all come from the stored engine analysis; the words around them are fixed.
+ * the move he played and the better move come from the stored engine analysis.
  */
 
 /** One of his mistakes, as a lesson can ask it again. */
@@ -22,6 +24,10 @@ data class OwnPosition(
     /** Pattern keys of the player model this mistake shows. */
     val patterns: Set<String>,
     val endMs: Long,
+    val playedUci: String? = null,
+    val bestLine: List<String> = emptyList(),
+    val engineFact: EngineFact? = null,
+    val bestCause: PvCauseFact? = null,
 )
 
 object OwnSteps {
@@ -59,10 +65,6 @@ object OwnSteps {
             accept = Accept(moves = p.moves, rule = AcceptRule(maxDrop = MAX_DROP)),
             hints = listOf(Hint(level = 1, kind = "piece", square = p.moves.first().take(2)), Hint(level = 2, kind = "reveal")),
             hintCredit = listOf(1.0, 0.75, 0.5),
-            explain = LText(
-                ar = "{sol0} هي نقلة المحرك في ذلك الموقف. اسأل نديم إن أردت أن تعرف لماذا.",
-                en = "{sol0} was the engine's move there. Ask Nadeem if you want to know why.",
-            ),
         )
     }
 

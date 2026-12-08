@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.NavBackStackEntry
-import io.miro.shah.feature.learn.lessonAttachment
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.designsystem.board.BoardPosition
-import io.miro.shah.feature.coach.CoachChatScreen
-import io.miro.shah.feature.coach.CoachChatViewModel
 import io.miro.shah.feature.games.GamesScreen
 import io.miro.shah.feature.games.GamesViewModel
 import io.miro.shah.core.data.library.ExampleGame
@@ -211,7 +208,6 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openMoment = openMoment, review = { nav.navigate(ShellRoutes.PRACTICE) },
                     pattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, puzzles = { openPuzzles(it, null, null) },
                     memory = { nav.navigate(ShellRoutes.MEMORY) }, addGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                    ask = { openCoach(null, it) },
                 ), openingLibrary = { OpeningLibraryLink { nav.navigate(ShellRoutes.OPENING_LIBRARY) } }, progress = {
                     ProgressCard(container.progress, ProgressSection.TRACKS, nav::openSkillPractice, Modifier.padding(horizontal = ShahLayout.screenPadding))
                 }, personalCourse = {
@@ -254,8 +250,6 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onBack = back,
                     // The next lesson takes this one's place, so back always returns to the path.
                     openLesson = { next -> nav.navigate(ShellRoutes.lesson(next)) { popUpTo(ShellRoutes.LESSON) { inclusive = true } } },
-                    // Nadeem opens over the lesson with the position on its board (with or without an AI key).
-                    askNadeem = { fen, label, side -> openCoach(lessonAttachment(fen, label, side), null) },
                     nextInCourse = courseAdvance(container, nav, it),
                 )
             }
@@ -280,7 +274,6 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openGames = { opening, color -> nav.navigate(ShellRoutes.games(io.miro.shah.feature.me.MeGameFilter(opening = opening, color = color))) },
                     board = { nav.navigate(ShellRoutes.board(io.miro.shah.core.chess.Position.START_FEN)) },
                     importGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                    ask = { openCoach(null, it) },
                 ), openingLibrary = {
                     io.miro.shah.core.designsystem.components.ShahListRow(
                         stringResource(R.string.rep_title),
@@ -325,9 +318,6 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onBack = back,
                     onOpenGame = openReview,
                     onOpenPuzzles = openPuzzles,
-                    onAskCoach = { fen, label ->
-                        openCoach(CoachAttachment(fen = fen, label = label), null)
-                    },
                     nextInCourse = courseAdvance(container, nav, it),
                 )
             }
@@ -432,10 +422,6 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                             }
                         }
                     },
-                    onAskCoach = { fen, label ->
-                        // R16: the coach is told which colour is "you" in this game.
-                        openCoach(CoachAttachment(fen, id, vm.state.value.index, label, studentSide = vm.state.value.game?.header?.me), null)
-                    },
                 )
             }
             composable(ShellRoutes.PLAY_LEVEL, arguments = listOf(navArgument("level") { type = NavType.IntType })) {
@@ -496,7 +482,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val puzzles: PuzzleViewModel = viewModel(factory = PuzzleViewModel.factory(container.data, filter, container.engine, mode))
                 PuzzleSoundEffect(puzzles.state, { container.settings.current.sounds }, container.boardSounds)
                 PuzzleScreen(puzzles, onBack = back, onGames = { nav.openTab(ShellRoutes.GAMES) },
-                    onAsk = { openCoach(it, null) }, nextInCourse = courseAdvance(container, nav, it))
+                    nextInCourse = courseAdvance(container, nav, it))
             }
             SettingsPage.entries.forEach { page ->
                 composable(page.route) {

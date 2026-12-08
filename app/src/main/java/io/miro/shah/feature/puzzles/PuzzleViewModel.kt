@@ -236,7 +236,13 @@ class PuzzleViewModel(
         step++
         mutable.value = s.copy(phase = PuzzlePhase.REPLY, hintLevel = 0, alternativeMate = mate,
             board = BoardUi(if (offLine) after.fen else line.positions[step].fen, uci, BoardMotion.USER, s.board.version + 1))
-        explorer.play(uci, engineReply = false)
+        val solution = if (offLine) listOf(uci) else line.moves.drop(step - 1)
+        val context = line.source.personal?.moment?.takeIf { it.fen == tried.from.fen }?.practiceMove(
+            uci, io.miro.shah.core.coach.coachmode.Verdict.BEST,
+        ) ?: io.miro.shah.core.coach.coachmode.MoveContext(tried.from.fen, uci,
+            io.miro.shah.core.coach.coachmode.Verdict.BEST.takeIf { after.isCheckmate },
+            you = s.side, continuation = solution)
+        explorer.play(uci, engineReply = false, context = context)
         solveNode = requireNotNull(state.value.exploration).model.currentId
         if (offLine || step == line.moves.size) {
             saveResult()

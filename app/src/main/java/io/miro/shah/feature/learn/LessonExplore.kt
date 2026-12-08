@@ -123,9 +123,12 @@ class LessonExplorer(
         set(null)
     }
 
-    fun play(uci: String, engineReply: Boolean? = null, byEngine: Boolean = false) {
+    fun play(uci: String, engineReply: Boolean? = null, byEngine: Boolean = false, context: MoveContext? = null) {
         val x = get() ?: return
-        val next = x.play(uci, byEngine) ?: return
+        val played = x.play(uci, byEngine) ?: return
+        val next = if (context != null && played.current?.context == null) {
+            played.withModel(played.model.mapNodeMove(played.model.currentId) { it.copy(context = context) })
+        } else played
         val move = next.current!!
         val mine = Position.fromFen(move.fenBefore).sideToMove == you()
         show(next, if (byEngine) BoardMotion.OPPONENT else BoardMotion.USER,
@@ -211,7 +214,9 @@ class LessonExplorer(
         val x = get() ?: return
         if (x.model.nodes[id]?.move != move) return
         val updated = x.model.mapNodeMove(id) {
-            it.copy(quality = r.quality, context = r.context, evaluation = r.evaluation, judged = true)
+            it.copy(quality = r.quality, context = r.context?.let { live ->
+                live.copy(alternatives = (move.context?.alternatives.orEmpty() + live.alternatives).distinctBy { it.line.uci.first() })
+            } ?: move.context, evaluation = r.evaluation, judged = true)
         }
         set(x.withModel(updated, x.motion))
     }

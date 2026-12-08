@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,6 +29,10 @@ import io.miro.shah.core.designsystem.components.VariationMoveItem
 import io.miro.shah.core.designsystem.components.VariationMoveList
 import io.miro.shah.core.designsystem.components.ShahSuggestionChip
 import io.miro.shah.core.designsystem.components.coachText
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.feature.coach.InlineCoach
+import io.miro.shah.feature.coach.InlineLine
+import io.miro.shah.feature.coach.InlineLines
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.core.designsystem.components.shortLabel
@@ -45,13 +45,12 @@ import io.miro.shah.feature.games.GameLabels
  * mode bar's button; the transport bar steps inside the variation.
  */
 @Composable
-internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, vm: ReviewViewModel, ask: () -> Unit) {
+internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, vm: ReviewViewModel) {
     val c = ShahTheme.colors
     val me = game.header.me
     val here = state.evals[v.fen]
     val pos = Position.fromFen(v.fen)
     val cur = v.current
-    var full by rememberSaveable(v.fen) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         ReviewBranchMoves(state, game, v, active = true, onSelect = vm::exploreGoToNode)
         if (cur == null) {
@@ -80,10 +79,9 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
                 e != null -> {
                     Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = c.textPrimary,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    if (e.rows.isNotEmpty()) {
-                        ShahSuggestionChip(stringResource(if (full) R.string.cm_less else R.string.cm_more), onClick = { full = !full })
-                        if (full) ExplanationRows(e, vm::showSan)
-                    }
+                    ExplanationRows(e, vm::showSan)
+                    InlineLines(e.lines.map { line -> InlineLine(line.title, line.startFen,
+                        line.steps.map { it.uci }, line.steps.map { it.caption }) }, me)
                 }
                 !state.engineAvailable -> Text(stringResource(R.string.review_explore_no_engine), style = ShahTheme.type.body, color = c.textSecondary)
                 else -> Text(stringResource(R.string.review_explore_checking), style = ShahTheme.type.body, color = c.textSecondary)
@@ -111,8 +109,10 @@ internal fun ExploreCard(state: ReviewUiState, game: ReviewGame, v: Variation, v
         }
         ChipRow {
             if (here?.bestUci != null) ShahSuggestionChip(stringResource(R.string.review_explore_play_it), vm::playEngineMove)
-            ShahSuggestionChip(stringResource(R.string.review_ask_coach), ask)
         }
+        val line = cur?.explanation?.lines?.firstOrNull { it.steps.firstOrNull()?.uci == cur.uci }
+        InlineCoach(CoachAttachment(cur?.fenBefore ?: v.fen, game.gameId, v.anchor.takeIf { it > 0 },
+            cur?.san, me, cur?.uci, line?.steps?.map { it.uci } ?: listOfNotNull(cur?.uci)))
         if (cur?.label != null) Text(stringResource(R.string.cm_checked), style = ShahTheme.type.caption, color = c.success)
     }
 }
