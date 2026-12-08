@@ -9,13 +9,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.core.designsystem.ShahBoardThemes
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.navigation.ShahNavigation
+import io.miro.shah.feature.coach.LocalCoachConversation
+import io.miro.shah.feature.coach.ShahCoachConversation
 import io.miro.shah.feature.library.IncomingImports
 import io.miro.shah.feature.library.IncomingPgn
 import io.miro.shah.feature.library.PgnIntents
@@ -57,7 +61,12 @@ class MainActivity : ComponentActivity() {
                 boardTheme = ShahBoardThemes.byId(prefs.boardTheme),
                 reduceMotionSetting = prefs.reduceMotion,
             ) {
-                ShahNavigation(container, link.value) { link.value = null }
+                val inlineConversation = remember(container) {
+                    ShahCoachConversation(container.coach, container::effectiveCoachSettings, container.coachPorts)
+                }
+                CompositionLocalProvider(LocalCoachConversation provides inlineConversation) {
+                    ShahNavigation(container, link.value) { link.value = null }
+                }
             }
         }
     }

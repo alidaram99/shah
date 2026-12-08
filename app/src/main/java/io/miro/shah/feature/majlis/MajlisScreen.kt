@@ -22,6 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.miro.shah.feature.coach.InlineCoach
+import io.miro.shah.feature.learn.LessonExplanation
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -233,11 +235,16 @@ private fun Ready(s: MajlisUi.Ready, actions: MajlisActions) {
     }
     if (m != null) {
         BoardPreview(m.fenAfter, m.moment.mySide, decorations(m), Modifier.padding(horizontal = ShahSpace.sm), lastMove = m.moment.playedUci)
+        Column(Modifier.padding(horizontal = ShahLayout.screenPadding), verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            val context = remember(m) { m.moment.recordedMove() }
+            InlineCoach(m.moment.coachAttachment(context))
+            LessonExplanation(context, isArabicUi())
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding),
             horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShahButton(tr(R.string.majlis_show_why), { actions.showWhy(m.key.gameKey, m.key.ply) }, Modifier.weight(1f))
+            ShahButton(tr(R.string.majlis_review_game), { actions.showWhy(m.key.gameKey, m.key.ply) }, Modifier.weight(1f))
             ShahButton(tr(R.string.majlis_let_me_try), { actions.letMeTry(m.key.gameKey, m.key.ply) }, Modifier.weight(1f), variant = ButtonVariant.Secondary)
             Box(
                 Modifier.size(52.dp).clip(CircleShape).border(1.dp, ShahTheme.colors.outlineStrong, CircleShape)

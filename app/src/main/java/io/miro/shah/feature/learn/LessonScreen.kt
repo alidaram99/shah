@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,9 +62,11 @@ import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahShape
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
-import io.miro.shah.core.coach.coachmode.RowKind
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.feature.coach.InlineCoach
+import io.miro.shah.feature.coach.InlineLine
+import io.miro.shah.feature.coach.InlineLines
 import io.miro.shah.feature.review.ExplanationRows
-import io.miro.shah.core.designsystem.components.ShahSuggestionChip
 import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
@@ -109,7 +110,7 @@ import kotlin.math.roundToInt
 @Composable
 fun LessonScreen(
     vm: LessonViewModel, onBack: () -> Unit, openLesson: (String) -> Unit,
-    askNadeem: (fen: String?, label: String, studentSide: Side) -> Unit, nextInCourse: (() -> Unit)? = null,
+    nextInCourse: (() -> Unit)? = null,
     saveOpeningLine: @Composable (Int) -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -132,7 +133,7 @@ fun LessonScreen(
         BackHandler(enabled = s.explore != null, onBack = vm::backToLesson)
         val stepBody: @Composable () -> Unit = {
             val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
-            StepContent(s, vm, arabic) { askNadeem(vm.askAboutPosition(), label, s.orientation) }
+            StepContent(s, vm, arabic, vm.coachAttachment(label))
         }
         if (s.phase == LessonPhase.STEP && s.hasBoard) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -188,12 +189,12 @@ private fun LessonSaveError() {
 }
 
 @Composable
-private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk: () -> Unit) {
+private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?) {
     val c = ShahTheme.colors
     val pad = Modifier.padding(horizontal = ShahLayout.screenPadding)
     Progress(s)
     s.explore?.let {
-        ExplorePanel(s, it, vm, arabic, onAsk)
+        ExplorePanel(s, it, vm, arabic, attachment)
         return
     }
 
@@ -216,7 +217,6 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk
                     if (side != null) Text(turnText(side, s.orientation), style = ShahTheme.type.bodySmall, color = c.textSecondary)
                 }
             }
-            ShahButton(tr(R.string.lesson_ask_nadeem), onAsk, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
         StepHeader(s)
         Prompt(s, arabic)
@@ -228,7 +228,8 @@ private fun StepContent(s: LessonUi, vm: LessonViewModel, arabic: Boolean, onAsk
                 }
             }
         }
-        s.tried?.let { Tried(it, s.orientation, arabic) }
+        InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
+        s.tried?.let { Tried(it, s.orientation, arabic, hideAnswer = it.wrong && s.status != StepStatus.DONE) }
         if (s.noThreat) Text(tr(R.string.lesson_no_threat), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         Controls(s, vm, arabic)
     }
@@ -241,10 +242,11 @@ private fun turnText(toMove: Side, you: Side): String =
 
 /** The class and evaluation of the move he tried, and why it fails when the course file does not say. */
 @Composable
-private fun Tried(t: TriedUi, you: Side, arabic: Boolean) {
-    val quality = t.quality ?: return
-    MoveVerdictLine(t.san, quality, t.evaluation, t.context?.let { Position.fromFen(it.fenBefore).play(t.uci).isCheckmate } == true, you)
-    if (t.wrong) LessonExplanation(t.context, arabic, hideAnswer = true)
+private fun Tried(t: TriedUi, you: Side, arabic: Boolean, hideAnswer: Boolean) {
+    t.quality?.let {
+        MoveVerdictLine(t.san, it, t.evaluation, t.context?.parent?.play(t.uci)?.isCheckmate == true, you)
+    }
+    LessonExplanation(t.context, arabic, hideAnswer)
 }
 
 @Composable
@@ -267,27 +269,17 @@ private fun evalText(e: Evaluation, mate: Boolean, you: Side): String {
 @Composable
 internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswer: Boolean = false) {
     if (context == null) return
-    var expanded by rememberSaveable(context.fenBefore, context.uci) { mutableStateOf(false) }
-    val preview = hideAnswer && !expanded
-    val explanation = remember(context, arabic, preview) { lessonExplanation(context, arabic, hideAnswer = preview) }
+    val explanation = remember(context, arabic, hideAnswer) { lessonExplanation(context, arabic, hideAnswer) }
     Text(coachText(explanation.short.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-    if (!expanded) {
-        explanation.rows.firstOrNull { it.kind == RowKind.WHY }?.sentences?.firstOrNull()?.let {
-            if (!explanation.short.text.endsWith(it.text)) {
-                Text(coachText(it.text, null), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
-            }
-        }
-    }
-    if (explanation.rows.isNotEmpty()) {
-        ShahSuggestionChip(tr(if (expanded) R.string.cm_less else R.string.cm_more), onClick = { expanded = !expanded })
-        if (expanded) ExplanationRows(explanation, null)
-    }
+    ExplanationRows(explanation, null)
+    InlineLines(explanation.lines.map { line -> InlineLine(line.title, line.startFen, line.steps.map { it.uci },
+        line.steps.map { it.caption }) }, context.you ?: context.mover)
 }
 
 /** The free board's card: what happened, where he is in the line, and the way back to the lesson. */
 @Composable
-private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic: Boolean, onAsk: () -> Unit) {
+private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?) {
     val c = ShahTheme.colors
     val position = remember(x.fen) { Position.fromFen(x.fen) }
     Column(
@@ -305,8 +297,8 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
                     style = ShahTheme.type.bodySmall, color = c.textSecondary,
                 )
             }
-            ShahButton(tr(R.string.lesson_ask_nadeem), onAsk, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }
+        InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
         if (x.cursor == 0) Text(tr(R.string.lesson_explore_body), style = ShahTheme.type.body, color = c.textPrimary)
         x.tried?.let { t ->
             val quality = t.quality

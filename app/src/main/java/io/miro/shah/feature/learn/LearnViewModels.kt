@@ -135,7 +135,10 @@ class ShahLessonPorts(private val data: ShahData, private val courses: CourseRep
                     m.themes.forEach { add(ProfileAggregates.pattern(it)) }
                     if (m.moveNumber <= OPENING_MOVES) add(PatternKeys.OPENING_PHASE)
                 }
-                OwnPosition(m.key.gameKey, m.key.ply, m.fen, m.mySide, played, m.solutions, m.opponent, m.moveNumber, patterns, m.endTimeMs ?: 0L)
+                OwnPosition(m.key.gameKey, m.key.ply, m.fen, m.mySide, played, m.solutions, m.opponent, m.moveNumber, patterns, m.endTimeMs ?: 0L,
+                    m.playedUci, m.line, m.facts.filterIsInstance<io.miro.shah.core.analysis.EngineFact>().firstOrNull(),
+                    m.facts.filterIsInstance<io.miro.shah.core.analysis.PvCauseFact>()
+                        .firstOrNull { it.role == io.miro.shah.core.analysis.Role.MISSED && it.line.uci.first() == m.bestUci })
             }
             .distinctBy { it.gameKey to it.ply }
     }

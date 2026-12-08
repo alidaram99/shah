@@ -3,6 +3,12 @@ package io.miro.shah.feature.learn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.miro.shah.feature.anyColourMoves
+import io.miro.shah.core.analysis.VerifiedLine
+import io.miro.shah.core.analysis.WinChance
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.core.coach.coachmode.MoveAlternative
+import io.miro.shah.core.coach.coachmode.MoveContext
+import io.miro.shah.core.coach.coachmode.Verdict
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Pgn
 import io.miro.shah.core.chess.Position
@@ -163,8 +169,9 @@ class LessonViewModel(
         } catch (_: Exception) {
             emptyList()
         }
-        val step = OwnSteps.pick(l, positions, number)?.let { OwnSteps.step(it, formatSan) } ?: return emptyList()
-        return listOf(PlayStep(step.id, "${l.id}/${step.id}", step))
+        val own = OwnSteps.pick(l, positions, number) ?: return emptyList()
+        val step = OwnSteps.step(own, formatSan)
+        return listOf(PlayStep(step.id, "${l.id}/${step.id}", step, own))
     }
 
     private val current: Step get() = steps[index].step
@@ -284,8 +291,14 @@ class LessonViewModel(
         show(child, uci, BoardMotion.USER, input = BoardInput.NONE, badge = null)
         _state.update { it.copy(status = StepStatus.BUSY, engineError = false) }
         when {
-            uci == expected -> continueLine(child, uci)
-            child.isCheckmate -> solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san))
+            uci == expected -> {
+                assess(before, uci, wrong = false, continuation = s.solution.drop(ply))
+                continueLine(child, uci)
+            }
+            child.isCheckmate -> {
+                assess(before, uci, wrong = false)
+                solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san))
+            }
             ply == 0 && uci in accept?.moves.orEmpty() -> { solved(note(NoteKind.ALSO_GOOD, Tone.GOOD, san)); assess(before, uci, wrong = false) }
             ply == 0 && uci in accept?.okNotIdea.orEmpty() -> {
                 partial = true
@@ -388,7 +401,7 @@ class LessonViewModel(
     private fun refute(before: Position, r: Refutation) {
         wrongTries++
         val refSans = sans(before, r.line)
-        assess(before, r.move, r.line.drop(1), authored = true)
+        assess(before, r.move, r.line.drop(1))
         job = viewModelScope.launch {
             var p = before.play(r.move)
             for (uci in r.line.drop(1)) {
@@ -579,6 +592,7 @@ class LessonViewModel(
         _state.update { it.copy(status = StepStatus.BUSY) }
         if (uci in option.firstMoves || child.isCheckmate) {
             val kind = if (uci in option.firstMoves) NoteKind.CORRECT else NoteKind.ALSO_GOOD
+            assess(before, uci, wrong = false)
             solved(note(kind, Tone.GOOD, san), badge = Move.parse(uci)?.let { it.to to BadgeType.BEST })
             return
         }
@@ -741,6 +755,10 @@ class LessonViewModel(
                 }
             }
             guessScores += score * if (hintsUsed > 0) 0.5 else 1.0
+            if (score > 0 || verdict != null) {
+                val continuation = if (uci == gameMove) guessMoves.drop(guessPly).take(8) else emptyList()
+                assess(before, uci, verdict?.reply.orEmpty(), wrong = score < 1.0, continuation = continuation)
+            }
             delay(replyDelayMs)
             val explain = s.perPlyExplain[guessPly.toString()]
             val m = Move.parse(gameMove)!!
@@ -802,6 +820,7 @@ class LessonViewModel(
                     setInput(BoardInput.MOVE)
                 }
                 else -> if (end.success) {
+                    assess(before, uci, wrong = false)
                     say(note(end.note, Tone.GOOD, count = run.movesPlayed), explanation(current))
                     skipped -= steps[index].key
                     // A failed run, a takeback or a restart before it counts as help.
@@ -922,6 +941,27 @@ class LessonViewModel(
         return s.explore?.fen ?: s.board.fen
     }
 
+    internal fun coachAttachment(label: String): CoachAttachment? {
+        val s = state.value
+        if (s.phase != LessonPhase.STEP || !s.hasBoard) return null
+        val own = steps[index].own
+        val explored = s.explore?.tried
+        val tried = s.tried.takeIf { s.explore == null }
+        val move = explored?.uci ?: tried?.uci
+        val context = explored?.context ?: tried?.context
+        val fen = explored?.fenBefore ?: tried?.fenBefore ?: s.explore?.fen ?: s.board.fen
+        val line = explored?.let { t ->
+            val path = s.explore?.model?.pathNodes().orEmpty().mapNotNull { it.move }
+            path.dropWhile { it != t }.map { it.uci }
+        } ?: tried?.line.orEmpty()
+        val verified = context?.facts?.filterIsInstance<io.miro.shah.core.analysis.EngineFact>()
+            ?.firstOrNull()?.reply?.uci
+        return lessonAttachment(fen, label, s.orientation)?.copy(
+            gameId = own?.gameKey, ply = own?.ply, moveUci = move, moveContext = context,
+            line = if (line.size > 1 || move == null) line else listOf(move) + verified.orEmpty(),
+        )
+    }
+
     // ------------------------------------------------------------------------------------------------ free board
 
     /** «خلّيني أجرب»: any legal move of either colour from what is on the board, before or after answering. */
@@ -992,20 +1032,54 @@ class LessonViewModel(
     }
 
     /** Classes the move he just tried; the words and badge arrive when the engine has looked. */
-    private fun assess(before: Position, uci: String, reply: List<String> = emptyList(), wrong: Boolean = true, authored: Boolean = false) {
+    private fun assess(
+        before: Position, uci: String, reply: List<String> = emptyList(),
+        wrong: Boolean = true, continuation: List<String> = emptyList(),
+    ) {
         val token = ++attempt
         tryJob?.cancel()
-        val tried = TriedUi(uci, san(before, uci), wrong = wrong, authored = authored)
+        val own = steps[index].own
+        val you = state.value.orientation
+        val child = before.play(uci)
+        val line = own?.bestLine?.takeIf { it.firstOrNull() == uci }
+            ?: continuation.ifEmpty { listOf(uci) + reply }
+        val stored = own?.engineFact
+        val bestCause = own?.bestCause?.takeIf { it.line.uci.first() == uci }
+            ?.copy(role = io.miro.shah.core.analysis.Role.PLAYED)
+        val gameMove = own?.playedUci?.takeUnless { it == uci }?.takeIf { before.isLegal(it) }
+        val storedAlternative = gameMove?.let { gameUci ->
+            stored?.reply?.takeIf { it.startFen == before.play(gameUci).fen }?.let {
+                VerifiedLine.of(before, listOf(gameUci) + it.uci)
+            }?.let { MoveAlternative(it, stored.winPlayed, fromGame = true) }
+        }
+        val context = if (!wrong || reply.isNotEmpty()) MoveContext(
+            before.fen, uci, when {
+                wrong -> Verdict.MISTAKE
+                uci == own?.moves?.firstOrNull() || child.isCheckmate -> Verdict.BEST
+                else -> null
+            },
+            facts = listOfNotNull(bestCause), continuation = line, you = you, alternatives = listOfNotNull(storedAlternative),
+            winPlayed = stored?.winBest?.takeIf { uci == own?.moves?.firstOrNull() },
+        ) else null
+        val tried = TriedUi(uci, san(before, uci), wrong = wrong, fenBefore = before.fen, line = line, context = context)
         _state.update { it.copy(tried = tried, badge = null) }
         if (lab == null) return
-        val you = _state.value.orientation
         tryJob = viewModelScope.launch {
-            val child = before.play(uci)
             val first = read(before.fen, threat = false) ?: return@launch
             val second = read(child.fen, threat = false) ?: return@launch
-            val r = LessonJudge.judge(before.fen, uci, first, second, you, reply)
+            val liveAlternative = gameMove?.let { gameUci ->
+                val gameChild = before.play(gameUci)
+                val candidate = first.record?.lines?.firstOrNull { it.firstMove == gameUci }?.takeIf { it.pv.size > 1 }
+                val next = if (candidate == null) read(gameChild.fen, threat = false)?.record?.best else null
+                val pv = candidate?.pv ?: listOf(gameUci) + next?.pv.orEmpty()
+                val score = (candidate ?: next)?.score
+                VerifiedLine.of(before, pv.take(8))?.takeIf { it.size > 1 }
+                    ?.let { MoveAlternative(it, score?.let { WinChance.forSide(it, you) }, fromGame = true) }
+            }
+            val r = LessonJudge.judge(before.fen, uci, first, second, you, reply, liveAlternative ?: storedAlternative)
             if (token != attempt) return@launch
-            val judged = tried.copy(quality = r.quality, evaluation = r.evaluation, context = r.context)
+            val verified = r.context?.let { it.copy(facts = it.facts + listOfNotNull(bestCause)) }
+            val judged = tried.copy(quality = r.quality, evaluation = r.evaluation, context = verified ?: context)
             _state.update { it.copy(tried = judged, badge = badgeFor(judged)) }
         }
     }

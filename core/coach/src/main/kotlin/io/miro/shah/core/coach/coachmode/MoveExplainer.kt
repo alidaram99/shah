@@ -65,6 +65,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
         // Nothing is stronger than a mate on the board: another mate is never offered as the better move.
         val best = (engine?.best ?: VerifiedLine.of(parent, ctx.bestLine.take(8)))?.takeIf { it.uci.first() != ctx.uci && !child.isCheckmate }
         val reply = engine?.reply ?: replyFromFacts(ctx.facts, child)
+            ?: ctx.continuation.takeIf { it.firstOrNull() == ctx.uci }?.let { VerifiedLine.of(child, it.drop(1)) }
         val causes = ctx.facts.filter { it !is EngineFact && it !is OnlyMoveFact }
 
         val rows = ArrayList<CoachRow>()
@@ -90,7 +91,10 @@ class MoveExplainer(private val coach: TemplateCoach) {
         if (verdict?.isError == true) {
             // ---------------------------------------------------------------- errors: cause first
             // Older stored analyses can have a reply but no recorded cause.
-            val main = causes.firstOrNull() ?: engine?.reply?.takeIf { it.startFen == child.fen }
+            val main = causes.firstOrNull { fact ->
+                // An immediate recapture can still leave a bad position, but the first capture is not free.
+                fact !is HangingPieceFact || fact.role != Role.ALLOWED || !immediatelyRecaptured(fact.capture)
+            } ?: reply?.takeIf { it.startFen == child.fen }
                 ?.let { PvWalker.refutationCause(parent, move, it.uci) }
             val why = ArrayList<Sentence>()
             var gist: Sentence? = null
@@ -308,6 +312,37 @@ class MoveExplainer(private val coach: TemplateCoach) {
             } else if (own != null) {
                 why += Sentence(t("${n(san)}: ${own.text}.", "${n(san)}: ${own.text}.", "${n(san)}: ${own.text}."), listOf(played, own.ref))
             }
+            val playedCause = causes.filterIsInstance<PvCauseFact>().firstOrNull {
+                it.role == Role.PLAYED && it.side == mover && it.line.startFen == parent.fen && it.line.uci.first() == ctx.uci
+            }
+            val checker = if (parent.inCheck && parent[move.from]?.kind == PieceKind.KING) {
+                Board.attackers(parent, move.from, mover.opposite).singleOrNull()?.let { PieceOn.at(parent, it) }
+            } else null
+            if (checker != null) {
+                val square = Squares.name(move.to)
+                val attacker = coach.piece(checker, you)
+                val ref = g.add("leavesCheck") { san(san); piece(checker); square(square) }
+                val leavesCheck = if (mine) t("you get your king out of check from $attacker by moving to ${n(square)}",
+                    "تُخرج ملكك من كشّ $attacker بنقله إلى ${n(square)}")
+                else t("your opponent gets their king out of check from $attacker by moving to ${n(square)}",
+                    "يُخرج خصمك ملكه من كشّ $attacker بنقله إلى ${n(square)}")
+                gist = Sentence(leavesCheck, listOf(ref))
+                if (sac == null && tactic == null) why.clear()
+                why.add(0, Sentence("${n(san)}: ${cap(leavesCheck)}.", listOf(ref)))
+            }
+            if (playedCause != null) {
+                val id = g.add("playedCause") {
+                    line(playedCause.line)
+                    playedCause.hit?.let { hit -> piece(hit.actor); pieces(hit.targets); motif(hit.motif.claimWord()); line(hit.threat) }
+                    playedCause.mateInLine?.let { motif(MotifWord.MATE) }
+                    playedCause.materialGain?.let { number(it) }
+                }
+                why += playedCause.sentences(coach, you).map { Sentence(it, listOf(id)) }
+                if (gist == null && playedCause.mateInLine == null) gist = gainClause(mine, null, playedCause.materialGain, null)
+                    ?.let { Sentence(it, listOf(id)) }
+                lines.removeAll { it.kind == LineKind.PLAYED }
+                lines += line(LineKind.PLAYED, parent, playedCause.line, you, verdict, t("Replay the move", "شغّل خط النقلة"))
+            }
             if (verdict == Verdict.BOOK) {
                 val oid = g.add("opening") { san(san) }
                 why.add(0, Sentence(ctx.opening?.let { t("Opening theory: ${n(it)}.", "نقلة من نظرية الافتتاح: ${n(it)}.", "نقلة كتاب: من افتتاح ${n(it)}.") }
@@ -322,7 +357,13 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 val opp = whoOpp(threat.side, you)
                 oppRow += Sentence(if (isYou(threat.side, you)) t("You were threatening ${q(threat.line)}.", "كنت تهدد بـ${q(threat.line)}.", "چنت تهدد بـ${q(threat.line)}.")
                     else t("${cap(opp)} was threatening ${q(threat.line)}.", "كان $opp يهدد بـ${q(threat.line)}.", "$opp چان يهدد بـ${q(threat.line)}."), listOf(tid))
-                if (threatStill == false) oppRow += Sentence(t("${n(san)} takes care of it.", "و${n(san)} تعالج هذا التهديد.", "و${n(san)} تعالج هالتهديد."), listOf(played, tid))
+                if (threatStill == false) {
+                    val stopped = t("${n(san)} stops the threat ${n(threat.line.san.first())}.",
+                        "توقف ${n(san)} تهديد ${n(threat.line.san.first())}.")
+                    val defence = Sentence(stopped, listOf(played, tid))
+                    oppRow += defence
+                    if (gist == null) gist = Sentence(stopped.removeSuffix("."), defence.refs)
+                }
                 if (threatUci == null && threatStill == false) threatUci = threat.line.uci.first()
             }
             if (!child.isCheckmate) opponentAnswer(child, reply, you, g)?.let { oppRow += it }
@@ -371,6 +412,65 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 }
                 lines += line(LineKind.BEST, parent, best, you = you, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
             }
+            if (lines.none { it.kind == LineKind.PLAYED }) {
+                playedLine(ctx, engine, reply)?.let {
+                    lines.add(0, line(LineKind.PLAYED, parent, it, you = you, verdictOfFirst = verdict,
+                        title = t("Replay the move", "شغّل خط النقلة")))
+                }
+            }
+            if (!child.isCheckmate) {
+                val shown = lines.mapTo(mutableSetOf(ctx.uci)) { it.steps.first().uci }
+                for ((i, alternative) in ctx.alternatives.withIndex()) {
+                    val alt = alternative.line
+                    if (alt.startFen != parent.fen || alt.size < 2 || !shown.add(alt.uci.first())) continue
+                    val result = LineWalk.material(alt, mover).net
+                    val altMate = endsInMate(alt) && alt.size % 2 == 0
+                    val first = n(alt.san[0])
+                    val answer = n(alt.san[1])
+                    val compare = alternative.winChance?.roundToInt()
+                    val current = ctx.winPlayed?.roundToInt()
+                    val id = g.add("alternative$i") {
+                        line(alt)
+                        if (altMate) motif(MotifWord.MATE)
+                        if (result < 0) number(-result)
+                        if (compare != null && current != null) number(compare, current)
+                    }
+                    val lead = when {
+                        alternative.fromGame -> t("In your game, you played $first. Your opponent can reply with $answer.",
+                            "في مباراتك لعبت $first. ويستطيع خصمك الرد بـ$answer.")
+                        mine -> t("If you play $first, your opponent can reply with $answer.", "إذا لعبت $first، يستطيع خصمك الرد بـ$answer.")
+                        else -> t("If your opponent plays $first, you can reply with $answer.", "إذا لعب خصمك $first، تستطيع الرد بـ$answer.")
+                    }
+                    better += Sentence(lead, listOf(id))
+                    val alternativePosition = parent.play(alt.uci.first())
+                    val replyMove = Move.parse(alt.uci[1])!!
+                    ideaOf(alternativePosition, replyMove, you, g, "alternativeReply$i", plainOnly = true)?.let { idea ->
+                        better += Sentence(t("$answer ${idea.text}.", "$answer ${idea.text}."), listOf(id, idea.ref))
+                    }
+                    if (parent.inCheck && alternativePosition.play(replyMove).inCheck) {
+                        better += Sentence(if (mine) t("That puts your king in check again.", "وهكذا يعود ملكك إلى الكش.")
+                            else t("That puts your opponent's king in check again.", "وهكذا يعود ملك خصمك إلى الكش."), listOf(id))
+                    }
+                    val outcome = when {
+                        altMate -> if (mine) t("That line ends with your opponent checkmating you.", "ينتهي هذا الخط بكش مات عليك.")
+                            else t("That line ends with you checkmating your opponent.", "ينتهي هذا الخط بكش مات على خصمك.")
+                        result < 0 -> if (mine) t("In that line you lose ${pts(-result)} of material.", "تخسر في هذا الخط ${pts(-result)} من القطع.")
+                            else t("In that line your opponent loses ${pts(-result)} of material.", "يخسر خصمك في هذا الخط ${pts(-result)} من القطع.")
+                        else -> null
+                    }
+                    outcome?.let { better += Sentence(it, listOf(id)) }
+                    if (compare != null && current != null && compare < current) {
+                        val altChance = n("$compare%")
+                        val playedChance = n("$current%")
+                        better += Sentence(if (mine) t("That leaves you $altChance winning chances compared with $playedChance after ${n(san)}.",
+                            "تبقى لك فرص فوز قدرها $altChance مقابل $playedChance بعد ${n(san)}.")
+                        else t("That leaves your opponent $altChance winning chances compared with $playedChance after ${n(san)}.",
+                            "تبقى لخصمك فرص فوز قدرها $altChance مقابل $playedChance بعد ${n(san)}."), listOf(id))
+                    }
+                    lines += line(LineKind.NEXT_BEST, parent, alt, you = you, verdictOfFirst = null,
+                        title = t("After $first", "بعد $first"))
+                }
+            }
             if (better.isNotEmpty()) rows += CoachRow(RowKind.BETTER, better)
             plan(child, reply, you, mover, g, decided = ctx.winPlayed?.let { it >= 97 || it <= 3 } == true)?.let { rows += it }
             val think = arrayListOf(habit(tactic?.motif, sac != null, threat != null && threatStill == false, g, mine))
@@ -386,6 +486,19 @@ class MoveExplainer(private val coach: TemplateCoach) {
         val all = (listOf(tidyShort) + tidyRows.flatMap { it.sentences } + lines.mapNotNull { it.result }).joinToString(" ") { it.text }
         val bestUci = best?.uci?.first()
         return MoveExplanation(verdict, numbered, tidyShort, tidyRows, lines, Glossary.termsIn(all, coach), g.map, keySquares.toList(), bestUci, threatUci)
+    }
+
+    private fun immediatelyRecaptured(line: VerifiedLine): Boolean {
+        val reply = line.uci.getOrNull(1)?.let(Move::parse) ?: return false
+        val start = Position.fromFen(line.startFen)
+        val capture = Move.parse(line.uci.first()) ?: return false
+        return Board.captureSquare(start.play(capture), reply) == capture.to
+    }
+
+    private fun playedLine(ctx: MoveContext, engine: EngineFact?, reply: VerifiedLine?): VerifiedLine? {
+        val recorded = engine?.best?.uci ?: ctx.bestLine
+        val uci = if (recorded.firstOrNull() == ctx.uci) recorded else listOf(ctx.uci) + reply?.uci.orEmpty()
+        return VerifiedLine.of(ctx.parent, uci)
     }
 
     // ------------------------------------------------------------------ R18: the verdict line leads with the gain or loss

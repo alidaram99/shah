@@ -25,4 +25,9 @@
     <string name="coach_sees_screen">Looking at: %1$s</string>
     <string name="coach_sees_move">Looking at: your game · move %1$d</string>
     <string name="coach_sees_position">Looking at: a position you chose</string>
+    <string name="coach_inline_why">Why does this move work or fail?</string>
+    <string name="coach_inline_loading">Nadeem is checking the position…</string>
+    <string name="coach_inline_empty">Nadeem returned an empty answer.</string>
+    <string name="coach_inline_line">Replay line %1$s</string>
+    <string name="coach_inline_previous">Previous</string>
 </resources>

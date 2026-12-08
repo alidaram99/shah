@@ -3,6 +3,9 @@ package io.miro.shah.core.coach.agent
 import io.miro.shah.core.chess.FenResult
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.coach.config.CoachSettings
+import io.miro.shah.core.coach.coachmode.MoveExplainer
+import io.miro.shah.core.coach.coachmode.plainText
+import io.miro.shah.core.coach.coachmode.verifiedLines
 import io.miro.shah.core.coach.grounding.GroundingGuard
 import io.miro.shah.core.coach.grounding.StreamingGuard
 import io.miro.shah.core.coach.llm.ChatItem
@@ -96,7 +99,17 @@ class CoachAgent(
         val attached = attachment?.fen?.let { (Position.parseFen(it) as? FenResult.Ok)?.position }
         attached?.let { session.ledger.addPosition(it.fen) }
         sharedProfile?.averageAccuracy?.let(session.ledger::addPercent)
-        session.append(ChatItem.User(minimizer.text(question) + attachmentNote(attachment, attached, minimizer)))
+        val context = attachment?.moveContext?.takeIf { it.fenBefore == attached?.fen && it.uci == attachment.moveUci }
+        val facts = context?.let { c ->
+            runCatching { MoveExplainer(template).explain(c) }.getOrNull()?.also { explanation ->
+                explanation.verifiedLines().forEach(session.ledger::addLine)
+                c.winBest?.let(session.ledger::addPercent)
+                c.winPlayed?.let(session.ledger::addPercent)
+                c.alternatives.mapNotNull { it.winChance }.forEach(session.ledger::addPercent)
+            }
+        }?.plainText(template)
+        session.append(ChatItem.User(minimizer.text(question) + attachmentNote(attachment, attached, minimizer) +
+            (facts?.let { "\n\n[Board and engine evidence for this move. Explain these findings in plain words.\n${minimizer.text(it)}]" } ?: "")))
         val shared = linkedSetOf(SharingCategory.QUESTIONS_AND_POSITIONS)
         if (sharedProfile != null) shared += SharingCategory.PROFILE
 
@@ -194,7 +207,11 @@ class CoachAgent(
         if (a == null) return ""
         val parts = buildList {
             a.label?.let { add(minimizer.text(it)) }
-            pos?.let { add("position FEN ${it.fen}") }
+            pos?.let { position ->
+                add("position FEN ${position.fen}")
+                a.moveUci?.takeIf { position.isLegal(it) }?.let { add("explain this move ${position.uciToSan(it)} ($it)") }
+                io.miro.shah.core.analysis.VerifiedLine.of(position, a.line.take(12))?.let { add("attached variation ${it.text}") }
+            }
             // A game reference only helps when the model may open the game (M20 game history).
             a.gameId?.takeIf { settings.sharing.gameHistory }?.let { add("game id ${minimizer.gameId(it)}") }
             a.ply?.let { add("ply $it") }

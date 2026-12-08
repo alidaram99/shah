@@ -11,6 +11,8 @@ import io.miro.shah.core.analysis.PvLine
 import io.miro.shah.core.analysis.Score
 import io.miro.shah.core.analysis.Thresholds
 import io.miro.shah.core.analysis.WinChance
+import io.miro.shah.core.analysis.VerifiedLine
+import io.miro.shah.core.coach.coachmode.MoveAlternative
 import io.miro.shah.core.chess.Game
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Position
@@ -108,7 +110,10 @@ object LessonJudge {
      * Classes [uci] played in [fenBefore]. [reply] is the answer the board already shows: it replaces the engine's
      * own line after the move so the words and the board agree.
      */
-    fun judge(fenBefore: String, uci: String, before: LabEval, after: LabEval, you: Side, reply: List<String> = emptyList()): MoveRead {
+    fun judge(
+        fenBefore: String, uci: String, before: LabEval, after: LabEval, you: Side,
+        reply: List<String> = emptyList(), gameMove: MoveAlternative? = null,
+    ): MoveRead {
         var first = before.record
         var second = after.record
         if (reply.isNotEmpty()) {
@@ -122,9 +127,15 @@ object LessonJudge {
         }.getOrNull()
         val cls = a?.moveClass ?: return MoveRead(null, null, after.evaluation)
         val verdict = if (a.forced) Verdict.FORCED else Verdict.of(cls)
-        val context = MoveContext(
-            fenBefore = a.fenBefore, uci = a.uci, verdict = verdict, facts = a.facts + listOfNotNull(a.engine),
-            bestLine = a.engine?.best?.uci.orEmpty(), winBest = a.winBest, winPlayed = a.winPlayed, you = you,
+        val parent = Position.fromFen(fenBefore)
+        val alternatives = before.record?.lines.orEmpty().mapNotNull { pv ->
+            val chance = WinChance.forSide(pv.score, parent.sideToMove)
+            if (pv.firstMove == uci || chance >= (a.winPlayed ?: return@mapNotNull null)) return@mapNotNull null
+            VerifiedLine.of(parent, pv.pv.take(8))?.let { MoveAlternative(it, chance) }
+        }
+        val context = MoveContext.of(a, you).copy(
+            verdict = verdict,
+            alternatives = (listOfNotNull(gameMove) + alternatives).distinctBy { it.line.uci.first() },
         )
         return MoveRead(if (a.forced) MoveQuality.Best else cls.quality(), context, after.evaluation)
     }

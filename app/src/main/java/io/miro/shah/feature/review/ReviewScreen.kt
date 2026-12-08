@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,9 +74,11 @@ import io.miro.shah.core.designsystem.components.BoardWithEvalBar
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
 import io.miro.shah.core.designsystem.components.ChipRow
-import io.miro.shah.core.designsystem.components.VariationLine
 import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.components.CoachMessage
+import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.feature.coach.InlineCoach
+import io.miro.shah.feature.learn.LessonExplanation
 import io.miro.shah.core.designsystem.components.EmptyState
 import io.miro.shah.core.designsystem.components.ErrorState
 import io.miro.shah.core.designsystem.components.EvalGraph
@@ -106,12 +107,10 @@ import io.miro.shah.core.designsystem.R as DsR
 
 /**
  * Game review (SCREENS R1). The shell wires it:
- * `ReviewScreen(viewModel, onAskCoach = { fen, context -> … }, onTrainMoment = { id -> … }, onBack = { … })`.
  */
 @Composable
 fun ReviewScreen(
     viewModel: ReviewViewModel,
-    onAskCoach: (fen: String, contextText: String) -> Unit,
     onTrainMoment: (momentId: Long) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
@@ -124,7 +123,6 @@ fun ReviewScreen(
     repertoire: io.miro.shah.core.data.learning.RepertoireRepository? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val arabic = LocalConfiguration.current.locales[0]?.language == "ar"
     LaunchedEffect(state.transferTheme) {
         state.transferTheme?.let { theme -> onOpenPuzzles?.invoke(theme); viewModel.transferHandled() }
     }
@@ -160,10 +158,9 @@ fun ReviewScreen(
                 if (repertoire != null) {
                     io.miro.shah.feature.repertoire.ReviewRepertoire(load.game, state.index, (state.mode as? ReviewMode.Explore)?.v, repertoire)
                 }
-                val ask: () -> Unit = { viewModel.coachRequest(arabic)?.let { (fen, ctx) -> onAskCoach(fen, ctx) } }
                 when (state.tab) {
-                    ReviewTab.SUMMARY -> SummaryTab(state, load.game, viewModel, onTrainMoment, ask, repeatCard)
-                    ReviewTab.MOVES -> MovesTab(state, load.game, viewModel, ask, showEvalNumber)
+                    ReviewTab.SUMMARY -> SummaryTab(state, load.game, viewModel, onTrainMoment, repeatCard)
+                    ReviewTab.MOVES -> MovesTab(state, load.game, viewModel, showEvalNumber)
                 }
             }
         }
@@ -257,7 +254,6 @@ private fun ColumnScope.SummaryTab(
     game: ReviewGame,
     vm: ReviewViewModel,
     onTrainMoment: (Long) -> Unit,
-    ask: () -> Unit,
     repeatCard: RepeatCardViewModel? = null,
 ) {
     val me = game.header.mySide ?: Side.WHITE
@@ -267,7 +263,7 @@ private fun ColumnScope.SummaryTab(
         verticalArrangement = Arrangement.spacedBy(ShahSpace.lg),
     ) {
         Spacer(Modifier.height(ShahSpace.xs))
-        SummaryCoachCard(state, game, me, running, ask, vm::showSan)
+        SummaryCoachCard(state, game, me, running, vm::showSan)
         repeatCard?.let { RepeatCardSection(it, game, running, onOpenAt = vm::openAt) }
         AccuracyRow(game, me, running)
         if (game.hasEvals()) {
@@ -308,7 +304,7 @@ private fun ColumnScope.SummaryTab(
 }
 
 @Composable
-private fun SummaryCoachCard(state: ReviewUiState, game: ReviewGame, me: Side, running: Boolean, ask: () -> Unit, onSan: (String) -> Unit) {
+private fun SummaryCoachCard(state: ReviewUiState, game: ReviewGame, me: Side, running: Boolean, onSan: (String) -> Unit) {
     val myAcc = game.accuracy[me]?.roundToInt()
     val text = buildString {
         myAcc?.let { append(stringResource(R.string.review_summary_accuracy, it)).append(' ') }
@@ -325,9 +321,9 @@ private fun SummaryCoachCard(state: ReviewUiState, game: ReviewGame, me: Side, r
             else -> append(stringResource(R.string.review_summary_none))
         }
     }.trim()
-    Box(Modifier.clickable(onClickLabel = stringResource(R.string.review_ask_coach_game), onClick = ask)) {
-        CoachMessage(text = text, checkedByEngine = game.shahAnalysed, onSanClick = onSan)
-    }
+    CoachMessage(text = text, checkedByEngine = game.shahAnalysed, onSanClick = onSan)
+    InlineCoach(CoachAttachment(gameId = game.gameId, studentSide = me),
+        question = stringResource(R.string.coach_prompt_review), label = stringResource(R.string.review_ask_coach_game))
 }
 
 @Composable
@@ -448,7 +444,7 @@ private fun MoveTypes(game: ReviewGame, me: Side) {
 // ================================================================== Moves (R1b)
 
 @Composable
-private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: ReviewViewModel, ask: () -> Unit, showEvalNumber: Boolean) {
+private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: ReviewViewModel, showEvalNumber: Boolean) {
     val view = state.board() ?: return
     val boardState = rememberChessBoardState(BoardPosition.fromFen(view.fen) ?: BoardPosition.Start)
     LaunchedEffect(view.fen, view.lastMove) {
@@ -544,15 +540,15 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         Box(Modifier.fillMaxWidth().padding(start = ShahLayout.screenPadding, end = ShahLayout.screenPadding, top = ShahLayout.screenPadding, bottom = ShahLayout.screenPadding + ShahSpace.md)) {
             when (val m = state.mode) {
                 ReviewMode.Browse -> Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-                    CoachModeCard(state, vm, ask) { CoachLine(state, vm, ask) }
+                    CoachModeCard(state, vm) { CoachLine(state, vm) }
                     // R15: the board is always free; say so once under the explanation.
                     Text(stringResource(R.string.review_explore_hint), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
                 }
-                is ReviewMode.BestLine -> BestLineCard(game, m, vm, ask)
-                is ReviewMode.Retry -> RetryCard(game, m, vm, ask)
+                is ReviewMode.BestLine -> BestLineCard(game, m, vm)
+                is ReviewMode.Retry -> RetryCard(game, m, vm)
                 is ReviewMode.Line -> LineCard(m)
                 is ReviewMode.Dialog -> DialogCard(state, vm)
-                is ReviewMode.Explore -> ExploreCard(state, game, m.v, vm, ask)
+                is ReviewMode.Explore -> ExploreCard(state, game, m.v, vm)
             }
         }
     }
@@ -667,7 +663,7 @@ private fun exploreTitle(game: ReviewGame, index: Int): String =
     else game.plies[index - 1].let { p -> stringResource(R.string.review_explore_title_from, ltrIsolate(numberedMove(p.fenBefore, p.san))) }
 
 @Composable
-private fun CoachLine(state: ReviewUiState, vm: ReviewViewModel, ask: () -> Unit) {
+private fun CoachLine(state: ReviewUiState, vm: ReviewViewModel) {
     val exp = state.explanation
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         if (exp == null) {
@@ -698,13 +694,15 @@ private fun CoachLine(state: ReviewUiState, vm: ReviewViewModel, ask: () -> Unit
         ChipRow {
             if (exp.label?.isError == true && state.canShowBest) ShahSuggestionChip(stringResource(R.string.review_show_best), vm::showBestLine)
             if (state.canRetry) ShahSuggestionChip(stringResource(R.string.review_try_best), vm::tryBestMove)
-            ShahSuggestionChip(stringResource(R.string.review_ask_coach), ask)
+        }
+        state.game?.let { game ->
+            state.currentPly?.let { p -> InlineCoach(reviewAttachment(game, p)) }
         }
     }
 }
 
 @Composable
-private fun BestLineCard(game: ReviewGame, m: ReviewMode.BestLine, vm: ReviewViewModel, ask: () -> Unit) {
+private fun BestLineCard(game: ReviewGame, m: ReviewMode.BestLine, vm: ReviewViewModel) {
     val p = game.plies[m.forPly - 1]
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
         Text(
@@ -715,20 +713,19 @@ private fun BestLineCard(game: ReviewGame, m: ReviewMode.BestLine, vm: ReviewVie
             m.loading && m.line.isEmpty() -> Text(stringResource(R.string.review_best_loading), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
             m.line.isEmpty() -> Text(stringResource(R.string.review_best_unavailable), style = ShahTheme.type.body, color = ShahTheme.colors.textSecondary)
             else -> {
-                VariationLine(numberedLine(m.startFen, m.line), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary)
                 Text(stringResource(R.string.review_best_step, m.index, m.line.size), style = ShahTheme.type.bodySmall, color = ShahTheme.colors.textSecondary)
                 Text(stringResource(R.string.review_checked_by_engine), style = ShahTheme.type.caption, color = ShahTheme.colors.success)
             }
         }
         ChipRow {
             ShahSuggestionChip(stringResource(R.string.review_try_best), vm::tryBestMove)
-            ShahSuggestionChip(stringResource(R.string.review_ask_coach), ask)
         }
+        InlineCoach(reviewAttachment(game, p).copy(moveUci = m.line.firstOrNull() ?: p.uci, line = m.line))
     }
 }
 
 @Composable
-private fun RetryCard(game: ReviewGame, m: ReviewMode.Retry, vm: ReviewViewModel, ask: () -> Unit) {
+private fun RetryCard(game: ReviewGame, m: ReviewMode.Retry, vm: ReviewViewModel) {
     val p = game.plies[m.forPly - 1]
     val moveText = ltrIsolate(numberedMove(p.fenBefore, p.san))
     Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
@@ -743,6 +740,7 @@ private fun RetryCard(game: ReviewGame, m: ReviewMode.Retry, vm: ReviewViewModel
             }
             else -> RetryFeedbackText(m.feedback)
         }
+        LessonExplanation(m.moveContext, io.miro.shah.feature.today.isArabicUi())
         val fb = m.feedback
         Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalAlignment = Alignment.CenterVertically) {
             when (fb) {
@@ -757,8 +755,17 @@ private fun RetryCard(game: ReviewGame, m: ReviewMode.Retry, vm: ReviewViewModel
                 null -> if (!m.judging) ShahButton(stringResource(R.string.review_retry_show_answer), onClick = vm::revealAnswer, variant = ButtonVariant.Ghost)
             }
         }
-        if (fb != null && !m.judging) ShahSuggestionChip(stringResource(R.string.review_ask_coach), ask)
+        if (fb != null && !m.judging) {
+            val move = m.tried ?: m.bestUci
+            InlineCoach(reviewAttachment(game, p).copy(moveUci = move, moveContext = m.moveContext,
+                line = m.moveContext?.continuation.orEmpty().ifEmpty { listOfNotNull(move, m.replyUci) }))
+        }
     }
+}
+
+internal fun reviewAttachment(game: ReviewGame, p: ReviewPly): CoachAttachment {
+    val line = p.facts.filterIsInstance<io.miro.shah.core.analysis.EngineFact>().firstOrNull()?.reply?.uci.orEmpty()
+    return CoachAttachment(p.fenBefore, game.gameId, p.ply, p.san, game.header.me, p.uci, listOf(p.uci) + line)
 }
 
 @Composable

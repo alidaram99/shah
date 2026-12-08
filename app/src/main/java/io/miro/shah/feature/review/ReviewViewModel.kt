@@ -115,6 +115,7 @@ sealed interface ReviewMode {
         /** Refutation of a wrong try: the opponent's answer, drawn as a threat arrow. */
         val replyUci: String? = null,
         val attempts: Int = 0,
+        val moveContext: io.miro.shah.core.coach.coachmode.MoveContext? = null,
     ) : ReviewMode {
         val awaitingMove: Boolean get() = tried == null && !judging
     }
@@ -802,12 +803,22 @@ class ReviewViewModel(
                 )
                 Judgement.Kind.NOT_BEST_UNCHECKED -> RetryFeedback.NotBest(san)
             }
+            val engine = j.facts.filterIsInstance<EngineFact>().firstOrNull()
+            val context = if (j.kind == Judgement.Kind.NOT_BEST_UNCHECKED) null else io.miro.shah.core.coach.coachmode.MoveContext(
+                m.startFen, uci, when (j.kind) {
+                    Judgement.Kind.FOUND -> io.miro.shah.core.coach.coachmode.Verdict.BEST
+                    Judgement.Kind.ALSO_GOOD -> io.miro.shah.core.coach.coachmode.Verdict.EXCELLENT
+                    else -> io.miro.shah.core.coach.coachmode.Verdict.MISTAKE
+                }, facts = j.facts, bestLine = engine?.best?.uci.orEmpty(), winBest = engine?.winBest,
+                winPlayed = engine?.winPlayed, you = you ?: m.side,
+                continuation = gamePly?.bestLine?.takeIf { it.firstOrNull() == uci } ?: listOfNotNull(uci, j.replyUci),
+            )
             _state.update { s ->
                 val cur = s.mode as? ReviewMode.Retry ?: return@update s
                 if (cur.tried != uci) return@update s
                 s.copy(
                     mode = cur.copy(
-                        judging = false, feedback = feedback, bestUci = cur.bestUci ?: j.bestUci,
+                        judging = false, feedback = feedback, bestUci = cur.bestUci ?: j.bestUci, moveContext = context,
                         replyUci = if (j.kind == Judgement.Kind.WRONG) j.replyUci else null,
                     ),
                 )
@@ -933,7 +944,7 @@ class ReviewViewModel(
     /** Back to the position before the move for another try. */
     fun retryAgain() = _state.update { s ->
         val m = s.mode as? ReviewMode.Retry ?: return@update s
-        s.copy(mode = m.copy(fen = m.startFen, tried = null, judging = false, feedback = null, replyUci = null))
+        s.copy(mode = m.copy(fen = m.startFen, tried = null, judging = false, feedback = null, replyUci = null, moveContext = null))
     }
 
     /** Plays the best move on the board ("Show answer"). Finds it with the engine when it was not stored. */
@@ -948,7 +959,7 @@ class ReviewViewModel(
                 s.copy(
                     mode = cur.copy(
                         fen = Position.fromFen(cur.startFen).play(best).fen, tried = best, judging = false,
-                        feedback = RetryFeedback.Revealed(san), bestUci = best, replyUci = null,
+                        feedback = RetryFeedback.Revealed(san), bestUci = best, replyUci = null, moveContext = null,
                     ),
                 )
             }

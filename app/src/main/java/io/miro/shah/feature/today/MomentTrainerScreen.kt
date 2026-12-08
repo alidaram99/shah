@@ -6,6 +6,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import io.miro.shah.feature.learn.LessonExplanation
+import io.miro.shah.feature.coach.InlineCoach
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
@@ -22,7 +24,6 @@ fun MomentTrainerScreen(
     onBack: () -> Unit,
     onOpenGame: (gameId: String, ply: Int) -> Unit,
     onOpenPuzzles: (theme: String?, minRating: Int?, maxRating: Int?) -> Unit,
-    onAskCoach: (fen: String, contextText: String) -> Unit,
     modifier: Modifier = Modifier,
     nextInCourse: (() -> Unit)? = null,
 ) {
@@ -77,7 +78,6 @@ fun MomentTrainerScreen(
                     ErrorState(message, tr(R.string.today_back_to_position), viewModel::retryCheck)
                 }
                 if (state.phase == TrainerPhase.REPLAY) {
-                    if (feedback is MomentFeedback.Wrong) Text(san(feedback.line.joinToString(" ")))
                     var more by remember(moment.key) { mutableStateOf(true) }
                     if (more) ShahButton(tr(R.string.today_refutation_next), { more = viewModel.stepReplay() })
                     ShahButton(tr(R.string.today_back_to_position), viewModel::endReplay, variant = ButtonVariant.Ghost)
@@ -86,11 +86,11 @@ fun MomentTrainerScreen(
                     ShahButton(tr(R.string.today_show_why), viewModel::showWhy, variant = ButtonVariant.Secondary)
                 }
                 val finished = state.phase == TrainerPhase.SOLVED || state.phase == TrainerPhase.REVEALED
+                if (finished || state.phase == TrainerPhase.REPLAY || feedback is MomentFeedback.Wrong) {
+                    InlineCoach(moment.coachAttachment(state.moveContext), label = tr(R.string.today_ask_coach))
+                    LessonExplanation(state.moveContext, isArabicUi(), hideAnswer = !finished)
+                }
                 if (finished || state.phase == TrainerPhase.REPLAY) {
-                    state.explanation?.let { explanation ->
-                        SectionHeader(tr(R.string.today_why_title))
-                        CoachMessage(explanation, onSanClick = NoSanAction)
-                    }
                     state.ai?.let { ai ->
                         CoachMessage(ai.error ?: ai.text, checkedByEngine = ai.checkedByEngine, toolLine = ai.toolLine,
                             state = when {
@@ -104,8 +104,6 @@ fun MomentTrainerScreen(
                     if (state.aiAvailable && state.ai?.streaming != true) {
                         ShahButton(tr(R.string.today_explain_more), viewModel::explainMore, variant = ButtonVariant.Ghost)
                     }
-                    val context = listOfNotNull(momentFeedback(MomentFeedback.Prompt(moment.playedSan), moment.mySide), state.explanation).joinToString(" ")
-                    ShahButton(tr(R.string.today_ask_coach), { onAskCoach(moment.fen, context) }, variant = ButtonVariant.Ghost)
                 }
                 if (finished) {
                     if (nextInCourse == null) ShahButton(tr(R.string.today_next_moment), viewModel::next)

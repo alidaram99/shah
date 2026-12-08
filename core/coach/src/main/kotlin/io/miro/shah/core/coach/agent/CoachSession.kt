@@ -60,6 +60,11 @@ data class CoachAttachment(
     val label: String? = null,
     /** R16: the colour the student plays in the attached game (texts and the LLM say "you" for it). */
     val studentSide: io.miro.shah.core.chess.Side? = null,
+    /** The move being asked about and a continuation from the attached FEN (UCI). */
+    val moveUci: String? = null,
+    val line: List<String> = emptyList(),
+    /** In-memory verified evidence for a move already judged on the board. */
+    @kotlinx.serialization.Transient val moveContext: io.miro.shah.core.coach.coachmode.MoveContext? = null,
 )
 
 enum class CoachMode { TEMPLATE, AI }

@@ -63,6 +63,7 @@ class TemplateChat(
 ) {
     suspend fun reply(question: String, attachment: CoachAttachment? = null): CoachReply = try {
         if (ports.liveGame.isLive(attachment?.fen, attachment?.gameId)) live()
+        else if (attachment?.moveUci != null) whyMove(question, attachment)
         else if (!pointsAtMove(attachment) && namedOpening(question) != null) opening(question)
         else when (IntentDetector.detect(question)) {
             Intent.LIVE_GAME -> live()
@@ -177,21 +178,24 @@ class TemplateChat(
     }
 
     private suspend fun whyMove(question: String, a: CoachAttachment?): CoachReply {
+        a?.moveContext?.takeIf { it.uci == a.moveUci && it.fenBefore == a.fen }?.let {
+            return explained(MoveExplainer(coach).explain(it.copy(you = a.studentSide ?: it.you ?: it.mover)), emptyList())
+        }
         // A move of an analysed game: the stored analysis already has the class and the facts.
         if (a?.gameId != null && a.ply != null) {
             val g = ports.games?.game(a.gameId)
             val m = g?.analysis?.moves?.getOrNull(a.ply - 1)
-            if (m != null) return explained(m, io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide), listOf(CoachAction.OpenGame(a.gameId, a.ply)))
+            if (m != null && a.moveUci?.let { it != m.uci || a.fen != m.fenBefore } != true)
+                return explained(m, a.studentSide ?: io.miro.shah.core.coach.coachmode.Perspective.you(g.ref.userSide), listOf(CoachAction.OpenGame(a.gameId, a.ply)))
         }
         // A position plus a move named in the question.
         val pos = a?.fen?.let { (Position.parseFen(it) as? FenResult.Ok)?.position }
-        val named = pos?.let { p -> MOVE.findAll(question).map { it.value }.firstOrNull { runCatching { facts.move(p, it) }.isSuccess } }
+        val named = a?.moveUci?.takeIf { pos?.isLegal(it) == true } ?: pos?.let { p -> MOVE.findAll(question).map { it.value }.firstOrNull { runCatching { facts.move(p, it) }.isSuccess } }
         if (pos != null && named != null) {
             return try {
                 val e = facts.explain(pos.fen, named)
-                e.analysis?.let { return explained(it, a.studentSide, emptyList()) }
-                val text = e.analysis?.let { coach.move(it, a.studentSide) }
-                    ?: e.facts.firstOrNull()?.let { coach.fact(it, a.studentSide, e.side) }
+                e.analysis?.let { return explained(it, a.studentSide ?: pos.sideToMove.takeIf { a.moveUci != null }, emptyList()) }
+                val text = e.facts.firstOrNull()?.let { coach.fact(it, a.studentSide, e.side) }
                     ?: (coach.keyOffer() + " " + coach.attachHint())
                 basic(text, if (e.engineChecked) emptyList() else listOf(CoachAction.SetUpKey))
             } catch (x: ChessFactsException) {
@@ -208,6 +212,10 @@ class TemplateChat(
     private fun explained(m: io.miro.shah.core.analysis.MoveAnalysis, you: io.miro.shah.core.chess.Side?, actions: List<CoachAction>): CoachReply {
         val e = runCatching { MoveExplainer(coach).explain(MoveContext.of(m, you)) }.getOrNull()
             ?: return basic(coach.move(m, you), actions)
+        return explained(e, actions)
+    }
+
+    private fun explained(e: io.miro.shah.core.coach.coachmode.MoveExplanation, actions: List<CoachAction>): CoachReply {
         val lines = e.verifiedLines().map { CheckedLine(it.text, it, engineBacked = true) }
         return CoachReply(e.plainText(coach), CoachMode.TEMPLATE, lines = lines, actions = actions)
     }

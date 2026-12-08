@@ -11,6 +11,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAttachment
+import io.miro.shah.core.analysis.EngineFact
+import io.miro.shah.feature.coach.InlineCoach
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.ShahHaptic
 import io.miro.shah.core.designsystem.rememberShahHaptics
@@ -25,7 +27,6 @@ fun PuzzleScreen(
     viewModel: PuzzleViewModel,
     onBack: () -> Unit,
     onGames: () -> Unit,
-    onAsk: (CoachAttachment) -> Unit,
     modifier: Modifier = Modifier,
     nextInCourse: (() -> Unit)? = null,
 ) {
@@ -115,6 +116,22 @@ fun PuzzleScreen(
                     if (state.alternativeMate && state.phase in setOf(PuzzlePhase.SAVING, PuzzlePhase.RESULT)) {
                         Text(tr(R.string.puzzle_also_mate), style = ShahTheme.type.body)
                     }
+                    if (x != null) {
+                        val tried = x.tried
+                        val moment = personal?.moment
+                        if (state.phase in setOf(PuzzlePhase.WRONG, PuzzlePhase.SAVING, PuzzlePhase.RESULT, PuzzlePhase.SAVE_ERROR)) {
+                            val reply = tried?.context?.facts?.filterIsInstance<EngineFact>()?.firstOrNull()?.reply
+                            InlineCoach(CoachAttachment(
+                                tried?.fenBefore ?: x.fen, moment?.key?.gameKey, moment?.key?.ply,
+                                label = tried?.san, studentSide = state.side, moveUci = tried?.uci, moveContext = tried?.context,
+                                line = tried?.context?.continuation.orEmpty().ifEmpty {
+                                    listOfNotNull(tried?.uci) + (reply?.uci ?: x.current?.takeIf { it.byEngine && tried != null }
+                                        ?.let { listOf(it.uci) }.orEmpty())
+                                },
+                            ))
+                        }
+                        LessonExplanation(tried?.context, isArabicUi(), hideAnswer = state.phase in setOf(PuzzlePhase.PLAY, PuzzlePhase.WRONG))
+                    }
                     when (state.phase) {
                         PuzzlePhase.WRONG -> {
                             ShahButton(tr(R.string.puzzle_back_line), viewModel::backToPuzzle)
@@ -152,17 +169,9 @@ fun PuzzleScreen(
                     if (state.phase == PuzzlePhase.RESULT && x.rows().isNotEmpty()) {
                         ShahButton(tr(R.string.puzzle_back_line), viewModel::backToPuzzle, variant = ButtonVariant.Ghost)
                     }
-                    LessonExplanation(x.tried?.context, isArabicUi(), hideAnswer = state.phase == PuzzlePhase.PLAY)
                     if (state.phase in setOf(PuzzlePhase.WRONG, PuzzlePhase.RESULT)) {
                         ShahButton(tr(if (x.autoReply) R.string.puzzle_auto_reply_on else R.string.puzzle_auto_reply_off),
                             viewModel::toggleEngineReply, variant = ButtonVariant.Ghost)
-                        x.tried?.context?.let {
-                            val moment = personal?.moment
-                            ShahButton(tr(R.string.lesson_ask_nadeem), {
-                                onAsk(CoachAttachment(x.fen, moment?.key?.gameKey, moment?.key?.ply,
-                                    label = x.tried?.san, studentSide = state.side))
-                            }, variant = ButtonVariant.Ghost)
-                        }
                     }
                     LessonBranchMoves(x, active = true, viewModel::selectBranch)
                 }

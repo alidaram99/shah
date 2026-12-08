@@ -56,6 +56,10 @@ data class MoveContext(
     val opening: String? = null,
     /** Time spent on the move, when the clock was recorded. */
     val spentMs: Long? = null,
+    /** Lower-scoring engine lines, starting at the same position as the played move. */
+    val alternatives: List<MoveAlternative> = emptyList(),
+    /** Verified course continuation from the played position, including the first move. */
+    val continuation: List<String> = emptyList(),
 ) {
     val parent: Position get() = Position.fromFen(fenBefore)
     val move: Move get() = requireNotNull(Move.parse(uci))
@@ -71,6 +75,12 @@ data class MoveContext(
         )
     }
 }
+
+data class MoveAlternative(
+    val line: VerifiedLine,
+    val winChance: Double? = null,
+    val fromGame: Boolean = false,
+)
 
 /** Words a sentence can claim about the board; each must be backed by a cited fact ([ClaimVerifier]). */
 enum class MotifWord { FORK, PIN, SKEWER, DISCOVERED, BACK_RANK, MATE, TRAPPED, FREE_PIECE, SACRIFICE, THREAT,

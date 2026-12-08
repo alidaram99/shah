@@ -51,7 +51,7 @@ data class Catalog(val map: CourseMap, val courses: Map<String, Course>, val bro
 }
 
 /** The authored sequence as played, with each drill reference expanded into its own step. */
-internal data class PlayStep(val key: String, val ref: String, val step: Step)
+internal data class PlayStep(val key: String, val ref: String, val step: Step, val own: OwnPosition? = null)
 
 internal fun Catalog.playSteps(lesson: Lesson): List<PlayStep> = lesson.steps.flatMap { step ->
     if (step.type != StepType.DRILL) listOf(PlayStep(step.id, "${lesson.id}/${step.id}", step))
