@@ -449,10 +449,11 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
     /** Nadeem's answer about one opening, from his own games: the record, then where the analysed games went wrong. */
     fun openingAnswer(s: OpeningStat, e: OpeningEvidence): String {
         val name = n(s.name)
+        val score = percent(pct(s))
         val head = t(
-            "$name as ${colourEn(s.color)}: ${gamesEn(s.games)} (${recordEn(s)}), a score of ${pct(s)}%.",
-            "$name ${colourAr(s.color)}: ${gamesAr(s.games)} (${winsAr(s.wins)}، ${drawsAr(s.draws)}، ${lossesAr(s.losses)})، والنتيجة ${pct(s)}٪.",
-            "$name ${colourAr(s.color)}: ${gamesAr(s.games)} (${winsAr(s.wins)}، ${drawsAr(s.draws)}، ${lossesAr(s.losses)})، والنتيجة ${pct(s)}٪.",
+            "$name as ${colourEn(s.color)}: ${gamesEn(s.games)} (${recordEn(s)}), a score of $score.",
+            "$name ${colourAr(s.color)}: ${gamesAr(s.games)} (${winsAr(s.wins)}، ${drawsAr(s.draws)}، ${lossesAr(s.losses)})، والنتيجة $score.",
+            "$name ${colourAr(s.color)}: ${gamesAr(s.games)} (${winsAr(s.wins)}، ${drawsAr(s.draws)}، ${lossesAr(s.losses)})، والنتيجة $score.",
         )
         val body = when {
             e.analysed == 0 -> t(
@@ -494,10 +495,16 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
         val parts = buildList {
             add(t("You play ${label(most)} most: ${gamesEn(most.games)}.",
                 "تلعب ${label(most)} أكثر: ${gamesAr(most.games)}.", "تلعب ${label(most)} أكثر شي: ${gamesAr(most.games)}."))
-            if (worst != null) add(t("It has gone worst in ${label(worst)}: ${pct(worst)}% from ${gamesEn(worst.games)}.",
-                "الأسوأ كان ${label(worst)}: ${pct(worst)}٪ من ${gamesAr(worst.games)}.", "الأسوأ كان ${label(worst)}: ${pct(worst)}٪ من ${gamesAr(worst.games)}."))
-            if (best != null) add(t("It has gone best in ${label(best)}: ${pct(best)}% from ${gamesEn(best.games)}.",
-                "الأفضل كان ${label(best)}: ${pct(best)}٪ من ${gamesAr(best.games)}.", "الأحسن كان ${label(best)}: ${pct(best)}٪ من ${gamesAr(best.games)}."))
+            if (worst != null) {
+                val p = percent(pct(worst))
+                add(t("It has gone worst in ${label(worst)}: $p from ${gamesEn(worst.games)}.",
+                    "الأسوأ كان ${label(worst)}: $p من ${gamesAr(worst.games)}.", "الأسوأ كان ${label(worst)}: $p من ${gamesAr(worst.games)}."))
+            }
+            if (best != null) {
+                val p = percent(pct(best))
+                add(t("It has gone best in ${label(best)}: $p from ${gamesEn(best.games)}.",
+                    "الأفضل كان ${label(best)}: $p من ${gamesAr(best.games)}.", "الأحسن كان ${label(best)}: $p من ${gamesAr(best.games)}."))
+            }
             if (worst == null && best == null) add(t("Three games or more are needed in an opening before I compare them.",
                 "أحتاج ثلاث مباريات أو أكثر في الافتتاحية قبل أن أقارن بينها.", "أحتاج ثلاث مباريات أو أكثر بالافتتاحية قبل ما أگارن."))
         }
@@ -508,7 +515,9 @@ class TemplateCoach(val language: CoachLanguage, val dialect: Dialect = Dialect.
 
     /** Notation (moves, squares) inside Arabic text is isolated left-to-right. */
     fun n(s: String) = if (ar) "⁦$s⁩" else s
-    private fun percent(value: Int) = n("$value%")
+
+    /** Percentage with Arabic percent sign (`٪`) and LTR bidi isolation in Arabic prose. */
+    fun percent(value: Int) = n(if (ar) "$value٪" else "$value%")
 
     private fun firstMove(l: VerifiedLine) = Notation.numbered(Position.fromFen(l.startFen), l.san.take(1))
 

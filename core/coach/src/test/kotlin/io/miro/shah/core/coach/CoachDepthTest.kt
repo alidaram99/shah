@@ -169,32 +169,115 @@ class CoachDepthTest {
     }
 
     @Test
-    fun arabicPercentagesAreLtrIsolatedInMoveExplanations() {
-        val arCoach = TemplateCoach(CoachLanguage.AR, Dialect.STANDARD)
-        val explainer = MoveExplainer(arCoach)
-        val barePercent = Regex("(?<![\u2066\\d])\\d+%")
+    fun arabicPercentagesUseArabicSignAndAreLtrIsolatedInMoveExplanations() {
+        val arCoaches = listOf(
+            TemplateCoach(CoachLanguage.AR, Dialect.STANDARD),
+            TemplateCoach(CoachLanguage.AR, Dialect.IRAQI),
+        )
+        val bareArabicPercent = Regex("(?<![\u2066\\d])\\d+٪")
         val afterE4 = Position.START.play("e2e4")
         val bestLine = requireNotNull(VerifiedLine.of(afterE4, listOf("c7c5", "g1f3")))
-        val goodCtx = MoveContext(
-            fenBefore = afterE4.fen, uci = "e7e5", verdict = Verdict.EXCELLENT,
-            facts = listOf(EngineFact(winBest = 54.0, winPlayed = 53.0, loss = 1.0, best = bestLine, reply = null, bestScore = null, playedScore = null)),
-            bestLine = bestLine.uci, winBest = 54.0, winPlayed = 53.0, you = Side.BLACK,
-        )
-        val goodExp = explainer.explain(goodCtx)
-        val goodTexts = listOf(goodExp.short.text) + goodExp.rows.flatMap { r -> r.sentences.map { it.text } }
-        val goodJoined = goodTexts.joinToString("\n")
-        assertTrue(goodJoined, goodJoined.contains("\u206653%\u2069"))
-        assertTrue(goodJoined, goodJoined.contains("\u206654%\u2069"))
-        assertFalse("No bare % in Arabic explanation: $goodJoined", barePercent.containsMatchIn(goodJoined))
+        val altLine = requireNotNull(VerifiedLine.of(afterE4, listOf("d7d5", "e4d5")))
 
-        val errCtx = MoveContext(
-            fenBefore = afterE4.fen, uci = "a7a6", verdict = Verdict.MISTAKE,
-            facts = listOf(EngineFact(winBest = 54.0, winPlayed = 38.0, loss = 16.0, best = bestLine, reply = null, bestScore = null, playedScore = null)),
-            bestLine = bestLine.uci, winBest = 54.0, winPlayed = 38.0, you = Side.BLACK,
-        )
-        val errExp = explainer.explain(errCtx)
-        val errJoined = (listOf(errExp.short.text) + errExp.rows.flatMap { r -> r.sentences.map { it.text } }).joinToString("\n")
-        assertTrue(errJoined, errJoined.contains("\u206638%\u2069"))
-        assertFalse("No bare % in Arabic error explanation: $errJoined", barePercent.containsMatchIn(errJoined))
+        for (arCoach in arCoaches) for (you in listOf(Side.BLACK, Side.WHITE)) {
+            val explainer = MoveExplainer(arCoach)
+            val goodCtx = MoveContext(
+                fenBefore = afterE4.fen, uci = "e7e5", verdict = Verdict.EXCELLENT,
+                facts = listOf(EngineFact(winBest = 54.0, winPlayed = 53.0, loss = 1.0, best = bestLine, reply = null, bestScore = null, playedScore = null)),
+                bestLine = bestLine.uci, winBest = 54.0, winPlayed = 53.0, you = you,
+                alternatives = listOf(io.miro.shah.core.coach.coachmode.MoveAlternative(altLine, winChance = 44.0)),
+            )
+            val goodExp = explainer.explain(goodCtx)
+            assertTrue("verifier ${arCoach.dialect}/$you: ${ClaimVerifier.check(goodExp, you)}", ClaimVerifier.check(goodExp, you).isEmpty())
+            val goodJoined = goodExp.allSentences.joinToString("\n") { it.text }
+            assertTrue(goodJoined, goodJoined.contains("\u206653٪\u2069"))
+            assertTrue(goodJoined, goodJoined.contains("\u206654٪\u2069"))
+            assertTrue(goodJoined, goodJoined.contains("\u206644٪\u2069"))
+            assertFalse("No Latin % in Arabic explanation: $goodJoined", goodJoined.contains('%'))
+            assertFalse("No bare ٪ in Arabic explanation: $goodJoined", bareArabicPercent.containsMatchIn(goodJoined))
+
+            val errCtx = MoveContext(
+                fenBefore = afterE4.fen, uci = "a7a6", verdict = Verdict.MISTAKE,
+                facts = listOf(EngineFact(winBest = 54.0, winPlayed = 38.0, loss = 16.0, best = bestLine, reply = null, bestScore = null, playedScore = null)),
+                bestLine = bestLine.uci, winBest = 54.0, winPlayed = 38.0, you = you,
+            )
+            val errExp = explainer.explain(errCtx)
+            assertTrue("verifier ${arCoach.dialect}/$you: ${ClaimVerifier.check(errExp, you)}", ClaimVerifier.check(errExp, you).isEmpty())
+            val errJoined = errExp.allSentences.joinToString("\n") { it.text }
+            assertTrue(errJoined, errJoined.contains("\u206654٪\u2069"))
+            assertTrue(errJoined, errJoined.contains("\u206638٪\u2069"))
+            assertFalse("No Latin % in Arabic error explanation: $errJoined", errJoined.contains('%'))
+            assertFalse("No bare ٪ in Arabic error explanation: $errJoined", bareArabicPercent.containsMatchIn(errJoined))
+        }
+
+        // ClaimVerifier must also catch ungrounded Arabic ٪ numbers.
+        val bogus = io.miro.shah.core.coach.coachmode.Sentence("فرص فوزك \u206699٪\u2069.", listOf("g1"))
+        val ground = mapOf("g1" to io.miro.shah.core.coach.coachmode.Ground("g1", numbers = setOf(54)))
+        assertEquals(listOf("99٪"), ClaimVerifier.check(bogus, ground, Verdict.GOOD, Side.WHITE).map { it.claim })
+    }
+
+    @Test
+    fun winChanceDropIsNotDuplicatedBetweenVerdictAndWhyForBothPerspectives() {
+        val afterE4 = Position.START.play("e2e4")
+        val afterF6 = afterE4.play("f7f6")
+        val reply = requireNotNull(VerifiedLine.of(afterF6, listOf("d2d4", "e7e6", "g1f3")))
+        val best = requireNotNull(VerifiedLine.of(afterE4, listOf("e7e5", "g1f3", "b8c6")))
+
+        // Positional mistake (1. e4 f6?) tested from both Black's (own move) and White's (opponent move) perspective.
+        for (you in listOf(Side.BLACK, Side.WHITE)) for (c in coaches) {
+            val ctx = MoveContext(
+                fenBefore = afterE4.fen, uci = "f7f6", verdict = Verdict.MISTAKE,
+                facts = listOf(EngineFact(winBest = 47.0, winPlayed = 35.0, loss = 12.0, best = best, reply = reply, bestScore = null, playedScore = null)),
+                bestLine = best.uci, winBest = 47.0, winPlayed = 35.0, you = you,
+            )
+            val e = MoveExplainer(c).explain(ctx)
+            val label = "${c.language}/${c.dialect} you=$you"
+            assertTrue("$label: verifier ${ClaimVerifier.check(e, you)}", ClaimVerifier.check(e, you).isEmpty())
+
+            val p47 = if (c === en) "47%" else "\u206647٪\u2069"
+            val p35 = if (c === en) "35%" else "\u206635٪\u2069"
+            // Verdict lead states the win-chance drop once with the right R16 perspective.
+            assertTrue("$label verdict missing $p47/$p35: ${e.short.text}", p47 in e.short.text && p35 in e.short.text)
+            if (you == Side.WHITE) {
+                assertTrue("$label verdict perspective: ${e.short.text}", if (c === en) "your opponent" in e.short.text else "خصمك" in e.short.text)
+            } else {
+                assertFalse("$label verdict must not blame opponent: ${e.short.text}", if (c === en) "opponent" in e.short.text else "خصمك" in e.short.text)
+            }
+
+            // WHY row keeps the concrete chess explanation without repeating the win-chance drop.
+            val why = e.rows.first { it.kind == RowKind.WHY }.sentences.joinToString(" ") { it.text }
+            assertTrue("$label WHY should keep concrete reply d4: $why", "d4" in why)
+            assertFalse("$label WHY must not duplicate win-chance drop: $why", p47 in why || p35 in why)
+            assertFalse("$label WHY must not repeat winning chances prose: $why",
+                listOf("winning chances", "فرص الفوز", "فرص فوز", "فرصة الفوز", "فرصة فوز").any { it in why })
+
+            if (c !== en) {
+                val all = e.allSentences.joinToString("\n") { it.text }
+                assertFalse("$label must not contain Latin %: $all", all.contains('%'))
+            }
+        }
+
+        // Material-loss mistake without named tactic (1. e4 e5 2. d4? exd4): verdict keeps BOTH material loss and win-chance drop, WHY does not duplicate win-chance drop.
+        val afterE5 = afterE4.play("e7e5")
+        val afterD4 = afterE5.play("d2d4")
+        val matReply = requireNotNull(VerifiedLine.of(afterD4, listOf("e5d4", "g1f3", "b8c6", "f1c4", "f8c5", "e1g1", "d7d6", "h2h3")))
+        for (you in listOf(Side.WHITE, Side.BLACK)) for (c in coaches) {
+            val ctx = MoveContext(
+                fenBefore = afterE5.fen, uci = "d2d4", verdict = Verdict.MISTAKE,
+                facts = listOf(EngineFact(winBest = 60.0, winPlayed = 40.0, loss = 20.0, best = null, reply = matReply, bestScore = null, playedScore = null)),
+                winBest = 60.0, winPlayed = 40.0, you = you,
+            )
+            val e = MoveExplainer(c).explain(ctx)
+            val label = "mat ${c.language}/${c.dialect} you=$you"
+            assertTrue("$label: verifier ${ClaimVerifier.check(e, you)}", ClaimVerifier.check(e, you).isEmpty())
+            val p60 = if (c === en) "60%" else "\u206660٪\u2069"
+            val p40 = if (c === en) "40%" else "\u206640٪\u2069"
+            assertTrue("$label verdict keeps material loss + win drop: ${e.short.text}",
+                p60 in e.short.text && p40 in e.short.text && (if (c === en) "1 point" in e.short.text else "نقطة واحدة" in e.short.text))
+            val why = e.rows.first { it.kind == RowKind.WHY }.sentences.joinToString(" ") { it.text }
+            assertTrue("$label WHY keeps material loss detail: $why", if (c === en) "1 point" in why else "نقطة واحدة" in why)
+            assertFalse("$label WHY must not duplicate win-chance drop: $why", p60 in why || p40 in why)
+            if (c !== en) assertFalse("$label no Latin % in plainText", e.plainText(c).contains('%'))
+        }
     }
 }

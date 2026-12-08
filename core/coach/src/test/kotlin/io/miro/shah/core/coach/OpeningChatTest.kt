@@ -119,7 +119,7 @@ class OpeningChatTest {
 
     @Test fun arabicUsesProperPluralsAndIsolatesTheName() = runBlocking {
         val r = chat(CoachLanguage.AR, ports = ports(listOf(caro))).reply("كيف ألعب Caro-Kann Defense بالأسود بشكل أفضل؟")
-        assertTrue(r.text, r.text.startsWith("⁦Caro-Kann Defense⁩ بالأسود: 3 مباريات (فوز واحد، لا تعادل، خسارتان)، والنتيجة 33٪."))
+        assertTrue(r.text, r.text.startsWith("⁦Caro-Kann Defense⁩ بالأسود: 3 مباريات (فوز واحد، لا تعادل، خسارتان)، والنتيجة ⁦33٪⁩."))
         assertTrue(r.text, r.text.contains("حلّلت مباراة واحدة، وفي إحداها وقع خطأ مهم في أول 10 نقلات"))
         assertFalse(r.text.contains("مفتاح AI"))
     }

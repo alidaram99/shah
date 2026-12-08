@@ -20,7 +20,7 @@ object ClaimVerifier {
     private val squareRe = Regex("(?<![A-Za-z])([a-h][1-8])(?![0-9])")
     private val pieceEn = Regex("(your opponent's |your |the white |the black )?(king|queen|rook|bishop|knight|pawn) on ([a-h][1-8])", RegexOption.IGNORE_CASE)
     private val pieceAr = Regex("(ال)?(ملك|وزير|رخ|فيل|حصان|بيدق)(ك)?( خصمك| الخصم| الأبيض| الأسود)? على ([a-h][1-8])")
-    private val numberRe = Regex("(\\d+)\\s*((?:material )?points?|نقاط|نقطة|%)")
+    private val numberRe = Regex("(\\d+)\\s*((?:material )?points?|نقاط|نقطة|[%٪])")
 
     private val motifLexicon: List<Pair<MotifWord, Regex>> = listOf(
         MotifWord.FORK to Regex("fork|شوكة", RegexOption.IGNORE_CASE),

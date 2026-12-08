@@ -46,7 +46,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
     private val iq = ar && coach.dialect == Dialect.IRAQI
     private fun t(en: String, std: String, iraqi: String = std) = when { !ar -> en; iq -> iraqi; else -> std }
     private fun n(s: String) = coach.n(s)
-    private fun pct(v: Int) = n("$v%")
+    private fun pct(v: Int) = coach.percent(v)
 
     fun explain(ctx: MoveContext): MoveExplanation {
         val parent = ctx.parent
@@ -240,13 +240,8 @@ class MoveExplainer(private val coach: TemplateCoach) {
                             "سبب الخطأ التكتيكي غير مؤكّد: لا توجد ضربة واحدة تشرحه، فتابع الخط نقلة نقلة على الرقعة.",
                             "سبب الغلط التكتيكي بعده مو مؤكّد: ماكو ضربة وحدة تشرحه، فمشّي الخط نقلة نقلة على الرقعة."), listOf(played))
                     }
-                    if (ctx.winBest != null && ctx.winPlayed != null && why.isEmpty().not()) {
+                    if (ctx.winBest != null && ctx.winPlayed != null && why.isNotEmpty()) {
                         val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
-                        val id = g.add("win") { number(a, b) }
-                        why += Sentence(if (mine) t("Your winning chances went from ${pct(a)} to ${pct(b)}.".fix(you, mover),
-                            "انخفضت فرص الفوز من ${pct(a)} إلى ${pct(b)}.", "فرصة الفوز نزلت من ${pct(a)} إلى ${pct(b)}.")
-                        else t("Your opponent's winning chances went from ${pct(a)} to ${pct(b)}.",
-                            "انخفضت فرص فوز خصمك من ${pct(a)} إلى ${pct(b)}.", "فرصة فوز خصمك نزلت من ${pct(a)} إلى ${pct(b)}."), listOf(id))
                         val cid = g.add("winDrop") { number(a, b); lost?.let { number(it) } }
                         gist = Sentence(chancesClause(mine, a, b, lost), listOf(cid))
                     }
@@ -513,12 +508,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     }
                     outcome?.let { better += Sentence(it, listOf(id)) }
                     if (compare != null && current != null && compare < current) {
-                        val altChance = n("$compare%")
-                        val playedChance = n("$current%")
+                        val altChance = pct(compare)
+                        val playedChance = pct(current)
                         better += Sentence(if (mine) t("That leaves you $altChance winning chances compared with $playedChance after ${n(san)}.",
                             "تبقى لك فرص فوز قدرها $altChance مقابل $playedChance بعد ${n(san)}.")
                         else t("That leaves your opponent $altChance winning chances compared with $playedChance after ${n(san)}.",
-                            "تبقى لخصمك فرص فوز قدرها $altChance مقابل $playedChance بعد ${n(san)}."), listOf(id))
+                            "تبقى لخصمك فرص فوز قدرها $altChance مقابل $playedChance بعد ${n(san)}."), listOf(id, played))
                     }
                     lines += line(LineKind.NEXT_BEST, parent, alt, you = you, verdictOfFirst = null,
                         title = t("After $first", "بعد $first"))

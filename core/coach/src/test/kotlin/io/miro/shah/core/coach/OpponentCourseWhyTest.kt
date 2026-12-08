@@ -34,7 +34,7 @@ class OpponentCourseWhyTest {
     private val ar = TemplateCoach(CoachLanguage.AR, Dialect.STANDARD)
     private val iq = TemplateCoach(CoachLanguage.AR, Dialect.IRAQI)
     private val coaches = listOf(en, ar, iq)
-    private val barePercent = Regex("(?<![\u2066\\d])\\d+%")
+    private val barePercent = Regex("(?<![\u2066\\d])\\d+[%٪]")
 
     private fun line(start: Position, vararg san: String): VerifiedLine {
         var p = start
@@ -74,7 +74,8 @@ class OpponentCourseWhyTest {
                 assertTrue(plain, plain.contains(if (c === en) "Your reply:" else "ردّك:"))
                 assertTrue(e.followUps(c).any { it == if (c === en) "What is my best reply here?" else "ما أفضل رد لي هنا؟" })
                 if (c !== en) {
-                    assertFalse("No bare % in Arabic: $plain", barePercent.containsMatchIn(plain))
+                    assertFalse("No Latin % in Arabic: $plain", plain.contains('%'))
+                    assertFalse("No bare ٪ in Arabic: $plain", barePercent.containsMatchIn(plain))
                 }
             }
         }
@@ -92,8 +93,11 @@ class OpponentCourseWhyTest {
             val why = e.rows.firstOrNull { it.kind == RowKind.WHY }
             assertNotNull("WHY row present for quiet good move", why)
             val text = why!!.sentences.joinToString(" ") { it.text }
-            assertTrue(text, if (c === en) "your opponent's winning chances at 48%" in text else "خصمك" in text && "\u206648%\u2069" in text)
-            if (c !== en) assertFalse(text, barePercent.containsMatchIn(text))
+            assertTrue(text, if (c === en) "your opponent's winning chances at 48%" in text else "خصمك" in text && "\u206648٪\u2069" in text)
+            if (c !== en) {
+                assertFalse(text, text.contains('%'))
+                assertFalse(text, barePercent.containsMatchIn(text))
+            }
         }
     }
 
@@ -120,7 +124,14 @@ class OpponentCourseWhyTest {
             assertEquals(listOf("f7f6", "d2d4"), pun!!.steps.take(2).map { it.uci })
             assertEquals("d2d4", e.threatUci)
             assertEquals("e7e5", e.bestUci)
-            if (c !== en) assertFalse("No bare % in Arabic: $why", barePercent.containsMatchIn(why))
+            val p47 = if (c === en) "47%" else "\u206647٪\u2069"
+            val p35 = if (c === en) "35%" else "\u206635٪\u2069"
+            assertTrue("Verdict carries win-chance drop (${e.short.text})", p47 in e.short.text && p35 in e.short.text)
+            assertFalse("WHY does not duplicate win-chance drop ($why)", p47 in why || p35 in why)
+            if (c !== en) {
+                assertFalse("No Latin % in Arabic: ${e.plainText(c)}", e.plainText(c).contains('%'))
+                assertFalse("No bare ٪ in Arabic: ${e.plainText(c)}", barePercent.containsMatchIn(e.plainText(c)))
+            }
         }
     }
 
