@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.4.9
+### ar
+- كل نقلة تنحكم (صحيحة، الأفضل، خطأ) يظهر سببها في نفس البطاقة: ماذا تفعل نقلتك، وماذا سمحت به أو فوّتته، وردّ خصمك، مع الخط على الرقعة. في الدروس والألغاز والمراجعة والمجلس ومواقف مبارياتك.
+- «اسأل نديم» يجيب في مكانه داخل البطاقة نفسها، ولا ينقلك إلى المحادثة. يعمل بلا مفتاح AI أيضاً.
+- «تعلّم» مقسّم إلى أقسام واضحة: دورات نديم، الكورسات، الافتتاحيات، الألغاز، التحضير للخصوم، ومن مبارياتك.
+- دورة نديم صارت سلّم دروس مرقّمة، لكل درس مراحله، مع «أنت هنا» ونسبة التقدّم. تفتح أي درس بأي ترتيب وتعيد الدروس المنتهية.
+- لما تكمّل الدورة تطلب من نديم دورة أعلى مستوى، وتبقى دوراتك السابقة في السجل. حدود: لم يُجرَّب على هاتف حقيقي ولا مع مزوّد AI حقيقي.
+
+### en
+- Every judged move (correct, best, mistake) shows its reason in the same card: what your move does, what it allowed or missed, your opponent's reply, and the line on the board. In lessons, puzzles, review, the Majlis and your game moments.
+- Ask Nadeem answers in place inside the same card instead of opening the chat. It works without an AI key too.
+- Learn is split into clear sections: Nadeem's courses, Courses, Openings, Puzzles, Opponent prep, and From your games.
+- Nadeem's course is now a ladder of numbered lessons, each with its stages, a "you are here" marker and progress. Open any lesson in any order and replay finished ones.
+- When you finish a course, ask Nadeem for a harder next one; past courses stay in your history. Limits: not yet tried on a real phone or with a live AI provider.
+
 ## 0.4.8
 ### ar
 - «ذخيرتي» في افتتاحيات: تحفظ خطوطك بالأبيض وبالأسود، من رقعة فارغة أو من درس افتتاحي أو لوحة التحليل أو مراجعة مباراة، وتسمّيها وتعدّلها وتحذفها.
