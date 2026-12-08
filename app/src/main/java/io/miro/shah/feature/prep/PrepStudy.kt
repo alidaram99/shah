@@ -34,6 +34,7 @@ import io.miro.shah.core.coach.coachmode.MoveExplainer
 import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.data.learning.RepertoireLine
+import io.miro.shah.core.designsystem.ArrowKind
 import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.board.BoardAnimation
@@ -59,6 +60,10 @@ import io.miro.shah.core.designsystem.formatted
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.feature.anyColourProvider
+import io.miro.shah.feature.explorer.PopulationPanel
+import io.miro.shah.feature.explorer.populationArrows
+import io.miro.shah.feature.explorer.populationLookup
+import io.miro.shah.feature.explorer.rememberPopulationStudy
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.review.ExploreEngine
 import io.miro.shah.feature.review.PositionEval
@@ -67,7 +72,6 @@ import io.miro.shah.feature.review.Variation
 import io.miro.shah.feature.review.VariationJudge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import io.miro.shah.core.designsystem.ArrowKind
 
 private val ratingBands = (400..2600 step 200).map { it until it + 200 }
 
@@ -186,20 +190,25 @@ private fun StudyBoard(
     val currentEval = evals[position.fen]
     val current = variation.current
     val quality = current?.label?.let(GameLabels::quality)
-    val arrows = buildList {
+    val population = rememberPopulationStudy()
+    val lookup = populationLookup(population.cell, position)
+    var ownArrows by remember { mutableStateOf(false) }
+    val baseArrows = buildList {
         val bestKind = if (position.sideToMove == you) ArrowKind.Best else ArrowKind.OpponentBest
         // Observed-frequency arrows stay purple for both sides so they never look like the engine-best arrow (green / plum).
         val observedKind = if (position.sideToMove == you) ArrowKind.ObservedField else ArrowKind.ObservedOpponent
         val best = currentEval?.bestUci
         if (best != null) {
-            val frequency = options.firstOrNull { it.uci == best }?.let { tr(R.string.prep_percent, it.percent) }
-            add(prepArrow(best, bestKind, frequency))
+            val frequency = options.firstOrNull { it.uci == best && it.total >= 10 }
+                ?.let { tr(R.string.prep_percent, it.percent) }
+            add(prepArrow(best, bestKind, frequency ?: "—"))
         }
-        currentEval?.threatUci?.let { add(prepArrow(it, ArrowKind.Threat)) }
-        options.filterNot { it.uci == best }.take(3 - size).forEach { reply ->
-            add(prepArrow(reply.uci, observedKind, tr(R.string.prep_percent, reply.percent)))
+        currentEval?.threatUci?.let { add(prepArrow(it, ArrowKind.Threat, "—")) }
+        if (ownArrows) options.filterNot { it.uci == best }.take(3 - size).forEach { reply ->
+            add(prepArrow(reply.uci, observedKind, if (reply.total >= 10) tr(R.string.prep_percent, reply.percent) else "—"))
         }
     }
+    val arrows = if (ownArrows) baseArrows else populationArrows(baseArrows, lookup.data, addReplies = true)
     val decorations = BoardDecorations(arrows = arrows,
         badge = quality?.let { BoardBadge(requireNotNull(current).move.to, it) })
     PrepBoard(position, you, current?.move, currentEval?.evaluation, decorations, Modifier.bringIntoViewRequester(boardRequest)) { uci ->
@@ -219,6 +228,15 @@ private fun StudyBoard(
             variation = next?.let(variation::selectNode) ?: variation.step(1)
         }, enabled = !variation.atEnd, size = ButtonSize.Small,
             variant = ButtonVariant.Secondary)
+    }
+    if (ownArrows) PrepText(tr(R.string.population_own_source))
+    ShahButton(tr(if (ownArrows) R.string.population_show_field else R.string.population_show_own),
+        { ownArrows = !ownArrows }, variant = ButtonVariant.Secondary, size = ButtonSize.Small)
+    PopulationPanel(population, position, lookup, Modifier.fillMaxWidth()) { uci ->
+        variation.play(uci)?.let {
+            variation = it
+            guidedIds = emptyList()
+        }
     }
     VariationMoveList(variation.rows().map { row ->
         val move = requireNotNull(row.node.move)
@@ -242,7 +260,8 @@ private fun StudyBoard(
         if (options.isEmpty()) PrepText(tr(R.string.prep_no_replies))
         (if (showAll) options else options.take(4)).forEach { reply ->
             ShahListRow(ltrIsolate(position.uciToSan(reply.uci)),
-                summary = tr(R.string.prep_reply_count, reply.count, reply.total, reply.percent),
+                summary = if (reply.total >= 10) tr(R.string.prep_reply_count, reply.count, reply.total, reply.percent)
+                else tr(R.string.prep_reply_small_count, reply.count.toString(), reply.total.toString()),
                 onClick = { variation.play(reply.uci)?.let { variation = it } },
                 trailing = {
                     LinearProgressIndicator(progress = { reply.count.toFloat() / reply.total },
@@ -271,7 +290,10 @@ private fun StudyBoard(
             if (replyPly < expected.size) {
                 val forkPosition = Game.fromUci(fork).positions().last()
                 replies(games, fork).filterNot { it.uci == expected[replyPly] }.take(2).forEach { alternative ->
-                    ShahListRow(tr(R.string.prep_alternative, ltrIsolate(forkPosition.uciToSan(alternative.uci)), alternative.percent),
+                    val move = ltrIsolate(forkPosition.uciToSan(alternative.uci))
+                    val title = if (alternative.total >= 10) tr(R.string.prep_alternative, move, alternative.percent)
+                        else tr(R.string.prep_alternative_small_sample, move)
+                    ShahListRow(title,
                         onClick = {
                             anchor = fork + alternative.uci
                             showOnBoard(fromRoot(anchor), anchor.size)

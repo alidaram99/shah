@@ -3,6 +3,19 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.5.2
+### ar
+- نسب لاعبي Lichess على الأسهم: في الكورسات ورقعة التحليل وتحضير الخصم، كل سهم يحمل نسبة من لعبوا هذا الردّ من لاعبين بمستواك، وتختار التقييم (من أقل من 400 إلى 2000+) والسرعة (فائق السرعة، خاطف، سريع). تعمل بلا إنترنت.
+- المصدر: جزء من مباريات Lichess لشهر نوفمبر 2026 (نحو 55 مليون مباراة)، والتقييم محوَّل تقريبياً لمقياس Chess.com. يظهر عدد المباريات في كل فئة وعدد الردود في كل وضع، ولا تظهر النسبة لردّ لُعب أقل من 30 مرة.
+- في تحضير الخصم تبدّل بين أسهم Lichess وأسهم مباريات خصمك، وكلٌّ بنسبه الخاصة.
+- لما يلعب خصمك نقلة خارج الدرس، يظهر سببها: ماذا تفعل النقلة وما الذي تُضعفه، والردّ الذي تفتحه لك مع سهمه على الرقعة.
+
+### en
+- Lichess percentages on arrows: in courses, the analysis board and opponent prep, each arrow shows how often players at your level chose that reply. Pick the rating (from under 400 to 2000+) and the time class (bullet, blitz, rapid). Works offline.
+- Source: part of Lichess's November 2026 games (about 55 million), with ratings mapped approximately to the Chess.com scale. Each rating and time class shows its game count, and each position its reply count. Replies played fewer than 30 times show no percentage.
+- In opponent prep you can switch between Lichess arrows and arrows from your opponent's own games, each with its own percentages.
+- When your opponent plays a move outside the lesson, the card says why: what the move does, what it weakens, and the reply it opens up for you, with that reply's arrow on the board.
+
 ## 0.5.1
 ### ar
 - كورسات افتتاحيات تفاعلية: مكتبة الافتتاحيات صارت خمسة كورسات مرقّمة (الإيطالي، لندن، الكبد المقلي، كارو–كان، فخاخ للمبتدئ) فيها 21 درساً، مع شريط تقدّم. كل درس يفتح بأي ترتيب، والمكتمل تعيده من البداية.

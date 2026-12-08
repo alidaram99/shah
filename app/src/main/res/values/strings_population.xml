@@ -1,0 +1,22 @@
+<resources>
+    <string name="population_source">Lichess players at approximately Chess.com %1$s level</string>
+    <string name="population_period">Nov 2026 · partial month · estimated ratings</string>
+    <string name="population_band">Rating %1$s</string>
+    <string name="population_bullet">Bullet</string>
+    <string name="population_blitz">Blitz</string>
+    <string name="population_rapid">Rapid</string>
+    <string name="population_percent">%1$s%%</string>
+    <string name="population_games">%1$s recorded replies here</string>
+    <string name="population_move_games">%1$s · played %2$s times</string>
+    <string name="population_no_sample">No reply here was played at least 30 times in this sample.</string>
+    <string name="population_loading">Loading opening replies…</string>
+    <string name="population_unavailable">Opening data is unavailable.</string>
+    <string name="population_show_own">Show opponent-game arrows</string>
+    <string name="population_show_field">Show Lichess arrows</string>
+    <string name="population_own_source">Arrow percentages from the opponent’s games</string>
+    <string name="prep_reply_small_count">%1$s of %2$s games</string>
+    <string name="population_show_replies">Show population replies</string>
+    <string name="prep_using_cached">Showing your opponent’s saved games offline.</string>
+    <string name="population_cell_games">Games in this rating and time class · %1$s</string>
+    <string name="prep_alternative_small_sample">Prepare for %1$s</string>
+</resources>

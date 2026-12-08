@@ -105,9 +105,26 @@ internal class PrepArchive(private val api: ChessComClient, private val director
     suspend fun months(name: String): List<ArchiveMonth> =
         api.archives(name).required().distinctBy { it.key }.sortedDescending()
 
+    suspend fun cachedGames(name: String): Map<ArchiveMonth, List<PrepGame>> = withContext(Dispatchers.IO) {
+        val pattern = Regex("^" + Regex.escape(name) + """-(\d{4})-(1[0-2]|[1-9])\.json(?:\.bak)?$""")
+        directory.listFiles().orEmpty().mapNotNull { file ->
+            val match = pattern.matchEntire(file.name) ?: return@mapNotNull null
+            val (_, year, month) = match.groupValues
+            ArchiveMonth(year.toInt(), month.toInt(), "https://api.chess.com/pub/player/$name/games/$year/${month.padStart(2, '0')}")
+        }.distinct().sortedDescending().mapNotNull { month ->
+            readMonth(monthFile(name, month))?.let { month to it.games }
+        }.toMap()
+    }
+
+    private fun monthFile(name: String, month: ArchiveMonth) =
+        AtomicFile(File(directory, "$name-${month.year}-${month.month}.json"))
+
+    private fun readMonth(file: AtomicFile): CachedMonth? =
+        runCatching { prepJson.decodeFromString<CachedMonth>(file.readFully().decodeToString()) }.getOrNull()
+
     suspend fun games(name: String, month: ArchiveMonth): List<PrepGame> = withContext(Dispatchers.IO) {
-        val file = AtomicFile(File(directory, "$name-${month.year}-${month.month}.json"))
-        val cache = runCatching { prepJson.decodeFromString<CachedMonth>(file.readFully().decodeToString()) }.getOrNull()
+        val file = monthFile(name, month)
+        val cache = readMonth(file)
         when (val result = api.monthGames(name, month, Validators(etag = cache?.etag))) {
             SourceResult.NotModified -> checkNotNull(cache).games
             SourceResult.NotFound -> emptyList()
