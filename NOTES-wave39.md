@@ -25,5 +25,9 @@ finished, reviewed and committed by Miro.
 ## Miro's review fix
 - AR word order: «تتيح لك هذه النقلة الرد بـ…».
 
-## Not checked
-- No emulator pass in this wave (checked by unit tests + code read); first emulator look comes with the next release drill.
+## Checked on the emulator (debug, Arabic)
+- Italian lesson 1, explore: 1.e4 then off-lesson 1...f6 for the opponent -> «نقلة خصمك f6 · غير دقيقة», «السبب»: what f6 does
+  (controls e5) + «تتيح لك هذه النقلة الرد بـ2. d4» + engine line, d4 arrow on the board; then «الأفضل» c5, «الخطة», «التفكير».
+  RTL clean. Shots: shah-wt\wave39-shots.
+- Follow-up: the win-chance drop is said twice (lead line and end of «السبب»).
+- Not checked by hand: repertoire drill and review explore cards (unit tests only).
