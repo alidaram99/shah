@@ -153,7 +153,7 @@ internal fun OpponentPrepScreen(container: AppContainer, opponent: String?, back
         if (!running && failure == null && name != null && games.isEmpty()) PrepText(tr(R.string.prep_no_games))
         val current = name
         if (current != null && games.isNotEmpty()) {
-            val range = loaded.keys.sorted().let { "${it.first().key} – ${it.last().key}" }
+            val range = loaded.keys.sorted().let { "${it.first().key} – ${it.last().key}" }
             key(current) {
                 PrepStudy(profile?.first ?: current, profile?.second, games, range, repertoire, container.engine) { draft ->
                     val repository = container.repertoire

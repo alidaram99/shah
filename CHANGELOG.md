@@ -3,6 +3,21 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.5.0
+### ar
+- تحضير الخصم: اكتب اسم خصمك على Chess.com فتجلب مبارياته المصنّفة وتُظهر افتتاحياته بالأبيض والأسود بنسب على الأسهم، وخطه المتوقّع، وكيف يستخدم وقته، مع خطة وتمرين على الخط. حدود: النسب من مباريات خصمك وحده، وفحص الأخطاء على الخط المتوقّع فقط.
+- تمرين «ذخيرتي»: التفريعات التي تجرّبها تبقى كفروع وتعود إليها بعد الانتقال للسؤال التالي، وتحرّك اللونين أثناء التجريب.
+- النسخة الاحتياطية تشمل «ذخيرتي» الآن، والنسخ القديمة تُستورد كما هي. حفظ خط موجود يخبرك أنه محفوظ، وأي سطر تالف في الذخيرة يُتجاوز دون أن يُحذف.
+- لا أقفال في سلّم الكورسات: كل درس مكتوب يفتح بأي ترتيب. زر كل عنصر في دورة نديم يناسب نوعه (درس، لغز، وضعية).
+- إصلاح: علامة النسبة المئوية تظهر بمكانها الصحيح في النص العربي.
+
+### en
+- Opponent prep: type your opponent's Chess.com name to fetch their rated games and see their openings as White and Black with % on the arrows, their expected line and how they use their clock, plus a plan and a drill on the line. Limits: percentages come from that opponent's games only, and the error check covers the expected line only.
+- Repertoire drill: variations you try stay as branches you can reopen after moving to the next question, and you can move both colours while exploring.
+- Backups now include your repertoire; older backups still import. Saving a line you already have says so, and a damaged repertoire row is skipped instead of deleted.
+- No locks in the course ladder: every written lesson opens in any order. Each item in Nadeem's course has a button that fits its kind (lesson, puzzle, position).
+- Fix: percent signs read correctly in Arabic.
+
 ## 0.4.9
 ### ar
 - كل نقلة تنحكم (صحيحة، الأفضل، خطأ) يظهر سببها في نفس البطاقة: ماذا تفعل نقلتك، وماذا سمحت به أو فوّتته، وردّ خصمك، مع الخط على الرقعة. في الدروس والألغاز والمراجعة والمجلس ومواقف مبارياتك.

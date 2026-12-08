@@ -187,7 +187,8 @@ private fun StudyBoard(
     val quality = current?.label?.let(GameLabels::quality)
     val arrows = buildList {
         val bestKind = if (position.sideToMove == you) ArrowKind.Best else ArrowKind.OpponentBest
-        val observedKind = if (position.sideToMove == you) ArrowKind.Idea else ArrowKind.OpponentBest
+        // Observed-frequency arrows stay purple for both sides so they never look like the engine-best arrow (green / plum).
+        val observedKind = ArrowKind.Idea
         val best = currentEval?.bestUci
         if (best != null) {
             val frequency = options.firstOrNull { it.uci == best }?.let { tr(R.string.prep_percent, it.percent) }
