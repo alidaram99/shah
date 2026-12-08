@@ -136,6 +136,12 @@ object CourseRules {
         step.question?.let { texts(out, where, it.prompt) }
         // A rule card or a general question may have no position.
         val boardless = step.fen == null && (step.type == StepType.CONCEPT || step.type == StepType.CHOOSE)
+        if (step.type == StepType.CONCEPT && step.solution.isNotEmpty()) {
+            if (boardless) fail("guided concept needs a board")
+            if (step.perPlyExplain.keys != step.solution.indices.map { (it + 1).toString() }.toSet()) {
+                fail("guided concept needs one explanation per move")
+            }
+        }
         if (boardless && step.type == StepType.CHOOSE && step.options.count { it.correct } != 1) fail("needs exactly one correct option")
         if (!boardless && step.type != StepType.GUESS_MOVE && step.type != StepType.DRILL) {
             val p = start(step)
@@ -143,6 +149,7 @@ object CourseRules {
             step.highlights.forEach { h -> h.squares().forEach(Squares::sq) }
             step.hints.forEach { h -> h.square?.let(Squares::sq) }
             when (step.type) {
+                StepType.CONCEPT -> line(p, step.solution)
                 StepType.FIND_MOVE -> {
                     if (step.solution.isEmpty()) fail("no solution")
                     line(p, step.solution)

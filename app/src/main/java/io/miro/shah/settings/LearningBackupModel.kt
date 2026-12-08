@@ -94,6 +94,8 @@ data class RestoreResult(
     val pendingLinks: Int,
     /** "Undo restore" is offered for the rest of the day. */
     val canUndo: Boolean,
+    val lessonChanges: Int = 0,
+    val repertoireChanges: Int = 0,
 )
 
 sealed interface RestoreFlow {
@@ -238,6 +240,8 @@ class LearningBackupViewModel(
                     newPositions = if (p.mode == RestoreMode.MERGE) pv.newPositions else pv.file?.positions ?: 0,
                     updatedPositions = if (p.mode == RestoreMode.MERGE) pv.updatedPositions else 0,
                     pendingLinks = pv.pendingLinks, canUndo = files.loadSnapshot() != null,
+                    lessonChanges = report.lessons.added + report.lessons.replaced,
+                    repertoireChanges = report.repertoire.added + report.repertoire.replaced,
                 )
                 _state.update { it.copy(restore = RestoreFlow.Done(result)) }
                 refresh()

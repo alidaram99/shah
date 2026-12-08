@@ -4,6 +4,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LinearProgressIndicator
@@ -188,7 +189,7 @@ private fun StudyBoard(
     val arrows = buildList {
         val bestKind = if (position.sideToMove == you) ArrowKind.Best else ArrowKind.OpponentBest
         // Observed-frequency arrows stay purple for both sides so they never look like the engine-best arrow (green / plum).
-        val observedKind = ArrowKind.Idea
+        val observedKind = if (position.sideToMove == you) ArrowKind.ObservedField else ArrowKind.ObservedOpponent
         val best = currentEval?.bestUci
         if (best != null) {
             val frequency = options.firstOrNull { it.uci == best }?.let { tr(R.string.prep_percent, it.percent) }
@@ -207,7 +208,8 @@ private fun StudyBoard(
             guidedIds = emptyList()
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
         ShahButton(tr(R.string.prep_start), { variation = variation.selectCursor(0) }, size = ButtonSize.Small, variant = ButtonVariant.Secondary)
         ShahButton(tr(R.string.prep_previous), { variation = variation.step(-1) }, enabled = !variation.atStart, size = ButtonSize.Small,
             variant = ButtonVariant.Secondary)
@@ -349,7 +351,7 @@ private fun PrepBoard(position: Position, you: Side, last: Move?, evaluation: Ev
         board.setPosition(BoardPosition.fromPosition(position), last, BoardAnimation.ReviewStep)
     }
     BoardWithEvalBar(evaluation = evaluation, modifier = modifier, whiteAtBottom = you == Side.WHITE,
-        showEvalBar = true, showNumber = true, decorations = decorations, lastMove = last) { modifier ->
+        showEvalBar = true, showNumber = true, decorations = decorations, lastMove = last, legendForSingleKind = true) { modifier ->
         ChessBoard(board, modifier = modifier, legalMoves = remember(position.fen) { anyColourProvider(position) },
             interaction = BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK)), decorations = decorations,
             onMove = { play(it.uci) })

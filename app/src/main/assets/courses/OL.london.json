@@ -9,6 +9,68 @@
   },
   "lessons": [
     {
+      "id": "OL.london.L00",
+      "title": {
+        "ar": "ابنِ نظام لندن من الصفر",
+        "en": "Build the London from zero"
+      },
+      "goal": {
+        "ar": "طوّر فيلك قبل بناء مثلث البيادق.",
+        "en": "Develop your bishop before building the pawn triangle."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "orientation": "white",
+          "text": {
+            "ar": "طوّر فيلك قبل بناء مثلث البيادق.",
+            "en": "Develop your bishop before building the pawn triangle."
+          },
+          "solution": [
+            "d2d4",
+            "d7d5",
+            "c1f4",
+            "g8f6",
+            "e2e3",
+            "e7e6",
+            "c2c3"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تحتل المركز وتسيطر على e5.",
+              "en": "You occupy the centre and control e5."
+            },
+            "2": {
+              "ar": "يكسب خصمك مساحة في المركز ويسيطر على e4.",
+              "en": "Your opponent claims central space and controls e4."
+            },
+            "3": {
+              "ar": "تُخرج فيلك قبل بناء مثلث البيادق. لاحظ طريقه قبل تحريك بيدق e.",
+              "en": "You bring the bishop outside the future pawn triangle. Look at its route before moving your e-pawn."
+            },
+            "4": {
+              "ar": "يطوّر خصمك حصانه ويزيد سيطرته على e4.",
+              "en": "Your opponent develops the knight and adds control of e4."
+            },
+            "5": {
+              "ar": "تدعم d4 وتفتح طريق فيلك الآخر.",
+              "en": "You support d4 and open the way for your other bishop."
+            },
+            "6": {
+              "ar": "يدعم خصمك d5 ويفتح طريق فيله على f8.",
+              "en": "Your opponent supports d5 and opens the route for the bishop on f8."
+            },
+            "7": {
+              "ar": "تدعم d4 ببيدق ثانٍ، وفيلك خارج المثلث بالفعل.",
+              "en": "You add a second pawn defender to d4. Your bishop is already outside the triangle."
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "OL.london.L01",
       "title": {
         "ar": "ابنِ مثلث البيادق وراقب b2",
@@ -179,6 +241,100 @@
           },
           "drill": {
             "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.london.L02",
+      "title": {
+        "ar": "واجه ضغط بيدق c",
+        "en": "Meet the c-pawn challenge"
+      },
+      "goal": {
+        "ar": "لاحظ كيف يضغط خصمك على d4 وكيف تسترد في المركز.",
+        "en": "See how the opponent can challenge d4 and trade into your centre."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+          "orientation": "white",
+          "text": {
+            "ar": "لاحظ كيف يضغط خصمك على d4 وكيف تسترد في المركز.",
+            "en": "See how the opponent can challenge d4 and trade into your centre."
+          },
+          "solution": [
+            "c7c5",
+            "c2c3",
+            "c5d4",
+            "e3d4"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يهاجم خصمك d4 فوراً. احسب المدافعين قبل دفع بيدق آخر.",
+              "en": "Your opponent attacks d4 immediately. Count your defenders before pushing another pawn."
+            },
+            "2": {
+              "ar": "تضيف مدافعاً عن d4 وتهيّئ الاسترداد ببيدق c.",
+              "en": "You give d4 another defender and prepare to recapture with the c-pawn."
+            },
+            "3": {
+              "ar": "يستبدل خصمك بيدق c ببيدق d لديك.",
+              "en": "Your opponent trades the c-pawn for your d-pawn."
+            },
+            "4": {
+              "ar": "تسترد ببيدق e. ويبقى بيدق c3 داعماً لـ d4 ويصبح عمود e نصف مفتوح لك.",
+              "en": "You recapture with the e-pawn. Your c3-pawn still supports d4 and your e-file is half-open."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.london.L03",
+      "title": {
+        "ar": "بدّل الفيل وأمّن ملكك",
+        "en": "Trade bishops and secure your king"
+      },
+      "goal": {
+        "ar": "حين يطوّر خصمك فيله في مواجهتك، لاحظ ما يفتحه تبديل الفيلين.",
+        "en": "When the opponent mirrors your development, decide what the bishop trade opens."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 2 5",
+          "orientation": "white",
+          "text": {
+            "ar": "حين يطوّر خصمك فيله في مواجهتك، لاحظ ما يفتحه تبديل الفيلين.",
+            "en": "When the opponent mirrors your development, decide what the bishop trade opens."
+          },
+          "solution": [
+            "f4g3",
+            "d6g3",
+            "h2g3",
+            "e8g8"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تُبقي فيلك على القطر وتترك لخصمك خيار التبديل.",
+              "en": "You keep your bishop on the diagonal and give the opponent the choice to trade."
+            },
+            "2": {
+              "ar": "يبدّل خصمك الفيلين على g3. حدّد البيدق الذي يستطيع الاسترداد.",
+              "en": "Your opponent trades on g3. Work out which pawn can recapture."
+            },
+            "3": {
+              "ar": "تسترد ببيدق h. يصبح عمود h نصف مفتوح لك ويجتمع بيدقان لك على عمود g.",
+              "en": "You recapture with the h-pawn. Your h-file is half-open, and your two g-pawns now share a file."
+            },
+            "4": {
+              "ar": "يبيّت خصمك قبل متابعة اللعب في المركز. طوّر فيلك على f1 لتتمكن من التبييت القصير.",
+              "en": "Your opponent castles before further central play. Develop your f1 bishop before you can castle kingside."
+            }
           }
         }
       ]

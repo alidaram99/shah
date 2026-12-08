@@ -455,4 +455,14 @@
     <string name="onb_found_yes">نعم، هذا أنا</string>
     <string name="onb_found_no">لا</string>
     <string name="onb_browse">تصفّح بلا حساب</string>
+    <string name="opening_course_progress">أكملت %1$d من %2$d دروس</string>
+    <string name="opening_course_lesson">%1$d. %2$s</string>
+    <string name="opening_course_done">مكتمل · أعد الدرس</string>
+    <string name="opening_course_started">قيد التعلّم · تابع</string>
+    <string name="opening_course_new">جديد</string>
+    <string name="opening_guided_title">العب النقلات على الرقعة</string>
+    <string name="opening_guided_next">العب نقلة الدرس</string>
+    <string name="opening_guided_finish">أنه الدرس</string>
+    <string name="opening_course_save_drill">احفظ وتدرّب</string>
+    <string name="opening_guided_opponent">ردّ الخصم في الدرس</string>
 </resources>

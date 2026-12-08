@@ -29,6 +29,21 @@ class LessonVariationTreeTest {
         assertEquals(e4.move!!.fenAfter, active?.fen)
     }
 
+    @Test fun guidedLineReturnsToTheForkWithoutRemovingAnOpponentReply() {
+        val line = listOf("e2e4", "e7e5", "g1f3")
+        val branch = ExploreUi(Position.START_FEN).play("e2e4")!!.play("c7c5")!!
+        val prefix = branch.guidedPrefix(line)
+        assertEquals(1, prefix)
+        val guided = line.drop(prefix).fold(branch.withModel(branch.model.selectDepth(prefix))) { board, move ->
+            requireNotNull(board.play(move))
+        }
+        assertEquals(line.size, guided.guidedPrefix(line))
+        assertEquals(line.toSet() + "c7c5", guided.rows().mapNotNull { it.node.move?.uci }.toSet())
+
+        val passed = ExploreUi(Position.START_FEN).play("e7e5")!!
+        assertEquals(0, passed.guidedPrefix(listOf("e7e5")))
+    }
+
     @Test fun lessonTriesRemainAsBranchesWhenTheSelectedPositionChanges() {
         val first = ExploreUi(Position.START_FEN).play("e2e4")!!.play("e7e5")!!
         val branched = first.withModel(first.model.selectDepth(1)).play("c7c5")!!

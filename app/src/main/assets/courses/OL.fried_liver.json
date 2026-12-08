@@ -9,6 +9,58 @@
   },
   "lessons": [
     {
+      "id": "OL.fried_liver.L00",
+      "title": {
+        "ar": "لماذا تراقب f7",
+        "en": "Why f7 needs attention"
+      },
+      "goal": {
+        "ar": "العب للطرفين لترى كيف يبدأ الهجوم بقفزة حصان وكيف تقطع قطر الفيل.",
+        "en": "Play both sides to see why the attack starts with a knight jump and how you block the bishop."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "black",
+          "text": {
+            "ar": "العب للطرفين لترى كيف يبدأ الهجوم بقفزة حصان وكيف تقطع قطر الفيل.",
+            "en": "Play both sides to see why the attack starts with a knight jump and how you block the bishop."
+          },
+          "solution": [
+            "g8f6",
+            "f3g5",
+            "d7d5",
+            "e4d5",
+            "c6a5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تطوّر حصانك وتهدد e4. قبل أن تختار نقلتك التالية راقب f7.",
+              "en": "You develop with an attack on e4. Before committing to your next move, watch f7."
+            },
+            "2": {
+              "ar": "يضيف خصمك مهاجماً ثانياً إلى f7. إذا أخذ الحصان هناك فسيهاجم وزيرك ورخك.",
+              "en": "Your opponent adds a second attacker to f7. A knight capture there would attack your queen and rook."
+            },
+            "3": {
+              "ar": "تقطع قطر الفيل وتهاجم الفيل على c4. توقّع أن يأخذ خصمك في المركز.",
+              "en": "You block the bishop’s diagonal and attack the bishop on c4. Look for the opponent’s central capture."
+            },
+            "4": {
+              "ar": "يأخذ خصمك بيدقك، لكن بيدقه على d5 ما زال يسد قطر الفيل. قبل الاسترداد بحصانك، احسب شوكة f7 وكش الوزير الذي قد يتبعها.",
+              "en": "Your opponent takes your pawn, but the pawn now on d5 still blocks the bishop. Before recapturing with your knight, calculate the fork on f7 and the queen check that can follow."
+            },
+            "5": {
+              "ar": "تهاجم الفيل. على خصمك أن يحسب حساب التهديد على c4.",
+              "en": "You attack the bishop instead. Make your opponent respond to the threat against c4."
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "OL.fried_liver.L01",
       "title": {
         "ar": "عاقب الاسترداد بالحصان",
@@ -76,8 +128,8 @@
             }
           ],
           "explain": {
-            "ar": "تزيل بـ{sol0} البيدق الذي سدّ القطر. يستطيع خصمك كسب وقت بمهاجمة فيلك عوضاً عن الاسترداد. افحص سلامة الفيل قبل التوجّه إلى f7.",
-            "en": "{sol0} removes the blocker. Your opponent can gain time by attacking your bishop instead of taking back. Check that bishop’s safety before going after f7."
+            "ar": "تأخذ بـ{sol0} بيدق خصمك، ويظلّ قطر الفيل مسدوداً ببيدقك على d5. يستطيع خصمك كسب وقت بمهاجمة فيلك عوضاً عن الاسترداد. افحص سلامة الفيل قبل التوجّه إلى f7.",
+            "en": "{sol0} takes the opponent’s pawn. Your pawn on d5 now blocks the diagonal instead. Your opponent can gain time by attacking your bishop instead of taking back. Check that bishop’s safety before going after f7."
           },
           "setup_move": "d7d5"
         },
@@ -87,8 +139,8 @@
           "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
           "orientation": "white",
           "text": {
-            "ar": "جرّب نقلتي الحصان على الرقعة الحرّة. من a5 يهاجم حصان خصمك فيلك بينما يظلّ بيدقك على d5 حاجزاً على القطر. إذا أخذ الحصان الآخر على d5، عاد فيلك ليراقب f7. افحص القطر قبل اختيار تكملتك.",
-            "en": "Try both knight moves on the free board. From a5, your opponent’s knight attacks your bishop and your d5 pawn still blocks its diagonal. If the other knight captures on d5, your bishop can see f7 again. Check that diagonal before you choose how to continue."
+            "ar": "جرّب نقلتي الحصان على الرقعة الحرّة. من a5 يهاجم حصان خصمك فيلك بينما يظلّ بيدقك على d5 حاجزاً على القطر. إذا أخذ الحصان الآخر على d5، ظلّ القطر مسدوداً، لكن حصانك يستطيع تنفيذ شوكة على f7. احسب كش الوزير إذا أخذ الملك حصانك.",
+            "en": "Try both knight moves on the free board. From a5, your opponent’s knight attacks your bishop and your d5 pawn still blocks its diagonal. If the other knight captures on d5, it still blocks the diagonal, but your knight can fork on f7. Calculate your queen check if the king takes it."
           },
           "arrows": [
             {
@@ -138,8 +190,8 @@
             }
           ],
           "explain": {
-            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. ما زال بيدق d5 يسدّ طريق الفيل إلى f7، ففقدت فكرة التضحية على f7 دعمها. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
-            "en": "{sol0} saves your bishop with tempo. The pawn on d5 still blocks the route to f7, so the f7 sacrifice no longer has its support. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
+            "ar": "تنقذ بـ{sol0} فيلك وتُجبر خصمك على الرد. بيدقك ما زال على d5، فلا حصان لخصمك هناك كي يهاجمه وزيرك من f3. يستطيع خصمك صدّ الكش ببيدق ومهاجمة فيلك مجدداً.",
+            "en": "{sol0} saves your bishop with tempo. Your pawn remains on d5, so a later queen on f3 would have no enemy knight on d5 to attack. Your opponent can block the check with a pawn and speed up development by attacking your bishop again."
           },
           "setup_move": "c6a5"
         },
@@ -259,8 +311,8 @@
             }
           ],
           "explain": {
-            "ar": "تقطع بـ{sol0} قطر الفيل. بعد {sol1}، يبقى بيدق خصمك حاجزاً على القطر، فتكسب بـ{sol2} وقتاً بمهاجمة الفيل. الاسترداد بالحصان يعيد فتح القطر ويتيح الشوكة من f7.",
-            "en": "{sol0} interrupts the bishop. After {sol1}, your opponent’s pawn still blocks the diagonal, so {sol2} gains time against the bishop. Taking back with the knight would reopen the diagonal and allow the f7 fork."
+            "ar": "تقطع بـ{sol0} قطر الفيل. بعد {sol1}، يبقى بيدق خصمك حاجزاً على القطر، فتكسب بـ{sol2} وقتاً بمهاجمة الفيل. إذا استرددت بالحصان فسيظل القطر مسدوداً، لكن خصمك يستطيع تنفيذ شوكة على f7. إذا أخذ ملكك الحصان، يستطيع خصمك إعطاء كش بالوزير ومهاجمة حصانك على d5.",
+            "en": "{sol0} interrupts the bishop. After {sol1}, your opponent’s pawn still blocks the diagonal, so {sol2} gains time against the bishop. Taking back with the knight would keep the diagonal blocked, but still allow the f7 fork. If your king takes the knight, your opponent can check with the queen and attack the knight on d5."
           }
         },
         {
@@ -343,6 +395,53 @@
           },
           "drill": {
             "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.fried_liver.L03",
+      "title": {
+        "ar": "طوّر قطعك بكسب الوقت بعد التضحية بالبيدق",
+        "en": "Develop with tempo after the pawn sacrifice"
+      },
+      "goal": {
+        "ar": "اكسب وقتاً لتطوير قطعك بمهاجمة حصان خصمك المكشوف.",
+        "en": "Gain time for development by attacking the exposed knight."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkb1r/p4ppp/2p2n2/nB2p1N1/8/8/PPPP1PPP/RNBQK2R w KQkq - 0 8",
+          "orientation": "black",
+          "text": {
+            "ar": "اكسب وقتاً لتطوير قطعك بمهاجمة حصان خصمك المكشوف.",
+            "en": "Gain time for development by attacking the exposed knight."
+          },
+          "solution": [
+            "b5e2",
+            "h7h6",
+            "g5f3",
+            "e5e4"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "ينقذ خصمك فيله. ما زال حصانه على g5 بعيداً عن بقية قطعه.",
+              "en": "Your opponent saves the bishop. The knight on g5 is still far from the other pieces."
+            },
+            "2": {
+              "ar": "تهاجم الحصان ببيدق. انتبه لاحتمال أن يصنع الحصان تهديداً عند تراجعه.",
+              "en": "You attack the knight with a pawn. Check whether the retreat comes with a counter-threat."
+            },
+            "3": {
+              "ar": "ينقذ خصمك حصانه ويهاجم e5 مجدداً.",
+              "en": "Your opponent saves the knight and attacks e5 again."
+            },
+            "4": {
+              "ar": "تحرّك البيدق المهدَّد وتهاجم الحصان مجدداً. استغل وقت تراجعه في تطوير قطعك.",
+              "en": "You move the threatened pawn and attack the knight again. Keep developing while the opponent repositions it."
+            }
           }
         }
       ]

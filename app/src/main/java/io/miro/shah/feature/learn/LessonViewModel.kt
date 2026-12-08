@@ -139,7 +139,7 @@ class LessonViewModel(
                 steps = catalog.playSteps(found) + ownStep(found, number)
                 val saved = ports.progress(lessonId)
                 credits.clear(); skipped.clear()
-                val resume = if (replayFromStart) 0 else lessonResumeStep(saved, steps.size)
+                val resume = if (replayFromStart || (lessonId.startsWith("OL.") && saved?.done == true)) 0 else lessonResumeStep(saved, steps.size)
                 if (resume > 0) saved?.credits?.forEach { (k, v) -> if (steps.take(resume).any { it.key == k }) credits[k] = v }
                 val mapCourse = catalog.mapCourse(course.id)
                 val ids = mapCourse?.lessons?.map { it.id }.orEmpty()
@@ -192,6 +192,10 @@ class LessonViewModel(
             lessonNumber = keep.lessonNumber, lessonTotal = keep.lessonTotal, isTest = keep.isTest, stepCount = steps.size,
             stepIndex = i, stepType = s.type, stepKey = steps[i].key, prompt = s.prompt ?: s.text, orientation = side,
             options = s.options, saveError = keep.saveError,
+            guidedLine = s.solution.takeIf { s.type == StepType.CONCEPT }.orEmpty(),
+            guidedNotes = s.perPlyExplain,
+            threatOn = lessonId.startsWith("OL.") && s.fen != null &&
+                (s.type != StepType.CONCEPT || s.solution.isEmpty()),
             hintsTotal = hintsFor(s).size, canReveal = !isTest && s.type in REVEALABLE,
             board = BoardUi(Position.START_FEN, version = keep.board.version),
         )
@@ -205,7 +209,12 @@ class LessonViewModel(
             StepType.CONCEPT -> {
                 _state.update {
                     it.copy(status = StepStatus.DONE, marked = s.highlights.flatMap { h -> h.squares() }.map(Squares::sq).toSet(),
-                        board = it.board.copy(arrows = s.arrows.map { a -> ArrowUi(Squares.sq(a.from), Squares.sq(a.to), ArrowType.BEST) }))
+                        board = it.board.copy(arrows = s.arrows.map { a ->
+                            ArrowUi(Squares.sq(a.from), Squares.sq(a.to), if (a.kind == "opponent") ArrowType.OPPONENT else ArrowType.BEST)
+                        }))
+                }
+                if (s.solution.isNotEmpty()) {
+                    explorer.open(position.fen, manual = true)
                 }
             }
             StepType.FIND_MOVE, StepType.SELECT_MOVES -> {
@@ -259,7 +268,7 @@ class LessonViewModel(
         val s = _state.value
         if (s.phase != LessonPhase.STEP || !s.hasBoard) return
         if (s.explore != null) {
-            explorer.play(uci)
+            explorer.play(uci, engineReply = false.takeIf { s.guidedLine.isNotEmpty() })
             return
         }
         if (s.status == StepStatus.BUSY) return
@@ -976,6 +985,14 @@ class LessonViewModel(
     /** «رجوع للدرس»: the lesson is exactly where he left it. */
     fun backToLesson() = explorer.close()
 
+    fun followGuidedLine() {
+        val state = _state.value
+        val board = state.explore ?: return
+        val depth = board.guidedPrefix(state.guidedLine)
+        if (depth != board.cursor) explorer.toDepth(depth)
+        else state.guidedLine.getOrNull(depth)?.let { explorer.play(it, engineReply = false) }
+    }
+
     fun exploreBack() = explorer.back()
     fun exploreForward() = explorer.forward()
     fun exploreStart() = explorer.toStart()
@@ -1137,6 +1154,9 @@ class LessonViewModel(
 
     fun next() {
         if (_state.value.phase != LessonPhase.STEP || _state.value.status != StepStatus.DONE) return
+        val state = _state.value
+        if (state.guidedLine.isNotEmpty() &&
+            state.explore?.guidedPrefix(state.guidedLine) != state.guidedLine.size) return
         // Concept cards are already marked done on display, so they never enter finishStep.
         if (current.type == StepType.CONCEPT) persist()
         advance()

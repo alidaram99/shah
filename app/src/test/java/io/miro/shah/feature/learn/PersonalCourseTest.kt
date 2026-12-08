@@ -210,7 +210,10 @@ class PersonalCourseTest {
         val catalog = BundledCourses.catalog
         val lessons = verifiedCourseLessons(catalog)
         assertEquals(catalog.lessonCount, lessons.size)
-        assertEquals(7, lessons.count { it.id.startsWith("OL.") })
+        val openingCourses = requireNotNull(catalog.map.openingLibrary).courses
+        assertEquals(5, openingCourses.size)
+        assertTrue(openingCourses.all { it.lessons.size >= 4 })
+        assertEquals(openingCourses.sumOf { it.lessons.size }, lessons.count { it.id.startsWith("OL.") })
         val opening = lessons.first { it.id == "OL.italian.L01" }
         val done = setOf(CourseItem(CourseItemKind.LESSON, opening.id).key)
         val ar = opening.courseOption(catalog, CoachLanguage.AR, done, emptySet()).candidate

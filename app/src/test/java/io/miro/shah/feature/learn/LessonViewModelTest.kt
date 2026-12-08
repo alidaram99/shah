@@ -132,8 +132,9 @@ class LessonViewModelTest {
         advanceUntilIdle()
         var guard = 0
         while (vm.ui.phase == LessonPhase.STEP) {
-            assertTrue(guard++ < 60)
-            solve(vm)
+            assertTrue(vm.ui.lessonId, guard++ < 60)
+            if (vm.ui.guidedLine.isEmpty()) solve(vm)
+            else vm.ui.guidedLine.forEach(vm::onMove)
             vm.next()
             advanceUntilIdle()
         }

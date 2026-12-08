@@ -9,6 +9,63 @@
   },
   "lessons": [
     {
+      "id": "OL.italian.L00",
+      "title": {
+        "ar": "من النقلة الأولى",
+        "en": "From the first move"
+      },
+      "goal": {
+        "ar": "تابع بداية الافتتاح الإيطالي ولاحظ ما يهاجمه كل طرف.",
+        "en": "See how the Italian starts and what each side attacks."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "orientation": "white",
+          "text": {
+            "ar": "تابع بداية الافتتاح الإيطالي ولاحظ ما يهاجمه كل طرف.",
+            "en": "See how the Italian starts and what each side attacks."
+          },
+          "solution": [
+            "e2e4",
+            "e7e5",
+            "g1f3",
+            "b8c6",
+            "f1c4",
+            "f8c5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تكسب مساحة وتفتح طريقاً لوزيرك وفيلك.",
+              "en": "You claim space and open paths for your queen and bishop."
+            },
+            "2": {
+              "ar": "يكسب خصمك مساحة أيضاً ويسيطر على d4.",
+              "en": "Your opponent also takes space and controls d4."
+            },
+            "3": {
+              "ar": "تطوّر حصاناً وتهاجم e5. لاحظ ما سيحمي البيدق بعد الرد.",
+              "en": "You develop a knight and attack e5. Look at what protects the pawn after the reply."
+            },
+            "4": {
+              "ar": "يطوّر خصمك حصاناً يدافع عن e5.",
+              "en": "Your opponent develops a knight that defends e5."
+            },
+            "5": {
+              "ar": "توجّه فيلك نحو f7، وهو بيدق لا يدافع عنه هنا سوى الملك.",
+              "en": "You aim your bishop at f7, a pawn defended here by the king alone."
+            },
+            "6": {
+              "ar": "يطوّر خصمك فيله ويوجّهه نحو f2. قارن القطرين قبل أن تهاجم.",
+              "en": "Your opponent develops the bishop and aims it at f2. Compare the two diagonals before attacking."
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "OL.italian.L01",
       "title": {
         "ar": "طوّر قطعك وهيّئ المركز",
@@ -184,6 +241,105 @@
           },
           "drill": {
             "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.italian.L02",
+      "title": {
+        "ar": "حين يهاجم الحصان بيدق e4",
+        "en": "When the knight attacks e4"
+      },
+      "goal": {
+        "ar": "جرّب رد الحصانين وابنِ مركزاً تستطيع الدفاع عنه.",
+        "en": "Try the Two Knights reply and build a centre you can defend."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "orientation": "white",
+          "text": {
+            "ar": "جرّب رد الحصانين وابنِ مركزاً تستطيع الدفاع عنه.",
+            "en": "Try the Two Knights reply and build a centre you can defend."
+          },
+          "solution": [
+            "g8f6",
+            "d2d3",
+            "f8c5",
+            "e1g1"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يطوّر خصمك حصانه ويهاجم e4. حدّد البيدق المهدَّد قبل اختيار خطتك.",
+              "en": "Your opponent develops with an attack on e4. Identify the attacked pawn before choosing a plan."
+            },
+            "2": {
+              "ar": "تحمي e4 ببيدق وتفتح القطر لفيلك على c1.",
+              "en": "You guard e4 with a pawn and open the diagonal for your c1 bishop."
+            },
+            "3": {
+              "ar": "يضغط خصمك على f2 ويفتح طريق التبييت القصير.",
+              "en": "Your opponent adds pressure on f2 and clears the way for kingside castling."
+            },
+            "4": {
+              "ar": "تُبعد ملكك عن المركز وتنقل رخك إلى f1. انظر الآن إلى قطع جناح الوزير التي لم تطوّرها.",
+              "en": "You tuck the king away and move your rook to f1. Now look at your undeveloped queenside pieces."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OL.italian.L03",
+      "title": {
+        "ar": "هيّئ دفعة d4",
+        "en": "Prepare the d4 break"
+      },
+      "goal": {
+        "ar": "افتح المركز بعد التبييت وتعلّم كيف تسترد البيدق.",
+        "en": "Open the centre after castling and see how to recapture."
+      },
+      "steps": [
+        {
+          "type": "concept",
+          "id": "line",
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 2 7",
+          "orientation": "white",
+          "text": {
+            "ar": "افتح المركز بعد التبييت وتعلّم كيف تسترد البيدق.",
+            "en": "Open the centre after castling and see how to recapture."
+          },
+          "solution": [
+            "f1e1",
+            "a7a6",
+            "d3d4",
+            "e5d4",
+            "c3d4"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تضع رخاً خلف e4 لدعم البيدق حين ينفتح المركز.",
+              "en": "You put a rook behind e4 to support that pawn when the centre opens."
+            },
+            "2": {
+              "ar": "يهيّئ خصمك مربع a7 ليتراجع إليه فيله.",
+              "en": "Your opponent prepares a retreat square for the bishop on a7."
+            },
+            "3": {
+              "ar": "تهاجم e5 والفيل على c5 معاً. تحقّق من قدرة بيدق c3 على الاسترداد.",
+              "en": "You attack both e5 and the bishop on c5. Check how your c3-pawn can recapture."
+            },
+            "4": {
+              "ar": "يأخذ خصمك في المركز ويزيل بيدق d.",
+              "en": "Your opponent captures in the centre and removes your d-pawn."
+            },
+            "5": {
+              "ar": "تسترد البيدق وتُبقي بيدقين على d4 وe4 وتهاجم الفيل مجدداً.",
+              "en": "You recover the pawn, keep pawns on d4 and e4, and attack the bishop again."
+            }
           }
         }
       ]
