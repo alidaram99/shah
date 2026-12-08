@@ -46,7 +46,7 @@ internal fun OpeningLibraryLink(open: () -> Unit) {
 @Composable
 internal fun OpeningLibraryScreen(
     repository: CourseRepository, progressRepository: LessonProgressRepository, courseId: String?,
-    onBack: () -> Unit, openCourse: (String) -> Unit, openLesson: (String, Boolean) -> Unit,
+    onBack: () -> Unit, openCourse: (String) -> Unit, openLesson: (String) -> Unit,
 ) {
     var attempt by remember { mutableIntStateOf(0) }
     val result by produceState<Result<Catalog>?>(null, repository, attempt) {
@@ -108,7 +108,7 @@ internal fun OpeningLibraryScreen(
                             stringResource(R.string.opening_course_lesson, index + 1, lesson.title.get(arabic)),
                             summary = listOf(status, goal).filter { it.isNotBlank() }.joinToString("\n"),
                             leadingIcon = ShahIcons.BookOpen,
-                            onClick = { openLesson(lesson.id, saved?.done == true) },
+                            onClick = { openLesson(lesson.id) },
                         )
                     }
                 }

@@ -361,4 +361,7 @@
     <string name="opening_course_done">Completed · Replay</string>
     <string name="opening_course_started">In progress · Resume</string>
     <string name="opening_course_new">New</string>
+    <string name="opening_guided_title">Play through the line</string>
+    <string name="opening_guided_next">Play the course move</string>
+    <string name="opening_guided_finish">Finish lesson</string>
 </resources>

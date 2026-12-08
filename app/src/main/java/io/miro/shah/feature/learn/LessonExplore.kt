@@ -74,6 +74,10 @@ data class ExploreUi(
         return to to quality
     }
 
+    fun guidedPrefix(line: List<String>): Int =
+        model.pathNodes().mapNotNull { it.move }.zip(line)
+            .takeWhile { (move, expected) -> !move.passed && move.uci == expected }.size
+
     fun rows() = model.rows()
 
     fun selectNode(id: Int): ExploreUi = withModel(model.select(id), BoardMotion.STEP)
@@ -108,7 +112,8 @@ class LessonExplorer(
     private var autoReply = true
 
     /** Opens the free board on [startFen]; [line] are the moves already on the lesson board after it. */
-    fun open(startFen: String, line: List<String> = emptyList()) {
+    fun open(startFen: String, line: List<String> = emptyList(), manual: Boolean = false) {
+        if (manual) autoReply = false
         var x = saved(startFen)?.selectNode(VariationTree.ROOT_ID)?.copy(autoReply = autoReply)
             ?: ExploreUi(startFen, autoReply = autoReply, version = get()?.version ?: 0)
         for (uci in line) {
@@ -142,6 +147,10 @@ class LessonExplorer(
     }
     fun reopen(branch: ExploreUi, nodeId: Int) {
         show(branch.selectNode(nodeId).copy(autoReply = autoReply), BoardMotion.STEP)
+    }
+
+    fun toDepth(depth: Int) {
+        get()?.let { show(it.withModel(it.model.selectDepth(depth), BoardMotion.STEP), BoardMotion.STEP) }
     }
 
     fun toStart() { get()?.let { show(it.withModel(it.model.selectDepth(0), BoardMotion.UNDO), BoardMotion.UNDO) } }

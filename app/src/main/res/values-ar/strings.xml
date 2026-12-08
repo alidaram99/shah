@@ -460,4 +460,7 @@
     <string name="opening_course_done">مكتمل · أعد الدرس</string>
     <string name="opening_course_started">قيد التعلّم · تابع</string>
     <string name="opening_course_new">جديد</string>
+    <string name="opening_guided_title">العب النقلات على الرقعة</string>
+    <string name="opening_guided_next">العب نقلة الدرس</string>
+    <string name="opening_guided_finish">أنه الدرس</string>
 </resources>

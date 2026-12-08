@@ -296,7 +296,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     container.courses, container.data.lessons, entry.arguments.text("courseId"),
                     onBack = back,
                     openCourse = { nav.navigate("${ShellRoutes.OPENING_LIBRARY}?courseId=${android.net.Uri.encode(it)}") },
-                    openLesson = { id, replay -> nav.navigate(ShellRoutes.lesson(id, COURSE_REPLAY.takeIf { replay })) },
+                    openLesson = { id -> nav.navigate(ShellRoutes.lesson(id)) },
                 )
             }
             listOf(ShellRoutes.OPENINGS, ShellRoutes.LEARN_OPENINGS).forEach { route -> composable(route) {

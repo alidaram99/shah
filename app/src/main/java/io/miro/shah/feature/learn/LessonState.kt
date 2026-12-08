@@ -149,6 +149,8 @@ data class LessonUi(
     /** The free board, when it is open. The lesson underneath stays as it was. */
     val branches: Map<String, ExploreUi> = emptyMap(),
     val explore: ExploreUi? = null,
+    val guidedLine: List<String> = emptyList(),
+    val guidedNotes: Map<String, LText> = emptyMap(),
 )
 
 /** What Nadeem gets from a lesson: the position, the step, and which colour is the student's (R16). */

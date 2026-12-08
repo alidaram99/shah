@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.R
+import io.miro.shah.feature.today.ArrowType
+import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares
@@ -130,7 +132,7 @@ fun LessonScreen(
         // Reset the reading position when switching steps or opening the free board.
         LaunchedEffect(s.stepKey, s.phase, s.explore != null) { scroll.scrollTo(0) }
         // The system back gesture leaves the free board first, not the lesson.
-        BackHandler(enabled = s.explore != null, onBack = vm::backToLesson)
+        BackHandler(enabled = s.explore != null && s.guidedLine.isEmpty(), onBack = vm::backToLesson)
         val stepBody: @Composable () -> Unit = {
             val label = "${s.title.get(arabic)} · ${tr(R.string.lesson_step_of, s.stepIndex + 1, s.stepCount)}"
             StepContent(s, vm, arabic, vm.coachAttachment(label))
@@ -282,6 +284,9 @@ internal fun LessonExplanation(context: MoveContext?, arabic: Boolean, hideAnswe
 private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic: Boolean, attachment: CoachAttachment?) {
     val c = ShahTheme.colors
     val position = remember(x.fen) { Position.fromFen(x.fen) }
+    val guided = s.guidedLine.isNotEmpty()
+    val prefix = x.guidedPrefix(s.guidedLine)
+    val onLine = x.cursor == prefix
     Column(
         Modifier.padding(horizontal = ShahLayout.screenPadding).fillMaxWidth().clip(ShahShape.card).background(c.coachSurface)
             .border(1.dp, c.coachEdge, ShahShape.card).padding(ShahLayout.cardPadding),
@@ -290,7 +295,7 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
             NadeemAvatar(contentDescription = null)
             Column(Modifier.weight(1f)) {
-                Text(tr(R.string.lesson_explore_title), style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
+                Text(tr(if (guided) R.string.opening_guided_title else R.string.lesson_explore_title), style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
                     modifier = Modifier.semantics { heading() })
                 Text(
                     if (position.isCheckmate) tr(R.string.lesson_eval_checkmate) else turnText(position.sideToMove, s.orientation),
@@ -299,7 +304,10 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             }
         }
         InlineCoach(attachment, onOpen = { vm.askAboutPosition() })
-        if (x.cursor == 0) Text(tr(R.string.lesson_explore_body), style = ShahTheme.type.body, color = c.textPrimary)
+        if (guided && x.cursor == 0) s.prompt?.let {
+            Text(it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary)
+        }
+        if (!guided && x.cursor == 0) Text(tr(R.string.lesson_explore_body), style = ShahTheme.type.body, color = c.textPrimary)
         x.tried?.let { t ->
             val quality = t.quality
             val mine = Position.fromFen(t.fenBefore).sideToMove == s.orientation
@@ -307,6 +315,8 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
             if (quality != null) MoveVerdictLine(san, quality, t.evaluation, Position.fromFen(t.fenAfter).isCheckmate, s.orientation)
             else Text(san, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary)
             if (t.passed) Text(tr(R.string.lesson_x_passed), style = ShahTheme.type.bodySmall, color = c.textSecondary)
+            val note = s.guidedNotes[prefix.toString()].takeIf { guided && onLine }
+            note?.let { Text(it.get(arabic), style = ShahTheme.type.body, color = c.textPrimary) }
             LessonExplanation(t.context, arabic)
         }
         x.current?.takeIf { it.byEngine && Position.fromFen(it.fenBefore).sideToMove != s.orientation }?.let {
@@ -319,7 +329,9 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
         if (x.thinking) Text(tr(R.string.lesson_x_thinking), style = ShahTheme.type.bodySmall, color = c.textSecondary)
         if (x.noEngine) Text(tr(R.string.lesson_x_no_engine), style = ShahTheme.type.bodySmall, color = c.danger)
         Buttons {
-            ShahButton(tr(R.string.lesson_back_lesson), vm::backToLesson)
+            if (!guided) ShahButton(tr(R.string.lesson_back_lesson), vm::backToLesson)
+            else if (onLine && prefix == s.guidedLine.size) ShahButton(tr(R.string.opening_guided_finish), vm::next)
+            else ShahButton(tr(if (onLine) R.string.opening_guided_next else R.string.lesson_back_lesson), vm::followGuidedLine)
             ShahButton(tr(R.string.lesson_x_prev), vm::exploreBack, variant = ButtonVariant.Secondary, enabled = x.cursor > 0)
             ShahButton(tr(R.string.lesson_x_next), vm::exploreForward, variant = ButtonVariant.Secondary, enabled = x.cursor < x.moves.size)
             if (x.cursor > 1) ShahButton(tr(R.string.lesson_x_start), vm::exploreStart, variant = ButtonVariant.Ghost)
@@ -328,7 +340,7 @@ private fun ExplorePanel(s: LessonUi, x: ExploreUi, vm: LessonViewModel, arabic:
                 if (mine && x.bestHidden) ShahButton(tr(R.string.lesson_x_show_best), vm::showMyBest, variant = ButtonVariant.Secondary)
                 else ShahButton(tr(if (mine) R.string.lesson_x_my_best else R.string.lesson_x_their_best), vm::explorePlayBest, variant = ButtonVariant.Secondary)
             }
-            ShahButton(tr(if (x.autoReply) R.string.lesson_x_auto_on else R.string.lesson_x_auto_off), vm::toggleAutoReply, variant = ButtonVariant.Ghost)
+            if (!guided) ShahButton(tr(if (x.autoReply) R.string.lesson_x_auto_on else R.string.lesson_x_auto_off), vm::toggleAutoReply, variant = ButtonVariant.Ghost)
         }
     }
 }
@@ -559,7 +571,14 @@ private fun LessonBoard(
     val typed = x != null || (s.input == BoardInput.MOVE && s.board.interactive)
     val badge = if (x != null) x.badge else s.badge
     val circles = if (x != null) emptyList() else s.marked.map { BoardCircle(it, ArrowKind.Best) } + s.selected.map { BoardCircle(it, ArrowKind.User) }
-    val shown = if (x != null) board else board.copy(arrows = (board.arrows + s.opponent).distinct())
+    val intended = x?.let {
+        val prefix = it.guidedPrefix(s.guidedLine)
+        s.guidedLine.getOrNull(prefix)?.takeIf { prefix == it.cursor && position.sideToMove != s.orientation }
+    }?.let(Move::parse)
+    val shown = if (x != null) {
+        if (intended == null) board else board.copy(arrows = board.arrows.filterNot { it.type == ArrowType.OPPONENT } +
+            ArrowUi(intended.from, intended.to, ArrowType.OPPONENT))
+    } else board.copy(arrows = (board.arrows + s.opponent).distinct())
     val base = shown.decorations()
     val decorations = base.copy(circles = circles, badge = badge?.let { BoardBadge(it.first, it.second) } ?: base.badge)
     BoardWithEvalBar(x?.evaluation, s.orientation == Side.WHITE, modifier = modifier, showEvalBar = x != null) { slot ->
