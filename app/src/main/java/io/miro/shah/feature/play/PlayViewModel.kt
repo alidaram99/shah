@@ -57,7 +57,11 @@ data class PlaySettings(
     val takebacks: Boolean = true,
     /** «العب من هنا»: the game starts from this position (default: the normal start). */
     val startFen: String = Position.START_FEN,
+    /** Optional UCI opening prefix from Opponent Prep («العب ضد ظلّه من هنا»). */
+    val startLineUci: List<String> = emptyList(),
     val personaId: String? = null,
+    /** Non-null when sparring against a saved opponent's Shadow (P2 #19). */
+    val shadow: ShadowOpponent? = null,
     val mode: PlayMode = PlayMode.COACHED,
     val talkLevel: CoachTalkLevel = CoachTalkLevel.AT_DANGER,
     val threatEye: Boolean = false,
@@ -67,28 +71,41 @@ data class PlaySettings(
 ) {
     init { require(level in 1..10) }
 
-    val persona: BotPersona? get() = personaId?.let(BotCatalog::byId)
+    val persona: BotPersona? get() = if (shadow != null) null else personaId?.let(BotCatalog::byId)
 
-    val approximateRating: Int get() = persona?.rating ?: levelRatings[level - 1]
+    val approximateRating: Int get() = shadow?.estimatedRating ?: persona?.rating ?: levelRatings[level - 1]
 
     val strength: Strength
-        get() = persona?.strength
+        get() = shadow?.strength
+            ?: persona?.strength
             ?: if (level <= beginnerSkills.size) Strength.Skill(beginnerSkills[level - 1]) else Strength.Elo(levelRatings[level - 1])
 
     val searchLimit: SearchLimit
-        get() = persona?.searchLimit ?: SearchLimit.MoveTime(350)
+        get() = shadow?.searchLimit ?: persona?.searchLimit ?: SearchLimit.MoveTime(350)
 
     fun withPersona(persona: BotPersona): PlaySettings =
-        copy(personaId = persona.id, level = persona.level)
+        copy(personaId = persona.id, level = persona.level, shadow = null, startLineUci = emptyList())
 
     fun withCustomLevel(level: Int): PlaySettings =
-        copy(personaId = null, level = level.coerceIn(1, 10))
+        copy(personaId = null, level = level.coerceIn(1, 10), shadow = null, startLineUci = emptyList())
 
     fun withLevel(level: Int): PlaySettings {
         val clamped = level.coerceIn(1, 10)
         val matched = BotCatalog.forLevel(clamped)
-        return copy(level = clamped, personaId = matched?.id)
+        return copy(level = clamped, personaId = matched?.id, shadow = null, startLineUci = emptyList())
     }
+
+    fun withShadow(
+        shadow: ShadowOpponent,
+        yourSide: Side? = shadow.opponentSide.opposite,
+        lineUci: List<String> = emptyList(),
+    ): PlaySettings = copy(
+        shadow = shadow,
+        personaId = null,
+        color = yourSide,
+        startFen = Position.START_FEN,
+        startLineUci = lineUci,
+    )
 }
 
 data class PlayTurn(val position: Position, val move: GameMove?, val whiteMs: Long?, val blackMs: Long?) {
@@ -154,6 +171,14 @@ data class PlaySession(
     /** In EXPLAINS mode: the note on your own last move, kept on screen after the bot replies. */
     val previousCoachNote: CoachNote? = null,
     val drawOfferStatus: DrawOfferStatus = DrawOfferStatus.NONE,
+    /** Active shadow opponent (with opponentSide locked to [side].opposite), if this is a Shadow game. */
+    val shadow: ShadowOpponent? = null,
+    /** First turn index the player is allowed to take back to (preserves a studied Prep line prefix). */
+    val minTurnIndex: Int = 0,
+    /** Provenance of the shadow's most recent move (archive, band prior, or engine). */
+    val lastShadowSource: ShadowMoveSource? = null,
+    /** SAN of the shadow's most recent move, paired with [lastShadowSource]. */
+    val lastShadowMoveSan: String? = null,
 ) {
     val turn get() = turns.last()
     val moves get() = turns.mapNotNull { it.move }
@@ -178,6 +203,8 @@ class PlayViewModel(
     private val chooseSide: () -> Side = { if (Random.nextBoolean()) Side.WHITE else Side.BLACK },
     /** The user's name for saved games: the linked Chess.com username, else none (Review then says "You"). */
     private val playerName: suspend () -> String? = { null },
+    private val shadowPicker: ShadowMovePicker = ShadowMovePicker(),
+    private val bookRandom: Random = Random.Default,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(PlayState())
@@ -209,6 +236,12 @@ class PlayViewModel(
     fun selectCustomLevel(level: Int) {
         if (state.value.session == null) {
             mutableState.update { it.copy(settings = it.settings.withCustomLevel(level)) }
+        }
+    }
+
+    fun selectShadow(shadow: ShadowOpponent, yourSide: Side? = shadow.opponentSide.opposite, lineUci: List<String> = emptyList()) {
+        if (state.value.session == null) {
+            mutableState.update { it.copy(settings = it.settings.withShadow(shadow, yourSide, lineUci)) }
         }
     }
 
@@ -268,17 +301,37 @@ class PlayViewModel(
         if (current != null && current.result?.savedId == null) return
         val settings = state.value.settings
         val clock = settings.time?.baseMs
-        val turn = PlayTurn(Position.fromFen(settings.startFen), null, clock, clock)
+        val mySide = settings.color ?: chooseSide()
+        val activeShadow = settings.shadow?.forSide(mySide.opposite)
+        val initialTurns = buildInitialTurns(settings, clock)
         val session = PlaySession(
             id = "shah:${UUID.randomUUID()}",
-            side = settings.color ?: chooseSide(),
-            turns = listOf(turn),
+            side = mySide,
+            turns = initialTurns,
             started = now(),
             mode = settings.mode,
             talkLevel = settings.talkLevel,
             threatEye = settings.threatEye,
+            shadow = activeShadow,
+            minTurnIndex = initialTurns.lastIndex,
         )
         newTurn(session)
+    }
+
+    private fun buildInitialTurns(settings: PlaySettings, clock: Long?): List<PlayTurn> {
+        val startPos = Position.fromFen(settings.startFen)
+        val turns = mutableListOf(PlayTurn(startPos, null, clock, clock))
+        if (settings.startFen == Position.START_FEN && settings.startLineUci.isNotEmpty()) {
+            var pos = startPos
+            for (uci in settings.startLineUci) {
+                val parsed = Move.parse(uci) ?: break
+                if (!pos.isLegal(parsed)) break
+                val san = pos.uciToSan(uci)
+                pos = pos.play(parsed)
+                turns += PlayTurn(pos, GameMove(uci, san, clockMs = null), clock, clock)
+            }
+        }
+        return turns
     }
 
     fun move(uci: String) {
@@ -404,7 +457,7 @@ class PlayViewModel(
             blunderGateTakeBack()
             return
         }
-        val index = (session.turns.lastIndex - 1 downTo 0).firstOrNull {
+        val index = (session.turns.lastIndex - 1 downTo session.minTurnIndex).firstOrNull {
             session.turns[it].position.sideToMove == session.side
         } ?: return
         hintJob?.cancel()
@@ -421,6 +474,8 @@ class PlayViewModel(
                 coachNote = null,
                 previousCoachNote = null,
                 drawOfferStatus = DrawOfferStatus.NONE,
+                lastShadowSource = null,
+                lastShadowMoveSan = null,
             ),
         )
     }
@@ -515,14 +570,40 @@ class PlayViewModel(
             search = viewModelScope.launch {
                 val fen = prepared.turn.position.fen
                 val settings = state.value.settings
-                val uci = try {
-                    withTimeoutOrNull(10_000) {
-                        engine.bestMove(
-                            settings.startFen,
-                            settings.searchLimit,
-                            settings.strength,
-                            prepared.moves.map { it.uci },
-                        ).move
+                val uciPath = prepared.moves.map { it.uci }
+                var shadowSource: ShadowMoveSource? = null
+                val chosenUci: String? = try {
+                    val activeShadow = prepared.shadow
+                    if (activeShadow != null) {
+                        val pick = shadowPicker.pick(activeShadow, prepared.turn.position, uciPath)
+                        shadowSource = pick.source
+                        pick.uci ?: withTimeoutOrNull(10_000) {
+                            engine.bestMove(
+                                settings.startFen,
+                                activeShadow.searchLimit,
+                                activeShadow.strength,
+                                uciPath,
+                            ).move
+                        }
+                    } else {
+                        val bookMove = if (settings.startFen == Position.START_FEN) {
+                            settings.persona?.openingBook?.pickMove(
+                                prepared.turn.position.sideToMove,
+                                uciPath,
+                                prepared.turn.position,
+                                bookRandom,
+                            )
+                        } else {
+                            null
+                        }
+                        bookMove ?: withTimeoutOrNull(10_000) {
+                            engine.bestMove(
+                                settings.startFen,
+                                settings.searchLimit,
+                                settings.strength,
+                                uciPath,
+                            ).move
+                        }
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -531,8 +612,8 @@ class PlayViewModel(
                 }
                 val current = state.value.session ?: return@launch
                 if (current.id != prepared.id || current.turn.position.fen != fen || current.result != null) return@launch
-                if (uci != null && current.turn.position.isLegal(uci)) {
-                    play(current, uci)
+                if (chosenUci != null && current.turn.position.isLegal(chosenUci)) {
+                    play(current, chosenUci, shadowSource)
                 } else if (!expire(current)) {
                     ticker?.cancel()
                     val turn = current.turn
@@ -544,7 +625,7 @@ class PlayViewModel(
         }
     }
 
-    private fun play(session: PlaySession, uci: String) {
+    private fun play(session: PlaySession, uci: String, shadowSource: ShadowMoveSource? = null) {
         val turn = session.turn
         val position = turn.position
         val parsed = Move.parse(uci) ?: return
@@ -566,7 +647,15 @@ class PlayViewModel(
         }
         // Keep the note on your own move visible after the bot answers (player note, then the reply's note).
         val previous = if (note != null && side != session.side) session.coachNote else null
-        val updated = session.copy(turns = session.turns + next, coachNote = note, previousCoachNote = previous)
+        val nextShadowSource = if (shadowSource != null) shadowSource else session.lastShadowSource
+        val nextShadowSan = if (shadowSource != null) san else session.lastShadowMoveSan
+        val updated = session.copy(
+            turns = session.turns + next,
+            coachNote = note,
+            previousCoachNote = previous,
+            lastShadowSource = nextShadowSource,
+            lastShadowMoveSan = nextShadowSan,
+        )
         val repetitions = updated.turns.count { it.position.key == next.position.key }
         when (next.position.status(repetitions).outcome) {
             Outcome.CHECKMATE -> finish(updated, side, FinishReason.CHECKMATE)
@@ -590,7 +679,7 @@ class PlayViewModel(
             Side.BLACK -> GameResult.BLACK_WINS
             null -> GameResult.DRAW
         }
-        val engineName = settings.persona?.pgnName ?: "Engine L${settings.level}"
+        val engineName = session.shadow?.pgnName ?: settings.persona?.pgnName ?: "Engine L${settings.level}"
         val me = myName
         val white = if (session.side == Side.WHITE) me else engineName
         val black = if (session.side == Side.BLACK) me else engineName
@@ -655,10 +744,15 @@ class PlayViewModel(
 class PlayViewModelFactory(data: ShahData, engine: Engine) : ViewModelProvider.Factory by viewModelFactory({
     initializer {
         val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
-        PlayViewModel(engine, PlayGameStore { game ->
-            val dao = data.db.games()
-            if (dao.get(game.key) == null) dao.insert(game)
-            if (app != null && (game.plies ?: 0) > 0 && data.account.backgroundAnalysisAllowed()) AnalysisScheduler.runSoon(app)
-        }, playerName = { data.account.username() })
+        PlayViewModel(
+            engine = engine,
+            store = PlayGameStore { game ->
+                val dao = data.db.games()
+                if (dao.get(game.key) == null) dao.insert(game)
+                if (app != null && (game.plies ?: 0) > 0 && data.account.backgroundAnalysisAllowed()) AnalysisScheduler.runSoon(app)
+            },
+            playerName = { data.account.username() },
+            shadowPicker = app?.let { ShadowMovePicker(ShadowMovePicker.androidBandLookup(it)) } ?: ShadowMovePicker(),
+        )
     }
 })

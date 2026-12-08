@@ -48,7 +48,7 @@ internal fun decodeSavedOpponents(raw: String?): List<String> =
     raw.orEmpty().lineSequence().mapNotNull(ChessComClient::normalizeUsername).distinct().toList()
 
 @Serializable
-internal data class PrepGame(
+data class PrepGame(
     val side: Side,
     val moves: List<String>,
     val otherRating: Int?,
@@ -60,7 +60,7 @@ internal data class PrepGame(
 )
 
 @Serializable
-internal data class ClockSample(val move: Int, val spentMs: Long)
+data class ClockSample(val move: Int, val spentMs: Long)
 
 internal fun prepGame(username: String, entry: ChessComGame): PrepGame? {
     if (!entry.isStandard || entry.rated != true) return null

@@ -7,12 +7,12 @@ import io.miro.shah.feature.review.MoveLabel
 import io.miro.shah.feature.review.VarMove
 import kotlin.math.roundToInt
 
-internal data class PrepReply(val uci: String, val count: Int, val total: Int) {
+data class PrepReply(val uci: String, val count: Int, val total: Int) {
     val percent: Int get() = (100.0 * count / total).roundToInt()
 }
 
 /** Exact move-order sample. Each percentage is conditional on games with a next move at this position. */
-internal fun replies(games: List<PrepGame>, path: List<String>): List<PrepReply> {
+fun replies(games: List<PrepGame>, path: List<String>): List<PrepReply> {
     val counts = games.asSequence().filter { game ->
         game.moves.size > path.size && path.indices.all { game.moves[it] == path[it] }
     }.groupingBy { it.moves[path.size] }.eachCount()

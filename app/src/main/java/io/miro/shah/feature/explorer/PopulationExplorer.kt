@@ -10,23 +10,23 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
-internal val populationBands = listOf("<400", "400–599", "600–799", "800–999", "1000–1199",
+val populationBands = listOf("<400", "400–599", "600–799", "800–999", "1000–1199",
     "1200–1399", "1400–1599", "1600–1799", "1800–1999", "2000+")
 
-internal enum class PopulationSpeed { BULLET, BLITZ, RAPID }
+enum class PopulationSpeed { BULLET, BLITZ, RAPID }
 
-internal data class PopulationCell(val band: Int = 2, val speed: PopulationSpeed = PopulationSpeed.RAPID) {
+data class PopulationCell(val band: Int = 2, val speed: PopulationSpeed = PopulationSpeed.RAPID) {
     val id: Int get() = speed.ordinal * populationBands.size + band
 }
 
-internal data class PopulationReply(val move: Move, val games: Int) {
+data class PopulationReply(val move: Move, val games: Int) {
     fun percentage(total: Int): String {
         val rounded = (100.0 * games / total).roundToInt()
         return if (rounded == 0) "<1" else rounded.toString()
     }
 }
 
-internal data class PopulationPosition(val games: Int, val replies: List<PopulationReply>) {
+data class PopulationPosition(val games: Int, val replies: List<PopulationReply>) {
     fun reply(from: Int, to: Int): PopulationReply? =
         replies.singleOrNull { it.move.from == from && it.move.to == to && it.move.promotion == null }
 }
