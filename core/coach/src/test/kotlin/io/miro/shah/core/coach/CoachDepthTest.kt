@@ -1,6 +1,10 @@
 package io.miro.shah.core.coach
 
+import io.miro.shah.core.analysis.EngineFact
+import io.miro.shah.core.analysis.VerifiedLine
+import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
+import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.coach.coachmode.ClaimVerifier
 import io.miro.shah.core.coach.coachmode.MoveExplainer
@@ -162,5 +166,35 @@ class CoachDepthTest {
         assertTrue(prompt.contains("Quote at most 3 moves in a row"))
         assertTrue(prompt.contains("inviting a follow-up question"))
         assertEquals("coach-3", CoachPrompts.VERSION)
+    }
+
+    @Test
+    fun arabicPercentagesAreLtrIsolatedInMoveExplanations() {
+        val arCoach = TemplateCoach(CoachLanguage.AR, Dialect.STANDARD)
+        val explainer = MoveExplainer(arCoach)
+        val barePercent = Regex("(?<![\u2066\\d])\\d+%")
+        val afterE4 = Position.START.play("e2e4")
+        val bestLine = requireNotNull(VerifiedLine.of(afterE4, listOf("c7c5", "g1f3")))
+        val goodCtx = MoveContext(
+            fenBefore = afterE4.fen, uci = "e7e5", verdict = Verdict.EXCELLENT,
+            facts = listOf(EngineFact(winBest = 54.0, winPlayed = 53.0, loss = 1.0, best = bestLine, reply = null, bestScore = null, playedScore = null)),
+            bestLine = bestLine.uci, winBest = 54.0, winPlayed = 53.0, you = Side.BLACK,
+        )
+        val goodExp = explainer.explain(goodCtx)
+        val goodTexts = listOf(goodExp.short.text) + goodExp.rows.flatMap { r -> r.sentences.map { it.text } }
+        val goodJoined = goodTexts.joinToString("\n")
+        assertTrue(goodJoined, goodJoined.contains("\u206653%\u2069"))
+        assertTrue(goodJoined, goodJoined.contains("\u206654%\u2069"))
+        assertFalse("No bare % in Arabic explanation: $goodJoined", barePercent.containsMatchIn(goodJoined))
+
+        val errCtx = MoveContext(
+            fenBefore = afterE4.fen, uci = "a7a6", verdict = Verdict.MISTAKE,
+            facts = listOf(EngineFact(winBest = 54.0, winPlayed = 38.0, loss = 16.0, best = bestLine, reply = null, bestScore = null, playedScore = null)),
+            bestLine = bestLine.uci, winBest = 54.0, winPlayed = 38.0, you = Side.BLACK,
+        )
+        val errExp = explainer.explain(errCtx)
+        val errJoined = (listOf(errExp.short.text) + errExp.rows.flatMap { r -> r.sentences.map { it.text } }).joinToString("\n")
+        assertTrue(errJoined, errJoined.contains("\u206638%\u2069"))
+        assertFalse("No bare % in Arabic error explanation: $errJoined", barePercent.containsMatchIn(errJoined))
     }
 }

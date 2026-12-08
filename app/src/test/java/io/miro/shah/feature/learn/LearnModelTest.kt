@@ -33,7 +33,8 @@ class LearnModelTest {
         assertEquals("S1", ladder.stageId)
         val course = ladder.course!!
         assertEquals(NodeState.CURRENT, course.nodes[0].state)
-        assertTrue(course.nodes.drop(1).all { it.state == NodeState.LOCKED })
+        assertTrue(course.nodes.drop(1).all { it.state == NodeState.UPCOMING })
+        assertTrue("R8/R19: every written lesson opens in any order", course.nodes.all { it.canOpen })
         assertEquals(ProofState.LOCKED, course.proof!!.state)
         assertEquals(71, ladder.stages.first().total)
         assertEquals(21, ladder.stages.first().written)
@@ -46,12 +47,15 @@ class LearnModelTest {
 
     @Test fun lessonsOpenInOrderAndUnwrittenOnesNeverBlock() {
         val ladder = LearnModel.build(partial, done(*t1(2)), chosenCourse = "S1.T1")
-        assertEquals(listOf(NodeState.DONE, NodeState.DONE, NodeState.CURRENT, NodeState.LOCKED), ladder.course!!.nodes.take(4).map { it.state })
+        assertEquals(listOf(NodeState.DONE, NodeState.DONE, NodeState.CURRENT, NodeState.UPCOMING), ladder.course!!.nodes.take(4).map { it.state })
+        assertTrue(ladder.course!!.nodes.all { it.canOpen })
         // S1.C1 has only its seventh lesson written: that one is current, the rest say "not written yet".
         val vision = ladder.courses.first { it.id == "S1.C1" }
         assertEquals(1, vision.written)
         assertEquals(NodeState.CURRENT, vision.nodes[6].state)
+        assertTrue(vision.nodes[6].canOpen)
         assertEquals(NodeState.UNWRITTEN, vision.nodes[0].state)
+        assertEquals(false, vision.nodes[0].canOpen)
     }
 
     @Test fun aPrerequisiteHoldsTheOrderOnlyWhenItHasLessons() {
@@ -59,9 +63,10 @@ class LearnModelTest {
         val models = LearnModel.build(partial, emptyMap()).courses.first { it.id == "S1.M1" }
         assertNull(models.after)
         assertEquals(NodeState.CURRENT, models.nodes.first().state)
-        // S1.T2 follows S1.T1.
-        val tactics = LearnModel.build(partial, emptyMap()).courses.first { it.id == "S1.T2" }
-        assertEquals("S1.T1", partial.map.stages[0].courses.first { it.title == tactics.after }.id)
+        // S1.T2 follows S1.T1 as advice, never locked: written lessons still open.
+        val tactics = LearnModel.build(catalog, emptyMap()).courses.first { it.id == "S1.T2" }
+        assertEquals("S1.T1", catalog.map.stages[0].courses.first { it.title == tactics.after }.id)
+        assertTrue(tactics.nodes.all { it.state == NodeState.UPCOMING && it.canOpen })
     }
 
     @Test fun withStageOneWrittenANewLearnerStartsAtBoardVisionAndHisWeaknessStillLeads() {

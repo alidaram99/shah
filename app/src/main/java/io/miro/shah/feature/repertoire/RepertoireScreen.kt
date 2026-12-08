@@ -20,8 +20,10 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.db.CardState
 import io.miro.shah.core.data.db.Rating
+import io.miro.shah.core.data.learning.DuplicateRepertoireLineException
 import io.miro.shah.core.data.learning.RepertoireLine
 import io.miro.shah.core.data.learning.RepertoireRepository
+import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.core.designsystem.ArrowKind
 import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahSpace
@@ -150,38 +152,57 @@ internal fun RepertoireScreen(repository: RepertoireRepository, back: () -> Unit
     }
 }
 
+internal fun repertoireSaveErrorRes(error: Throwable?): Int? = when (error) {
+    null -> null
+    is DuplicateRepertoireLineException -> R.string.rep_duplicate_error
+    else -> R.string.rep_save_error
+}
+
 @Composable
 internal fun RepertoireEditor(initial: RepertoireLine, repository: RepertoireRepository, close: () -> Unit) {
     var draft by remember(initial.id) { mutableStateOf(initial) }
     var saving by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
     Dialog(onDismissRequest = { if (!saving) close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         RepertoirePage(stringResource(R.string.rep_save), { if (!saving) close() }) {
             ShahSegmentedControl(
                 options = Side.entries.map { sideLabel(it) },
                 selectedIndex = Side.entries.indexOf(draft.side),
-                onSelect = { if (!saving) draft = draft.copy(side = Side.entries[it], ideas = if (draft.side == Side.entries[it]) draft.ideas else emptyMap()) },
+                onSelect = {
+                    if (!saving) {
+                        saveError = null
+                        draft = draft.copy(side = Side.entries[it], ideas = if (draft.side == Side.entries[it]) draft.ideas else emptyMap())
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             RepertoireBoard(draft.positions.last(), draft.side, draft.moves.lastOrNull(), enabled = !saving) {
+                saveError = null
                 draft = draft.copy(moves = draft.moves + it)
             }
             Text(stringResource(if (draft.positions.last().sideToMove == draft.side) R.string.rep_your_turn else R.string.rep_enter_opponent),
                 color = ShahTheme.colors.textPrimary)
             Text(ltrIsolate(draft.san.joinToString(" ")), color = ShahTheme.colors.textSecondary)
-            TextButton({ draft = draft.trimAfter(draft.moves.size - 1) }, enabled = draft.moves.isNotEmpty() && !saving) {
+            TextButton({
+                saveError = null
+                draft = draft.trimAfter(draft.moves.size - 1)
+            }, enabled = draft.moves.isNotEmpty() && !saving) {
                 Text(stringResource(R.string.rep_undo))
             }
-            OutlinedTextField(draft.name, { draft = draft.copy(name = it) }, label = { Text(stringResource(R.string.rep_name)) },
+            OutlinedTextField(draft.name, {
+                saveError = null
+                draft = draft.copy(name = it)
+            }, label = { Text(stringResource(R.string.rep_name)) },
                 enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth())
-            if (failed) Text(stringResource(R.string.rep_save_error), color = ShahTheme.colors.textPrimary)
+            saveError?.let { Text(stringResource(it), color = ShahTheme.colors.danger) }
             ShahButton(stringResource(R.string.rep_save), enabled = draft.answers.isNotEmpty() && !saving, fullWidth = true, onClick = {
                 saving = true
                 scope.launch {
-                    failed = repertoireResult { repository.save(draft.copy(name = draft.name.trim())) }.isFailure
+                    val result = repertoireResult { repository.save(draft.copy(name = draft.name.trim())) }
+                    saveError = repertoireSaveErrorRes(result.exceptionOrNull())
                     saving = false
-                    if (!failed) close()
+                    if (result.isSuccess) close()
                 }
             })
         }
@@ -199,8 +220,8 @@ private fun dueDate(due: Long): String = DateFormat.getDateTimeInstance(
 @Composable
 private fun RepertoireBoard(
     position: Position, side: Side, last: String?, arrow: String? = null,
-    enabled: Boolean = true, evaluation: Evaluation? = null, arrowKind: ArrowKind = ArrowKind.Idea,
-    threat: String? = null, onMove: (String) -> Unit,
+    enabled: Boolean = true, allowAnySide: Boolean = false, evaluation: Evaluation? = null,
+    arrowKind: ArrowKind = ArrowKind.Idea, threat: String? = null, onMove: (String) -> Unit,
 ) {
     val state = rememberChessBoardState(BoardPosition.fromPosition(position), orientation = side)
     LaunchedEffect(position.fen, last, side) {
@@ -216,8 +237,16 @@ private fun RepertoireBoard(
         decorations = decorations, lastMove = last?.let(Move::parse)) { modifier ->
         ChessBoard(
             state, modifier = modifier,
-            legalMoves = remember(position.fen) { legalMovesOf(position) },
-            interaction = BoardInteraction(movableSides = if (enabled) setOf(position.sideToMove) else emptySet()),
+            legalMoves = remember(position.fen, allowAnySide) {
+                if (allowAnySide) anyColourProvider(position) else legalMovesOf(position)
+            },
+            interaction = BoardInteraction(
+                movableSides = when {
+                    !enabled -> emptySet()
+                    allowAnySide -> Side.entries.toSet()
+                    else -> setOf(position.sideToMove)
+                },
+            ),
             decorations = decorations,
             onMove = { onMove(it.uci) },
         )
@@ -240,11 +269,18 @@ internal fun RepertoireDrill(
                 else -> {
                     var run by remember { mutableIntStateOf(0) }
                     var selected by remember { mutableStateOf(first) }
+                    var branchesByLine by remember { mutableStateOf<Map<String, Map<Int, Variation>>>(emptyMap()) }
                     val line = remember(run) {
                         lines.firstOrNull { it.id == selected } ?: lines.minBy { it.due }
                     }
                     key(run) {
-                        RecallLine(line, repository, engine) {
+                        RecallLine(
+                            line = line,
+                            repository = repository,
+                            engine = engine,
+                            initialBranches = branchesByLine[line.id].orEmpty(),
+                            onBranchesChange = { branchesByLine = branchesByLine + (line.id to it) },
+                        ) {
                             selected = null
                             run++
                         }
@@ -260,13 +296,19 @@ internal fun recallPrompt(line: RepertoireLine, index: Int): Pair<Int, String?> 
     else R.string.rep_your_turn to null
 
 @Composable
-private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, engine: Engine, more: () -> Unit) {
+private fun RecallLine(
+    line: RepertoireLine,
+    repository: RepertoireRepository,
+    engine: Engine,
+    initialBranches: Map<Int, Variation>,
+    onBranchesChange: (Map<Int, Variation>) -> Unit,
+    more: () -> Unit,
+) {
     val answers = remember(line) { line.answers }
     val sans = remember(line) { line.san }
     var cursor by remember { mutableIntStateOf(0) }
     var shown by remember { mutableIntStateOf(0) }
-    var branches by remember { mutableStateOf<Map<Int, Variation>>(emptyMap()) }
-    var exploring by remember { mutableStateOf(false) }
+    var session by remember { mutableStateOf(DrillSession(branches = initialBranches)) }
     var full by remember { mutableStateOf(false) }
     var shownLine by remember { mutableStateOf<ShownLine?>(null) }
     var evals by remember { mutableStateOf<Map<String, PositionEval>>(emptyMap()) }
@@ -281,21 +323,30 @@ private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, e
     val index = answers[cursor]
     val expected = line.moves[index]
     val anchor = line.positions[index]
-    val branch = branches[index]
-    val position = if (exploring && branch != null) Position.fromFen(branch.fen) else line.positions[shown]
+    val exploring = session.exploring
+    val activeBranch = session.activeBranch
+    val position = if (activeBranch != null) Position.fromFen(activeBranch.fen) else line.positions[shown]
     val arabic = LocalConfiguration.current.locales[0].language == "ar"
     val explorer = remember(engine) { ExploreEngine(engine) }
-    LaunchedEffect(exploring, branch?.fen) {
-        val current = branch?.current ?: return@LaunchedEffect
-        if (!exploring) return@LaunchedEffect
-        for (fen in listOf(current.fenBefore, current.fenAfter)) {
+    fun updateSession(next: DrillSession) {
+        session = next
+        onBranchesChange(next.branches)
+    }
+    LaunchedEffect(session.activeAnchor, activeBranch?.fen, activeBranch?.rows()?.size) {
+        val anchorKey = session.activeAnchor ?: return@LaunchedEffect
+        val branch = session.branches[anchorKey] ?: return@LaunchedEffect
+        val allMoves = branch.rows().mapNotNull { it.node.move }
+        val order = (listOfNotNull(branch.fen, branch.current?.fenBefore) + listOf(branch.startFen) +
+            allMoves.flatMap { listOfNotNull(it.fenBefore.takeIf { _ -> it.passed }, it.fenAfter) }).distinct()
+        for (fen in order) {
             if (fen !in evals) {
                 repertoireResult { explorer.evaluate(fen, line.side.opposite) }.getOrNull()?.let { evals = evals + (fen to it) }
             }
         }
         val coach = TemplateCoach(if (arabic) io.miro.shah.core.coach.config.CoachLanguage.AR else io.miro.shah.core.coach.config.CoachLanguage.EN)
-        val latest = branches[index] ?: return@LaunchedEffect
-        branches = branches + (index to VariationJudge.judge(latest, evals, line.side, MoveExplainer(coach)))
+        val latest = session.branches[anchorKey] ?: return@LaunchedEffect
+        val judged = VariationJudge.judge(latest, evals, line.side, MoveExplainer(coach))
+        updateSession(session.applyJudgements(anchorKey, judged))
     }
     val reply by produceState<String?>(null, index, missed, revealed, answered) {
         value = null
@@ -308,13 +359,14 @@ private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, e
         }
     }
     fun advance() {
+        updateSession(session.returnToLine())
         cursor++
         answered = false
         missed = false
         revealed = false
     }
-    LaunchedEffect(index, answered) {
-        if (answered && cursor < answers.lastIndex && !missed && !revealed) {
+    LaunchedEffect(index, answered, exploring) {
+        if (answered && !exploring && cursor < answers.lastIndex && !missed && !revealed) {
             delay(2_500)
             advance()
         }
@@ -338,9 +390,10 @@ private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, e
     Text(sideLabel(line.side), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary)
     if (line.name.isNotBlank()) Text(line.name, color = ShahTheme.colors.textSecondary)
     RepertoireBoard(
-        position, line.side, if (exploring) branch?.current?.uci else line.moves.getOrNull(shown - 1),
+        position, line.side, if (exploring) activeBranch?.current?.uci else line.moves.getOrNull(shown - 1),
         arrow = if (exploring) evals[position.fen]?.bestUci else expected.takeIf { (revealed || missed) && !answered },
-        enabled = shown == index && !answered && !saving,
+        enabled = !saving && (exploring || shown == index || answered),
+        allowAnySide = exploring || answered,
         evaluation = evals[position.fen]?.evaluation.takeIf { exploring },
         arrowKind = when {
             !exploring -> ArrowKind.Idea
@@ -349,15 +402,15 @@ private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, e
         },
         threat = evals[position.fen]?.threatUci.takeIf { exploring },
     ) { move ->
-        if (exploring && branch != null) {
-            branch.play(move)?.let { branches = branches + (index to it) }
+        if (exploring) {
+            session.playOnActiveBranch(move)?.let(::updateSession)
+        } else if (answered) {
+            session.startOrAddBranch(shown, line.positions[shown].fen, move)?.let(::updateSession)
         } else if (move == expected) {
             shown = index + 1
             answered = true
         } else {
-            val root = branch?.selectCursor(0) ?: Variation(index, anchor.fen, emptyList(), 0)
-            root.play(move)?.let { branches = branches + (index to it) }
-            exploring = true
+            session.startOrAddBranch(index, anchor.fen, move)?.let(::updateSession)
             missed = true
             rating = Rating.AGAIN
         }
@@ -382,6 +435,17 @@ private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, e
             else -> stringResource(R.string.rep_recall_only)
         }, color = ShahTheme.colors.textSecondary)
     }
+    if (exploring && activeBranch != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            TextButton({ updateSession(session.step(-1)) }, enabled = !activeBranch.atStart) {
+                Text(stringResource(R.string.review_nav_prev))
+            }
+            TextButton({ updateSession(session.step(1)) }, enabled = !activeBranch.atEnd) {
+                Text(stringResource(R.string.review_nav_next))
+            }
+        }
+        ShahButton(stringResource(R.string.rep_return), { updateSession(session.returnToLine()) }, fullWidth = true)
+    }
     when {
         saved != null -> ShahButton(stringResource(R.string.rep_more), more, fullWidth = true)
         failed -> ErrorState(stringResource(R.string.rep_error), stringResource(R.string.rep_save_error), ::grade)
@@ -389,56 +453,61 @@ private fun RecallLine(line: RepertoireLine, repository: RepertoireRepository, e
         answered && cursor == answers.lastIndex -> ShahButton(stringResource(R.string.rep_finish), ::grade, fullWidth = true)
         answered -> ShahButton(stringResource(R.string.rep_continue), ::advance, fullWidth = true)
         shown == index -> {
-            if (exploring) ShahButton(stringResource(R.string.rep_return), { exploring = false }, fullWidth = true)
             ShahButton(stringResource(R.string.rep_forget), {
-                exploring = false
+                updateSession(session.returnToLine())
                 revealed = true
                 rating = Rating.AGAIN
             }, variant = ButtonVariant.Secondary, fullWidth = true)
             if (revealed) TextButton({
-                exploring = false
+                updateSession(session.returnToLine())
                 shown = index + 1
                 answered = true
             }) { Text(stringResource(R.string.rep_play_answer)) }
         }
     }
-    if (branch != null) {
+    val orderedBranches = session.orderedBranches()
+    for (b in orderedBranches) {
+        val isActive = exploring && session.activeAnchor == b.anchor
+        if (orderedBranches.size > 1 || b.anchor != index) {
+            val prefix = sans.take(b.anchor).joinToString(" ")
+            if (prefix.isNotEmpty()) {
+                Text(ltrIsolate(prefix), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
+            }
+        }
         VariationMoveList(
-            moves = branch.rows().map { row ->
+            moves = b.rows().map { row ->
                 val move = requireNotNull(row.node.move)
                 VariationMoveItem(
                     id = row.node.id, ply = plyOf(move.fenBefore), san = move.san,
                     quality = move.label?.let(GameLabels::quality), evaluation = evals[move.fenAfter]?.evaluation?.shortLabel(),
-                    pending = exploring && move.label == null && move.fenAfter !in evals,
+                    pending = isActive && move.label == null && move.fenAfter !in evals,
                     passed = move.passed, depth = row.depth, branch = row.branch,
-                    current = exploring && row.node.id == branch.model.currentId,
-                    pendingLabel = stringResource(R.string.review_explore_pending), passedLabel = "",
+                    current = isActive && row.node.id == b.model.currentId,
+                    pendingLabel = stringResource(R.string.review_explore_pending),
+                    passedLabel = stringResource(R.string.lesson_x_passed),
                 )
             },
-            onSelect = {
-                if (!answered && !saving) {
-                    branches = branches + (index to branch.selectNode(it))
-                    exploring = true
-                }
+            onSelect = { nodeId ->
+                if (!saving) updateSession(session.selectNode(b.anchor, nodeId))
             },
         )
-        if (exploring) branch.current?.explanation?.let { explanation ->
-            Text(coachText(explanation.short.text, null), color = ShahTheme.colors.textPrimary)
-            if (explanation.rows.isNotEmpty() || explanation.lines.isNotEmpty()) {
-                TextButton({ full = !full }) {
-                    Text(stringResource(if (full) R.string.cm_less else R.string.cm_more))
+    }
+    if (exploring && activeBranch != null) activeBranch.current?.explanation?.let { explanation ->
+        Text(coachText(explanation.short.text, null), color = ShahTheme.colors.textPrimary)
+        if (explanation.rows.isNotEmpty() || explanation.lines.isNotEmpty()) {
+            TextButton({ full = !full }) {
+                Text(stringResource(if (full) R.string.cm_less else R.string.cm_more))
+            }
+            if (full) {
+                val coach = TemplateCoach(if (arabic) io.miro.shah.core.coach.config.CoachLanguage.AR else io.miro.shah.core.coach.config.CoachLanguage.EN)
+                for (row in explanation.rows) {
+                    Text(row.kind.label(coach), style = ShahTheme.type.label, color = ShahTheme.colors.textSecondary)
+                    for (sentence in row.sentences) {
+                        Text(coachText(sentence.text, null), color = ShahTheme.colors.textPrimary)
+                    }
                 }
-                if (full) {
-                    val coach = TemplateCoach(if (arabic) io.miro.shah.core.coach.config.CoachLanguage.AR else io.miro.shah.core.coach.config.CoachLanguage.EN)
-                    for (row in explanation.rows) {
-                        Text(row.kind.label(coach), style = ShahTheme.type.label, color = ShahTheme.colors.textSecondary)
-                        for (sentence in row.sentences) {
-                            Text(coachText(sentence.text, null), color = ShahTheme.colors.textPrimary)
-                        }
-                    }
-                    for (verified in explanation.lines) {
-                        TextButton({ shownLine = verified }) { Text(verified.title) }
-                    }
+                for (verified in explanation.lines) {
+                    TextButton({ shownLine = verified }) { Text(verified.title) }
                 }
             }
         }

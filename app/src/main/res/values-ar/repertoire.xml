@@ -24,7 +24,8 @@
     <string name="rep_name">اسم الخط</string>
     <string name="rep_error">حدث خطأ</string>
     <string name="rep_load_error">تعذّر تحميل ذخيرتك.</string>
-    <string name="rep_save_error">تعذّر حفظ تغييرك. تحقّق مما إذا كنت قد حفظت ترتيب النقلات هذا وحاول مجدداً.</string>
+    <string name="rep_save_error">تعذّر حفظ تغييرك. حاول مجدداً.</string>
+    <string name="rep_duplicate_error">هذا الخط محفوظ في ذخيرتك بالفعل.</string>
     <string name="rep_opponent_played">لعب خصمك %1$s. كيف تردّ؟</string>
     <string name="rep_opponent_turn">سيحرّك خصمك الآن.</string>
     <string name="rep_correct">تذكّرت %1$s.</string>

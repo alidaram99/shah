@@ -46,6 +46,7 @@ class MoveExplainer(private val coach: TemplateCoach) {
     private val iq = ar && coach.dialect == Dialect.IRAQI
     private fun t(en: String, std: String, iraqi: String = std) = when { !ar -> en; iq -> iraqi; else -> std }
     private fun n(s: String) = coach.n(s)
+    private fun pct(v: Int) = n("$v%")
 
     fun explain(ctx: MoveContext): MoveExplanation {
         val parent = ctx.parent
@@ -209,10 +210,10 @@ class MoveExplainer(private val coach: TemplateCoach) {
                     if (ctx.winBest != null && ctx.winPlayed != null && why.isEmpty().not()) {
                         val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
                         val id = g.add("win") { number(a, b) }
-                        why += Sentence(if (mine) t("Your winning chances went from $a% to $b%.".fix(you, mover),
-                            "انخفضت فرص الفوز من $a% إلى $b%.", "فرصة الفوز نزلت من $a% إلى $b%.")
-                        else t("Your opponent's winning chances went from $a% to $b%.",
-                            "انخفضت فرص فوز خصمك من $a% إلى $b%.", "فرصة فوز خصمك نزلت من $a% إلى $b%."), listOf(id))
+                        why += Sentence(if (mine) t("Your winning chances went from ${pct(a)} to ${pct(b)}.".fix(you, mover),
+                            "انخفضت فرص الفوز من ${pct(a)} إلى ${pct(b)}.", "فرصة الفوز نزلت من ${pct(a)} إلى ${pct(b)}.")
+                        else t("Your opponent's winning chances went from ${pct(a)} to ${pct(b)}.",
+                            "انخفضت فرص فوز خصمك من ${pct(a)} إلى ${pct(b)}.", "فرصة فوز خصمك نزلت من ${pct(a)} إلى ${pct(b)}."), listOf(id))
                         val cid = g.add("winDrop") { number(a, b); lost?.let { number(it) } }
                         gist = Sentence(chancesClause(mine, a, b, lost), listOf(cid))
                     }
@@ -242,10 +243,10 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 if (ctx.winBest != null && ctx.winPlayed != null) {
                     val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
                     val wid = g.add("winKeep") { number(a, b) }
-                    betterRow += Sentence(if (mine) t("It keeps $a% winning chances; your move left $b%.".fix(you, mover),
-                        "تُبقي فرص الفوز $a%، والنقلة الملعوبة تركت $b%.", "تخلّي فرصة الفوز $a%، ونقلتك خلّتها $b%.")
-                    else t("It keeps your opponent $a% winning chances; the move played left $b%.",
-                        "تُبقي لخصمك فرص فوز $a%، والنقلة الملعوبة تركت $b%.", "تخلّي لخصمك فرصة فوز $a%، ونقلته خلّتها $b%."), listOf(wid))
+                    betterRow += Sentence(if (mine) t("It keeps ${pct(a)} winning chances; your move left ${pct(b)}.".fix(you, mover),
+                        "تُبقي فرص الفوز ${pct(a)}، والنقلة الملعوبة تركت ${pct(b)}.", "تخلّي فرصة الفوز ${pct(a)}، ونقلتك خلّتها ${pct(b)}.")
+                    else t("It keeps your opponent ${pct(a)} winning chances; the move played left ${pct(b)}.",
+                        "تُبقي لخصمك فرص فوز ${pct(a)}، والنقلة الملعوبة تركت ${pct(b)}.", "تخلّي لخصمك فرصة فوز ${pct(a)}، ونقلته خلّتها ${pct(b)}."), listOf(wid))
                 }
                 lines += line(LineKind.BEST, parent, best, you = you, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
             }
@@ -375,9 +376,9 @@ class MoveExplainer(private val coach: TemplateCoach) {
             if (verdict == Verdict.GREAT && only != null) {
                 val a = only.winBest.roundToInt(); val b = only.winSecond.roundToInt()
                 val oid = g.add("only") { line(only.second?.let { it.copy(uci = it.uci.take(2), san = it.san.take(2)) }); number(a, b) }
-                better += Sentence(t("The only good move: the next best keeps only $b% winning chances instead of $a%.",
-                    "النقلة الجيدة الوحيدة: ثاني أفضل نقلة تُبقي $b% فقط بدل $a%.",
-                    "هاي الوحيدة الزينة: ثاني أحسن نقلة تخلّي فرصة الفوز $b% بس بدل $a%."), listOf(oid))
+                better += Sentence(t("The only good move: the next best keeps only ${pct(b)} winning chances instead of ${pct(a)}.",
+                    "النقلة الجيدة الوحيدة: ثاني أفضل نقلة تُبقي ${pct(b)} فقط بدل ${pct(a)}.",
+                    "هاي الوحيدة الزينة: ثاني أحسن نقلة تخلّي فرصة الفوز ${pct(b)} بس بدل ${pct(a)}."), listOf(oid))
                 only.second?.let { s2 ->
                     if (s2.size >= 2) better += Sentence(t("For example ${n(s2.san[0])}? runs into ${n(s2.san[1])}.",
                         "مثلاً ${n(s2.san[0])} يُقابَل بـ${n(s2.san[1])}.", "مثلاً ${n(s2.san[0])} ينرد عليها بـ${n(s2.san[1])}."), listOf(oid))
@@ -398,17 +399,18 @@ class MoveExplainer(private val coach: TemplateCoach) {
                 }, listOfNotNull(bid, does?.ref))
                 if (ctx.winBest != null && ctx.winPlayed != null && ctx.winBest.roundToInt() != ctx.winPlayed.roundToInt()) {
                     val a = ctx.winBest.roundToInt(); val b = ctx.winPlayed.roundToInt()
+                    val pa = pct(a); val pb = pct(b)
                     val wid = g.add("winKeep") { number(a, b) }
                     if (gist == null && (verdict == Verdict.EXCELLENT || verdict == Verdict.GOOD)) {
                         val gid = g.add("winGist") { number(a, b); line(best.copy(uci = best.uci.take(1), san = best.san.take(1))) }
                         val bf = numberedFirst(best)
-                        gist = Sentence(if (mine) t("you keep $b% winning chances; $bf kept $a%", "تحافظ على فرص فوز $b%، و$bf كانت تُبقي $a%", "تخلّي فرصة فوزك $b%، و$bf چانت تخلّيها $a%")
-                            else t("your opponent keeps $b% winning chances; $bf kept $a%", "يحافظ خصمك على فرص فوز $b%، و$bf كانت تُبقي $a%", "خصمك يخلّي فرصة فوزه $b%، و$bf چانت تخلّيها $a%"), listOf(gid))
+                        gist = Sentence(if (mine) t("you keep $pb winning chances; $bf kept $pa", "تحافظ على فرص فوز $pb، و$bf كانت تُبقي $pa", "تخلّي فرصة فوزك $pb، و$bf چانت تخلّيها $pa")
+                            else t("your opponent keeps $pb winning chances; $bf kept $pa", "يحافظ خصمك على فرص فوز $pb، و$bf كانت تُبقي $pa", "خصمك يخلّي فرصة فوزه $pb، و$bf چانت تخلّيها $pa"), listOf(gid))
                     }
-                    better += Sentence(if (mine) t("The difference is small: $a% against $b% winning chances.", "الفرق صغير: $a% مقابل $b% من فرص الفوز.",
-                        "الفرق صغير: $a% مقابل $b% من فرصة الفوز.")
-                    else t("The difference is small: $a% against $b% winning chances for your opponent.", "الفرق صغير: $a% مقابل $b% من فرص فوز خصمك.",
-                        "الفرق صغير: $a% مقابل $b% من فرصة فوز خصمك."), listOf(wid))
+                    better += Sentence(if (mine) t("The difference is small: $pa against $pb winning chances.", "الفرق صغير: $pa مقابل $pb من فرص الفوز.",
+                        "الفرق صغير: $pa مقابل $pb من فرصة الفوز.")
+                    else t("The difference is small: $pa against $pb winning chances for your opponent.", "الفرق صغير: $pa مقابل $pb من فرص فوز خصمك.",
+                        "الفرق صغير: $pa مقابل $pb من فرصة فوز خصمك."), listOf(wid))
                 }
                 lines += line(LineKind.BEST, parent, best, you = you, verdictOfFirst = Verdict.BEST, title = t("Best line", "الخط الأفضل", "الخط الأحسن"))
             }
@@ -568,12 +570,15 @@ class MoveExplainer(private val coach: TemplateCoach) {
     }
 
     /** No named cause: the winning chances, and the material when the engine's line loses some. */
-    private fun chancesClause(mine: Boolean, a: Int, b: Int, lost: Int?): String = if (mine) {
-        if (lost != null) t("you lose ${pts(lost)} and your winning chances drop from $a% to $b%", "تخسر ${pts(lost)} وتنخفض فرص فوزك من $a% إلى $b%")
-        else t("your winning chances drop from $a% to $b%", "تنخفض فرص فوزك من $a% إلى $b%")
-    } else {
-        if (lost != null) t("your opponent loses ${pts(lost)} and their winning chances drop from $a% to $b%", "يخسر خصمك ${pts(lost)} وتنخفض فرص فوزه من $a% إلى $b%")
-        else t("your opponent's winning chances drop from $a% to $b%", "تنخفض فرص فوز خصمك من $a% إلى $b%")
+    private fun chancesClause(mine: Boolean, a: Int, b: Int, lost: Int?): String {
+        val pa = pct(a); val pb = pct(b)
+        return if (mine) {
+            if (lost != null) t("you lose ${pts(lost)} and your winning chances drop from $pa to $pb", "تخسر ${pts(lost)} وتنخفض فرص فوزك من $pa إلى $pb")
+            else t("your winning chances drop from $pa to $pb", "تنخفض فرص فوزك من $pa إلى $pb")
+        } else {
+            if (lost != null) t("your opponent loses ${pts(lost)} and their winning chances drop from $pa to $pb", "يخسر خصمك ${pts(lost)} وتنخفض فرص فوزه من $pa إلى $pb")
+            else t("your opponent's winning chances drop from $pa to $pb", "تنخفض فرص فوز خصمك من $pa إلى $pb")
+        }
     }
 
     private fun sacClause(mine: Boolean, piece: String, invested: Int, mates: Boolean): String = if (mine) {
@@ -598,9 +603,12 @@ class MoveExplainer(private val coach: TemplateCoach) {
         }
     }
 
-    private fun onlyClause(mine: Boolean, a: Int, b: Int) = if (mine)
-        t("the only move that keeps your winning chances at $a%; the next best drops to $b%", "النقلة الوحيدة التي تُبقي فرص فوزك عند $a%، وثاني أفضل نقلة تهبط إلى $b%")
-    else t("the only move that keeps your opponent's winning chances at $a%; the next best drops to $b%", "النقلة الوحيدة التي تُبقي فرص فوز خصمك عند $a%، وثاني أفضل نقلة تهبط إلى $b%")
+    private fun onlyClause(mine: Boolean, a: Int, b: Int): String {
+        val pa = pct(a); val pb = pct(b)
+        return if (mine)
+            t("the only move that keeps your winning chances at $pa; the next best drops to $pb", "النقلة الوحيدة التي تُبقي فرص فوزك عند $pa، وثاني أفضل نقلة تهبط إلى $pb")
+        else t("the only move that keeps your opponent's winning chances at $pa; the next best drops to $pb", "النقلة الوحيدة التي تُبقي فرص فوز خصمك عند $pa، وثاني أفضل نقلة تهبط إلى $pb")
+    }
 
     /** The opponent's own piece, without "your opponent's" twice in one sentence. */
     private fun theirPiece(p: PieceOn): String = t("their ${p.kind.name.lowercase()} on ${n(p.square)}", "ال${kindAr(p.kind)} على ${n(p.square)}")

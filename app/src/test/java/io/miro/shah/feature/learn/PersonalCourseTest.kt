@@ -38,6 +38,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import io.miro.shah.R
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Test
 
 class PersonalCourseTest {
@@ -62,6 +65,29 @@ class PersonalCourseTest {
         val missing = course.copy(unavailable = setOf(lesson.key))
         assertEquals(CourseItemState.UNAVAILABLE, missing.state(lesson))
         assertEquals(puzzle, missing.next)
+    }
+
+    @Test fun ladderActionButtonMatchesItemKindInArabicAndEnglish() {
+        assertEquals(R.string.personal_course_open_lesson, courseItemActionLabel(CourseItemKind.LESSON, done = false))
+        assertEquals(R.string.personal_course_open_puzzle, courseItemActionLabel(CourseItemKind.PUZZLE, done = false))
+        assertEquals(R.string.personal_course_open_moment, courseItemActionLabel(CourseItemKind.MOMENT, done = false))
+        for (kind in CourseItemKind.entries) {
+            assertEquals(R.string.personal_course_replay, courseItemActionLabel(kind, done = true))
+        }
+        for ((folder, expected) in listOf(
+            "values" to Triple("Open lesson", "Solve puzzle", "Open position"),
+            "values-ar" to Triple("افتح الدرس", "حلّ اللغز", "افتح الوضعية"),
+        )) {
+            val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(File("src/main/res/$folder/strings_learn_sections.xml")).getElementsByTagName("string")
+            val strings = (0 until xml.length).associate { i ->
+                val node = xml.item(i)
+                node.attributes.getNamedItem("name").nodeValue to node.textContent
+            }
+            assertEquals(expected.first, strings["personal_course_open_lesson"])
+            assertEquals(expected.second, strings["personal_course_open_puzzle"])
+            assertEquals(expected.third, strings["personal_course_open_moment"])
+        }
     }
 
     @Test fun continuePrefersTheLastOpenedUnfinishedItem() {

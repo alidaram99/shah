@@ -281,7 +281,7 @@ private fun LadderLesson(
                 } else if (course.design == null) CourseCopy(courseReason(item, course.plan.starter))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
-                if (state != CourseItemState.UNAVAILABLE) ShahButton(tr(if (done) R.string.personal_course_replay else R.string.personal_course_open_lesson),
+                if (state != CourseItemState.UNAVAILABLE) ShahButton(tr(courseItemActionLabel(item.kind, done)),
                     open, size = ButtonSize.Small, variant = if (current) ButtonVariant.Secondary else ButtonVariant.Ghost)
                 ShahButton(tr(if (expanded) R.string.personal_course_hide_stages else R.string.personal_course_show_stages),
                     { expanded = !expanded }, size = ButtonSize.Small, variant = ButtonVariant.Ghost)
@@ -289,6 +289,13 @@ private fun LadderLesson(
         }
     }
 }
+internal fun courseItemActionLabel(kind: CourseItemKind, done: Boolean): Int = when {
+    done -> R.string.personal_course_replay
+    kind == CourseItemKind.LESSON -> R.string.personal_course_open_lesson
+    kind == CourseItemKind.PUZZLE -> R.string.personal_course_open_puzzle
+    else -> R.string.personal_course_open_moment
+}
+
 @Composable
 private fun itemTitle(item: CourseItem, arabic: Boolean): String = when (item.kind) {
     CourseItemKind.LESSON -> item.title?.get(arabic) ?: tr(R.string.personal_course_lesson)

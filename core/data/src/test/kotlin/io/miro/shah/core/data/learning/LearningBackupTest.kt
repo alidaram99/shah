@@ -1,6 +1,8 @@
 package io.miro.shah.core.data.learning
 
+import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.Keys
+import kotlinx.coroutines.flow.first
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.Times
 import io.miro.shah.core.data.analysis.FakeEvaluator
@@ -121,5 +123,66 @@ class LearningBackupTest {
         assertEquals(MergeCount(added = 1, rejected = 1), r.cards)
         assertEquals(MergeCount(rejected = 1), r.logs)
         assertTrue(dbB.learning().cards().single().refKey == "p1")
+    }
+
+    @Test fun backupExportsAndRestoresRepertoireAndOldBackupsStillImport() = runBlocking {
+        val repA = RepertoireRepository(dbA) { 0.90 }
+        val repB = RepertoireRepository(dbB) { 0.90 }
+        val italian = RepertoireLine(
+            id = "rep-1", moves = listOf("e2e4", "e7e5", "g1f3", "b8c6", "f1c4"),
+            side = Side.WHITE, name = "Italian",
+            ideas = mapOf(4 to RepertoireIdea("Target f7", "استهدف f7")),
+        )
+        repA.save(italian)
+        val graded = repA.grade(italian, Rating.GOOD, now)
+
+        // Export from A (repertoire-only backup) is neither empty nor nothing-to-merge on B.
+        val json = a.learningBackup.exportJson("0.4.10")
+        val preview = b.learningBackup.preview(json)
+        assertEquals(RestoreReport.Status.OK, preview.status)
+        assertFalse("repertoire-only backup is not empty", preview.emptyFile)
+        assertFalse("repertoire-only backup has changes to merge", preview.nothingToMerge)
+        assertTrue("preview writes nothing", repB.lines.first().isEmpty())
+
+        // Restore into B restores line + FSRS state + ideas.
+        val report = b.learningBackup.restore(json)
+        assertEquals(RestoreReport.Status.OK, report.status)
+        assertEquals(MergeCount(added = 1), report.repertoire)
+        assertEquals(listOf(graded), repB.lines.first())
+        assertTrue("restoring the same backup again has nothing to merge", b.learningBackup.preview(json).nothingToMerge)
+
+        // Merge never overwrites a newer local review on B, while still adding another line from A.
+        now += 5 * Times.DAY_MS
+        val newerLocal = repB.grade(graded, Rating.GOOD, now)
+        val caro = RepertoireLine(id = "rep-2", moves = listOf("e2e4", "c7c6"), side = Side.BLACK, name = "Caro-Kann")
+        repA.save(caro)
+        val report2 = b.learningBackup.restore(a.learningBackup.exportJson("0.4.10"))
+        assertEquals(MergeCount(added = 1, kept = 1), report2.repertoire)
+        assertEquals(newerLocal, repB.lines.first().single { it.id == "rep-1" })
+        assertEquals(caro, repB.lines.first().single { it.id == "rep-2" })
+
+        // Old backup without a "repertoire" field still imports cleanly and leaves local repertoire intact in MERGE mode.
+        val oldBackup = """{"schema":"shah.learning/v1","exportedAt":1}"""
+        val oldMerge = b.learningBackup.restore(oldBackup, RestoreMode.MERGE)
+        assertEquals(RestoreReport.Status.OK, oldMerge.status)
+        assertEquals(2, repB.lines.first().size)
+
+        // REPLACE mode wipes local repertoire and loads the file's repertoire.
+        val replaceWithOld = b.learningBackup.restore(oldBackup, RestoreMode.REPLACE)
+        assertEquals(RestoreReport.Status.OK, replaceWithOld.status)
+        assertTrue(repB.lines.first().isEmpty())
+        val replaceWithA = b.learningBackup.restore(a.learningBackup.exportJson("0.4.10"), RestoreMode.REPLACE)
+        assertEquals(RestoreReport.Status.OK, replaceWithA.status)
+        assertEquals(2, repB.lines.first().size)
+
+        // Invalid repertoire row in a backup is rejected without breaking valid rows.
+        val mixed = """{"schema":"shah.learning/v1","exportedAt":1,"repertoire":[
+            {"id":"bad","side":"WHITE","moves":["e2e5"]},
+            {"id":"good-3","side":"WHITE","moves":["d2d4","d7d5"],"name":"Queen's Pawn"}
+        ]}"""
+        val mixedReport = b.learningBackup.restore(mixed)
+        assertEquals(RestoreReport.Status.OK, mixedReport.status)
+        assertEquals(MergeCount(added = 1, rejected = 1), mixedReport.repertoire)
+        assertTrue(repB.lines.first().any { it.id == "good-3" })
     }
 }

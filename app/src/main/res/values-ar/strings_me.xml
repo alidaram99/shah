@@ -11,7 +11,7 @@
     <string name="me_insight_pattern">ظهر نمط %1$s %2$s في %3$s. تدرّب على ملاحظته مبكراً.</string>
     <string name="me_insight_phase">سُجّل أكبر عدد من الأخطاء في مرحلة %2$s (%1$s). راجع تلك المواقف.</string>
     <string name="me_insight_strength">فزت عند اللعب بـ%1$s في %2$s من أصل %3$s. راجع الاختيارات التي نجحت معك.</string>
-    <string name="me_insight_accuracy">متوسط دقّتك المسجّلة %1$s%%. راجع تلك المباريات لترى أين تغيّرت.</string>
+    <string name="me_insight_accuracy">متوسط دقّتك المسجّلة &#x2066;%1$s%%&#x2069;. راجع تلك المباريات لترى أين تغيّرت.</string>
     <string name="me_waiting_analysis">مبارياتك هنا. ستظهر المزيد من الملاحظات عندما يجهز تحليلها.</string>
     <string name="me_train">تدرّب على هذه الفكرة</string>
     <string name="me_ask">اسأل نديم</string>
@@ -22,7 +22,7 @@
     <string name="me_accuracy">الدقّة الشهرية</string>
     <string name="me_accuracy_empty">لم تُسجّل دقّة لهذه الفئة الزمنية بعد.</string>
     <string name="me_all_times">كل الفئات الزمنية</string>
-    <string name="me_accuracy_point">%1$s · %2$s%% في %3$s</string>
+    <string name="me_accuracy_point">%1$s · &#x2066;%2$s%%&#x2069; في %3$s</string>
     <string name="me_errors">الأخطاء حسب مرحلة المباراة</string>
     <string name="me_no_errors">لا توجد أخطاء مصنّفة لعرضها بعد.</string>
     <string name="me_phase_count">%1$s · %2$s</string>

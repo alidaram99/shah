@@ -24,7 +24,8 @@
     <string name="rep_name">Line name</string>
     <string name="rep_error">Something went wrong</string>
     <string name="rep_load_error">Your repertoire couldn’t load.</string>
-    <string name="rep_save_error">Your change couldn’t be saved. Check whether you already saved this move order and try again.</string>
+    <string name="rep_save_error">Your change couldn’t be saved. Try again.</string>
+    <string name="rep_duplicate_error">This line is already saved in your repertoire.</string>
     <string name="rep_opponent_played">Your opponent played %1$s. How do you reply?</string>
     <string name="rep_opponent_turn">Your opponent is about to move.</string>
     <string name="rep_correct">You recalled %1$s.</string>

@@ -160,6 +160,13 @@ class DesignSystemP1Test {
         val arLinks = ar.getLinkAnnotations(0, ar.length)
         assertEquals(listOf("Qg5", "e4", "exd5#"), arLinks.map { (it.item as LinkAnnotation.Clickable).tag })
         assertTrue(ar.text.contains(ltrIsolate("g2")))
+
+        // Bare percentages in Arabic prose are LTR-isolated so RTL never flips % to the left (%53),
+        // while already-isolated percentages are not double-wrapped.
+        val pctAr = coachText("تحافظ على فرص فوز 53% مقابل ${ltrIsolate("54%")}.", chipBg, null)
+        assertTrue(pctAr.text.contains(ltrIsolate("53%")))
+        assertTrue(pctAr.text.contains(ltrIsolate("54%")))
+        assertFalse(pctAr.text.contains("⁦⁦54%⁩⁩"))
     }
 
     // ---- P1-10 & P1-11: Coach avatar saffron dots & error bubble icon ----
