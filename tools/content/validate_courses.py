@@ -610,6 +610,28 @@ def v_visualise(ctx, st):
     v_tap(ctx + "/question", {"fen": bb.fen(), "answer": q["answer"]})
 
 
+def v_guided_concept(ctx, step):
+    board = board_after_setup(step)
+    moves = step["solution"]
+    notes = step.get("per_ply_explain", {})
+    if set(notes) != {str(ply) for ply in range(1, len(moves) + 1)}:
+        rec(ctx, "guided notes", "FAIL", "each move needs its own bilingual explanation")
+    for ply, uci in enumerate(moves, 1):
+        move = chess.Move.from_uci(uci)
+        if move not in board.legal_moves:
+            rec(ctx, "guided legality", "FAIL", f"ply {ply}: {uci} from {board.fen()}")
+            return
+        san = board.san(move)
+        rec(ctx, "guided legality", "PASS", f"ply {ply}: {san}")
+        expected = analyse(board)
+        played = eval_move(board, move)
+        best_move = board.san(expected["pv"][0])
+        best_score = expected["score"].pov(board.turn)
+        # This is an illustrative line. Opponent mistakes and reasonable sidelines are intentional.
+        rec(ctx, "guided engine", "INFO", f"ply {ply}: {san} {fmt(played)}, best {best_move} {fmt(best_score)}")
+        board.push(move)
+
+
 def run_course(path):
     data = json.load(open(path, encoding="utf-8"))
     cid = data.get("id", os.path.basename(path))
@@ -642,6 +664,8 @@ def run_course(path):
                 elif t == "concept":
                     if "fen" in st:
                         check_fen(ctx, st["fen"])
+                    if st.get("solution"):
+                        v_guided_concept(ctx, st)
                 elif t == "guess_move":
                     v_guess(ctx, st)
                 elif t == "visualise":

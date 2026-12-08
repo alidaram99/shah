@@ -55,6 +55,7 @@ import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.R
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
+import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares
@@ -573,9 +574,9 @@ private fun LessonBoard(
     val typed = x != null || (s.input == BoardInput.MOVE && s.board.interactive)
     val badge = if (x != null) x.badge else s.badge
     val circles = if (x != null) emptyList() else s.marked.map { BoardCircle(it, ArrowKind.Best) } + s.selected.map { BoardCircle(it, ArrowKind.User) }
-    val intended = x?.let {
-        val prefix = it.guidedPrefix(s.guidedLine)
-        s.guidedLine.getOrNull(prefix)?.takeIf { prefix == it.cursor && position.sideToMove != s.orientation }
+    val intended = x?.let { branch ->
+        val prefix = branch.guidedPrefix(s.guidedLine)
+        s.guidedLine.getOrNull(prefix)?.takeIf { prefix == branch.cursor && position.sideToMove != s.orientation }
     }?.let(Move::parse)
     val shown = if (x != null) {
         if (intended == null) board else board.copy(arrows = board.arrows.filterNot { it.type == ArrowType.OPPONENT } +
