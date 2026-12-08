@@ -48,7 +48,7 @@ import io.miro.shah.feature.today.MomentTrainerViewModel
 import io.miro.shah.core.designsystem.components.BottomNavItem
 import io.miro.shah.core.designsystem.components.ShahBottomNav
 import io.miro.shah.feature.learn.LearnHub
-import io.miro.shah.feature.learn.OpponentPrepScreen
+import io.miro.shah.feature.prep.OpponentPrepScreen
 import io.miro.shah.feature.majlis.GamePracticeHub
 import io.miro.shah.feature.majlis.OpeningsHub
 import io.miro.shah.feature.majlis.PlayHub
@@ -235,11 +235,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 }
             }
             composable(ShellRoutes.PREP, arguments = optionalStrings(listOf("opponent"))) {
-                OpponentPrepScreen(container.data, it.arguments.text("opponent"), back,
-                    addGames = { nav.navigate(ShellRoutes.LIBRARY) },
-                    openOpponent = { name -> nav.navigate(ShellRoutes.prep(name)) },
-                    openGame = { key -> openReview(key, null) },
-                )
+                OpponentPrepScreen(container, it.arguments.text("opponent"), back) { id ->
+                    nav.navigate(ShellRoutes.repertoireDrill(id))
+                }
             }
             composable(ShellRoutes.GAME_PRACTICE) {
                 GamePracticeHub(viewModel(factory = HubsViewModel.factory(container.data)), LearnActions(

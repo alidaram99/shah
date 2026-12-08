@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -639,6 +640,11 @@ private fun rememberCoordinateLabels(squarePx: Float): CoordinateLabels {
 
 internal class DrawCaches {
     val shaft = Path()
+    val arrowLabel = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+    }
     val head = Path()
     val layerPaint = Paint()
     var dashFor = -1f
@@ -910,6 +916,20 @@ private class BoardRender(
         if (hasShaft) drawPath(c.shaft, body, style = Stroke(layout.shaftWidth, cap = StrokeCap.Butt, join = StrokeJoin.Round, pathEffect = effect))
         drawPath(c.head, body)
         drawContext.canvas.restore()
+        val label = a.label
+        if (label != null && progress >= 0.99f) {
+            val point = layout.headTip * 0.60f + layout.shaft.first() * 0.40f
+            val paint = c.arrowLabel
+            paint.textSize = sq * 0.29f
+            val radius = sq * 0.05f
+            val halfWidth = paint.measureText(label) / 2 + radius * 2
+            val halfHeight = paint.textSize * 0.64f
+            drawRoundRect(body, Offset(point.x - halfWidth, point.y - halfHeight),
+                androidx.compose.ui.geometry.Size(halfWidth * 2, halfHeight * 2),
+                androidx.compose.ui.geometry.CornerRadius(radius * 2))
+            drawContext.canvas.nativeCanvas.drawText(label, point.x,
+                point.y - (paint.ascent() + paint.descent()) / 2, paint)
+        }
     }
 
     private inline fun DrawScope.rotatedIf(deg: Float, pivot: Offset, block: DrawScope.() -> Unit) {

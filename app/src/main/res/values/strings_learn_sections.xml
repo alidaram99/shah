@@ -10,8 +10,8 @@
     <string name="learn_puzzles_purpose">Train tactics by rating, theme or mode.</string>
     <string name="learn_puzzles_progress">Puzzles solved: %1$d</string>
     <string name="learn_prep_title">Opponent prep</string>
-    <string name="learn_prep_purpose">Study what your opponents play.</string>
-    <string name="learn_prep_progress">Opponents in your games: %1$d</string>
+    <string name="learn_prep_purpose">Study the public Chess.com games of your opponent.</string>
+    <string name="learn_prep_progress">Your saved opponents · %1$d</string>
     <string name="learn_games_purpose">Revisit your positions and recurring mistakes.</string>
     <string name="learn_games_progress">Games in your library: %1$d</string>
     <string name="learn_progress_loading">Loading your progress…</string>

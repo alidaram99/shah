@@ -74,7 +74,7 @@ class ChessComClient(
         validators: Validators = Validators.NONE,
     ): SourceResult<List<ChessComGame>> {
         if (month !in 1..12 || year !in 2000..9999) return SourceResult.Failure("invalid month $year/$month")
-        val url = playerUrl(username, "games", "%04d".format(year), "%02d".format(month)) ?: return invalid(username)
+        val url = playerUrl(username, "games", year.toString(), month.toString().padStart(2, '0')) ?: return invalid(username)
         return http.get(url, policy, validators).decode { SourceJson.decodeFromString(GamesDto.serializer(), it).games }
     }
 
