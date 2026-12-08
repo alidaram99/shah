@@ -32,6 +32,7 @@ data class CourseFactPack(
     val profile: Map<String, String>,
     val facts: List<CourseFact>,
     val candidates: List<CourseCandidate>,
+    val requireRatedPuzzle: Boolean = false,
 )
 
 @Serializable
@@ -94,7 +95,11 @@ Cite at least one supplied fact or selected candidate ID for the goal, each chap
 
     fun render(pack: CourseFactPack, language: CoachLanguage = CoachLanguage.EN): String {
         val prose = if (language == CoachLanguage.AR) "Modern Standard Arabic (ar)" else "English (en)"
-        return "$contract\nWrite the goal, every chapter title, and all why/watchFor/masteryCheck text in $prose.\nFACT_PACK=\n" +
+        val challenge = if (pack.requireRatedPuzzle) """
+Choose at least one candidate of kind "puzzle" as a rated challenge. Every offered puzzle is above the prior course's level.
+Use the previous course's results when supplied, together with the player's current practice needs. Speak directly to the player as "you".
+""" else "\nSpeak directly to the player as \"you\".\n"
+        return "$contract$challenge\nWrite the goal, every chapter title, and all why/watchFor/masteryCheck text in $prose.\nFACT_PACK=\n" +
             Json.encodeToString(CourseFactPack.serializer(), pack)
     }
 
@@ -155,6 +160,9 @@ object CourseDesignValidator {
             (numbers(prose) - allowedNumbers).forEach { issues += "$where has invented number $it" }
         }
         val allIds = course.chapters.flatMap { chapter -> chapter.items.map { it.candidateId } }.toSet()
+        if (pack.requireRatedPuzzle && allIds.none { candidates[it]?.kind == "puzzle" }) {
+            issues += "include at least one rated puzzle from the candidates"
+        }
         checkFacts("goal", course.whyFactIds, allIds.intersect(candidates.keys))
         checkText("goal", course.goal, allIds.mapNotNull(candidates::get))
         if (course.chapters.isEmpty()) issues += "course has no chapters"

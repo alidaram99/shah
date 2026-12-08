@@ -17,6 +17,14 @@ internal object ShellRoutes {
     const val PLAY_HUB = "play-hub"
     const val LEARN = "learn"
     const val OPENINGS = "openings"
+    const val LEARN_OPENINGS = "learn-openings"
+    const val NADEEM_COURSES = "nadeem-courses"
+    const val NADEEM_HISTORY = "nadeem-courses/history/{number}"
+    const val CURRICULUM = "curriculum"
+    const val GAME_PRACTICE = "game-practice"
+    val PREP = pattern("opponent-prep", listOf("opponent"))
+    fun prep(opponent: String? = null) = route("opponent-prep", "opponent" to opponent)
+    fun nadeemHistory(number: Int) = "nadeem-courses/history/$number"
     /** «راجع مواضعك»: spaced review, continuous (no daily set). */
     const val PRACTICE = "practice"
     /** A course lesson, full screen. */

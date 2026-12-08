@@ -43,13 +43,13 @@ internal class DebugCourseClient(private val fail: Boolean = false) : LlmClient 
         fun copy(en: String, arabic: String) = if (ar) arabic else en
         fun item(id: String, why: String, watch: String, mastery: String) =
             DesignedItem(id, why, watch, mastery, listOf(id))
-        val opening = item(
-            pack.candidates.first { it.id == "lesson:OL.italian.L01" }.id,
+        val opening = pack.candidates.firstOrNull { it.id == "lesson:OL.italian.L01" }?.let { candidate -> item(
+            candidate.id,
             copy("The Italian gives you a clear way to develop your pieces and prepare the centre.",
                 "يمنحك الافتتاح الإيطالي طريقة واضحة لتطوير قطعك وتهيئة المركز."),
             copy("Look at the centre before you bring out a piece.", "انظر إلى المركز قبل أن تطوّر إحدى قطعك."),
             copy("Explain how your development supports the centre.", "اشرح كيف يدعم تطوير قطعك السيطرة على المركز."),
-        )
+        ) }
         val practice = buildList {
             pack.candidates.firstOrNull { it.kind == "own_game_moment" && it.facts["progress"] != "done" }?.let {
                 add(item(it.id, copy("Revisit a decision from your own game.", "راجع قرارًا اتخذته في إحدى مبارياتك."),
@@ -62,7 +62,9 @@ internal class DebugCourseClient(private val fail: Boolean = false) : LlmClient 
                     copy("Solve the position and explain your choice.", "حلّ الموقف واشرح سبب اختيارك.")))
             }
         }
-        val chapters = listOf(DesignedChapter(copy("Develop with a plan", "طوّر قطعك بخطّة"), listOf(opening.candidateId), listOf(opening))) +
+        val chapters = listOfNotNull(opening?.let {
+            DesignedChapter(copy("Develop with a plan", "طوّر قطعك بخطّة"), listOf(it.candidateId), listOf(it))
+        }) +
             listOfNotNull(practice.takeIf { it.isNotEmpty() }?.let {
                 DesignedChapter(copy("See the threat", "انتبه إلى التهديد"), it.map { row -> row.candidateId }, it)
             })

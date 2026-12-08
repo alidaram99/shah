@@ -55,6 +55,7 @@ class LessonViewModel(
     private val replyDelayMs: Long = 450,
     private val formatSan: (String) -> String = { it },
     private val lab: LessonLab? = null,
+    private val replayFromStart: Boolean = false,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LessonUi(lessonId = lessonId))
     val state: StateFlow<LessonUi> = _state.asStateFlow()
@@ -107,9 +108,6 @@ class LessonViewModel(
         you = { _state.value.orientation }, hideMine = ::givesAway, replyDelayMs = replyDelayMs,
     )
 
-    /** A step as played: drills are expanded into the find_move steps they repeat. */
-    private data class PlayStep(val key: String, val ref: String, val step: Step)
-
     init { load() }
 
     fun load() {
@@ -132,10 +130,10 @@ class LessonViewModel(
                 }
                 lesson = found
                 val number = catalog.mapCourse(course.id)?.lessons?.indexOfFirst { it.id == lessonId }?.plus(1) ?: 1
-                steps = expand(found) + ownStep(found, number)
+                steps = catalog.playSteps(found) + ownStep(found, number)
                 val saved = ports.progress(lessonId)
                 credits.clear(); skipped.clear()
-                val resume = saved?.step?.takeIf { it in 1 until steps.size } ?: 0
+                val resume = if (replayFromStart) 0 else lessonResumeStep(saved, steps.size)
                 if (resume > 0) saved?.credits?.forEach { (k, v) -> if (steps.take(resume).any { it.key == k }) credits[k] = v }
                 val mapCourse = catalog.mapCourse(course.id)
                 val ids = mapCourse?.lessons?.map { it.id }.orEmpty()
@@ -154,11 +152,6 @@ class LessonViewModel(
 
     private fun titleFromMap(): LText =
         catalog.mapCourse(lessonId.substringBeforeLast('.'))?.lessons?.firstOrNull { it.id == lessonId }?.title ?: LText(en = lessonId)
-
-    private fun expand(l: Lesson): List<PlayStep> = l.steps.flatMap { s ->
-        if (s.type != StepType.DRILL) listOf(PlayStep(s.id, "${l.id}/${s.id}", s))
-        else s.fromSteps.mapNotNull { ref -> catalog.step(ref)?.let { (_, target) -> PlayStep("${s.id}:$ref", ref, target) } }
-    }
 
     /** One position from his own games, after the lesson's own steps. The lesson works the same without it. */
     private suspend fun ownStep(l: Lesson, number: Int): List<PlayStep> {
@@ -1054,7 +1047,7 @@ class LessonViewModel(
         val next = index + 1
         val snapshot = LinkedHashMap(credits)
         if (next >= steps.size) return // the summary stores the finished run
-        viewModelScope.launch { safely { ports.save(lessonId) { it.copy(step = next, credits = snapshot) } } }
+        saveProgress { ports.save(lessonId) { it.copy(step = next, credits = snapshot) } }
     }
 
     private suspend fun safely(block: suspend () -> Unit) {
@@ -1079,11 +1072,19 @@ class LessonViewModel(
         if (index + 1 < steps.size) start(index + 1) else finishLesson()
     }
 
-    private var completionSave: Job? = null
+    private var progressSave: Job? = null
+
+    private fun saveProgress(write: suspend () -> Unit) {
+        val previous = progressSave
+        progressSave = viewModelScope.launch {
+            previous?.join()
+            safely(write)
+        }
+    }
 
     internal fun afterCompletionSaved(next: () -> Unit) {
         viewModelScope.launch {
-            completionSave?.join()
+            progressSave?.join()
             next()
         }
     }
@@ -1104,19 +1105,17 @@ class LessonViewModel(
             catalog.nextLesson(lessonId)?.id, cards)
         _state.update { it.copy(phase = LessonPhase.SUMMARY, summary = summary) }
         val snapshot = LinkedHashMap(credits)
-        completionSave = viewModelScope.launch {
-            safely {
-                val now = System.currentTimeMillis()
-                ports.save(lessonId) {
-                    it.copy(
-                        step = 0, credits = snapshot, runs = it.runs + 1,
-                        completedAt = it.completedAt ?: now.takeIf { passed },
-                        bestScore = if (isTest) maxOf(it.bestScore ?: 0.0, firstTry) else it.bestScore,
-                        passed = it.passed || (isTest && passed),
-                    )
-                }
-                if (passed) trained()
+        saveProgress {
+            val now = System.currentTimeMillis()
+            ports.save(lessonId) {
+                it.copy(
+                    step = 0, credits = snapshot, runs = it.runs + 1,
+                    completedAt = it.completedAt ?: now.takeIf { passed },
+                    bestScore = if (isTest) maxOf(it.bestScore ?: 0.0, firstTry) else it.bestScore,
+                    passed = it.passed || (isTest && passed),
+                )
             }
+            if (passed) trained()
         }
     }
 
@@ -1142,3 +1141,6 @@ class LessonViewModel(
         private val REVEALABLE = setOf(StepType.FIND_MOVE, StepType.TAP_SQUARES, StepType.SELECT_MOVES, StepType.CHOOSE, StepType.FIND_PLAN, StepType.VISUALISE)
     }
 }
+
+internal fun lessonResumeStep(saved: LessonProgress?, stepCount: Int): Int =
+    (saved?.step ?: 0).coerceIn(0, (stepCount - 1).coerceAtLeast(0))
