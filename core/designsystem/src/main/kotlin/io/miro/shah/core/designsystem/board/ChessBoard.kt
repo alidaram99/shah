@@ -754,11 +754,20 @@ private class BoardRender(
             }
             val growing = grownFor.value == arrows
             val idx = ArrowLayouts.sharedTargetIndices(arrows.map { it.to } + state.userArrows.map { it.to })
-            arrows.forEachIndexed { i, a -> drawArrow(a, if (growing) arrowGrow.value else 0f, idx[i], c) }
-            state.userArrows.forEachIndexed { i, a -> drawArrow(a, 1f, idx[arrows.size + i], c) }
+            val growProgress = if (growing) arrowGrow.value else 0f
+            val labelled = ArrayList<Pair<BoardArrow, ArrowLayout>>(arrows.size)
+            arrows.forEachIndexed { i, a ->
+                val layout = drawArrow(a, growProgress, idx[i], c)
+                if (layout != null && a.label != null && growProgress >= 0.99f) labelled += a to layout
+            }
+            state.userArrows.forEachIndexed { i, a ->
+                val layout = drawArrow(a, 1f, idx[arrows.size + i], c)
+                if (layout != null && a.label != null) labelled += a to layout
+            }
             val df = state.arrowDraftFrom
             val dt = state.arrowDraftTo
             if (df != null && dt != null && dt != df) drawArrow(BoardArrow(df, dt, ArrowKind.User), 1f, 0, c)
+            if (labelled.isNotEmpty()) drawArrowLabels(labelled, c)
         }
 
         // 6. Badge (only once the board is upright and the piece has landed).
@@ -882,9 +891,9 @@ private class BoardRender(
         drawCircle(color, sq / 2f - w / 2f - px1, geometry.center(square), style = Stroke(w))
     }
 
-    private fun DrawScope.drawArrow(a: BoardArrow, progress: Float, sharedIndex: Int, c: DrawCaches) {
-        if (progress <= 0f) return
-        val layout = ArrowLayouts.layout(geometry, a.from, a.to, progress, sharedIndex, a.kind.shaftOfSquare) ?: return
+    private fun DrawScope.drawArrow(a: BoardArrow, progress: Float, sharedIndex: Int, c: DrawCaches): ArrowLayout? {
+        if (progress <= 0f) return null
+        val layout = ArrowLayouts.layout(geometry, a.from, a.to, progress, sharedIndex, a.kind.shaftOfSquare) ?: return null
         val sq = geometry.squarePx
         val halo = layout.haloWidth
         c.shaft.rewind()
@@ -916,19 +925,45 @@ private class BoardRender(
         if (hasShaft) drawPath(c.shaft, body, style = Stroke(layout.shaftWidth, cap = StrokeCap.Butt, join = StrokeJoin.Round, pathEffect = effect))
         drawPath(c.head, body)
         drawContext.canvas.restore()
-        val label = a.label
-        if (label != null && progress >= 0.99f) {
-            val point = ArrowLayouts.labelCenter(layout)
-            val paint = c.arrowLabel
-            paint.textSize = sq * 0.29f
-            val radius = sq * 0.05f
-            val halfWidth = paint.measureText(label) / 2 + radius * 2
-            val halfHeight = paint.textSize * 0.64f
-            drawRoundRect(body, Offset(point.x - halfWidth, point.y - halfHeight),
-                androidx.compose.ui.geometry.Size(halfWidth * 2, halfHeight * 2),
-                androidx.compose.ui.geometry.CornerRadius(radius * 2))
-            drawContext.canvas.nativeCanvas.drawText(label, point.x,
-                point.y - (paint.ascent() + paint.descent()) / 2, paint)
+        return layout
+    }
+
+    private fun DrawScope.drawArrowLabels(items: List<Pair<BoardArrow, ArrowLayout>>, c: DrawCaches) {
+        val sq = geometry.squarePx
+        val paint = c.arrowLabel
+        paint.textSize = sq * 0.29f
+        val radius = sq * 0.05f
+        val halfHeight = paint.textSize * 0.64f
+        val halfWidths = FloatArray(items.size)
+        val specs = items.mapIndexed { i, (arrow, layout) ->
+            val hw = paint.measureText(arrow.label!!) / 2f + radius * 2f
+            halfWidths[i] = hw
+            LabelChipSpec(layout, widthPx = hw * 2f, heightPx = halfHeight * 2f)
+        }
+        val centers = ArrowLayouts.resolveLabelCenters(
+            specs = specs,
+            boardWidthPx = size.width,
+            boardHeightPx = size.height,
+            paddingPx = sq * 0.06f,
+        )
+        val textCenterOffset = (paint.ascent() + paint.descent()) / 2f
+        val corner = androidx.compose.ui.geometry.CornerRadius(radius * 2f)
+        items.forEachIndexed { i, (arrow, _) ->
+            val point = centers[i]
+            val hw = halfWidths[i]
+            val body = arrow.kind.color.copy(alpha = 1f)
+            drawRoundRect(
+                color = body,
+                topLeft = Offset(point.x - hw, point.y - halfHeight),
+                size = androidx.compose.ui.geometry.Size(hw * 2f, halfHeight * 2f),
+                cornerRadius = corner,
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                arrow.label!!,
+                point.x,
+                point.y - textCenterOffset,
+                paint,
+            )
         }
     }
 

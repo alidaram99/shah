@@ -32,6 +32,14 @@ data class ArrowLayout(
     val headBase: Offset get() = (headLeft + headRight) / 2f
 }
 
+/** One labelled arrow and the rendered pixel dimensions of its `%` chip. */
+@Immutable
+data class LabelChipSpec(
+    val layout: ArrowLayout,
+    val widthPx: Float,
+    val heightPx: Float,
+)
+
 object ArrowLayouts {
 
     /** True when from→to is a knight jump (drawn as an L, long leg first — BOARD.md §4). */
@@ -163,11 +171,146 @@ object ArrowLayouts {
         }
     }
 
+    private val ON_SHAFT_FRACTIONS = floatArrayOf(0.60f, 0.45f, 0.72f, 0.35f, 0.80f, 0.25f, 0.88f, 0.15f, 0.95f)
+    private val PERP_FRACTIONS = floatArrayOf(0.60f, 0.45f, 0.72f, 0.35f, 0.80f)
+    private val PERP_SCALES = floatArrayOf(0.60f, -0.60f, 1.05f, -1.05f, 1.55f, -1.55f, 2.10f, -2.10f)
+
+    private data class PlacedChip(val cx: Float, val cy: Float, val halfW: Float, val halfH: Float)
+
     /** Position the label along the arrow's centre line, including a knight's bend. */
     fun labelCenter(layout: ArrowLayout): Offset {
         val points = layout.shaft + layout.headTip
         val length = points.zipWithNext { a, b -> (b - a).getDistance() }.sum()
         return truncate(points, length * 0.60f).last()
+    }
+
+    /**
+     * Resolves deterministic, non-overlapping chip centres for labelled arrows in priority order.
+     *
+     * Arrow 0 keeps its preferred 0.60 shaft position (clamped inside board bounds). Later arrows
+     * search candidate fractions along their own shaft first, then small perpendicular offsets,
+     * picking the first candidate whose padded bounding box is collision-free (or the minimum-overlap
+     * fallback if crowded). Every centre is clamped strictly inside `[halfW..boardW-halfW, halfH..boardH-halfH]`.
+     */
+    fun resolveLabelCenters(
+        specs: List<LabelChipSpec>,
+        boardWidthPx: Float,
+        boardHeightPx: Float = boardWidthPx,
+        paddingPx: Float = (minOf(boardWidthPx, boardHeightPx) / 8f) * 0.06f,
+    ): List<Offset> {
+        if (specs.isEmpty()) return emptyList()
+        val pad = paddingPx.coerceAtLeast(0f)
+        val placed = ArrayList<PlacedChip>(specs.size)
+        val out = ArrayList<Offset>(specs.size)
+
+        for (spec in specs) {
+            val halfW = spec.widthPx.coerceAtLeast(0f) / 2f
+            val halfH = spec.heightPx.coerceAtLeast(0f) / 2f
+            val minX = minOf(halfW, boardWidthPx / 2f)
+            val maxX = maxOf(boardWidthPx - halfW, boardWidthPx / 2f)
+            val minY = minOf(halfH, boardHeightPx / 2f)
+            val maxY = maxOf(boardHeightPx - halfH, boardHeightPx / 2f)
+            fun clamp(p: Offset) = Offset(p.x.coerceIn(minX, maxX), p.y.coerceIn(minY, maxY))
+
+            val points = spec.layout.shaft + spec.layout.headTip
+            val totalLen = points.zipWithNext { a, b -> (b - a).getDistance() }.sum()
+            val preferred = clamp(sampleAt(points, totalLen, 0.60f).first)
+
+            val chosen = if (placed.isEmpty()) {
+                preferred
+            } else {
+                var free: Offset? = null
+                var bestFallback = preferred
+                var bestRaw = Float.POSITIVE_INFINITY
+                var bestPad = Float.POSITIVE_INFINITY
+                var bestDistSq = Float.POSITIVE_INFINITY
+
+                fun consider(candidate: Offset): Boolean {
+                    var rawOverlap = 0f
+                    var paddedOverlap = 0f
+                    for (p in placed) {
+                        val dxRaw = (halfW + p.halfW) - abs(candidate.x - p.cx)
+                        val dyRaw = (halfH + p.halfH) - abs(candidate.y - p.cy)
+                        if (dxRaw > 0f && dyRaw > 0f) rawOverlap += dxRaw * dyRaw
+                        val dxPad = (halfW + p.halfW + pad) - abs(candidate.x - p.cx)
+                        val dyPad = (halfH + p.halfH + pad) - abs(candidate.y - p.cy)
+                        if (dxPad > 0f && dyPad > 0f) paddedOverlap += dxPad * dyPad
+                    }
+                    if (paddedOverlap == 0f) {
+                        free = candidate
+                        return true
+                    }
+                    val dxPref = candidate.x - preferred.x
+                    val dyPref = candidate.y - preferred.y
+                    val distSq = dxPref * dxPref + dyPref * dyPref
+                    val better = when {
+                        rawOverlap < bestRaw - 1e-3f -> true
+                        abs(rawOverlap - bestRaw) <= 1e-3f && paddedOverlap < bestPad - 1e-3f -> true
+                        abs(rawOverlap - bestRaw) <= 1e-3f && abs(paddedOverlap - bestPad) <= 1e-3f && distSq < bestDistSq -> true
+                        else -> false
+                    }
+                    if (better) {
+                        bestFallback = candidate
+                        bestRaw = rawOverlap
+                        bestPad = paddedOverlap
+                        bestDistSq = distSq
+                    }
+                    return false
+                }
+
+                for (f in ON_SHAFT_FRACTIONS) {
+                    val c = clamp(sampleAt(points, totalLen, f).first)
+                    if (consider(c)) break
+                }
+                if (free == null) {
+                    outer@ for (scale in PERP_SCALES) {
+                        for (f in PERP_FRACTIONS) {
+                            val (base, dir) = sampleAt(points, totalLen, f)
+                            val perp = Offset(-dir.y, dir.x)
+                            val perpExtent = abs(perp.x) * (halfW * 2f) + abs(perp.y) * (halfH * 2f) + pad
+                            val c = clamp(clamp(base) + perp * (scale * perpExtent))
+                            if (consider(c)) break@outer
+                        }
+                    }
+                }
+                free ?: bestFallback
+            }
+
+            placed += PlacedChip(chosen.x, chosen.y, halfW, halfH)
+            out += chosen
+        }
+        return out
+    }
+
+    /** Convenience overload when all arrow chips share the same pixel dimensions on a square board. */
+    fun resolveLabelCenters(
+        layouts: List<ArrowLayout>,
+        chipWidthPx: Float,
+        chipHeightPx: Float,
+        boardSizePx: Float,
+        paddingPx: Float = (boardSizePx / 8f) * 0.06f,
+    ): List<Offset> = resolveLabelCenters(
+        specs = layouts.map { LabelChipSpec(it, chipWidthPx, chipHeightPx) },
+        boardWidthPx = boardSizePx,
+        boardHeightPx = boardSizePx,
+        paddingPx = paddingPx,
+    )
+
+    private fun sampleAt(points: List<Offset>, totalLen: Float, fraction: Float): Pair<Offset, Offset> {
+        var left = totalLen * fraction
+        var fallbackDir = Offset(1f, 0f)
+        for (i in 1 until points.size) {
+            val a = points[i - 1]
+            val b = points[i]
+            val seg = (b - a).getDistance()
+            if (seg > 0f) {
+                val dir = Offset((b.x - a.x) / seg, (b.y - a.y) / seg)
+                fallbackDir = dir
+                if (left <= seg) return (a + dir * left) to dir
+                left -= seg
+            }
+        }
+        return points.last() to fallbackDir
     }
 
     internal fun truncate(points: List<Offset>, length: Float): List<Offset> {

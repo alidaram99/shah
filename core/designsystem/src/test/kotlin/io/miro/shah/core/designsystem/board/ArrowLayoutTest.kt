@@ -207,4 +207,150 @@ class ArrowLayoutTest {
         assertEquals(ArrowGeometry.shaft, d.shaftOfSquare, eps)
         assertTrue(ArrowKind.Threat.dashed)
     }
+
+    // ---- wave41: `%` chip collision avoidance ----
+
+    private fun assertNoOverlapAndInBounds(
+        centers: List<Offset>,
+        widths: List<Float>,
+        heights: List<Float>,
+        boardW: Float = 800f,
+        boardH: Float = 800f,
+        minPad: Float = 0f,
+    ) {
+        assertEquals(widths.size, centers.size)
+        assertEquals(heights.size, centers.size)
+        for (i in centers.indices) {
+            val c = centers[i]
+            val hw = widths[i] / 2f
+            val hh = heights[i] / 2f
+            assertTrue("chip $i left out of bounds: x=${c.x} hw=$hw", c.x >= hw - eps)
+            assertTrue("chip $i right out of bounds: x=${c.x} hw=$hw", c.x <= boardW - hw + eps)
+            assertTrue("chip $i top out of bounds: y=${c.y} hh=$hh", c.y >= hh - eps)
+            assertTrue("chip $i bottom out of bounds: y=${c.y} hh=$hh", c.y <= boardH - hh + eps)
+            for (j in i + 1 until centers.size) {
+                val o = centers[j]
+                val dx = abs(c.x - o.x)
+                val dy = abs(c.y - o.y)
+                val minDx = hw + widths[j] / 2f + minPad
+                val minDy = hh + heights[j] / 2f + minPad
+                assertTrue(
+                    "chips $i and $j overlap: c$i=$c c$j=$o dx=$dx (need $minDx) dy=$dy (need $minDy)",
+                    dx >= minDx - eps || dy >= minDy - eps,
+                )
+            }
+        }
+    }
+
+    @Test fun singleArrowResolvedCenterMatchesLabelCenter() {
+        val chipW = 76f
+        val chipH = 38f
+        for ((from, to) in listOf("d2" to "d4", "f1" to "c4", "g1" to "f3", "e4" to "e5")) {
+            val layout = ArrowLayouts.layout(g, sq(from), sq(to))!!
+            val resolved = ArrowLayouts.resolveLabelCenters(listOf(layout), chipW, chipH, 800f)
+            assertEquals(1, resolved.size)
+            assertNear(ArrowLayouts.labelCenter(layout), resolved[0])
+        }
+        assertTrue(ArrowLayouts.resolveLabelCenters(emptyList<ArrowLayout>(), chipW, chipH, 800f).isEmpty())
+    }
+
+    @Test fun crossingArrows1e4f6AvoidChipOverlap() {
+        // After 1. e4 f6: d4 (34%) and Bc4 (11%) cross near d3, plus Nf3 as a third explorer arrow.
+        val chipW = 76f
+        val chipH = 38f
+        val pad = 6f
+        for (orientation in listOf(Side.WHITE, Side.BLACK)) {
+            val geo = BoardGeometry(800f, orientation)
+            val d4 = ArrowLayouts.layout(geo, sq("d2"), sq("d4"))!!
+            val bc4 = ArrowLayouts.layout(geo, sq("f1"), sq("c4"))!!
+            val nf3 = ArrowLayouts.layout(geo, sq("g1"), sq("f3"))!!
+
+            // Confirm the un-resolved 0.60 positions of d4 and Bc4 actually collide with padding.
+            val rawD4 = ArrowLayouts.labelCenter(d4)
+            val rawBc4 = ArrowLayouts.labelCenter(bc4)
+            assertTrue("raw d4/Bc4 should collide horizontally", abs(rawD4.x - rawBc4.x) < chipW + pad)
+            assertTrue("raw d4/Bc4 should collide vertically", abs(rawD4.y - rawBc4.y) < chipH + pad)
+
+            val two = ArrowLayouts.resolveLabelCenters(listOf(d4, bc4), chipW, chipH, 800f, pad)
+            assertNear(rawD4, two[0]) // priority 0 stays at preferred 0.60 position
+            assertFalse("second arrow moved off colliding 0.60", abs(two[1].x - rawBc4.x) < eps && abs(two[1].y - rawBc4.y) < eps)
+            assertNoOverlapAndInBounds(two, listOf(chipW, chipW), listOf(chipH, chipH), minPad = pad)
+
+            // Determinism check and 3-arrow explorer case.
+            val threeA = ArrowLayouts.resolveLabelCenters(listOf(d4, bc4, nf3), chipW, chipH, 800f, pad)
+            val threeB = ArrowLayouts.resolveLabelCenters(listOf(d4, bc4, nf3), chipW, chipH, 800f, pad)
+            assertEquals(threeA, threeB)
+            assertNoOverlapAndInBounds(threeA, listOf(chipW, chipW, chipW), listOf(chipH, chipH, chipH), minPad = pad)
+        }
+    }
+
+    @Test fun sharedTargetArrowsAvoidChipOverlap() {
+        val chipW = 76f
+        val chipH = 38f
+        val pad = 6f
+        // Two arrows into d4: d2->d4 and e3->d4 (close shafts near target).
+        val targets = listOf(sq("d4"), sq("d4"))
+        val idx = ArrowLayouts.sharedTargetIndices(targets)
+        val a0 = ArrowLayouts.layout(g, sq("d2"), sq("d4"), targetOffsetIndex = idx[0])!!
+        val a1 = ArrowLayouts.layout(g, sq("e3"), sq("d4"), targetOffsetIndex = idx[1])!!
+        val centers = ArrowLayouts.resolveLabelCenters(listOf(a0, a1), chipW, chipH, 800f, pad)
+        assertNear(ArrowLayouts.labelCenter(a0), centers[0])
+        assertNoOverlapAndInBounds(centers, listOf(chipW, chipW), listOf(chipH, chipH), minPad = pad)
+
+        // Two symmetric arrows into d4: c2->d4 and e2->d4, plus f3->d4.
+        val idx3 = ArrowLayouts.sharedTargetIndices(listOf(sq("d4"), sq("d4"), sq("d4")))
+        val s0 = ArrowLayouts.layout(g, sq("c2"), sq("d4"), targetOffsetIndex = idx3[0])!!
+        val s1 = ArrowLayouts.layout(g, sq("e2"), sq("d4"), targetOffsetIndex = idx3[1])!!
+        val s2 = ArrowLayouts.layout(g, sq("f3"), sq("d4"), targetOffsetIndex = idx3[2])!!
+        val centers3 = ArrowLayouts.resolveLabelCenters(listOf(s0, s1, s2), chipW, chipH, 800f, pad)
+        assertNoOverlapAndInBounds(centers3, listOf(chipW, chipW, chipW), listOf(chipH, chipH, chipH), minPad = pad)
+    }
+
+    @Test fun shortOneSquareArrowsAvoidChipOverlap() {
+        val chipW = 76f
+        val chipH = 38f
+        val pad = 6f
+        // Crossing 1-square diagonal arrows (d4->e5 vs e4->d5).
+        val x0 = ArrowLayouts.layout(g, sq("d4"), sq("e5"))!!
+        val x1 = ArrowLayouts.layout(g, sq("e4"), sq("d5"))!!
+        val xCenters = ArrowLayouts.resolveLabelCenters(listOf(x0, x1), chipW, chipH, 800f, pad)
+        assertNoOverlapAndInBounds(xCenters, listOf(chipW, chipW), listOf(chipH, chipH), minPad = pad)
+
+        // Adjacent 1-square pushes (d2->d3, e2->e3, d3->e3) where on-shaft alone is tight.
+        val p0 = ArrowLayouts.layout(g, sq("d2"), sq("d3"))!!
+        val p1 = ArrowLayouts.layout(g, sq("e2"), sq("e3"))!!
+        val p2 = ArrowLayouts.layout(g, sq("d3"), sq("e3"))!!
+        val pCenters = ArrowLayouts.resolveLabelCenters(listOf(p0, p1, p2), chipW, chipH, 800f, pad)
+        assertNoOverlapAndInBounds(pCenters, listOf(chipW, chipW, chipW), listOf(chipH, chipH, chipH), minPad = pad)
+    }
+
+    @Test fun boardEdgeArrowsAreClampedStrictlyInsideBoard() {
+        // Wide chips along a-file, h-file, 1st rank, 8th rank where raw centers would clip the edge.
+        val wideW = 140f
+        val tallH = 56f
+        val pad = 6f
+        for ((from, to) in listOf("a1" to "a2", "h1" to "h2", "a8" to "b8", "h8" to "g8", "a1" to "b1")) {
+            val l = ArrowLayouts.layout(g, sq(from), sq(to))!!
+            val c = ArrowLayouts.resolveLabelCenters(listOf(l), wideW, tallH, 800f, pad)
+            assertNoOverlapAndInBounds(c, listOf(wideW), listOf(tallH), minPad = pad)
+        }
+        // Multiple crowded arrows near the a1 corner still resolve non-overlapping and in-bounds.
+        val e0 = ArrowLayouts.layout(g, sq("a1"), sq("a2"))!!
+        val e1 = ArrowLayouts.layout(g, sq("b1"), sq("a2"), targetOffsetIndex = 1)!!
+        val e2 = ArrowLayouts.layout(g, sq("a2"), sq("a3"))!!
+        val centers = ArrowLayouts.resolveLabelCenters(listOf(e0, e1, e2), wideW, tallH, 800f, pad)
+        assertNoOverlapAndInBounds(centers, listOf(wideW, wideW, wideW), listOf(tallH, tallH, tallH), minPad = pad)
+    }
+
+    @Test fun variableChipWidthsAreRespectedByLabelChipSpec() {
+        val d4 = ArrowLayouts.layout(g, sq("d2"), sq("d4"))!!
+        val bc4 = ArrowLayouts.layout(g, sq("f1"), sq("c4"))!!
+        val specs = listOf(
+            LabelChipSpec(d4, widthPx = 104f, heightPx = 38f), // e.g. "100%"
+            LabelChipSpec(bc4, widthPx = 64f, heightPx = 38f), // e.g. "4%"
+        )
+        val pad = 6f
+        val centers = ArrowLayouts.resolveLabelCenters(specs, boardWidthPx = 800f, paddingPx = pad)
+        assertNoOverlapAndInBounds(centers, listOf(104f, 64f), listOf(38f, 38f), minPad = pad)
+    }
 }
