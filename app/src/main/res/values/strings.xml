@@ -356,4 +356,9 @@
     <string name="onb_found_yes">Yes, that’s me</string>
     <string name="onb_found_no">No</string>
     <string name="onb_browse">Browse without an account</string>
+    <string name="opening_course_progress">%1$d of %2$d lessons completed</string>
+    <string name="opening_course_lesson">%1$d. %2$s</string>
+    <string name="opening_course_done">Completed · Replay</string>
+    <string name="opening_course_started">In progress · Resume</string>
+    <string name="opening_course_new">New</string>
 </resources>

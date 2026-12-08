@@ -291,11 +291,13 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     nav.navigate(ShellRoutes.REPERTOIRE)
                 }
             }
-            composable(ShellRoutes.OPENING_LIBRARY) {
-                var draft by remember { mutableStateOf<RepertoireLine?>(null) }
-                OpeningLibraryScreen(container.courses, onBack = back, openLesson = { nav.navigate(ShellRoutes.lesson(it)) },
-                    saveLine = { draft = it })
-                draft?.let { RepertoireEditor(it, container.repertoire) { draft = null } }
+            composable("${ShellRoutes.OPENING_LIBRARY}?courseId={courseId}", arguments = optionalStrings(listOf("courseId"))) { entry ->
+                OpeningLibraryScreen(
+                    container.courses, container.data.lessons, entry.arguments.text("courseId"),
+                    onBack = back,
+                    openCourse = { nav.navigate("${ShellRoutes.OPENING_LIBRARY}?courseId=${android.net.Uri.encode(it)}") },
+                    openLesson = { id, replay -> nav.navigate(ShellRoutes.lesson(id, COURSE_REPLAY.takeIf { replay })) },
+                )
             }
             listOf(ShellRoutes.OPENINGS, ShellRoutes.LEARN_OPENINGS).forEach { route -> composable(route) {
                 OpeningsHub(viewModel(factory = HubsViewModel.factory(container.data)), OpeningsActions(
