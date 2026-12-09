@@ -62,6 +62,10 @@ class ShahData(
     val lessons: io.miro.shah.core.data.learning.LessonProgressRepository by lazy { io.miro.shah.core.data.learning.LessonProgressRepository(db, clock) }
     /** Recurring-weakness Nemesis system (3-seal progression, stored in kv without schema change). */
     val nemeses: io.miro.shah.core.data.learning.NemesisRepository by lazy { io.miro.shah.core.data.learning.NemesisRepository(db, clock) }
+    /** Historic & Master Games coach-guided daily learning track (R23, stored in kv without schema change). */
+    val masterGames: io.miro.shah.core.data.learning.MasterGameRepository by lazy {
+        io.miro.shah.core.data.learning.MasterGameRepository(db, clock, zone = zone)
+    }
     /** "Did it repeat?" after each analysed game (called by the analysis pipeline). */
     val learningLoop: io.miro.shah.core.data.learning.LearningLoop by lazy {
         io.miro.shah.core.data.learning.LearningLoop(db, clock, reviews, playerModel, nemeses = nemeses)

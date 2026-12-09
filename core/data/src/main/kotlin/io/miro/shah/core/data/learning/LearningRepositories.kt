@@ -242,7 +242,9 @@ class PlayerModelRepository internal constructor(
                 val protectedKeys = dao.facts().filter { it.provenance != FactProvenance.MEASURED.name }.map { it.key }.toSet()
                 dao.deleteMeasuredFacts()
                 val lessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values
-                dao.putFacts((PlayerModelBuilder.facts(games, analyses, moves, rows, rapid, now) + LessonFacts.from(lessons, now))
+                val masterGames = MasterGameRepository.decode(db.sync().get(MasterGameRepository.KEY)).progress
+                val masterGameFacts = listOfNotNull(MasterGameFacts.from(masterGames, now))
+                dao.putFacts((PlayerModelBuilder.facts(games, analyses, moves, rows, rapid, now) + LessonFacts.from(lessons, now) + masterGameFacts)
                     .filter { it.key !in protectedKeys })
             }
         }

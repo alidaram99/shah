@@ -56,6 +56,8 @@ data class LearningBackupFile(
     val repertoire: List<RepertoireLine> = emptyList(),
     /** Nemesis 3-seal progression records (`nemesis.seals.v1`). Older files omit this field and default to empty. */
     val nemeses: List<NemesisSealRecord> = emptyList(),
+    /** Historic & Master Games learning preferences and progress (`master_games.v1`). Older files omit this field. */
+    val masterGames: MasterGamesBackup? = null,
 ) {
     /** [goalMinutes] is legacy (v0.2 daily session): older files may carry it; it is never written or restored. */
     @Serializable data class Settings(val retention: Double? = null, val goalMinutes: Int? = null)
@@ -109,6 +111,7 @@ data class BackupSummary(
     val lessons: Int = 0,
     val repertoire: Int = 0,
     val nemeses: Int = 0,
+    val masterGames: Int = 0,
 )
 
 /**
@@ -133,6 +136,7 @@ data class RestorePreview(
     val lessons: MergeCount = MergeCount(),
     val repertoire: MergeCount = MergeCount(),
     val nemeses: MergeCount = MergeCount(),
+    val masterGames: MergeCount = MergeCount(),
 )
 
 /** Counts per table: rows added, rows replaced by a newer copy, rows kept because the local copy was newer/equal, rows refused. */
@@ -150,6 +154,7 @@ data class RestoreReport(
     val repertoire: MergeCount = MergeCount(),
     val lessons: MergeCount = MergeCount(),
     val nemeses: MergeCount = MergeCount(),
+    val masterGames: MergeCount = MergeCount(),
 ) {
     enum class Status { OK, NOT_A_BACKUP, UNSUPPORTED_VERSION, INVALID }
 }
@@ -200,6 +205,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
             lessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY)).values.sortedBy { it.lessonId },
             repertoire = RepertoireRepository.decode(db.sync().get(RepertoireRepository.KEY)).sortedBy { it.id },
             nemeses = NemesisRepository.decode(db.sync().get(NemesisRepository.KEY)).values.sortedBy { it.patternKey },
+            masterGames = MasterGameRepository.decode(db.sync().get(MasterGameRepository.KEY)).toBackupOrNull(),
         )
     }
 
@@ -270,12 +276,14 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val localLessons = LessonProgressRepository.decode(db.sync().get(LessonProgressRepository.KEY))
         val localRepertoire = RepertoireRepository.decodePreserving(db.sync().get(RepertoireRepository.KEY)).lines
         val localNemeses = NemesisRepository.decodePreserving(db.sync().get(NemesisRepository.KEY)).records
+        val localMasterGames = MasterGameRepository.decodePreserving(db.sync().get(MasterGameRepository.KEY)).state.progress
         val changes = dryRun(file)
         val mergeChanges = changes.cards.added + changes.cards.replaced + changes.logs.added + changes.patterns.added +
             changes.patterns.replaced + changes.facts.added + changes.facts.replaced + changes.recurrences.added +
             changes.recurrences.replaced + changes.sessions.added + changes.sessions.replaced +
             changes.repertoire.added + changes.repertoire.replaced +
             changes.nemeses.added + changes.nemeses.replaced +
+            changes.masterGames.added + changes.masterGames.replaced +
             (file.hiddenPatterns.toSet() - hiddenBefore).size + changes.lessons.added + changes.lessons.replaced
         return RestorePreview(
             status = RestoreReport.Status.OK, message = null,
@@ -285,6 +293,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 patterns = file.patterns.count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = file.hiddenPatterns.size,
                 lessons = file.lessons.size, repertoire = file.repertoire.size, nemeses = file.nemeses.size,
+                masterGames = file.masterGames?.progress?.size ?: 0,
             ),
             phone = BackupSummary(
                 exportedAt = null, app = null,
@@ -292,11 +301,13 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 patterns = dao.patterns().count { it.trainedSince != null || it.masteredAt != null },
                 hiddenPatterns = hiddenBefore.size,
                 lessons = localLessons.size, repertoire = localRepertoire.size, nemeses = localNemeses.size,
+                masterGames = localMasterGames.size,
             ),
             newPositions = new, updatedPositions = updated, upToDatePositions = same, pendingLinks = pending,
-            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty() && file.repertoire.isEmpty() && file.nemeses.isEmpty(),
+            emptyFile = file.cards.none { it.kind in POSITION_KINDS } && file.patterns.isEmpty() && file.lessons.isEmpty() &&
+                file.repertoire.isEmpty() && file.nemeses.isEmpty() && (file.masterGames == null || file.masterGames.isEmpty),
             nothingToMerge = mergeChanges == 0,
-            lessons = changes.lessons, repertoire = changes.repertoire, nemeses = changes.nemeses,
+            lessons = changes.lessons, repertoire = changes.repertoire, nemeses = changes.nemeses, masterGames = changes.masterGames,
         )
     }
 
@@ -326,6 +337,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         db.sync().remove(LessonProgressRepository.KEY)
         db.sync().remove(RepertoireRepository.KEY)
         db.sync().remove(NemesisRepository.KEY)
+        db.sync().remove(MasterGameRepository.KEY)
     }
 
     suspend fun merge(file: LearningBackupFile, mode: RestoreMode = RestoreMode.MERGE): RestoreReport = db.transaction {
@@ -428,7 +440,80 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val lessons = mergeLessons(file.lessons)
         val repertoire = mergeRepertoire(file.repertoire)
         val nemeses = mergeNemeses(file.nemeses)
-        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire, lessons, nemeses)
+        val masterGames = mergeMasterGames(file.masterGames)
+        return RestoreReport(RestoreReport.Status.OK, null, cards, logs, patterns, facts, rec, sessions, repertoire, lessons, nemeses, masterGames)
+    }
+
+    /**
+     * Merges backed-up Historic & Master Games preferences and progress into `master_games.v1` without
+     * overwriting unreadable rows. Completions, higher progress, runs, and studied moments are preserved
+     * across devices; newer (or non-default over default) preferences win cleanly (R10).
+     */
+    private suspend fun mergeMasterGames(incoming: MasterGamesBackup?): MergeCount {
+        if (incoming == null || incoming.isEmpty) return MergeCount()
+        val decoded = MasterGameRepository.decodePreserving(db.sync().get(MasterGameRepository.KEY))
+        if (decoded.corruptRoot) return MergeCount(rejected = incoming.progress.size.coerceAtLeast(1))
+
+        val localState = decoded.state
+        val localPrefs = localState.preferences.normalized()
+        val incomingPrefs = incoming.preferences.normalized()
+        val nextPrefs = when {
+            incomingPrefs.updatedAt > localPrefs.updatedAt -> incomingPrefs
+            localPrefs.isDefaultSettings && !incomingPrefs.isDefaultSettings -> incomingPrefs
+            else -> localPrefs
+        }
+        val prefsSettingsChanged = nextPrefs.copy(updatedAt = 0L) != localPrefs.copy(updatedAt = 0L)
+
+        val localById = localState.progressMap()
+        val merged = localById.toMutableMap()
+        var count = MergeCount()
+        for (raw in incoming.progress) {
+            if (raw.gameId.isBlank() || raw.lastPly < 0 || raw.runs < 0) {
+                count = count.copy(rejected = count.rejected + 1)
+                continue
+            }
+            val rec = raw.copy(studiedMomentPlies = raw.studiedMomentPlies.filter { it >= 1 }.sorted().toSet())
+            val local = merged[rec.gameId]
+            if (local == null) {
+                merged[rec.gameId] = rec
+                count = count.copy(added = count.added + 1)
+            } else {
+                val nextSkipped = when {
+                    rec.updatedAt > local.updatedAt -> rec.skippedDay
+                    local.updatedAt > rec.updatedAt -> local.skippedDay
+                    else -> rec.skippedDay ?: local.skippedDay
+                }
+                val next = local.copy(
+                    startedAt = listOfNotNull(local.startedAt, rec.startedAt).minOrNull(),
+                    lastPly = maxOf(local.lastPly, rec.lastPly),
+                    completedAt = listOfNotNull(local.completedAt, rec.completedAt).minOrNull(),
+                    studiedMomentPlies = (local.studiedMomentPlies + rec.studiedMomentPlies).sorted().toSet(),
+                    runs = maxOf(local.runs, rec.runs),
+                    skippedDay = nextSkipped,
+                    updatedAt = maxOf(local.updatedAt, rec.updatedAt),
+                )
+                if (next != local) {
+                    merged[rec.gameId] = next
+                    count = count.copy(replaced = count.replaced + 1)
+                } else {
+                    count = count.copy(kept = count.kept + 1)
+                }
+            }
+        }
+
+        val nextState = localState.copy(
+            preferences = nextPrefs,
+            progress = merged.values.sortedBy { it.gameId },
+        )
+        if (nextState != localState) {
+            db.sync().put(KvEntity(MasterGameRepository.KEY, MasterGameRepository.encode(nextState, decoded.preservedProgress)))
+            MasterGameFacts.from(nextState.progress, clock())?.let { dao.putFacts(listOf(it)) }
+        }
+        return if (prefsSettingsChanged && count.added == 0 && count.replaced == 0) {
+            count.copy(replaced = 1)
+        } else {
+            count
+        }
     }
 
     /**
