@@ -25,7 +25,7 @@ class JudgmentTest {
 
     @Test fun moveAccuracyCurve() {
         assertEquals(100.0, WinChance.moveAccuracy(0.0), 0.001)
-        assertEquals(63.58, WinChance.moveAccuracy(10.0), 0.05)
+        assertEquals(43.58, WinChance.moveAccuracy(10.0), 0.05)
         assertEquals(0.0, WinChance.moveAccuracy(100.0), 0.0)
     }
 

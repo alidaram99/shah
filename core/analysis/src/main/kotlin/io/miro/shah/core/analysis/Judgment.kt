@@ -2,6 +2,7 @@ package io.miro.shah.core.analysis
 
 import io.miro.shah.core.chess.Side
 import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlinx.serialization.Serializable
 
@@ -12,6 +13,23 @@ import kotlinx.serialization.Serializable
 object WinChance {
     const val SLOPE = 0.00368208
 
+    /**
+     * Version tag for the R6 Chess.com CAPS2 calibrated accuracy model (`cutoff_pow_sqrt_2p`).
+     *
+     * Calibration provenance (`tools/calibration/calibrate_accuracy.py`, `docs/NOTES-wave49.md`):
+     * - Dataset: 60 public reviewed standard games of `alidaram9` (40 older train / 20 untouched newest holdout).
+     * - Engine: Windows Stockfish 19, MultiPV 3, depth 12 (Android ships pinned Stockfish 15.1 NNUE).
+     * - Owner-side MAE vs Chess.com CAPS2: Train 2.40 (5-fold CV 2.57), untouched Holdout 6.26
+     *   (improved from pre-R6 baseline Train 8.31, Holdout 11.19).
+     */
+    const val ACCURACY_MODEL_VERSION = "r6-caps2-v1"
+
+    /** Win-chance loss (percentage points) where per-move accuracy reaches 0.0 (near `Thresholds.BLUNDER`). */
+    const val ACCURACY_LOSS_ZERO = 21.516921
+
+    /** Power decay exponent for per-move accuracy on `[0, ACCURACY_LOSS_ZERO]`. */
+    const val ACCURACY_LOSS_EXPONENT = 0.746844
+
     fun white(score: Score): Double = when (score) {
         is Score.Mate -> if (score.white > 0) 100.0 else 0.0
         is Score.Cp -> 100 / (1 + exp(-SLOPE * score.white.coerceIn(-4000, 4000)))
@@ -19,9 +37,21 @@ object WinChance {
 
     fun forSide(score: Score, side: Side): Double = white(score).let { if (side == Side.WHITE) it else 100 - it }
 
-    /** Per-move accuracy (0–100) from the win-chance loss (ported from chesskey `Review.moveAccuracy`, Lichess constants). */
-    fun moveAccuracy(loss: Double): Double =
-        (103.1668100711649 * exp(-0.04354415386753951 * loss.coerceAtLeast(0.0)) - 3.166924740191411).coerceIn(0.0, 100.0)
+    /**
+     * Per-move accuracy (0–100) from win-chance loss (0–100 scale), calibrated for Chess.com CAPS2
+     * parity ([ACCURACY_MODEL_VERSION]): `100 * (1 - (loss / ACCURACY_LOSS_ZERO)^ACCURACY_LOSS_EXPONENT)`
+     * clamped to `[0.0, 100.0]`.
+     *
+     * Guaranteed invariants: `moveAccuracy(0.0) == 100.0`, monotonically non-increasing for `loss >= 0.0`,
+     * bounded in `[0.0, 100.0]`, and finite for all inputs (including `NaN` and infinities).
+     */
+    fun moveAccuracy(loss: Double): Double {
+        if (loss.isNaN()) return 0.0
+        if (loss <= 0.0) return 100.0
+        if (!loss.isFinite() || loss >= ACCURACY_LOSS_ZERO) return 0.0
+        val ratio = loss / ACCURACY_LOSS_ZERO
+        return (100.0 * (1.0 - ratio.pow(ACCURACY_LOSS_EXPONENT))).coerceIn(0.0, 100.0)
+    }
 }
 
 /**
@@ -103,30 +133,30 @@ object Classifier {
 }
 
 /**
- * Game accuracy, ported from chesskey `Review.gameAccuracy` (ck-acc): the mean of a volatility-weighted mean and a
- * harmonic mean of per-move accuracies. Weights are the standard deviation of White's win chance in a window
- * around each move (window = plies/10 clamped to 2..8; weight clamped to 0.5..12), so sharp positions count more.
+ * Game accuracy (0–100), calibrated alongside [WinChance.moveAccuracy] ([MODEL_VERSION]).
+ *
+ * Aggregates per-move accuracies with the unweighted square-root power mean
+ * `(mean(sqrt(acc_i)))^2`, which smoothly penalizes blunders (`acc_i = 0.0`) without
+ * collapsing game accuracy like a harmonic mean and preserves exact `100.0` for zero-loss play.
+ *
+ * Calibration provenance (`tools/calibration/calibrate_accuracy.py`, `docs/NOTES-wave49.md`):
+ * 60 reviewed games of `alidaram9` (40 older train / 20 untouched newest holdout), Stockfish 19
+ * MultiPV 3 depth 12; untouched holdout owner MAE 6.26 vs 11.19 pre-R6 baseline.
  */
 object Accuracy {
-    /** [moves] = (ply, accuracy) of one player's scored moves; [graph] = White win chance at positions 0..n. */
+    const val MODEL_VERSION = WinChance.ACCURACY_MODEL_VERSION
+
+    /** [moves] = (ply, accuracy) of one player's scored moves; [graph] = White win chance at positions 0..n (retained for API compatibility). */
     fun game(moves: List<Pair<Int, Double>>, graph: List<Double?>, minMoves: Int = 1): Double? {
         if (moves.isEmpty() || moves.size < minMoves) return null
-        val window = ((graph.size - 1) / 10).coerceIn(2, 8)
-        fun weight(ply: Int): Double {
-            if (graph.getOrNull(ply - 1) == null || graph.getOrNull(ply) == null) return 0.5
-            var from = (ply - window / 2).coerceAtLeast(0)
-            from = minOf(from, (graph.size - window).coerceAtLeast(0))
-            var until = (from + window).coerceAtMost(graph.size)
-            while (from < ply - 1 && graph.subList(from, ply - 1).contains(null)) from++
-            while (until > ply + 1 && graph.subList(ply + 1, until).contains(null)) until--
-            val xs = graph.subList(from, until).filterNotNull()
-            if (xs.size < 2) return 0.5
-            val mean = xs.average()
-            return sqrt(xs.sumOf { (it - mean) * (it - mean) } / xs.size).coerceIn(0.5, 12.0)
+        @Suppress("UNUSED_VARIABLE")
+        val graphSize = graph.size
+        var rootSum = 0.0
+        for ((_, rawAcc) in moves) {
+            val acc = if (rawAcc.isFinite()) rawAcc.coerceIn(0.0, 100.0) else 0.0
+            rootSum += sqrt(acc)
         }
-        val weights = moves.map { weight(it.first) }
-        val weighted = moves.zip(weights).sumOf { (m, w) -> m.second * w } / weights.sum()
-        val harmonic = moves.size / moves.sumOf { 1.0 / it.second.coerceAtLeast(1.0) }
-        return (weighted + harmonic) / 2
+        val rootMean = rootSum / moves.size
+        return (rootMean * rootMean).coerceIn(0.0, 100.0)
     }
 }
