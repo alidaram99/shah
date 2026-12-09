@@ -3,6 +3,17 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.6.2
+### ar
+- أضيف مسار المباريات التاريخية ومباريات الكبار مع مركز «المباريات الرئيسية» والاختيار الموجّه والدراسة المرحلية.
+- عايرنا دقة النقلات وتقارير المباريات بنموذج CAPS2 جديد حتى تكون النتيجة أقرب إلى Chess.com.
+- مركز الألغاز صار يعرض اتجاه التصنيف، وأفضل أرقام Sprint وSurvival، ونسبة الحل حسب الثيمة، وحالة اليوم.
+
+### en
+- Added the Historic Games and Master Games track with curated selection, guided pacing and staged study.
+- Calibrated move and game accuracy with the CAPS2 model so reports align more closely with Chess.com.
+- Puzzles Hub now shows rating trend, Sprint and Survival personal bests, per-theme solve percentages and daily status.
+
 ## 0.6.1
 ### ar
 - فرض الدور واللون المسموحين بصرامة في الدروس والألغاز والافتتاحيات والمراجعة؛ ما تگدر تحرك قطعة اللون الخطأ أو تلعب دورين متتالين.
