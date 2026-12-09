@@ -12,6 +12,7 @@ import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.designsystem.board.BoardPosition
 import io.miro.shah.feature.games.GamesScreen
 import io.miro.shah.feature.games.GamesViewModel
+import io.miro.shah.core.data.learning.NemesisState
 import io.miro.shah.core.data.library.ExampleGame
 import io.miro.shah.feature.library.AnalysisBoardScreen
 import io.miro.shah.feature.library.AnalysisBoardViewModel
@@ -80,7 +81,9 @@ import io.miro.shah.feature.majlis.PlayActions
 import io.miro.shah.feature.play.PlaySettings
 import io.miro.shah.feature.practice.CardReviewScreen
 import io.miro.shah.feature.practice.CardReviewViewModel
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import io.miro.shah.settings.AppPrefs
 import io.miro.shah.settings.PositionPreview
 import io.miro.shah.settings.ShellPage
@@ -153,6 +156,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
         onBack = back, onOpenPattern = { nav.navigate(ShellRoutes.memoryPattern(it)) }, onOpenGame = openReview,
         onPractise = { theme -> nav.navigate(ShellRoutes.puzzles(theme)) }, onReviewNow = { nav.navigate(ShellRoutes.PRACTICE) },
         onAddGames = { nav.navigate(ShellRoutes.LIBRARY) }, onBackup = { nav.navigate(SettingsPage.BACKUP.route) },
+        onFaceNemesis = { nav.navigate(ShellRoutes.play(it)) },
     )
     val openPuzzles: (String?, Int?, Int?) -> Unit = { theme, min, max ->
         nav.navigate(ShellRoutes.puzzles(theme, min, max))
@@ -217,6 +221,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                         puzzles = { openPuzzles(it, null, null) },
                         openGame = { openReview(it, null) },
                         addGames = { nav.navigate(ShellRoutes.LIBRARY) },
+                        playNemesis = { nav.navigate(ShellRoutes.play(it)) },
                     ),
                     shadows = {
                         OpponentShadowsSection(
@@ -422,6 +427,8 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     memoryEntry = {
                         MemoryEntryCard(viewModel(factory = MemoryViewModel.factory(container.data)), onOpen = { nav.navigate(ShellRoutes.MEMORY) })
                     },
+                    onFaceNemesis = { nav.navigate(ShellRoutes.play(it)) },
+                    onOpenPattern = { nav.navigate(ShellRoutes.memoryPattern(it)) },
                 )
             }
             composable(ShellRoutes.MEMORY) {
@@ -497,6 +504,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val level = (it.arguments?.getInt("level") ?: PlaySettings().level).coerceIn(1, 10)
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
                 val savedShadows = rememberSavedShadows(container)
+                val activeNemeses = rememberActiveNemeses(container)
                 val scope = rememberCoroutineScope()
                 val context = LocalContext.current
                 // Once per entry: a later change on the setup screen survives rotation.
@@ -511,13 +519,23 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onSelectSavedShadow = { username ->
                         scope.launch { selectCachedShadow(container, context.cacheDir, play, username) }
                     },
+                    activeNemeses = activeNemeses,
                 )
             }
-            composable(ShellRoutes.PLAY) {
+            composable(ShellRoutes.PLAY_ROUTE, arguments = optionalStrings(listOf(ShellRoutes.NEMESIS_ARG))) { entry ->
+                val nemesisArg = entry.arguments.text(ShellRoutes.NEMESIS_ARG)?.takeIf { it.isNotBlank() }
                 val play: PlayViewModel = viewModel(factory = PlayViewModel.factory(container.data, container.engine))
                 val savedShadows = rememberSavedShadows(container)
+                val activeNemeses = rememberActiveNemeses(container)
                 val scope = rememberCoroutineScope()
                 val context = LocalContext.current
+                var applied by rememberSaveable(nemesisArg) { mutableStateOf(false) }
+                LaunchedEffect(play, nemesisArg) {
+                    if (!applied && nemesisArg != null) {
+                        play.selectNemesis(nemesisArg)
+                        applied = true
+                    }
+                }
                 PlaySoundEffect(play.state, { container.settings.current.sounds }, container.boardSounds)
                 PlayScreen(
                     viewModel = play,
@@ -527,6 +545,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onSelectSavedShadow = { username ->
                         scope.launch { selectCachedShadow(container, context.cacheDir, play, username) }
                     },
+                    activeNemeses = activeNemeses,
                 )
             }
             composable(
@@ -749,4 +768,14 @@ private suspend fun selectCachedShadow(
         explicitRating = profileRating,
     )
     play.selectShadow(shadow, yourSide = yourSide, lineUci = startLineUci)
+}
+
+@Composable
+private fun rememberActiveNemeses(container: AppContainer): List<NemesisState> {
+    val nemeses by remember(container) {
+        container.data.nemeses.observeNemeses()
+            .map { rows -> rows.filter { !it.broken } }
+            .catch { emit(emptyList()) }
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    return nemeses
 }

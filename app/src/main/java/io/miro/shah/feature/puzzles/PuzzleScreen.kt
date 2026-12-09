@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
+import io.miro.shah.feature.memory.patternName
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.analysis.EngineFact
@@ -148,6 +149,14 @@ fun PuzzleScreen(
                         }
                         PuzzlePhase.SAVE_ERROR -> ErrorState(tr(R.string.puzzle_save_error), tr(R.string.puzzle_error_body), viewModel::retry)
                         PuzzlePhase.RESULT -> {
+                            if (state.nemesisUpdated.isNotEmpty()) {
+                                val first = state.nemesisUpdated.first()
+                                Text(
+                                    tr(R.string.nemesis_puzzle_seal_done, patternName(first.patternKey)),
+                                    style = ShahTheme.type.bodySmall,
+                                    color = ShahTheme.colors.success,
+                                )
+                            }
                             if (mode == PuzzleMode.RATED) Text(tr(R.string.puzzle_rating_change, state.previousRating, state.rating))
                             if (!state.ended) ShahButton(
                                 tr(when {

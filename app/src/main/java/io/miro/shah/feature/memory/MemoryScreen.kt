@@ -45,6 +45,7 @@ class MemoryActions(
     val onReviewNow: () -> Unit,
     val onAddGames: () -> Unit,
     val onBackup: () -> Unit,
+    val onFaceNemesis: ((patternKey: String) -> Unit)? = null,
 )
 
 /** M1 «ما يتذكّره المدرّب»: the one place where everything the coach knows is visible and correctable. */

@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
+import io.miro.shah.core.data.learning.NemesisRules
 import io.miro.shah.core.data.profile.OpeningRecord
 import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahShape
@@ -106,6 +107,7 @@ data class PlayActions(
     val puzzles: (theme: String?) -> Unit,
     val openGame: (String) -> Unit,
     val addGames: () -> Unit,
+    val playNemesis: (patternKey: String) -> Unit = {},
 )
 
 data class OpeningsActions(
@@ -355,6 +357,35 @@ fun PlayHub(vm: HubsViewModel, actions: PlayActions, shadows: @Composable () -> 
     ShahButton(tr(R.string.hub_play_start, ltrIsolate(tr(R.string.hub_play_level_chip, PlaySettings(level = level).approximateRating))),
         { actions.playLevel(level) },
         Modifier.padding(horizontal = ShahLayout.screenPadding), icon = ShahIcons.Play, fullWidth = true)
+
+    if (f.activeNemeses.isNotEmpty()) {
+        val topNemesis = f.activeNemeses.first()
+        val powerFraction = ltrIsolate(
+            androidx.compose.ui.res.stringResource(
+                R.string.nemesis_power_fraction,
+                topNemesis.power.toString(),
+                NemesisRules.MAX_POWER.toString(),
+            ),
+        )
+        HubSection(tr(R.string.nemesis_play_section))
+        HubCard(
+            title = patternName(topNemesis.patternKey),
+            onClick = { actions.playNemesis(topNemesis.patternKey) },
+            kicker = tr(R.string.nemesis_rail_kicker, powerFraction),
+            subtitle = tr(R.string.nemesis_play_section_sub),
+            icon = ShahIcons.Knight,
+            iconTint = true,
+            extra = {
+                ShahButton(
+                    text = tr(R.string.nemesis_action_face),
+                    onClick = { actions.playNemesis(topNemesis.patternKey) },
+                    variant = ButtonVariant.Primary,
+                    size = ButtonSize.Small,
+                    modifier = Modifier.padding(top = ShahSpace.xs),
+                )
+            },
+        )
+    }
 
     shadows()
 

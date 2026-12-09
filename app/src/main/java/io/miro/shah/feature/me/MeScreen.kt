@@ -38,6 +38,8 @@ fun MeScreen(
     /** v0.2 M0: the "What the coach remembers" entry card (replaces "Your top patterns" while present). */
     memoryEntry: (@Composable () -> Unit)? = null,
     progress: @Composable () -> Unit = {},
+    onFaceNemesis: (patternKey: String) -> Unit = {},
+    onOpenPattern: (patternKey: String) -> Unit = { onOpenGames(MeGameFilter(pattern = it)) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val timeClass by viewModel.timeClass.collectAsStateWithLifecycle()
@@ -59,6 +61,14 @@ fun MeScreen(
             is MeUi.Ready -> {
                 val profile = current.profile
                 val summary = profile.summary
+                if (profile.nemeses.isNotEmpty()) {
+                    NemesisSection(
+                        nemeses = profile.nemeses,
+                        onSolvePuzzle = onOpenPuzzles,
+                        onFaceInBotGame = onFaceNemesis,
+                        onSeeExamples = onOpenPattern,
+                    )
+                }
                 profile.insights.forEach { insight ->
                     val text = when (insight) {
                         is MeInsight.Pattern -> tr(R.string.me_insight_pattern, patternName(insight.name),

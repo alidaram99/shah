@@ -53,6 +53,10 @@ internal object ShellRoutes {
     /** The game report (Nadeem's summary, graph, the 10-class table, key moments): where a game opens before the review. */
     const val REPORT = "report/{gameId}"
     const val PLAY = "play"
+    const val NEMESIS_ARG = "nemesis"
+    /** Engine play with an optional Nemesis pattern target (`play?nemesis={nemesis}`). */
+    val PLAY_ROUTE = pattern(PLAY, listOf(NEMESIS_ARG))
+    fun play(nemesis: String? = null) = route(PLAY, NEMESIS_ARG to nemesis)
     /** An engine game with the strength picked on the Play hub (colour and clock still chosen on the setup screen). */
     const val PLAY_LEVEL = "play-level/{level}"
     fun playLevel(level: Int) = "play-level/$level"

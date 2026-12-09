@@ -74,6 +74,8 @@ import io.miro.shah.core.designsystem.mqText
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.dayLabel
 import io.miro.shah.feature.games.opponentName
+import io.miro.shah.core.data.learning.NemesisRules
+import io.miro.shah.feature.me.nemesisPrimaryPuzzleTheme
 import io.miro.shah.feature.memory.patternName
 import io.miro.shah.feature.today.hookText
 import io.miro.shah.feature.today.isArabicUi
@@ -102,6 +104,7 @@ data class MajlisActions(
     val lesson: (lessonId: String) -> Unit,
     val repertoire: (() -> Unit)? = null,
     val repertoireDue: Int = 0,
+    val faceNemesis: (patternKey: String) -> Unit = {},
 )
 
 @Composable
@@ -352,6 +355,36 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
                     subtitle = tr(R.string.majlis_tile_course_sub, s.next.course.get(arabic), s.next.number, s.next.total),
                     icon = ShahIcons.BookOpen,
                 )
+                is Suggestion.Nemesis -> {
+                    val powerFraction = ltrIsolate(
+                        androidx.compose.ui.res.stringResource(
+                            R.string.nemesis_power_fraction,
+                            s.state.power.toString(),
+                            NemesisRules.MAX_POWER.toString(),
+                        ),
+                    )
+                    val nextAction = MajlisLogic.nemesisNextAction(s.state)
+                    val theme = nemesisPrimaryPuzzleTheme(s.state)
+                    val subtitle = when (nextAction) {
+                        NemesisRailAction.FACE_BOT -> tr(R.string.nemesis_rail_face_sub)
+                        NemesisRailAction.SOLVE_PUZZLE -> tr(R.string.nemesis_rail_puzzle_sub)
+                        NemesisRailAction.VIEW_PATTERN -> tr(R.string.nemesis_rail_real_sub)
+                    }
+                    RailTile(
+                        title = patternName(s.state.patternKey),
+                        onClick = {
+                            when (nextAction) {
+                                NemesisRailAction.FACE_BOT -> actions.faceNemesis(s.state.patternKey)
+                                NemesisRailAction.SOLVE_PUZZLE ->
+                                    if (theme != null) actions.puzzles(theme) else actions.faceNemesis(s.state.patternKey)
+                                NemesisRailAction.VIEW_PATTERN -> actions.pattern(s.state.patternKey)
+                            }
+                        },
+                        kicker = tr(R.string.nemesis_rail_kicker, powerFraction),
+                        subtitle = subtitle,
+                        icon = ShahIcons.Knight,
+                    )
+                }
                 is Suggestion.Pattern -> RailTile(
                     title = patternName(s.key), onClick = { actions.pattern(s.key) }, kicker = tr(R.string.majlis_tile_pattern),
                     subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.KeyMoment,

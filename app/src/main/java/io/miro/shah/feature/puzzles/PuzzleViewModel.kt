@@ -17,6 +17,7 @@ import io.miro.shah.feature.learn.LessonExplorer
 import io.miro.shah.feature.learn.LessonLab
 import io.miro.shah.core.data.db.PuzzleAttemptEntity
 import io.miro.shah.core.data.db.PuzzleEntity
+import io.miro.shah.core.data.learning.NemesisState
 import io.miro.shah.core.data.profile.ProfileAggregates
 import io.miro.shah.feature.today.*
 import kotlinx.coroutines.CancellationException
@@ -51,6 +52,8 @@ interface PuzzleTrainingRepository {
     suspend fun recordEvidence(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintLevel: Int, elapsedMs: Long, mode: PuzzleMode) =
         record(puzzle, theme, solved, hintLevel > 0, elapsedMs)
     suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long)
+    /** Records a clean puzzle solve against active Nemeses (default no-op for backward-compatible test fakes). */
+    suspend fun recordNemesisPuzzleSolved(themes: Collection<String>, puzzleId: String): List<NemesisState> = emptyList()
 }
 
 enum class PuzzlePhase { LOADING, EMPTY, ERROR, PLAY, REPLY, WRONG, SAVING, SAVE_ERROR, RESULT, SUMMARY }
@@ -80,6 +83,8 @@ data class PuzzleUi(
     val ended: Boolean = false,
     /** Solved by a checkmate other than the stored move. */
     val alternativeMate: Boolean = false,
+    /** Active Nemeses matched when the current puzzle was solved cleanly. */
+    val nemesisUpdated: List<NemesisState> = emptyList(),
 )
 
 class PuzzleViewModel(
@@ -203,7 +208,7 @@ class PuzzleViewModel(
             it.copy(phase = PuzzlePhase.PLAY, puzzle = line.puzzle, side = line.positions[0].sideToMove,
                 index = index, personal = line.source.personal, board = BoardUi(line.positions[0].fen,
                     line.puzzle.moves.substringBefore(' ').takeIf { line.source.personal?.moment == null }, interactive = true),
-                hintLevel = 0, usedHint = false, wrong = false, continued = false, revealed = false, alternativeMate = false)
+                hintLevel = 0, usedHint = false, wrong = false, continued = false, revealed = false, alternativeMate = false, nemesisUpdated = emptyList())
         }
         explorer.open(line.positions.first().fen)
     }
@@ -313,6 +318,21 @@ class PuzzleViewModel(
                 val elapsed = (clock.now() - startedAt).coerceAtLeast(0)
                 if (line.source.personal != null) repository.recordPersonal(line.source, solved, deepestHint, elapsed)
                 else repository.recordEvidence(line.puzzle, theme, solved, deepestHint, elapsed, mode)
+                val nemesisUpdated = if (solved) {
+                    val allThemes = (line.puzzle.themes.split(Regex("[\\s,]+")) + listOfNotNull(s.filter.theme))
+                        .map(String::trim)
+                        .filter(String::isNotEmpty)
+                        .distinct()
+                    if (allThemes.isNotEmpty()) {
+                        try {
+                            repository.recordNemesisPuzzleSolved(allThemes, line.puzzle.id)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            emptyList()
+                        }
+                    } else emptyList()
+                } else emptyList()
                 deviations = deviations + (line.puzzle.id to line.puzzle.ratingDeviation)
                 attempts = attempts + PuzzleAttemptEntity(puzzleId = line.puzzle.id, theme = theme,
                     puzzleRating = line.puzzle.rating, solved = solved, hintUsed = s.usedHint, attemptedAt = clock.now(), mode = mode.name, hintLevel = deepestHint)
@@ -320,7 +340,7 @@ class PuzzleViewModel(
                 mutable.update { it.copy(phase = PuzzlePhase.RESULT, completed = it.completed + 1, misses = misses,
                     ended = it.ended || (mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL) && misses >= 3),
                     solved = it.solved + if (solved && !s.usedHint) 1 else 0, previousRating = s.rating,
-                    rating = estimate()) }
+                    rating = estimate(), nemesisUpdated = nemesisUpdated) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutable.update { it.copy(phase = PuzzlePhase.SAVE_ERROR) } }
         }
@@ -373,6 +393,8 @@ class PuzzleViewModel(
                     override suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long) {
                         repo.recordAttempt(puzzle, theme, solved, hintUsed, elapsedMs)
                     }
+                    override suspend fun recordNemesisPuzzleSolved(themes: Collection<String>, puzzleId: String): List<NemesisState> =
+                        data.nemeses.recordPuzzleSolved(themes, puzzleId)
                 }, initial, lab = engine?.let { EngineLessonLab(it) }, mode = mode)
             }
         }

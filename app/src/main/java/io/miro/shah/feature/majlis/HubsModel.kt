@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.miro.shah.core.data.GameListItem
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.db.GameOrigin
+import io.miro.shah.core.data.learning.NemesisState
 import io.miro.shah.core.data.learning.PatternKeys
 import io.miro.shah.core.data.profile.OpeningRecord
 import io.miro.shah.feature.play.PlaySettings
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 /*
@@ -55,6 +57,8 @@ data class HubFacts(
     val rating: Int?,
     /** His latest games against the engine in Shah, newest first. */
     val practiceGames: List<HomeGame>,
+    /** Active Nemeses (not broken), ordered by priority from `data.nemeses`. */
+    val activeNemeses: List<NemesisState> = emptyList(),
 ) {
     val hasGames: Boolean get() = progress.games > 0
     /** Puzzle theme that trains [pattern], if there is a puzzle set for it. */
@@ -169,6 +173,7 @@ interface HubsPort {
     /** (as White, as Black), most played first. */
     fun observeOpenings(): Flow<Pair<List<OpeningRecord>, List<OpeningRecord>>>
     fun observeRating(): Flow<Int?>
+    fun observeNemeses(): Flow<List<NemesisState>> = flowOf(emptyList())
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -182,6 +187,7 @@ class HubsViewModel(private val port: HubsPort) : ViewModel() {
     private data class Inputs(
         val items: List<GameListItem>, val studied: Set<String>, val training: Training,
         val openings: Pair<List<OpeningRecord>, List<OpeningRecord>>, val rating: Int?,
+        val nemeses: List<NemesisState> = emptyList(),
     )
 
     val state: StateFlow<HubsUi> = retry.flatMapLatest {
@@ -189,7 +195,11 @@ class HubsViewModel(private val port: HubsPort) : ViewModel() {
             port.observeTopPattern(), port.observeNextMoments(), port.observeDueNow(), port.observeHasCards(), port.observePuzzleTheme(),
         ) { p, n, d, h, t -> Training(p, n, d, h, t) }
         val games = combine(port.observeGames(), port.observeStudiedKeys()) { a, b -> a to b }
-        combine(games, training, port.observeOpenings(), port.observeRating()) { g, t, o, r -> Inputs(g.first, g.second, t, o, r) }
+        val nemeses = port.observeNemeses().onStart { emit(emptyList()) }
+            .catch { e -> if (e is CancellationException) throw e; emit(emptyList()) }
+        combine(games, training, port.observeOpenings(), port.observeRating(), nemeses) { g, t, o, r, n ->
+            Inputs(g.first, g.second, t, o, r, n)
+        }
             .distinctUntilChanged()
             .mapLatest<Inputs, HubsUi> { HubsUi.Ready(build(it)) }
             .catch { e -> if (e is CancellationException) throw e; emit(HubsUi.Failed) }
@@ -212,6 +222,7 @@ class HubsViewModel(private val port: HubsPort) : ViewModel() {
             openingsBlack = i.openings.second,
             rating = i.rating,
             practiceGames = HubsLogic.practiceGames(i.items),
+            activeNemeses = i.nemeses.filter { !it.broken },
         )
     }
 
@@ -237,6 +248,7 @@ class ShahHubsPort(private val data: ShahData) : HubsPort {
     override fun observeHasCards() = majlis.observeHasCards()
     override fun observePuzzleTheme() = majlis.observePuzzleTheme()
     override fun observeRating() = majlis.observeRating()
+    override fun observeNemeses() = majlis.observeNemeses()
     override fun observeOpenings(): Flow<Pair<List<OpeningRecord>, List<OpeningRecord>>> =
         data.profile.observeSummary().map { it.openingsWhite to it.openingsBlack }.distinctUntilChanged()
 }

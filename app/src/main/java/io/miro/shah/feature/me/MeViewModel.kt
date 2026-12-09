@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.Outcomes
 import io.miro.shah.core.data.db.*
+import io.miro.shah.core.data.learning.NemesisState
 import io.miro.shah.core.data.profile.ProfileAggregates
 import io.miro.shah.core.data.profile.ProfileSummary
 import io.miro.shah.core.data.profile.ErrorType
@@ -36,6 +37,7 @@ data class MeProfile(
     val shahGames: Int,
     val username: String?,
     val ratings: List<ProfileSnapshotEntity>,
+    val nemeses: List<NemesisState> = emptyList(),
 )
 
 data class MeRows(
@@ -45,6 +47,7 @@ data class MeRows(
     val moments: List<MomentEntity> = emptyList(),
     val username: String? = null,
     val ratings: List<ProfileSnapshotEntity> = emptyList(),
+    val nemeses: List<NemesisState> = emptyList(),
 )
 
 sealed interface MeUi {
@@ -62,7 +65,7 @@ class MeViewModel(observe: () -> Flow<MeRows>) : ViewModel() {
     val state = refresh.flatMapLatest {
         flow<MeUi> {
             emit(MeUi.Loading)
-            emitAll(observe().map { if (it.games.isEmpty() && it.ratings.none { row -> row.rating != null }) MeUi.Empty else MeUi.Ready(profile(it)) })
+            emitAll(observe().map { if (it.games.isEmpty() && it.ratings.none { row -> row.rating != null } && it.nemeses.isEmpty()) MeUi.Empty else MeUi.Ready(profile(it)) })
         }.catch { emit(MeUi.Error) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MeUi.Loading)
 
@@ -98,7 +101,7 @@ class MeViewModel(observe: () -> Flow<MeRows>) : ViewModel() {
                 if (isEmpty() && summary.games > 0) add(MeInsight.AwaitingAnalysis)
             }
             return MeProfile(summary, insights, strength, importedIds.size, importedLabels,
-                analyses.values.count { it.source == AnalysisSource.SHAH_ENGINE }, rows.username, rows.ratings)
+                analyses.values.count { it.source == AnalysisSource.SHAH_ENGINE }, rows.username, rows.ratings, rows.nemeses)
         }
 
         fun factory(data: ShahData): ViewModelProvider.Factory = viewModelFactory {
@@ -111,8 +114,8 @@ class MeViewModel(observe: () -> Flow<MeRows>) : ViewModel() {
                         val keys = games.mapTo(HashSet()) { it.key }
                         MeRows(games, analyses.filter { it.gameKey in keys }, moves.filter { it.gameKey in keys }, moments.filter { it.gameKey in keys })
                     }
-                    combine(rows, data.account.observeUsername(), data.db.profile().observe(SnapshotKind.CHESSCOM_RATING)) { profile, username, ratings ->
-                        profile.copy(username = username, ratings = ratings)
+                    combine(rows, data.account.observeUsername(), data.db.profile().observe(SnapshotKind.CHESSCOM_RATING), data.nemeses.observeNemeses()) { profile, username, ratings, nemeses ->
+                        profile.copy(username = username, ratings = ratings, nemeses = nemeses)
                     }
                 }
             }
