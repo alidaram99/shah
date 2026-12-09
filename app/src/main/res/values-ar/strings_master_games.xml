@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Learn hub & screen titles -->
+    <string name="mg_title">المباريات التاريخية والأساتذة</string>
+    <string name="mg_learn_purpose">ادرس مباريات كلاسيكية مختارة مع نديم لبناء الخطط وصنع القرار.</string>
+    <string name="mg_learn_progress">اليوم: %1$s · درست &#x2066;%2$d/%3$d&#x2069;</string>
+    <string name="mg_learn_progress_catalog">درست &#x2066;%1$d/%2$d&#x2069;</string>
+
+    <!-- Majlis rail -->
+    <string name="mg_majlis_kicker">مباراة أساتذة · اليوم</string>
+    <string name="mg_majlis_sub">%1$s · %2$s</string>
+
+    <!-- Hub header & progress -->
+    <string name="mg_studied_summary">درست &#x2066;%1$d&#x2069; من &#x2066;%2$d&#x2069;</string>
+    <string name="mg_controls_open">إعدادات نديم</string>
+    <string name="mg_controls_close">إخفاء الإعدادات</string>
+    <string name="mg_save_error">تعذّر حفظ التعديل. حاول مجدداً.</string>
+    <string name="mg_error_title">تعذّر تحميل المباريات التاريخية</string>
+    <string name="mg_error_body">حدث خلل أثناء تحميل خطتك اليومية. حاول مجدداً.</string>
+
+    <!-- Nadeem Controls (R23 + R8) -->
+    <string name="mg_controls_title">الاختيار والوتيرة</string>
+    <string name="mg_controls_guided_title">بتوجيه نديم</string>
+    <string name="mg_controls_guided_summary">يختار نديم لك مباريات يومية تناسب مستواك وأنماطك المتكرّرة وأهدافك. أوقفه للاختيار اليدوي.</string>
+    <string name="mg_controls_daily_count">عدد المقترحات اليومية</string>
+    <string name="mg_controls_daily_advisory">عدد إرشادي فقط — تبقى كل المباريات مفتوحة ويمكنك دراسة ما تشاء.</string>
+    <string name="mg_controls_difficulty">المستوى المستهدف</string>
+    <string name="mg_controls_focus_patterns">التركيز على أنماطك المتكرّرة</string>
+    <string name="mg_controls_focus_themes">التركيز على الأفكار</string>
+    <string name="mg_controls_clear_focus">مسح التركيز</string>
+
+    <!-- Difficulty preferences & badges -->
+    <string name="mg_diff_auto">تلقائي (%1$s)</string>
+    <string name="mg_diff_foundations">تأسيسي</string>
+    <string name="mg_diff_club">نادي</string>
+    <string name="mg_diff_intermediate">متوسّط</string>
+    <string name="mg_diff_all">كل المستويات</string>
+    <string name="mg_band_range">%1$s (%2$s)</string>
+
+    <!-- Sections -->
+    <string name="mg_section_today">اختيارات نديم اليوم</string>
+    <string name="mg_section_today_manual">مثبّتة لليوم</string>
+    <string name="mg_section_catalog">المكتبة الكاملة</string>
+    <string name="mg_today_empty_title">لا توجد اختيارات مخصّصة لليوم</string>
+    <string name="mg_today_empty_body">ثبّت أي مباراة من المكتبة أدناه، أو فعّل توجيه نديم، أو افتح أي مباراة مباشرة.</string>
+    <string name="mg_catalog_empty_title">لا توجد مباريات تطابق هذه الفلاتر</string>
+    <string name="mg_catalog_empty_body">أزل أحد الفلاتر لتصفّح جميع المباريات المختارة.</string>
+    <string name="mg_reset_filters">إعادة الفلاتر</string>
+
+    <!-- Status pills & filters -->
+    <string name="mg_status_all">الكل</string>
+    <string name="mg_status_new">جديدة</string>
+    <string name="mg_status_in_progress">قيد الدراسة</string>
+    <string name="mg_status_studied">مدروسة</string>
+    <string name="mg_badge_picked_today">مختارة لليوم</string>
+    <string name="mg_badge_skipped_today">متجاوزة اليوم</string>
+
+    <!-- SelectionReason chips -->
+    <string name="mg_reason_pinned">مثبّتة باختيارك</string>
+    <string name="mg_reason_nemesis">توافق خصمك المتكرّر</string>
+    <string name="mg_reason_goal">تركيزك: %1$s</string>
+    <string name="mg_reason_pattern">نمطك المتكرّر: %1$s</string>
+    <string name="mg_reason_level">تناسب مستواك</string>
+
+    <!-- Card metadata & actions -->
+    <string name="mg_meta_line">%1$s – %2$s · %3$s · %4$s</string>
+    <string name="mg_meta_event_eco">%1$s · %2$s</string>
+    <string name="mg_focus_side_white">تدرس جانب الأبيض</string>
+    <string name="mg_focus_side_black">تدرس جانب الأسود</string>
+    <string name="mg_moments_progress">قرارات حاسمة: &#x2066;%1$d/%2$d&#x2069;</string>
+    <string name="mg_action_study">ابدأ الدراسة</string>
+    <string name="mg_action_continue">أكمل الدراسة</string>
+    <string name="mg_action_study_again">ادرس مجدداً</string>
+    <string name="mg_action_swap">استبدل</string>
+    <string name="mg_action_skip">تجاوز اليوم</string>
+    <string name="mg_action_pin">ثبّت لليوم</string>
+    <string name="mg_action_unpin">إلغاء التثبيت</string>
+
+    <!-- Pattern & theme labels -->
+    <string name="mg_pat_endgame">تقنية النهايات</string>
+    <string name="mg_theme_development">نشر القطع</string>
+    <string name="mg_theme_pin">التثبيت</string>
+    <string name="mg_theme_fork">الشوكة</string>
+    <string name="mg_theme_back_rank">الصف الخلفي</string>
+    <string name="mg_theme_king_safety">أمان الملك</string>
+    <string name="mg_theme_king_attack">الهجوم على الملك</string>
+    <string name="mg_theme_queen_sacrifice">تضحية الوزير</string>
+    <string name="mg_theme_sacrifice">التضحية</string>
+    <string name="mg_theme_open_file">العمود المفتوح</string>
+    <string name="mg_theme_center_control">السيطرة على الوسط</string>
+    <string name="mg_theme_endgame">النهايات</string>
+    <string name="mg_theme_pawn_structure">بنية البيادق</string>
+    <string name="mg_theme_strategy">الاستراتيجية</string>
+    <string name="mg_theme_tactics">التكتيك</string>
+    <string name="mg_theme_trapped_piece">القطعة المحاصرة</string>
+    <string name="mg_theme_discovered_attack">الهجوم المكشوف</string>
+    <string name="mg_theme_calculation">الحساب</string>
+    <string name="mg_theme_bishop_pair">ثنائي الفيلين</string>
+    <string name="mg_theme_passed_pawn">البيدق السالك</string>
+    <string name="mg_theme_deflection">التشتيت</string>
+    <string name="mg_theme_knight_outpost">موقع الحصان المتقدّم</string>
+    <string name="mg_theme_space_advantage">أفضلية المساحة</string>
+    <string name="mg_theme_windmill">الطاحونة</string>
+    <string name="mg_theme_double_check">الكش المزدوج</string>
+    <string name="mg_theme_checkmate_pattern">أنماط الكش مات</string>
+    <string name="mg_theme_rook_activity">نشاط الرخ</string>
+    <string name="mg_theme_open_diagonals">الأوتار المفتوحة</string>
+
+    <!-- Study screen -->
+    <string name="mg_study_missing_title">لم يُعثر على المباراة</string>
+    <string name="mg_study_missing_body">تعذّر العثور على هذه المباراة التاريخية في المكتبة.</string>
+    <string name="mg_study_back_hub">العودة إلى المباريات التاريخية</string>
+    <string name="mg_study_ply_counter">النقلة &#x2066;%1$d/%2$d&#x2069;</string>
+    <string name="mg_study_start_position">الوضعية الابتدائية</string>
+    <string name="mg_study_nav_start">البداية</string>
+    <string name="mg_study_nav_prev">النقلة السابقة</string>
+    <string name="mg_study_nav_next">النقلة التالية</string>
+    <string name="mg_study_nav_end">النهاية</string>
+    <string name="mg_study_next_moment">القرار التالي</string>
+    <string name="mg_study_explore">جرّب تفريعاً</string>
+    <string name="mg_study_explore_your_move">جرّب نقلتك</string>
+    <string name="mg_study_back_to_game">العودة لخط المباراة</string>
+
+    <!-- Key Decision Moment (R16, R20, R21) -->
+    <string name="mg_moment_header">قرار حاسم &#x2066;%1$d&#x2069; من &#x2066;%2$d&#x2069; · النقلة %3$s</string>
+    <string name="mg_moment_turn_you">دورك (%1$s) — العب نقلتك على الرقعة</string>
+    <string name="mg_moment_turn_side">الدور لـ %1$s</string>
+    <string name="mg_moment_hint">تلميح</string>
+    <string name="mg_moment_reveal">اكشف نقلة الأستاذ</string>
+    <string name="mg_moment_try_again">حاول مجدداً</string>
+    <string name="mg_moment_play_master">اعرض %1$s على الرقعة</string>
+    <string name="mg_moment_continue">تابع الشرح</string>
+    <string name="mg_moment_hint_body">تأمّل القطعة المظلّلة جيداً. نقلات مرشّحة للمقارنة: %1$s</string>
+    <string name="mg_moment_hint_piece_only">تأمّل القطعة المظلّلة جيداً وابحث عن أقوى نقلة إجبارية لها.</string>
+
+    <!-- Inline verdicts (R20: explain WHY right inside the card) -->
+    <string name="mg_verdict_master">أحسنت! وجدت نقلة الأستاذ: %1$s</string>
+    <string name="mg_verdict_alternative">نقلة مرشّحة معقولة (%1$s) — لكن الأستاذ اختار %2$s</string>
+    <string name="mg_verdict_other">جرّبت %1$s — بينما اختار الأستاذ %2$s</string>
+    <string name="mg_verdict_revealed">لعب الأستاذ هنا %1$s</string>
+    <string name="mg_verdict_why_alternative">نقلتك %1$s قانونية وتبقيك في المعركة، لكن %2$s أكثر حسماً بفضل الخطة الموضّحة أدناه.</string>
+    <string name="mg_verdict_why_other">نقلتك %1$s قانونية، لكنها تفوّت الفكرة الحاسمة وراء %2$s. اقرأ خطة التفكير أدناه لترى كيف تغيّر %2$s الموقف.</string>
+    <string name="mg_lesson_heading">طريقة التفكير والخطة</string>
+    <string name="mg_principle_heading">قاعدة قابلة للتطبيق</string>
+    <string name="mg_candidates_label">النقلات المرشّحة هنا: %1$s</string>
+
+    <!-- Inline Nadeem question prompts (R20) -->
+    <string name="mg_ask_nadeem_moment">لماذا تُعدّ %1$s الفكرة الأقوى في هذه الوضعية؟</string>
+    <string name="mg_ask_nadeem_position">اشرح لي الخطة الرئيسية والتهديدات في هذه الوضعية.</string>
+
+    <!-- Overview, Explore & Completion -->
+    <string name="mg_overview_heading">نظرة عامة على المباراة</string>
+    <string name="mg_overview_jump_hint">تصفّح النقلات أو انتقل مباشرة إلى أحد القرارات الحاسمة:</string>
+    <string name="mg_moment_chip">قرار %1$d (النقلة %2$s)</string>
+    <string name="mg_explore_title">استكشاف تفريع جانبي</string>
+    <string name="mg_explore_body">اختبر الأفكار لكلا الجانبين بترتيب الأدوار، ثم عُد إلى خط المباراة بضغطة واحدة.</string>
+    <string name="mg_explore_checkmate">كش مات في هذا التفريع الجانبي.</string>
+    <string name="mg_explore_draw">يصل هذا التفريع الجانبي إلى التعادل.</string>
+    <string name="mg_complete_title">أنهيت دراسة المباراة — أبرز الدروس</string>
+    <string name="mg_complete_subtitle">وصلت إلى نهاية هذه المباراة الكلاسيكية. خذ هذه العادات معك إلى مبارياتك:</string>
+    <string name="mg_complete_mark">اعتمادها كمدروسة</string>
+    <string name="mg_complete_replay">إعادة من البداية</string>
+</resources>

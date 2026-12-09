@@ -152,5 +152,16 @@ class ShellRoutesTest {
         assertEquals("HANGING_PIECE", query(targeted)[ShellRoutes.NEMESIS_ARG])
     }
 
+    @Test fun masterGamesRoutesDeepLinksAndLearnTabMapping() {
+        assertEquals("master-games", ShellRoutes.MASTER_GAMES)
+        assertEquals("master-games/morphy-opera-1858", ShellRoutes.masterGame("morphy-opera-1858"))
+        assertEquals(ShellRoutes.MASTER_GAMES, ShellRoutes.externalRoute("shah://master-games"))
+        assertEquals(ShellRoutes.MASTER_GAMES, ShellRoutes.externalRoute("shah://master-games/"))
+        assertEquals(ShellRoutes.masterGame("morphy-opera-1858"), ShellRoutes.externalRoute("shah://master-games/morphy-opera-1858"))
+        assertNull(ShellRoutes.externalRoute("shah://master-games/a/b"))
+        assertEquals(ShellRoutes.LEARN, ShellRoutes.tabOf(ShellRoutes.MASTER_GAMES, ShellRoutes.LEARN))
+        assertEquals(ShellRoutes.LEARN, ShellRoutes.tabOf(ShellRoutes.MASTER_GAME, ShellRoutes.MASTER_GAMES))
+    }
+
     private fun query(route: String) = ShellRoutes.queryArguments(URI(route).rawQuery)
 }

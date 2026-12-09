@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Learn hub & screen titles -->
+    <string name="mg_title">Historic &amp; Master Games</string>
+    <string name="mg_learn_purpose">Study curated classics with Nadeem to build plans and decision-making.</string>
+    <string name="mg_learn_progress">Today: %1$s · Studied %2$d/%3$d</string>
+    <string name="mg_learn_progress_catalog">Studied %1$d/%2$d</string>
+
+    <!-- Majlis rail -->
+    <string name="mg_majlis_kicker">Master game · Today</string>
+    <string name="mg_majlis_sub">%1$s · %2$s</string>
+
+    <!-- Hub header & progress -->
+    <string name="mg_studied_summary">Studied %1$d of %2$d</string>
+    <string name="mg_controls_open">Nadeem\'s settings</string>
+    <string name="mg_controls_close">Hide settings</string>
+    <string name="mg_save_error">Could not save your change. Try again.</string>
+    <string name="mg_error_title">Could not load master games</string>
+    <string name="mg_error_body">Something interrupted loading your daily plan. Try again.</string>
+
+    <!-- Nadeem Controls (R23 + R8) -->
+    <string name="mg_controls_title">Selection &amp; pacing</string>
+    <string name="mg_controls_guided_title">Guided by Nadeem</string>
+    <string name="mg_controls_guided_summary">Nadeem picks daily games for your level, recurring patterns, and goals. Turn off to choose manually.</string>
+    <string name="mg_controls_daily_count">Daily picks count</string>
+    <string name="mg_controls_daily_advisory">Advisory only — every game stays open and you can study as many as you want.</string>
+    <string name="mg_controls_difficulty">Target level</string>
+    <string name="mg_controls_focus_patterns">Focus on recurring patterns</string>
+    <string name="mg_controls_focus_themes">Focus on themes</string>
+    <string name="mg_controls_clear_focus">Clear focus</string>
+
+    <!-- Difficulty preferences & badges -->
+    <string name="mg_diff_auto">Auto (%1$s)</string>
+    <string name="mg_diff_foundations">Foundations</string>
+    <string name="mg_diff_club">Club</string>
+    <string name="mg_diff_intermediate">Intermediate</string>
+    <string name="mg_diff_all">All levels</string>
+    <string name="mg_band_range">%1$s (%2$s)</string>
+
+    <!-- Sections -->
+    <string name="mg_section_today">Today\'s picks from Nadeem</string>
+    <string name="mg_section_today_manual">Pinned for today</string>
+    <string name="mg_section_catalog">Full catalog</string>
+    <string name="mg_today_empty_title">No picks lined up for today</string>
+    <string name="mg_today_empty_body">Pin any game from the catalog below, turn on Nadeem guidance, or open any classic directly.</string>
+    <string name="mg_catalog_empty_title">No games match these filters</string>
+    <string name="mg_catalog_empty_body">Clear a filter to browse all curated master games.</string>
+    <string name="mg_reset_filters">Reset filters</string>
+
+    <!-- Status pills & filters -->
+    <string name="mg_status_all">All</string>
+    <string name="mg_status_new">New</string>
+    <string name="mg_status_in_progress">In progress</string>
+    <string name="mg_status_studied">Studied</string>
+    <string name="mg_badge_picked_today">Picked today</string>
+    <string name="mg_badge_skipped_today">Skipped today</string>
+
+    <!-- SelectionReason chips -->
+    <string name="mg_reason_pinned">Pinned by you</string>
+    <string name="mg_reason_nemesis">Matches your Nemesis</string>
+    <string name="mg_reason_goal">Your focus: %1$s</string>
+    <string name="mg_reason_pattern">Your pattern: %1$s</string>
+    <string name="mg_reason_level">Matches your level</string>
+
+    <!-- Card metadata & actions -->
+    <string name="mg_meta_line">%1$s – %2$s · %3$s · %4$s</string>
+    <string name="mg_meta_event_eco">%1$s · %2$s</string>
+    <string name="mg_focus_side_white">Study White\'s side</string>
+    <string name="mg_focus_side_black">Study Black\'s side</string>
+    <string name="mg_moments_progress">%1$d/%2$d key decisions</string>
+    <string name="mg_action_study">Study</string>
+    <string name="mg_action_continue">Continue</string>
+    <string name="mg_action_study_again">Study again</string>
+    <string name="mg_action_swap">Swap</string>
+    <string name="mg_action_skip">Skip today</string>
+    <string name="mg_action_pin">Pin for today</string>
+    <string name="mg_action_unpin">Unpin</string>
+
+    <!-- Pattern & theme labels -->
+    <string name="mg_pat_endgame">Endgame technique</string>
+    <string name="mg_theme_development">Development</string>
+    <string name="mg_theme_pin">Pin</string>
+    <string name="mg_theme_fork">Fork</string>
+    <string name="mg_theme_back_rank">Back rank</string>
+    <string name="mg_theme_king_safety">King safety</string>
+    <string name="mg_theme_king_attack">King attack</string>
+    <string name="mg_theme_queen_sacrifice">Queen sacrifice</string>
+    <string name="mg_theme_sacrifice">Sacrifice</string>
+    <string name="mg_theme_open_file">Open file</string>
+    <string name="mg_theme_center_control">Center control</string>
+    <string name="mg_theme_endgame">Endgame</string>
+    <string name="mg_theme_pawn_structure">Pawn structure</string>
+    <string name="mg_theme_strategy">Strategy</string>
+    <string name="mg_theme_tactics">Tactics</string>
+    <string name="mg_theme_trapped_piece">Trapped piece</string>
+    <string name="mg_theme_discovered_attack">Discovered attack</string>
+    <string name="mg_theme_calculation">Calculation</string>
+    <string name="mg_theme_bishop_pair">Bishop pair</string>
+    <string name="mg_theme_passed_pawn">Passed pawn</string>
+    <string name="mg_theme_deflection">Deflection</string>
+    <string name="mg_theme_knight_outpost">Knight outpost</string>
+    <string name="mg_theme_space_advantage">Space advantage</string>
+    <string name="mg_theme_windmill">Windmill</string>
+    <string name="mg_theme_double_check">Double check</string>
+    <string name="mg_theme_checkmate_pattern">Checkmate pattern</string>
+    <string name="mg_theme_rook_activity">Rook activity</string>
+    <string name="mg_theme_open_diagonals">Open diagonals</string>
+
+    <!-- Study screen -->
+    <string name="mg_study_missing_title">Game not found</string>
+    <string name="mg_study_missing_body">This historic game could not be found in the catalog.</string>
+    <string name="mg_study_back_hub">Back to Master Games</string>
+    <string name="mg_study_ply_counter">Move %1$d/%2$d</string>
+    <string name="mg_study_start_position">Start position</string>
+    <string name="mg_study_nav_start">Start</string>
+    <string name="mg_study_nav_prev">Previous move</string>
+    <string name="mg_study_nav_next">Next move</string>
+    <string name="mg_study_nav_end">End</string>
+    <string name="mg_study_next_moment">Next decision</string>
+    <string name="mg_study_explore">Explore line</string>
+    <string name="mg_study_explore_your_move">Explore your move</string>
+    <string name="mg_study_back_to_game">Back to game line</string>
+
+    <!-- Key Decision Moment (R16, R20, R21) -->
+    <string name="mg_moment_header">Key decision %1$d of %2$d · Move %3$s</string>
+    <string name="mg_moment_turn_you">Your turn (%1$s) — play your move on the board</string>
+    <string name="mg_moment_turn_side">%1$s to move</string>
+    <string name="mg_moment_hint">Hint</string>
+    <string name="mg_moment_reveal">Reveal master\'s move</string>
+    <string name="mg_moment_try_again">Try again</string>
+    <string name="mg_moment_play_master">Play %1$s on board</string>
+    <string name="mg_moment_continue">Continue walkthrough</string>
+    <string name="mg_moment_hint_body">Look closely at the highlighted piece. Candidate moves to compare: %1$s</string>
+    <string name="mg_moment_hint_piece_only">Look closely at the highlighted piece and its sharpest forcing move.</string>
+
+    <!-- Inline verdicts (R20: explain WHY right inside the card) -->
+    <string name="mg_verdict_master">You found the master\'s move: %1$s</string>
+    <string name="mg_verdict_alternative">Reasonable candidate (%1$s) — the master played %2$s</string>
+    <string name="mg_verdict_other">You tried %1$s — the master chose %2$s instead</string>
+    <string name="mg_verdict_revealed">The master played %1$s here</string>
+    <string name="mg_verdict_why_alternative">Your candidate %1$s is legal and keeps you in the fight, but %2$s is sharper because of the concrete plan below.</string>
+    <string name="mg_verdict_why_other">Your move %1$s is legal, yet it misses the critical forcing idea behind %2$s. Read the plan below to see why %2$s transforms the position.</string>
+    <string name="mg_lesson_heading">Thinking process &amp; plan</string>
+    <string name="mg_principle_heading">Reusable principle</string>
+    <string name="mg_candidates_label">Candidate moves here: %1$s</string>
+
+    <!-- Inline Nadeem question prompts (R20) -->
+    <string name="mg_ask_nadeem_moment">Why is %1$s the best idea in this position?</string>
+    <string name="mg_ask_nadeem_position">Explain the main plan and threats in this position.</string>
+
+    <!-- Overview, Explore & Completion -->
+    <string name="mg_overview_heading">Game overview</string>
+    <string name="mg_overview_jump_hint">Step through the moves or jump straight to a key decision:</string>
+    <string name="mg_moment_chip">Decision %1$d (Move %2$s)</string>
+    <string name="mg_explore_title">Exploring a side line</string>
+    <string name="mg_explore_body">Test ideas for both sides in turn order, then return to the master game in one tap.</string>
+    <string name="mg_explore_checkmate">Checkmate on this side line.</string>
+    <string name="mg_explore_draw">This side line reaches a draw.</string>
+    <string name="mg_complete_title">Game studied — key takeaways</string>
+    <string name="mg_complete_subtitle">You reached the end of this classic. Carry these habits into your own games:</string>
+    <string name="mg_complete_mark">Mark as studied</string>
+    <string name="mg_complete_replay">Replay from start</string>
+</resources>

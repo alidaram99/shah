@@ -23,6 +23,9 @@ internal object ShellRoutes {
     const val NADEEM_HISTORY = "nadeem-courses/history/{number}"
     const val CURRICULUM = "curriculum"
     const val GAME_PRACTICE = "game-practice"
+    const val MASTER_GAMES = "master-games"
+    const val MASTER_GAME = "master-games/{gameId}"
+    fun masterGame(gameId: String) = "master-games/${encode(gameId)}"
     val PREP = pattern("opponent-prep", listOf("opponent"))
     fun prep(opponent: String? = null) = route("opponent-prep", "opponent" to opponent)
     fun nadeemHistory(number: Int) = "nadeem-courses/history/$number"
@@ -175,6 +178,12 @@ internal object ShellRoutes {
             "import" -> pgnImport("shared")
             // v0.2: shah://memory, shah://memory/pattern/{code}.
             "memory" -> uri.rawPath.removePrefix("/").removePrefix("pattern/").takeIf { it.isNotEmpty() && uri.rawPath.startsWith("/pattern/") }?.let(::decode)?.let(::memoryPattern) ?: MEMORY
+            // R23: shah://master-games and shah://master-games/{id}.
+            "master-games" -> {
+                val seg = uri.rawPath.orEmpty().removePrefix("/")
+                if (seg.isEmpty()) MASTER_GAMES
+                else seg.takeUnless { '/' in it }?.let(::decode)?.takeIf { it.length in 1..128 }?.let(::masterGame)
+            }
             else -> null
         }
     }
@@ -186,7 +195,7 @@ internal object ShellRoutes {
      */
     fun tabOf(destination: String?, previous: String?): String? = when (destination) {
         ME -> HOME
-        MEMORY -> LEARN
+        MEMORY, MASTER_GAMES, MASTER_GAME -> LEARN
         GAMES, FILTERED_GAMES -> previous.takeIf { it == PLAY_HUB || it == LEARN || it == OPENINGS } ?: HOME
         else -> destination
     }

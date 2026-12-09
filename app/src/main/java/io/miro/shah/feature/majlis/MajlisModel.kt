@@ -16,7 +16,9 @@ import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.db.AnalysisSource
 import io.miro.shah.core.data.db.AnalysisStatus
 import io.miro.shah.core.data.db.JobStatus
+import io.miro.shah.core.data.learning.DailyMasterPlan
 import io.miro.shah.core.data.learning.LearningDay
+import io.miro.shah.core.data.learning.RecommendedMasterGame
 import io.miro.shah.core.data.learning.NemesisMappings
 import io.miro.shah.core.data.learning.NemesisSeal
 import io.miro.shah.core.data.learning.NemesisState
@@ -104,6 +106,8 @@ sealed interface Suggestion {
     /** Puzzles on the idea he needs. */
     /** Top active Nemesis from the unified Nemesis model, with remaining power (3/3..1/3). */
     data class Nemesis(val state: NemesisState) : Suggestion
+    /** Today's unstudied recommended historic/master game when coach guidance is enabled (R23). */
+    data class MasterGamePick(val recommended: RecommendedMasterGame) : Suggestion
     data class Puzzles(val theme: String?) : Suggestion
     /** The analysis board. */
     data object Board : Suggestion
@@ -160,6 +164,8 @@ interface MajlisPort {
     fun observeCourse(): Flow<ContinueUi?> = flowOf(null)
     /** Active and broken Nemeses from the unified Nemesis model. */
     fun observeNemeses(): Flow<List<NemesisState>> = flowOf(emptyList())
+    /** Today's master-game plan, null when unavailable. */
+    fun observeMasterGamePlan(): Flow<DailyMasterPlan?> = flowOf(null)
 }
 
 object MajlisLogic {
@@ -237,12 +243,14 @@ object MajlisLogic {
         theme: String?,
         course: ContinueUi? = null,
         nemesis: NemesisState? = null,
+        masterGame: RecommendedMasterGame? = null,
     ): List<Suggestion> = buildList {
         // First in the rail, so it is one tap without scrolling.
         course?.let { add(Suggestion.Course(it)) }
         val activeNemesis = nemesis?.takeIf { !it.broken }
         activeNemesis?.let { add(Suggestion.Nemesis(it)) }
         pattern?.takeIf { it.first != activeNemesis?.patternKey }?.let { add(Suggestion.Pattern(it.first, it.second)) }
+        masterGame?.takeIf { it.progress?.completed != true }?.let { add(Suggestion.MasterGamePick(it)) }
         next.firstOrNull { it.key != exclude }?.let { add(Suggestion.NextMoment(it)) }
         if (hasCards) add(Suggestion.Review(dueNow))
         add(Suggestion.Puzzles(theme))
@@ -271,11 +279,16 @@ class MajlisViewModel(
         .combine(port.observeNemeses().onStart { emit(emptyList()) }.catch { e -> if (e is CancellationException) throw e; emit(emptyList()) }) { s, list ->
             s.copy(nemesis = list.firstOrNull { !it.broken })
         }
+        .combine(port.observeMasterGamePlan().onStart { emit(null) }.catch { e -> if (e is CancellationException) throw e; emit(null) }) { s, plan ->
+            val pick = plan?.takeIf { it.coachGuided }?.recommended?.firstOrNull { it.progress?.completed != true }
+            s.copy(masterGame = pick)
+        }
 
     private data class SuggestionInputs(
         val pattern: Pair<String, Int>?, val next: List<TrainingMoment>, val due: Boolean, val hasCards: Boolean, val theme: String?,
         val course: ContinueUi? = null,
         val nemesis: NemesisState? = null,
+        val masterGame: RecommendedMasterGame? = null,
     )
 
     val state: StateFlow<MajlisUi> = retry.flatMapLatest {
@@ -312,7 +325,7 @@ class MajlisViewModel(
         val sug = i.sug
         if (analysed == null) {
             return MajlisUi.Preparing(MajlisLogic.game(mine.first()), progress,
-                MajlisLogic.suggestions(sug.pattern, sug.next, null, sug.due, sug.hasCards, sug.theme, sug.course, sug.nemesis))
+                MajlisLogic.suggestions(sug.pattern, sug.next, null, sug.due, sug.hasCards, sug.theme, sug.course, sug.nemesis, sug.masterGame))
         }
         val latest = MajlisLogic.game(analysed)
         if (seenLatest.value == null) seenLatest.value = latest.key
@@ -321,7 +334,7 @@ class MajlisViewModel(
         return MajlisUi.Ready(
             latest = latest, moment = moment,
             recent = mine.take(MajlisLogic.RECENT).map(MajlisLogic::game),
-            suggestions = MajlisLogic.suggestions(sug.pattern, sug.next, moment?.key, sug.due, sug.hasCards, sug.theme, sug.course, sug.nemesis),
+            suggestions = MajlisLogic.suggestions(sug.pattern, sug.next, moment?.key, sug.due, sug.hasCards, sug.theme, sug.course, sug.nemesis, sug.masterGame),
             progress = progress,
         )
     }
@@ -390,6 +403,7 @@ class ShahMajlisPort(
     override fun observePuzzleTheme(): Flow<String?> = data.profile.observePuzzleRecommendation().map { it.theme }.distinctUntilChanged()
     override fun observeUpdateAvailable(): Flow<Boolean> = update
     override fun observeNemeses(): Flow<List<NemesisState>> = data.nemeses.observeNemeses()
+    override fun observeMasterGamePlan(): Flow<DailyMasterPlan?> = data.masterGames.observeDailyPlan()
 
     override fun observeCourse(): Flow<ContinueUi?> = flow {
         val catalog = courses?.catalog() ?: return@flow

@@ -26,7 +26,9 @@ import io.miro.shah.AppContainer
 import io.miro.shah.R
 import io.miro.shah.feature.prep.SavedOpponents
 import kotlinx.coroutines.flow.catch
+import io.miro.shah.core.data.learning.DailyMasterPlan
 import io.miro.shah.core.designsystem.ShahSpace
+import io.miro.shah.core.designsystem.formatGameCount
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.components.ErrorState
 import io.miro.shah.core.designsystem.components.ShahCard
@@ -34,6 +36,7 @@ import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.settings.ShellPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 @Composable
 internal fun LearnHub(
@@ -44,6 +47,7 @@ internal fun LearnHub(
     openings: () -> Unit,
     puzzles: () -> Unit,
     prep: () -> Unit,
+    masterGames: () -> Unit,
     ownGames: () -> Unit,
 ) {
     val library by personal.library.collectAsStateWithLifecycle()
@@ -74,6 +78,11 @@ internal fun LearnHub(
     val status = tr(if (state?.failed == true) R.string.learn_progress_unavailable else R.string.learn_progress_loading)
     val savedOpponents by remember(container) { SavedOpponents(container.data.db).names.catch { emit(emptyList()) } }
         .collectAsStateWithLifecycle(initialValue = emptyList())
+    val masterPlan by remember(container) {
+        container.data.masterGames.observeDailyPlan()
+            .map<DailyMasterPlan, DailyMasterPlan?> { it }
+            .catch { emit(null) }
+    }.collectAsStateWithLifecycle(initialValue = null)
     val course = library?.active
     ShellPage(R.string.tab_learn) {
         LearnSectionCard(ShahIcons.Coach, tr(R.string.learn_nadeem_title), tr(R.string.learn_nadeem_purpose),
@@ -87,6 +96,17 @@ internal fun LearnHub(
             summary?.let { tr(R.string.learn_openings_progress, it.openings, it.repertoire) } ?: status, open = openings)
         LearnSectionCard(ShahIcons.Hint, tr(R.string.puzzle_title), tr(R.string.learn_puzzles_purpose),
             summary?.let { tr(R.string.learn_puzzles_progress, it.puzzles) } ?: status, open = puzzles)
+        val masterProgress = masterPlan?.let { plan ->
+            val studied = plan.allGames.count { it.progress?.completed == true }
+            val total = plan.allGames.size
+            if (plan.recommended.isNotEmpty()) {
+                tr(R.string.mg_learn_progress, formatGameCount(plan.recommended.size), studied, total)
+            } else {
+                tr(R.string.mg_learn_progress_catalog, studied, total)
+            }
+        } ?: tr(R.string.learn_progress_loading)
+        LearnSectionCard(ShahIcons.CrownDome, tr(R.string.mg_title), tr(R.string.mg_learn_purpose),
+            masterProgress, open = masterGames)
         LearnSectionCard(ShahIcons.Target, tr(R.string.learn_prep_title), tr(R.string.learn_prep_purpose),
             tr(R.string.learn_prep_progress, savedOpponents.size), open = prep)
         LearnSectionCard(ShahIcons.Games, tr(R.string.hub_section_from_games), tr(R.string.learn_games_purpose),

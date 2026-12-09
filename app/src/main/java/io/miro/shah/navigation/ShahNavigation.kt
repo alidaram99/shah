@@ -58,6 +58,10 @@ import io.miro.shah.feature.today.MomentTrainerViewModel
 import io.miro.shah.core.designsystem.components.BottomNavItem
 import io.miro.shah.core.designsystem.components.ShahBottomNav
 import io.miro.shah.feature.learn.LearnHub
+import io.miro.shah.feature.mastergames.MasterGameStudyScreen
+import io.miro.shah.feature.mastergames.MasterGameStudyViewModel
+import io.miro.shah.feature.mastergames.MasterGamesScreen
+import io.miro.shah.feature.mastergames.MasterGamesViewModel
 import io.miro.shah.feature.prep.OpponentPrepScreen
 import io.miro.shah.feature.majlis.GamePracticeHub
 import io.miro.shah.feature.majlis.OpeningsHub
@@ -242,7 +246,28 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     openings = { nav.navigate(ShellRoutes.LEARN_OPENINGS) },
                     puzzles = { openPuzzles(null, null, null) },
                     prep = { nav.navigate(ShellRoutes.prep()) },
+                    masterGames = { nav.navigate(ShellRoutes.MASTER_GAMES) },
                     ownGames = { nav.navigate(ShellRoutes.GAME_PRACTICE) },
+                )
+            }
+            composable(ShellRoutes.MASTER_GAMES) {
+                MasterGamesScreen(
+                    viewModel = viewModel(factory = MasterGamesViewModel.factory(container.data.masterGames)),
+                    onBack = back,
+                    onOpenGame = { gameId -> nav.navigate(ShellRoutes.masterGame(gameId)) },
+                )
+            }
+            composable(
+                ShellRoutes.MASTER_GAME,
+                arguments = listOf(navArgument("gameId") { type = NavType.StringType }),
+            ) { entry ->
+                val gameId = requireNotNull(entry.arguments.text("gameId"))
+                MasterGameStudyScreen(
+                    viewModel = viewModel(
+                        key = "master-game-$gameId",
+                        factory = MasterGameStudyViewModel.factory(gameId, container.data.masterGames),
+                    ),
+                    onBack = back,
                 )
             }
             composable(ShellRoutes.NADEEM_COURSES) { courseEntry ->

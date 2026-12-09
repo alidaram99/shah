@@ -7,7 +7,13 @@ import io.miro.shah.core.data.GameListItem
 import io.miro.shah.core.data.db.GameEntity
 import io.miro.shah.core.data.learning.NemesisMappings
 import io.miro.shah.core.data.learning.NemesisSeal
+import io.miro.shah.core.data.learning.DailyMasterPlan
+import io.miro.shah.core.data.learning.MasterGameCatalog
+import io.miro.shah.core.data.learning.MasterGamePreferences
+import io.miro.shah.core.data.learning.MasterGameProgress
 import io.miro.shah.core.data.learning.NemesisState
+import io.miro.shah.core.data.learning.RecommendedMasterGame
+import io.miro.shah.core.data.learning.SelectionReason
 import io.miro.shah.core.data.db.PatternTrend
 import io.miro.shah.feature.MainDispatcherRule
 import io.miro.shah.feature.review.ReviewBuilder
@@ -179,6 +185,61 @@ class MajlisLogicTest {
         assertEquals(active, (ready.suggestions.first() as Suggestion.Nemesis).state)
     }
 
+    @Test fun majlisSurfacesDailyMasterGameOnlyWhenCoachGuidedAndUnstudiedAndNeverFailsOnError() = runTest {
+        val game = MasterGameCatalog.ALL.first()
+        val unstudiedPick = RecommendedMasterGame(game, progress = null, reason = SelectionReason(levelMatch = true), score = 10.0)
+        val studiedPick = RecommendedMasterGame(
+            game,
+            progress = MasterGameProgress(gameId = game.id, startedAt = 1L, lastPly = game.totalPlies, completedAt = 2L, runs = 1),
+            reason = SelectionReason(levelMatch = true, unstudied = false),
+            score = 1.0,
+        )
+
+        val port = FakePort().apply {
+            games.value = listOf(item("g1", end = 5, analysed = true))
+            studied.value = setOf("g1")
+            masterPlan.value = DailyMasterPlan(
+                dayKey = "2026-12-09",
+                recommended = listOf(unstudiedPick),
+                preferences = MasterGamePreferences(coachGuided = true),
+                allGames = emptyList(),
+            )
+        }
+        val vm = MajlisViewModel(port) { TemplateCoach(io.miro.shah.core.coach.config.CoachLanguage.EN) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect() }
+        advanceUntilIdle()
+        var ready = vm.state.value as MajlisUi.Ready
+        assertTrue(ready.suggestions.any { it is Suggestion.MasterGamePick && it.recommended.game.id == game.id })
+
+        // Turning off coachGuided hides the daily master-game rail suggestion.
+        port.masterPlan.value = port.masterPlan.value!!.copy(preferences = MasterGamePreferences(coachGuided = false))
+        advanceUntilIdle()
+        ready = vm.state.value as MajlisUi.Ready
+        assertTrue(ready.suggestions.none { it is Suggestion.MasterGamePick })
+
+        // Completed recommended games are not surfaced as unstudied daily picks.
+        port.masterPlan.value = DailyMasterPlan(
+            dayKey = "2026-12-09",
+            recommended = listOf(studiedPick),
+            preferences = MasterGamePreferences(coachGuided = true),
+            allGames = emptyList(),
+        )
+        advanceUntilIdle()
+        ready = vm.state.value as MajlisUi.Ready
+        assertTrue(ready.suggestions.none { it is Suggestion.MasterGamePick })
+
+        // A failing master-game stream never blocks or fails Majlis.
+        val failingPort = FakePort().apply {
+            games.value = listOf(item("g1", end = 5, analysed = true))
+            studied.value = setOf("g1")
+            failMasterPlan = true
+        }
+        val resilientVm = MajlisViewModel(failingPort) { TemplateCoach(io.miro.shah.core.coach.config.CoachLanguage.EN) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { resilientVm.state.collect() }
+        advanceUntilIdle()
+        assertTrue(resilientVm.state.value is MajlisUi.Ready)
+    }
+
     private fun moment(game: String, ply: Int, loss: Double) = TrainingMoment(MomentKey(game, ply), "synthetic", Position.START.fen, "d2d4", "e2e4",
         listOf("e2e4"), listOf("e2e4"), "MISTAKE", "BLUNDER", loss, emptyList(), emptyList(), "Rival", 900, "rapid", 100, Side.WHITE)
 
@@ -194,8 +255,11 @@ class MajlisLogicTest {
         val studied = MutableStateFlow(emptySet<String>())
         val moments = mutableMapOf<String, List<TrainingMoment>>()
         val nemeses = MutableStateFlow(emptyList<NemesisState>())
+        val masterPlan = MutableStateFlow<DailyMasterPlan?>(null)
+        var failMasterPlan = false
         override fun observeGames(): Flow<List<GameListItem>> = games
         override fun observeNemeses(): Flow<List<NemesisState>> = nemeses
+        override fun observeMasterGamePlan(): Flow<DailyMasterPlan?> = if (failMasterPlan) kotlinx.coroutines.flow.flow { error("boom") } else masterPlan
         override fun observeStudiedKeys(): Flow<Set<String>> = studied
         override suspend fun moments(gameKey: String) = moments[gameKey].orEmpty()
         override fun observeUsername(): Flow<String?> = flowOf(null)

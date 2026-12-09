@@ -105,6 +105,7 @@ data class MajlisActions(
     val repertoire: (() -> Unit)? = null,
     val repertoireDue: Int = 0,
     val faceNemesis: (patternKey: String) -> Unit = {},
+    val masterGame: (gameId: String) -> Unit = {},
 )
 
 @Composable
@@ -388,6 +389,17 @@ private fun Rail(items: List<Suggestion>, actions: MajlisActions) {
                 is Suggestion.Pattern -> RailTile(
                     title = patternName(s.key), onClick = { actions.pattern(s.key) }, kicker = tr(R.string.majlis_tile_pattern),
                     subtitle = tr(R.string.majlis_tile_pattern_sub, formatGameCount(s.games)), icon = ShahIcons.KeyMoment,
+                )
+                is Suggestion.MasterGamePick -> RailTile(
+                    title = if (arabic) s.recommended.game.titleAr else s.recommended.game.titleEn,
+                    onClick = { actions.masterGame(s.recommended.game.id) },
+                    kicker = tr(R.string.mg_majlis_kicker),
+                    subtitle = tr(
+                        R.string.mg_majlis_sub,
+                        ltrIsolate("${s.recommended.game.white} – ${s.recommended.game.black}"),
+                        ltrIsolate(s.recommended.game.year.toString()),
+                    ),
+                    icon = ShahIcons.CrownDome,
                 )
                 is Suggestion.NextMoment -> RailTile(
                     title = s.moment.opponent?.let { opponentLine(it, s.moment.opponentRating) } ?: tr(R.string.majlis_tile_moment_title),

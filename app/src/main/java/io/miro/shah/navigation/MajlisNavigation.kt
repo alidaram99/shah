@@ -75,6 +75,7 @@ internal fun MajlisRoute(
             repertoire = { nav.navigate(ShellRoutes.repertoireDrill()) },
             repertoireDue = repertoire.count { it.due <= now },
             faceNemesis = { nav.navigate(ShellRoutes.play(it)) },
+            masterGame = { nav.navigate(ShellRoutes.masterGame(it)) },
         ),
         updateNotes = updateNotes,
         progress = {
