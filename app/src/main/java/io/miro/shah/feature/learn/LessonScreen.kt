@@ -51,7 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.R
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
@@ -88,6 +87,7 @@ import io.miro.shah.core.designsystem.board.BoardInteraction
 import io.miro.shah.core.designsystem.board.BoardPosition
 import io.miro.shah.core.designsystem.board.ChessBoard
 import io.miro.shah.core.designsystem.board.MoveInputSheet
+import io.miro.shah.core.designsystem.board.legalMovesOf
 import io.miro.shah.core.designsystem.board.rememberChessBoardState
 import io.miro.shah.core.designsystem.components.ButtonSize
 import io.miro.shah.core.designsystem.components.ButtonVariant
@@ -107,10 +107,6 @@ import io.miro.shah.feature.today.decorations
 import io.miro.shah.feature.today.isArabicUi
 import io.miro.shah.feature.today.tr
 import io.miro.shah.feature.today.trPlural
-import io.miro.shah.feature.explorer.PopulationPanel
-import io.miro.shah.feature.explorer.populationArrows
-import io.miro.shah.feature.explorer.populationLookup
-import io.miro.shah.feature.explorer.rememberPopulationStudy
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -585,12 +581,12 @@ private fun LessonBoard(
     val board = if (x == null) s.board else BoardUi(x.fen, x.lastMoveUci, x.motion, x.version, arrows = x.arrows)
     val hidden = x == null && s.hidden
     val position = remember(board.fen) { Position.fromFen(board.fen) }
-    val legal = remember(position) { anyColourProvider(position) }
+    val legal = remember(position) { legalMovesOf(position) }
     val state = rememberChessBoardState(BoardPosition.fromPosition(position), s.orientation)
     var typing by remember { mutableStateOf(false) }
     if (!hidden) SyncBoard(state, board)
     LaunchedEffect(hidden, board.version) { if (hidden) state.setPosition(BoardPosition.Empty) }
-    // Typed entry follows the side to move: the step's answer, or either side on the free board.
+    // Typed entry follows the side to move: the step's answer, or the side to move on the free board.
     val typed = x != null || (s.input == BoardInput.MOVE && s.board.interactive)
     val badge = if (x != null) x.badge else s.badge
     val circles = if (x != null) emptyList() else s.marked.map { BoardCircle(it, ArrowKind.Best) } + s.selected.map { BoardCircle(it, ArrowKind.User) }
@@ -602,18 +598,17 @@ private fun LessonBoard(
         if (intended == null) board else board.copy(arrows = board.arrows.filterNot { it.type == ArrowType.OPPONENT } +
             ArrowUi(intended.from, intended.to, ArrowType.OPPONENT))
     } else board.copy(arrows = (board.arrows + s.opponent).distinct())
-    val population = rememberPopulationStudy()
-    val lookup = if (hidden) null else populationLookup(population.cell, position)
+    // R22: lessons & opening courses show lesson/engine arrows only, never Lichess population % overlays.
     val original = shown.decorations()
-    val base = if (lookup == null) original else original.copy(
-        arrows = populationArrows(original.arrows, lookup.data, addReplies = x != null),
-    )
-    val decorations = base.copy(circles = circles, badge = badge?.let { BoardBadge(it.first, it.second) } ?: base.badge)
+    val decorations = original.copy(circles = circles, badge = badge?.let { BoardBadge(it.first, it.second) } ?: original.badge)
+    // R21: strictly enforce side-to-move in guided steps, tests, and lesson explore mode.
+    val canMove = !hidden && (x != null || (s.status != StepStatus.BUSY && s.input != BoardInput.TAP))
+    val interaction = if (canMove) BoardInteraction(movableSides = setOf(position.sideToMove)) else BoardInteraction.ReadOnly
     BoardWithEvalBar(x?.evaluation, s.orientation == Side.WHITE, modifier = modifier, showEvalBar = x != null) { slot ->
         Box(slot) {
             ChessBoard(
                 state, Modifier.fillMaxWidth(), legal, { onMove(it.uci) },
-                interaction = if (hidden) BoardInteraction.ReadOnly else BoardInteraction(),
+                interaction = interaction,
                 decorations = decorations,
                 onRequestMoveInput = if (typed) ({ typing = true }) else null,
             )
@@ -623,21 +618,12 @@ private fun LessonBoard(
     belowBoard {
         // Named whenever the opponent has an arrow, so his best move and theirs are never confused.
         val kinds = original.arrows.map { it.kind }.distinct()
-        // Lichess reply arrows are always named, so they are never mistaken for the lesson's or the engine's move.
-        val shownKinds = decorations.arrows.map { it.kind }.distinct()
         if (intended != null) {
             Text(tr(R.string.opening_guided_opponent), Modifier.padding(horizontal = ShahLayout.screenPadding),
                 style = ShahTheme.type.labelSmall, color = ShahTheme.colors.textSecondary)
-            if (ArrowKind.Population in shownKinds) ArrowLegend(listOf(ArrowKind.Population), minItems = 1)
-        } else if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds || ArrowKind.Population in shownKinds) {
-            ArrowLegend(shownKinds, minItems = 1)
+        } else if (ArrowKind.OpponentBest in kinds || ArrowKind.Threat in kinds) {
+            ArrowLegend(kinds, minItems = 1)
         }
-        if (lookup != null) PopulationPanel(
-            population, position, lookup,
-            Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding),
-            onPlay = onMove.takeIf { x != null },
-            initiallyShowMoves = x != null,
-        )
         if (typed) Row(Modifier.padding(horizontal = ShahLayout.screenPadding)) {
             ShahButton(tr(R.string.lesson_enter_move), { typing = true }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
         }

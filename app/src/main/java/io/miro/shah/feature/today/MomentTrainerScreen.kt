@@ -159,14 +159,16 @@ internal fun TrainingBoard(
     quality: Pair<Int, io.miro.shah.core.designsystem.MoveQuality>? = null,
 ) {
     val position = remember(board.fen) { Position.fromFen(board.fen) }
-    val legal = remember(position, freeMoves) {
-        if (freeMoves) io.miro.shah.feature.anyColourProvider(position) else legalMovesOf(position)
-    }
+    val legal = remember(position) { legalMovesOf(position) }
     val state = rememberChessBoardState(BoardPosition.fromPosition(position), side)
     var moveInput by remember { mutableStateOf(false) }
     SyncBoard(state, board)
     ChessBoard(state, Modifier.fillMaxWidth(), legal, { onMove(it.uci) },
-        interaction = if (freeMoves && board.interactive) BoardInteraction() else BoardInteraction.play(side, board.interactive),
+        interaction = when {
+            !board.interactive -> BoardInteraction.ReadOnly
+            freeMoves -> BoardInteraction(movableSides = setOf(position.sideToMove))
+            else -> BoardInteraction.play(side, position.sideToMove == side)
+        },
         decorations = board.decorations().let { if (quality == null) it else it.copy(badge = io.miro.shah.core.designsystem.board.BoardBadge(quality.first, quality.second)) },
         onRequestMoveInput = if (board.interactive) ({ moveInput = true }) else null)
     Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {

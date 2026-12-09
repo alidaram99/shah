@@ -84,4 +84,19 @@ class PrepArchiveTest {
             decodeSavedOpponents("  HIKARU\r\n??\nHikaru\n\nannacramling"))
         assertTrue(decodeSavedOpponents(null).isEmpty())
     }
+
+    @Test fun prepVariationRejectsWrongColourAndConsecutiveSameColourMoves() {
+        val root = Variation(0, Position.START_FEN, emptyList(), 0)
+        // White to move: Black's move is rejected.
+        assertNull(root.play("e7e5"))
+
+        val afterD4 = requireNotNull(root.play("d2d4"))
+        // Black to move: second consecutive White move is rejected.
+        assertNull(afterD4.play("c2c4"))
+
+        val afterNf6 = requireNotNull(afterD4.play("g8f6"))
+        // White to move: second consecutive Black move is rejected.
+        assertNull(afterNf6.play("d7d5"))
+        assertTrue(afterNf6.moves.none { it.passed })
+    }
 }

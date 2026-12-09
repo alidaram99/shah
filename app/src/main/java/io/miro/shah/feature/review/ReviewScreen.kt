@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.R
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
@@ -476,12 +475,9 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
       Column(Modifier.widthIn(max = boardBlockMax).fillMaxWidth().align(Alignment.CenterHorizontally)) {
         StripFor(game, bottomSide.opposite, me, captured, compact = exploring)
-        val legal = remember(view.fen, view.movable, view.free) {
-            when {
-                view.free -> anyColourProvider(Position.fromFen(view.fen))
-                view.movable != null -> legalMovesOf(Position.fromFen(view.fen))
-                else -> NoLegalMoves
-            }
+        val position = remember(view.fen) { Position.fromFen(view.fen) }
+        val legal = remember(position, view.movable, view.free) {
+            if (view.free || view.movable != null) legalMovesOf(position) else NoLegalMoves
         }
         val decorations = BoardDecorations(
             arrows = view.arrows.map { BoardArrow(it.from, it.to, it.role.kind) },
@@ -504,15 +500,23 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             legendForSingleKind = true,
         ) { m ->
             Box(m) {
+                val stm = position.sideToMove
+                val movableSides = when {
+                    view.movable != null -> setOf(view.movable).filter { it == stm }.toSet()
+                    view.free -> setOf(stm)
+                    else -> emptySet()
+                }
                 ChessBoard(
                     state = boardState, modifier = Modifier.fillMaxWidth(), legalMoves = legal,
                     onMove = { vm.onBoardMove(it.uci) },
-                    // R15: free board = a piece of either colour, also while a question waits for a move or a tap.
-                    interaction = if (view.free) BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowArrowDrawing = !selecting)
-                        else view.movable?.let { BoardInteraction(movableSides = setOf(it)) }
-                            ?: BoardInteraction(movableSides = emptySet(), allowArrowDrawing = !selecting),
+                    // R21: strictly enforce side-to-move across all review, coach, and explore modes.
+                    interaction = BoardInteraction(
+                        movableSides = movableSides,
+                        allowArrowDrawing = !selecting && view.movable == null,
+                        allowOutOfTurn = false,
+                    ),
                     decorations = decorations,
-                    // A "tap the piece" question: a tap answers, a drag plays on.
+                    // A "tap the piece" question: a tap answers, a legal side-to-move drag plays on.
                     onSquareTap = if (selecting) { sq -> vm.onSquareTap(io.miro.shah.core.chess.Squares.name(sq)) } else null,
                 )
             }

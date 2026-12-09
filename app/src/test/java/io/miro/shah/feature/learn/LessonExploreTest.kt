@@ -1,6 +1,6 @@
 package io.miro.shah.feature.learn
 
-import io.miro.shah.feature.anyColourMoves
+import io.miro.shah.core.chess.Rules
 import io.miro.shah.core.analysis.Bound
 import io.miro.shah.core.analysis.EngineEval
 import io.miro.shah.core.analysis.PvLine
@@ -54,7 +54,7 @@ class LessonExploreTest {
         override suspend fun read(fen: String, you: Side, threat: Boolean): LabEval {
             val p = Position.fromFen(fen)
             val best = p.legalMoves().firstOrNull { p[it.to] != null } ?: p.legalMoves().firstOrNull() ?: return LabEval(fen)
-            return lab(fen, best.uci, white(fen), threat = if (threat && p.sideToMove == you) anyColourMoves(p).last().uci else null)
+            return lab(fen, best.uci, white(fen), threat = if (threat && p.sideToMove == you) (Rules.nullMove(p)?.legalMoves() ?: p.legalMoves()).lastOrNull()?.uci else null)
         }
     }
 
@@ -99,16 +99,43 @@ class LessonExploreTest {
         assertEquals("exploring is not help", 1.0, ports.saved["S1.T1.L01"]!!.credits.getValue("m1"), 0.0)
     }
 
-    @Test fun anOpponentPieceMovedOnTheLessonBoardOpensTheFreeBoardWithoutAWrongTry() = runTest {
+    @Test fun wrongColourAndConsecutiveSameColourMovesAreRejectedInLessons() = runTest {
         val vm = atFirstMove()
         val position = Position.fromFen(vm.ui.board.fen)
-        val theirs = anyColourMoves(position).first { position[it.from]!!.side != position.sideToMove }
+        val theirs = Rules.nullMove(position)!!.legalMoves().first()
+
+        // Guided step: opponent's piece cannot be moved on player's turn.
         vm.onMove(theirs.uci)
         advanceUntilIdle()
-        assertTrue(vm.free.moves.single().passed)
+        assertNull(vm.ui.explore)
         assertNull(vm.ui.tried)
-        assertTrue(vm.ui.messages.isEmpty())
-        assertEquals("their move out of turn: it is yours again", position.sideToMove, Position.fromFen(vm.free.fen).sideToMove)
+        assertEquals(StepStatus.ASKING, vm.ui.status)
+        assertEquals(position.fen, vm.ui.board.fen)
+
+        // Lesson explore mode: out-of-turn and consecutive same-colour moves are rejected.
+        vm.explore()
+        advanceUntilIdle()
+        vm.toggleAutoReply()
+        vm.onMove(theirs.uci)
+        advanceUntilIdle()
+        assertTrue(vm.free.moves.isEmpty())
+
+        vm.onMove("a2a3")
+        advanceUntilIdle()
+        assertEquals(listOf("a2a3"), vm.free.moves.map { it.uci })
+        assertEquals(Side.BLACK, Position.fromFen(vm.free.fen).sideToMove)
+
+        // Second consecutive White move must be rejected.
+        vm.onMove("b2b3")
+        advanceUntilIdle()
+        assertEquals(listOf("a2a3"), vm.free.moves.map { it.uci })
+
+        // Legal Black move alternates cleanly.
+        val blackMove = Position.fromFen(vm.free.fen).legalMoves().first().uci
+        vm.onMove(blackMove)
+        advanceUntilIdle()
+        assertEquals(listOf("a2a3", blackMove), vm.free.moves.map { it.uci })
+        assertTrue(vm.free.moves.none { it.passed })
     }
 
     @Test fun leavingAnUnevaluatedBranchStillJudgesItsMove() = runTest {
@@ -226,8 +253,8 @@ class LessonExploreTest {
             val before = vm.ui
             vm.explore()
             advanceUntilIdle()
-            val any = anyColourMoves(Position.fromFen(vm.free.fen))
-            vm.onMove(any.first().uci)
+            val legal = Position.fromFen(vm.free.fen).legalMoves()
+            vm.onMove(legal.first().uci)
             advanceUntilIdle()
             assertEquals(id, before.stepKey, vm.ui.stepKey)
             assertEquals(id, before.status, vm.ui.status)

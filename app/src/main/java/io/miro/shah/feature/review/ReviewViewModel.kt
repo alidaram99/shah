@@ -729,9 +729,9 @@ class ReviewViewModel(
     }
 
     /**
-     * A move made on the board. R15: always possible, for either side. A question that waits for a move (retry,
-     * the dialog's "find the move", its follow-up) takes it as the answer; everywhere else it starts or continues a
-     * free variation (a move that is simply the game's next move just steps forward along the game).
+     * A move made on the board (R21: strictly legal for the side to move, never out-of-turn). A question that waits
+     * for a move (retry, the dialog's "find the move", its follow-up) takes it as the answer; everywhere else a legal
+     * move for the side to move starts or continues a free variation (or steps forward along the game).
      */
     fun onBoardMove(uci: String) {
         val s = state.value
@@ -739,8 +739,7 @@ class ReviewViewModel(
         when (val m = s.mode) {
             is ReviewMode.Dialog -> dialogBoardMove(uci, m)
             is ReviewMode.Retry -> when {
-                // The other colour's piece does not answer "find the best move": it opens a free try.
-                m.awaitingMove -> if (movesSide(m.startFen, uci) == m.side) retryMove(uci, m) else exploreFrom(m.startFen, emptyList(), uci)
+                m.awaitingMove -> if (movesSide(m.startFen, uci) == m.side && Position.fromFen(m.startFen).isLegal(uci)) retryMove(uci, m)
                 !m.judging -> exploreFrom(m.startFen, listOfNotNull(m.tried), uci)
             }
             is ReviewMode.Explore -> exploreMove(uci)
@@ -757,12 +756,12 @@ class ReviewViewModel(
         val s = state.value
         val t = s.dialog ?: return
         val p = s.game?.plies?.getOrNull(m.forPly - 1) ?: return
-        // A question that waits for a move is answered by the side to move only; the other colour's piece is a free try.
+        // R21: reject out-of-turn or illegal moves; never silently pass the turn.
         val asks = s.dialogTried == null && ((t.step == DialogStep.TRY && t.expect == Expect.MOVE) ||
             (t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP))
         when {
             s.dialogJudging -> Unit
-            asks && movesSide(t.fen, uci) != sideToMove(t.fen) -> exploreFrom(t.fen, emptyList(), uci)
+            asks && (movesSide(t.fen, uci) != sideToMove(t.fen) || !Position.fromFen(t.fen).isLegal(uci)) -> Unit
             // "What would you play?": the move answers the question.
             t.step == DialogStep.TRY && t.expect == Expect.MOVE && s.dialogTried == null -> dialogMove(uci)
             // After a wrong try the board shows it with the answer: play on from there.
@@ -770,7 +769,7 @@ class ReviewViewModel(
             // "What is your opponent's strongest answer?": a move on the board is an answer too.
             t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP && t.chips.any { it.id == uci } -> onDialogChip(uci)
             t.step == DialogStep.FOLLOW_UP && t.expect == Expect.CHIP -> moment?.let { d -> onTurn(d.chip(uci)) }
-            // "Tap the piece" is answered by a tap ([onSquareTap]); a move on the board is a free try.
+            // "Tap the piece" is answered by a tap ([onSquareTap]); a legal side-to-move move on the board opens a free try.
             t.step == DialogStep.ASK -> exploreFrom(t.fen, emptyList(), uci)
             else -> exploreFrom(p.fenBefore, listOf(t.shownMove ?: p.uci), uci)
         }

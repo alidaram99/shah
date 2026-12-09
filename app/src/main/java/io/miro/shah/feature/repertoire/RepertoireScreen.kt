@@ -31,7 +31,6 @@ import io.miro.shah.core.data.db.Rating
 import io.miro.shah.core.data.learning.DuplicateRepertoireLineException
 import io.miro.shah.core.data.learning.RepertoireLine
 import io.miro.shah.core.data.learning.RepertoireRepository
-import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.core.designsystem.ArrowKind
 import io.miro.shah.core.designsystem.ShahLayout
 import io.miro.shah.core.designsystem.ShahSpace
@@ -195,6 +194,7 @@ internal fun RepertoireEditor(
                 modifier = Modifier.fillMaxWidth(),
             )
             RepertoireBoard(draft.positions.last(), draft.side, draft.moves.lastOrNull(), enabled = !saving) {
+                if (!draft.positions.last().isLegal(it)) return@RepertoireBoard
                 saveError = null
                 draft = draft.copy(moves = draft.moves + it)
             }
@@ -246,7 +246,7 @@ private fun dueDate(due: Long): String = DateFormat.getDateTimeInstance(
 @Composable
 private fun RepertoireBoard(
     position: Position, side: Side, last: String?, arrow: String? = null,
-    enabled: Boolean = true, allowAnySide: Boolean = false, evaluation: Evaluation? = null,
+    enabled: Boolean = true, evaluation: Evaluation? = null,
     arrowKind: ArrowKind = ArrowKind.Idea, threat: String? = null, onMove: (String) -> Unit,
 ) {
     val state = rememberChessBoardState(BoardPosition.fromPosition(position), orientation = side)
@@ -263,15 +263,9 @@ private fun RepertoireBoard(
         decorations = decorations, lastMove = last?.let(Move::parse)) { modifier ->
         ChessBoard(
             state, modifier = modifier,
-            legalMoves = remember(position.fen, allowAnySide) {
-                if (allowAnySide) anyColourProvider(position) else legalMovesOf(position)
-            },
+            legalMoves = remember(position.fen) { legalMovesOf(position) },
             interaction = BoardInteraction(
-                movableSides = when {
-                    !enabled -> emptySet()
-                    allowAnySide -> Side.entries.toSet()
-                    else -> setOf(position.sideToMove)
-                },
+                movableSides = if (enabled) setOf(position.sideToMove) else emptySet(),
             ),
             decorations = decorations,
             onMove = { onMove(it.uci) },
@@ -417,7 +411,6 @@ private fun RecallLine(
         position, line.side, if (exploring) activeBranch?.current?.uci else line.moves.getOrNull(shown - 1),
         arrow = if (exploring) evals[position.fen]?.bestUci else expected.takeIf { (revealed || missed) && !answered },
         enabled = !saving && (exploring || shown == index || answered),
-        allowAnySide = exploring || answered,
         evaluation = evals[position.fen]?.evaluation.takeIf { exploring },
         arrowKind = when {
             !exploring -> ArrowKind.Idea
@@ -430,6 +423,8 @@ private fun RecallLine(
             session.playOnActiveBranch(move)?.let(::updateSession)
         } else if (answered) {
             session.startOrAddBranch(shown, line.positions[shown].fen, move)?.let(::updateSession)
+        } else if (!anchor.isLegal(move)) {
+            return@RepertoireBoard
         } else if (move == expected) {
             shown = index + 1
             answered = true

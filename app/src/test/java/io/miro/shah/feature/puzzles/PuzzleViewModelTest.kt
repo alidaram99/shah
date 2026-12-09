@@ -98,18 +98,28 @@ class PuzzleViewModelTest {
         assertEquals(listOf(true to false), repo.saved)
     }
 
-    @Test fun eitherColourBranchesWithoutAnAttemptAndKeepsSiblingMoves() = runTest {
+    @Test fun wrongColourMoveIsRejectedAndLegalSiblingBranchesStayKept() = runTest {
         val repo = Repo()
         val vm = PuzzleViewModel(repo)
         runCurrent()
+        // After 1. e4 it is Black's turn: White's g1f3 must be strictly rejected.
         vm.move("g1f3")
-        assertEquals(PuzzlePhase.WRONG, vm.state.value.phase)
-        assertTrue(vm.state.value.exploration!!.current!!.passed)
+        assertEquals(PuzzlePhase.PLAY, vm.state.value.phase)
+        assertTrue(vm.state.value.exploration!!.moves.isEmpty())
         assertFalse(vm.state.value.wrong)
-        vm.backToPuzzle()
+        assertTrue(repo.saved.isEmpty())
+
+        // A wrong legal Black move enters WRONG; a second consecutive Black move is rejected.
         vm.move("c7c5")
+        assertEquals(PuzzlePhase.WRONG, vm.state.value.phase)
+        vm.move("d7d6")
+        assertEquals(listOf("c7c5"), vm.state.value.exploration!!.moves.map { it.uci })
+
+        // Returning to puzzle and trying another legal Black move preserves sibling branches.
+        vm.backToPuzzle()
+        vm.move("d7d5")
         val branch = vm.state.value.exploration!!
-        assertEquals(setOf("g1f3", "c7c5"), branch.rows().map { it.node.move!!.uci }.toSet())
+        assertEquals(setOf("c7c5", "d7d5"), branch.rows().map { it.node.move!!.uci }.toSet())
         assertTrue(repo.saved.isEmpty())
     }
 

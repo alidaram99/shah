@@ -11,7 +11,6 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.engine.Engine
-import io.miro.shah.feature.anyColourMove
 import io.miro.shah.feature.learn.EngineLessonLab
 import io.miro.shah.feature.learn.ExploreUi
 import io.miro.shah.feature.learn.LessonExplorer
@@ -213,8 +212,9 @@ class PuzzleViewModel(
         val s = state.value
         if (s.phase in setOf(PuzzlePhase.LOADING, PuzzlePhase.EMPTY, PuzzlePhase.ERROR, PuzzlePhase.SUMMARY, PuzzlePhase.REPLY)) return
         val x = s.exploration ?: return
-        val tried = anyColourMove(Position.fromFen(x.fen), uci) ?: return
-        if (s.ended || s.phase != PuzzlePhase.PLAY || x.model.currentId != solveNode || tried.passed) {
+        val pos = Position.fromFen(x.fen)
+        val move = io.miro.shah.core.chess.Move.parse(uci)?.takeIf { pos.isLegal(it) } ?: return
+        if (s.ended || s.phase != PuzzlePhase.PLAY || x.model.currentId != solveNode) {
             if (s.phase == PuzzlePhase.PLAY && x.model.currentId == solveNode) {
                 mutable.update { it.copy(phase = PuzzlePhase.WRONG) }
             }
@@ -222,7 +222,7 @@ class PuzzleViewModel(
             return
         }
         val line = puzzles[s.index]
-        val after = tried.from.play(uci)
+        val after = pos.play(move)
         // The Lichess rule: any move that mates solves the puzzle, whatever the stored line says.
         val mate = uci != line.moves[step] && after.isCheckmate
         val alternative = step == 0 && uci != line.moves.first() && line.source.personal?.moment?.solutions?.contains(uci) == true
@@ -237,9 +237,9 @@ class PuzzleViewModel(
         mutable.value = s.copy(phase = PuzzlePhase.REPLY, hintLevel = 0, alternativeMate = mate,
             board = BoardUi(if (offLine) after.fen else line.positions[step].fen, uci, BoardMotion.USER, s.board.version + 1))
         val solution = if (offLine) listOf(uci) else line.moves.drop(step - 1)
-        val context = line.source.personal?.moment?.takeIf { it.fen == tried.from.fen }?.practiceMove(
+        val context = line.source.personal?.moment?.takeIf { it.fen == pos.fen }?.practiceMove(
             uci, io.miro.shah.core.coach.coachmode.Verdict.BEST,
-        ) ?: io.miro.shah.core.coach.coachmode.MoveContext(tried.from.fen, uci,
+        ) ?: io.miro.shah.core.coach.coachmode.MoveContext(pos.fen, uci,
             io.miro.shah.core.coach.coachmode.Verdict.BEST.takeIf { after.isCheckmate },
             you = s.side, continuation = solution)
         explorer.play(uci, engineReply = false, context = context)

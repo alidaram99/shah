@@ -59,10 +59,6 @@ import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.EngineEval
 import io.miro.shah.core.engine.Score
 import io.miro.shah.core.engine.SearchLimit
-import io.miro.shah.feature.explorer.PopulationPanel
-import io.miro.shah.feature.explorer.populationArrows
-import io.miro.shah.feature.explorer.populationLookup
-import io.miro.shah.feature.explorer.rememberPopulationStudy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -210,15 +206,10 @@ fun AnalysisBoardScreen(
     }
     LaunchedEffect(state.flipped) { boardState.orientation = if (state.flipped) Side.BLACK else Side.WHITE }
     val legal = remember(state.position.fen) { legalMovesOf(state.position) }
-    val population = rememberPopulationStudy()
-    val position = state.position
-    val lookup = populationLookup(population.cell, position)
-    val inOpening = position.fullmoveNumber <= 8 || lookup.data != null
+    // R22: game/position analysis shows engine arrows only, never Lichess population % overlays.
     val engineArrows = listOfNotNull(state.bestLine.firstOrNull()?.let(Move::parse)
         ?.let { BoardArrow(it.from, it.to, ArrowKind.Best) })
-    val decorations = BoardDecorations(arrows = if (inOpening) {
-        populationArrows(engineArrows, lookup.data, addReplies = true)
-    } else engineArrows)
+    val decorations = BoardDecorations(arrows = engineArrows)
     Column(Modifier.fillMaxSize().background(ShahTheme.colors.bg)) {
         ShahTopBar(stringResource(R.string.lib_board_screen_title), onBack = onBack, actions = {
             ShahIconButton(ShahIcons.BoardFlip, stringResource(DsR.string.board_flip), viewModel::flip)
@@ -232,12 +223,13 @@ fun AnalysisBoardScreen(
                 ChessBoard(
                     state = boardState, modifier = m, legalMoves = legal,
                     onMove = { viewModel.move(it.uci) },
-                    interaction = BoardInteraction(movableSides = if (state.outcome == Outcome.ONGOING) setOf(state.position.sideToMove) else emptySet()),
+                    interaction = BoardInteraction(
+                        movableSides = if (state.outcome == Outcome.ONGOING) setOf(state.position.sideToMove) else emptySet(),
+                        allowOutOfTurn = false,
+                    ),
                     decorations = decorations,
                 )
             }
-            if (inOpening) PopulationPanel(population, position, lookup,
-                Modifier.fillMaxWidth().padding(horizontal = ShahLayout.screenPadding), onPlay = viewModel::move)
             if (state.moves.isNotEmpty()) {
                 val start = Position.fromFen(state.startFen)
                 val sans = remember(state.moves) { sanLine(start, state.moves) }

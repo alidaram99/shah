@@ -2,7 +2,6 @@ package io.miro.shah.feature.learn
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.miro.shah.feature.anyColourMoves
 import io.miro.shah.core.analysis.VerifiedLine
 import io.miro.shah.core.analysis.WinChance
 import io.miro.shah.core.coach.agent.CoachAttachment
@@ -263,20 +262,21 @@ class LessonViewModel(
 
     // ------------------------------------------------------------------------------------------------ moves
 
-    /** A move on the board: the answer when the step asks for it, otherwise it opens the free board. */
+    /** A move on the board (R21: strictly for the side to move): the answer when the step asks for it, otherwise explores. */
     fun onMove(uci: String) {
         val s = _state.value
-        if (s.phase != LessonPhase.STEP || !s.hasBoard) return
+        if (s.phase != LessonPhase.STEP || !s.hasBoard || s.hidden) return
         if (s.explore != null) {
             explorer.play(uci, engineReply = false.takeIf { s.guidedLine.isNotEmpty() })
             return
         }
         if (s.status == StepStatus.BUSY) return
+        val boardPos = Position.fromFen(s.board.fen)
+        if (!boardPos.isLegal(uci)) return
         if (s.input != BoardInput.MOVE || s.status == StepStatus.DONE || !position.isLegal(uci)) {
-            if (Move.parse(uci)?.let { it in anyColourMoves(Position.fromFen(s.board.fen)) } == true) {
-                explore()
-                explorer.play(uci)
-            }
+            if (s.input == BoardInput.TAP) return
+            explore()
+            explorer.play(uci)
             return
         }
         _state.update { it.copy(tried = null, badge = null) }

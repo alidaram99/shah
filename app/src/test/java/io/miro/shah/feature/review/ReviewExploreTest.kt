@@ -30,8 +30,6 @@ import io.miro.shah.core.engine.PvLine
 import io.miro.shah.core.engine.Score
 import io.miro.shah.core.engine.SearchLimit
 import io.miro.shah.core.engine.Side
-import io.miro.shah.feature.anyColourMove
-import io.miro.shah.feature.anyColourMoves
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -184,57 +182,56 @@ class ReviewExploreTest {
         assertEquals(listOf("e2e4", "g8f6"), (vm.state.value.mode as ReviewMode.Explore).v.moves.map { it.uci })
     }
 
-    // ------------------------------------------------------------------ R15: the side NOT to move can be moved too
+    // ------------------------------------------------------------------ R21: strict side-to-move enforcement
 
-    @Test fun thePieceOfTheSideNotToMoveCanBePlayedAndTheLineGoesOnForBothColours() = withReview { vm ->
+    @Test fun wrongColourAndConsecutiveSameColourMovesAreRejectedInExploreAndBrowse() = withReview { vm ->
         vm.goTo(1)                                                                    // after 1. e4 it is Black's turn
-        vm.onBoardMove("d1h5")                                                        // he plays White's own idea first
+        vm.onBoardMove("d1h5")                                                        // White out of turn: rejected
+        assertEquals(ReviewMode.Browse, vm.state.value.mode)
+        assertEquals(1, vm.state.value.index)
+
+        vm.onBoardMove("g8f6")                                                        // Black, in turn: opens Explore
         var v = (vm.state.value.mode as ReviewMode.Explore).v
-        assertTrue("the turn was passed", v.current!!.passed)
-        assertEquals(ChessSide.WHITE, v.current!!.side)
+        assertFalse(v.current!!.passed)
+        assertEquals(ChessSide.BLACK, v.current!!.side)
         assertNotNull("class badge", v.current!!.label)
         assertNotNull("explanation", v.current!!.explanation)
         assertEquals(v.current!!.label, vm.state.value.board()!!.badge?.second)
         assertNotNull("eval bar", vm.state.value.exploreEvaluation())
         assertTrue("arrows", vm.state.value.board()!!.arrows.isNotEmpty())
-        vm.onBoardMove("g8f6")                                                        // Black, in turn
+
+        vm.onBoardMove("d7d5")                                                        // Black again: rejected
+        assertEquals(listOf("g8f6"), (vm.state.value.mode as ReviewMode.Explore).v.moves.map { it.uci })
+
         vm.onBoardMove("g1f3")                                                        // White, in turn
-        vm.onBoardMove("d2d4")                                                        // White again: another passed turn
+        vm.onBoardMove("d2d4")                                                        // White again: rejected
         v = (vm.state.value.mode as ReviewMode.Explore).v
-        assertEquals(listOf(true, false, false, true), v.moves.map { it.passed })
+        assertEquals(listOf("g8f6", "g1f3"), v.moves.map { it.uci })
+        assertTrue(v.moves.none { it.passed })
         assertTrue("every move is judged and explained", v.moves.all { it.label != null && it.explanation != null })
-        assertEquals(listOf(3, 1), VariationJudge.legalSegments(v.moves).map { it.size })
-        val plies = v.moves.map { plyOf(it.fenBefore) }                               // the strip's keys never repeat
-        assertEquals(plies.sorted().distinct(), plies)
         vm.prev(); vm.next()
-        assertEquals(4, (vm.state.value.mode as ReviewMode.Explore).v.cursor)
-        val note = vm.coachRequest(arabic = false)!!.second                           // Nadeem gets the whole line
-        assertTrue(note, note.contains("after a passed turn") && note.contains("Qh5") && note.contains("d4"))
+        assertEquals(2, (vm.state.value.mode as ReviewMode.Explore).v.cursor)
     }
 
-    @Test fun thereIsNoPassWhenInCheck() {
-        // 1. e4 f6 2. Qh5+: Black is in check, so White's pieces cannot be moved.
+    @Test fun variationPlayStrictlyRejectsOutOfTurnMoves() {
+        assertNull(Variation(0, Position.START_FEN, emptyList(), 0).play("e7e5"))
+        // 1. e4 f6 2. Qh5+: Black is in check, White cannot move.
         val check = listOf("e4", "f6", "Qh5").fold(Position.START) { p, san -> p.playSan(san) }
-        assertTrue(anyColourMoves(check).all { check[it.from]!!.side == ChessSide.BLACK })
         assertNull(Variation(0, check.fen, emptyList(), 0).play("g1f3"))
-        assertNull(anyColourMove(check, "h5e8"))
+        assertNull(Variation(0, check.fen, emptyList(), 0).play("h5e8"))
     }
 
-    @Test fun whileAQuestionWaitsTheOtherColourOpensAFreeTry() = withReview { vm ->
+    @Test fun whileAQuestionWaitsTheWrongColourMoveIsRejected() = withReview { vm ->
         vm.openAt(1)                                                                  // "find a better move" for White
         assertEquals(DialogStep.TRY, vm.state.value.dialog?.step)
-        assertTrue(vm.state.value.board()!!.free)
-        vm.onBoardMove("g8f6")                                                        // a Black piece: not an answer
-        val v = (vm.state.value.mode as ReviewMode.Explore).v
-        assertNull(vm.state.value.dialog)
-        assertTrue(v.current!!.passed)
-        assertEquals(Position.START.fen, v.startFen)
-        assertNotNull(v.current!!.label)
-        assertEquals("the line leaves before the asked move", 0, vm.state.value.game!!.branchIndex(v))
-        assertEquals("back to the game returns to the move", 1, vm.state.value.index)
+        assertEquals(ChessSide.WHITE, vm.state.value.board()!!.movable)
+        vm.onBoardMove("g8f6")                                                        // Black piece on White's turn: rejected
+        assertTrue(vm.state.value.mode is ReviewMode.Dialog)
+        assertEquals(DialogStep.TRY, vm.state.value.dialog?.step)
+        assertTrue(vm.state.value.branches.isEmpty())
     }
 
-    @Test fun whileTheFollowUpWaitsTheOtherColourOpensAFreeTry() {
+    @Test fun whileTheFollowUpWaitsTheWrongColourMoveIsRejected() {
         // The follow-up ("what is your opponent's strongest answer?") needs a known reply to 1. e4: 1... d5.
         val reply = VerifiedLine.of(Position.START.playSan("e4"), listOf("d7d5"))!!
         val facts: List<Fact> = listOf(EngineFact(60.0, 40.0, 20.0, null, reply, null, null))
@@ -244,24 +241,24 @@ class ReviewExploreTest {
             vm.dialogNext()
             val turn = vm.state.value.dialog!!
             assertEquals(DialogStep.FOLLOW_UP, turn.step)
-            vm.onBoardMove("g1f3")                                                    // White, while Black is asked
-            val v = (vm.state.value.mode as ReviewMode.Explore).v
-            assertTrue(v.current!!.passed)
-            assertEquals(turn.fen, v.startFen)
+            vm.onBoardMove("g1f3")                                                    // White, while Black is to move: rejected
+            assertTrue(vm.state.value.mode is ReviewMode.Dialog)
+            assertEquals(DialogStep.FOLLOW_UP, vm.state.value.dialog?.step)
         }
     }
 
-    @Test fun whileRetryWaitsTheOtherColourOpensAFreeTry() = withReview { vm ->
+    @Test fun whileRetryWaitsTheWrongColourMoveIsRejected() = withReview { vm ->
         vm.goTo(1)
         vm.tryBestMove()
         assertEquals(ChessSide.WHITE, vm.state.value.board()!!.movable)
-        assertTrue(vm.state.value.board()!!.free)
-        vm.onBoardMove("e7e5")
-        assertTrue((vm.state.value.mode as ReviewMode.Explore).v.current!!.passed)
+        vm.onBoardMove("e7e5")                                                        // Black on White's turn: rejected
+        val retry = vm.state.value.mode as ReviewMode.Retry
+        assertTrue(retry.awaitingMove)
+        assertNull(retry.tried)
     }
 
     @Test fun whileTapThePieceWaitsATapStillAnswers() = withTapQuestion { vm ->
-        assertTrue("a drag is possible", vm.state.value.board()!!.free)
+        assertTrue("a legal drag is possible", vm.state.value.board()!!.free)
         assertNull("no side is asked for a move", vm.state.value.board()!!.movable)
         vm.onSquareTap("a2")                                                          // wrong square: the question stays
         assertEquals(DialogStep.ASK, vm.state.value.dialog?.step)
@@ -270,15 +267,19 @@ class ReviewExploreTest {
         assertTrue(vm.state.value.mode is ReviewMode.Dialog)
     }
 
-    @Test fun whileTapThePieceWaitsDraggingEitherColourOpensAFreeTry() {
-        for ((uci, passed) in listOf("g8f6" to false, "g1f3" to true)) withTapQuestion { vm ->  // Black is to move
+    @Test fun whileTapThePieceWaitsOnlySideToMoveOpensAFreeTry() {
+        withTapQuestion { vm ->                                                       // Black is to move
+            vm.onBoardMove("g1f3")                                                    // White out of turn: rejected
+            assertTrue(vm.state.value.mode is ReviewMode.Dialog)
+            assertEquals(DialogStep.ASK, vm.state.value.dialog?.step)
+
             val asked = vm.state.value.dialog!!.fen
-            vm.onBoardMove(uci)
+            vm.onBoardMove("g8f6")                                                    // Black in turn: opens Explore
             val v = (vm.state.value.mode as ReviewMode.Explore).v
             assertNull(vm.state.value.dialog)
             assertEquals(asked, v.startFen)
-            assertEquals(listOf(uci), v.moves.map { it.uci })
-            assertEquals(uci, passed, v.current!!.passed)
+            assertEquals(listOf("g8f6"), v.moves.map { it.uci })
+            assertFalse(v.current!!.passed)
             assertNotNull("class badge", v.current!!.label)
             assertNotNull("eval bar", vm.state.value.exploreEvaluation())
             assertEquals("the line leaves after the asked move", 1, vm.state.value.game!!.branchIndex(v))

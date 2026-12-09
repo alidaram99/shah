@@ -182,4 +182,19 @@ class RepertoireTest {
         assertEquals(MoveLabel.GOOD, afterJudge.model.nodes.getValue(d4Id).move!!.label)
         assertEquals(listOf("d4", "c4", "d5", "Nf6", "e6"), afterJudge.rows().map { it.node.move!!.san })
     }
+
+    @Test fun drillSessionRejectsWrongColourAndConsecutiveSameColourMoves() {
+        val start = Position.START_FEN
+        val session = DrillSession()
+        // White to move: Black's move is rejected.
+        assertNull(session.startOrAddBranch(0, start, "e7e5"))
+
+        val afterE4 = session.startOrAddBranch(0, start, "e2e4")!!
+        // Black to move: second consecutive White move is rejected.
+        assertNull(afterE4.playOnActiveBranch("d2d4"))
+
+        val afterE5 = afterE4.playOnActiveBranch("e7e5")!!
+        // White to move: second consecutive Black move is rejected.
+        assertNull(afterE5.playOnActiveBranch("d7d5"))
+    }
 }

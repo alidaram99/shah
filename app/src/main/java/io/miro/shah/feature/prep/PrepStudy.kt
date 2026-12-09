@@ -44,6 +44,7 @@ import io.miro.shah.core.designsystem.board.BoardDecorations
 import io.miro.shah.core.designsystem.board.BoardInteraction
 import io.miro.shah.core.designsystem.board.BoardPosition
 import io.miro.shah.core.designsystem.board.ChessBoard
+import io.miro.shah.core.designsystem.board.legalMovesOf
 import io.miro.shah.core.designsystem.board.rememberChessBoardState
 import io.miro.shah.core.designsystem.components.BoardWithEvalBar
 import io.miro.shah.core.designsystem.components.ButtonSize
@@ -59,7 +60,6 @@ import io.miro.shah.core.designsystem.components.coachText
 import io.miro.shah.core.designsystem.formatted
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.core.engine.Engine
-import io.miro.shah.feature.anyColourProvider
 import io.miro.shah.feature.explorer.PopulationPanel
 import io.miro.shah.feature.explorer.populationArrows
 import io.miro.shah.feature.explorer.populationLookup
@@ -380,8 +380,8 @@ private fun PrepBoard(position: Position, you: Side, last: Move?, evaluation: Ev
     }
     BoardWithEvalBar(evaluation = evaluation, modifier = modifier, whiteAtBottom = you == Side.WHITE,
         showEvalBar = true, showNumber = true, decorations = decorations, lastMove = last, legendForSingleKind = true) { modifier ->
-        ChessBoard(board, modifier = modifier, legalMoves = remember(position.fen) { anyColourProvider(position) },
-            interaction = BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK)), decorations = decorations,
+        ChessBoard(board, modifier = modifier, legalMoves = remember(position.fen) { legalMovesOf(position) },
+            interaction = BoardInteraction(movableSides = setOf(position.sideToMove)), decorations = decorations,
             onMove = { play(it.uci) })
     }
 }

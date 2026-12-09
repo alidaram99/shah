@@ -6,7 +6,6 @@ import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.coachmode.MoveContext
 import io.miro.shah.core.designsystem.MoveQuality
 import io.miro.shah.core.designsystem.components.Evaluation
-import io.miro.shah.feature.anyColourMove
 import io.miro.shah.feature.today.ArrowType
 import io.miro.shah.feature.today.ArrowUi
 import io.miro.shah.feature.today.BoardMotion
@@ -87,10 +86,11 @@ data class ExploreUi(
         cursor = next.currentDepth, tree = next, motion = motion,
     )
 
-    /** The same move as the next one steps into the line; a different one adds a sibling branch. Null when illegal. */
+    /** The same move as the next one steps into the line; a different legal side-to-move move adds a sibling branch. */
     fun play(uci: String, byEngine: Boolean = false): ExploreUi? {
-        val (from, _, passed) = anyColourMove(Position.fromFen(fen), uci) ?: return null
-        val played = ExploreMove(uci, from.uciToSan(uci), from.fen, from.play(uci).fen, passed, byEngine)
+        val from = Position.fromFen(fen)
+        val move = Move.parse(uci)?.takeIf { from.isLegal(it) } ?: return null
+        val played = ExploreMove(uci, from.uciToSan(uci), from.fen, from.play(move).fen, passed = false, byEngine = byEngine)
         return withModel(model.play(played) { a, b -> a.uci == b.uci && a.passed == b.passed })
     }
 }

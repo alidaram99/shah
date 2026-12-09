@@ -4,6 +4,7 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,8 +41,9 @@ class LessonVariationTreeTest {
         assertEquals(line.size, guided.guidedPrefix(line))
         assertEquals(line.toSet() + "c7c5", guided.rows().mapNotNull { it.node.move?.uci }.toSet())
 
-        val passed = ExploreUi(Position.START_FEN).play("e7e5")!!
-        assertEquals(0, passed.guidedPrefix(listOf("e7e5")))
+        // R21: out-of-turn moves and consecutive same-colour moves are strictly rejected.
+        assertNull(ExploreUi(Position.START_FEN).play("e7e5"))
+        assertNull(ExploreUi(Position.START_FEN).play("e2e4")!!.play("d2d4"))
     }
 
     @Test fun lessonTriesRemainAsBranchesWhenTheSelectedPositionChanges() {

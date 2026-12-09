@@ -21,7 +21,6 @@ import io.miro.shah.core.designsystem.components.Evaluation
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.EngineException
 import io.miro.shah.core.engine.SearchLimit
-import io.miro.shah.feature.anyColourMove
 import io.miro.shah.core.analysis.EngineEval as AnalysisEval
 import io.miro.shah.feature.variation.Row
 import io.miro.shah.feature.variation.VariationTree
@@ -73,13 +72,13 @@ data class Variation(
     )
 
     /**
-     * Plays [uci] at the cursor, a move of either colour ([anyColourMove]): the same move as the next one of the
-     * variation just steps into it; a different move replaces the rest of the variation from here (a new branch).
-     * Null when the move is legal for neither colour.
+     * Plays [uci] at the cursor for the side to move (R21: strict alternating turns, never out of turn): the same move
+     * as the next one of the variation steps into it; a different legal move adds a sibling branch. Null when illegal.
      */
     fun play(uci: String): Variation? {
-        val (from, _, passed) = anyColourMove(Position.fromFen(fen), uci) ?: return null
-        val m = VarMove(uci, from.uciToSan(uci), from.fen, from.play(uci).fen, passed = passed)
+        val from = Position.fromFen(fen)
+        val move = Move.parse(uci)?.takeIf { from.isLegal(it) } ?: return null
+        val m = VarMove(uci, from.uciToSan(uci), from.fen, from.play(move).fen, passed = false)
         return withModel(model.play(m) { a, b -> a.uci == b.uci && a.passed == b.passed })
     }
 
