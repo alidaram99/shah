@@ -5,6 +5,10 @@ import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.template.TemplateCoach
 import io.miro.shah.core.data.GameListItem
 import io.miro.shah.core.data.db.GameEntity
+import io.miro.shah.core.data.learning.NemesisMappings
+import io.miro.shah.core.data.learning.NemesisSeal
+import io.miro.shah.core.data.learning.NemesisState
+import io.miro.shah.core.data.db.PatternTrend
 import io.miro.shah.feature.MainDispatcherRule
 import io.miro.shah.feature.review.ReviewBuilder
 import io.miro.shah.feature.today.MomentKey
@@ -123,6 +127,58 @@ class MajlisLogicTest {
         assertEquals(7, ready.moment!!.key.ply)
     }
 
+    @Test fun majlisRailSurfacesTopActiveNemesisAndDeduplicatesPattern() = runTest {
+        val active = NemesisState(
+            patternKey = "FORK", power = 2, earnedSeals = setOf(NemesisSeal.PUZZLE), broken = false,
+            brokenAt = null, cycle = 1, occurrences = 3, gamesCount = 3, trend = PatternTrend.STEADY,
+            puzzleThemes = NemesisMappings.puzzleThemesFor("FORK"),
+            steeringMotifs = NemesisMappings.steeringMotifsFor("FORK"),
+        )
+        val broken = active.copy(patternKey = "PIN", power = 0, earnedSeals = NemesisSeal.entries.toSet(), broken = true)
+
+        val sugs = MajlisLogic.suggestions(
+            pattern = "FORK" to 3,
+            next = emptyList(),
+            exclude = null,
+            dueNow = false,
+            hasCards = false,
+            theme = "fork",
+            nemesis = active,
+        )
+        assertTrue(sugs.first() is Suggestion.Nemesis)
+        assertEquals(2, (sugs.first() as Suggestion.Nemesis).state.power)
+        assertTrue("Duplicate pattern tile should be suppressed when Nemesis covers it", sugs.none { it is Suggestion.Pattern })
+
+        // Broken Nemesis must not appear in rail.
+        val brokenSugs = MajlisLogic.suggestions(
+            pattern = "PIN" to 2, next = emptyList(), exclude = null, dueNow = false, hasCards = false, theme = null, nemesis = broken,
+        )
+        assertTrue(brokenSugs.none { it is Suggestion.Nemesis })
+        assertTrue(brokenSugs.any { it is Suggestion.Pattern })
+
+        // Next action progression across seals (R8: no caps/streaks).
+        assertEquals(NemesisRailAction.FACE_BOT, MajlisLogic.nemesisNextAction(active))
+        assertEquals(
+            NemesisRailAction.SOLVE_PUZZLE,
+            MajlisLogic.nemesisNextAction(active.copy(earnedSeals = setOf(NemesisSeal.BOT_GAME))),
+        )
+        assertEquals(
+            NemesisRailAction.VIEW_PATTERN,
+            MajlisLogic.nemesisNextAction(active.copy(earnedSeals = setOf(NemesisSeal.BOT_GAME, NemesisSeal.PUZZLE))),
+        )
+
+        // End-to-end ViewModel observes port.observeNemeses().
+        val port = FakePort()
+        port.games.value = listOf(item("g1", end = 5, analysed = true))
+        port.studied.value = setOf("g1")
+        port.nemeses.value = listOf(broken, active)
+        val vm = MajlisViewModel(port) { TemplateCoach(io.miro.shah.core.coach.config.CoachLanguage.EN) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect() }
+        advanceUntilIdle()
+        val ready = vm.state.value as MajlisUi.Ready
+        assertEquals(active, (ready.suggestions.first() as Suggestion.Nemesis).state)
+    }
+
     private fun moment(game: String, ply: Int, loss: Double) = TrainingMoment(MomentKey(game, ply), "synthetic", Position.START.fen, "d2d4", "e2e4",
         listOf("e2e4"), listOf("e2e4"), "MISTAKE", "BLUNDER", loss, emptyList(), emptyList(), "Rival", 900, "rapid", 100, Side.WHITE)
 
@@ -137,7 +193,9 @@ class MajlisLogicTest {
         val games = MutableStateFlow(emptyList<GameListItem>())
         val studied = MutableStateFlow(emptySet<String>())
         val moments = mutableMapOf<String, List<TrainingMoment>>()
+        val nemeses = MutableStateFlow(emptyList<NemesisState>())
         override fun observeGames(): Flow<List<GameListItem>> = games
+        override fun observeNemeses(): Flow<List<NemesisState>> = nemeses
         override fun observeStudiedKeys(): Flow<Set<String>> = studied
         override suspend fun moments(gameKey: String) = moments[gameKey].orEmpty()
         override fun observeUsername(): Flow<String?> = flowOf(null)

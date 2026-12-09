@@ -2,6 +2,10 @@ package io.miro.shah.feature.me
 
 import io.miro.shah.core.data.Outcomes
 import io.miro.shah.core.data.db.*
+import io.miro.shah.core.data.learning.NemesisMappings
+import io.miro.shah.core.data.learning.NemesisSeal
+import io.miro.shah.core.data.learning.NemesisState
+import io.miro.shah.core.data.db.PatternTrend
 import io.miro.shah.feature.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -66,6 +70,29 @@ class MeViewModelTest {
         vm.retry()
         runCurrent()
         assertEquals(MeUi.Empty, vm.state.value)
+    }
+
+    @Test fun nemesesMapIntoReadyProfileAndDeriveTimesBrokenAndTheme() = runTest {
+        val active = NemesisState(
+            patternKey = "HANGING_PIECE", power = 2, earnedSeals = setOf(NemesisSeal.PUZZLE), broken = false,
+            brokenAt = null, cycle = 2, occurrences = 4, gamesCount = 3, trend = PatternTrend.STEADY,
+            puzzleThemes = NemesisMappings.puzzleThemesFor("HANGING_PIECE"),
+            steeringMotifs = NemesisMappings.steeringMotifsFor("HANGING_PIECE"),
+        )
+        val broken = NemesisState(
+            patternKey = "FORK", power = 0, earnedSeals = NemesisSeal.entries.toSet(), broken = true,
+            brokenAt = 1_700_000_000_000L, cycle = 2, occurrences = 5, gamesCount = 4, trend = PatternTrend.FALLING,
+            puzzleThemes = emptyList(), steeringMotifs = NemesisMappings.steeringMotifsFor("FORK"),
+        )
+        val vm = MeViewModel { flowOf(MeRows(games = emptyList(), nemeses = listOf(active, broken))) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect() }
+        runCurrent()
+        val ready = vm.state.value as MeUi.Ready
+        assertEquals(listOf(active, broken), ready.profile.nemeses)
+        assertEquals(1, nemesisTimesBroken(active))
+        assertEquals(2, nemesisTimesBroken(broken))
+        assertEquals("hangingPiece", nemesisPrimaryPuzzleTheme(active))
+        assertEquals("fork", nemesisPrimaryPuzzleTheme(broken))
     }
 
     private fun game(id: String) = GameEntity(id, origin = GameOrigin.CHESSKEY_IMPORT, myColor = "white",

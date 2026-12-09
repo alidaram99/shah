@@ -7,6 +7,10 @@ import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.data.db.PuzzleAttemptEntity
 import io.miro.shah.core.data.db.PuzzleEntity
+import io.miro.shah.core.data.learning.NemesisMappings
+import io.miro.shah.core.data.learning.NemesisSeal
+import io.miro.shah.core.data.learning.NemesisState
+import io.miro.shah.core.data.db.PatternTrend
 import io.miro.shah.feature.MainDispatcherRule
 import io.miro.shah.feature.learn.LabEval
 import io.miro.shah.feature.learn.LessonLab
@@ -345,12 +349,59 @@ class PuzzleViewModelTest {
         }
     }
 
+    @Test fun cleanPuzzleSolveInvokesNemesisRecordAndSurfacesUpdate() = runTest {
+        val updated = NemesisState(
+            patternKey = "FORK", power = 2, earnedSeals = setOf(NemesisSeal.PUZZLE), broken = false,
+            brokenAt = null, cycle = 1, occurrences = 3, gamesCount = 2, trend = PatternTrend.STEADY,
+            puzzleThemes = NemesisMappings.puzzleThemesFor("FORK"),
+            steeringMotifs = NemesisMappings.steeringMotifsFor("FORK"),
+        )
+        val repo = Repo(nemesisResult = listOf(updated))
+        val vm = PuzzleViewModel(repo, PuzzleFilter("fork", 800, 1000), replyDelayMs = 0)
+        runCurrent()
+        vm.move("e7e5")
+        runCurrent()
+        vm.move("b8c6")
+        advanceUntilIdle()
+
+        assertEquals(PuzzlePhase.RESULT, vm.state.value.phase)
+        assertEquals(1, repo.nemesisCalls.size)
+        assertEquals("demo", repo.nemesisCalls.single().second)
+        assertTrue("fork" in repo.nemesisCalls.single().first)
+        assertEquals(listOf(updated), vm.state.value.nemesisUpdated)
+    }
+
+    @Test fun wrongOrRevealedPuzzleDoesNotInvokeNemesisRecord() = runTest {
+        val wrongRepo = Repo()
+        val wrongVm = PuzzleViewModel(wrongRepo, PuzzleFilter("fork", 800, 1000), replyDelayMs = 0)
+        runCurrent()
+        wrongVm.move("a7a6") // wrong first attempt
+        assertEquals(PuzzlePhase.WRONG, wrongVm.state.value.phase)
+        wrongVm.backToPuzzle()
+        wrongVm.move("e7e5")
+        runCurrent()
+        wrongVm.move("b8c6")
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, wrongVm.state.value.phase)
+        assertTrue("Wrong attempt must not earn Nemesis puzzle seal", wrongRepo.nemesisCalls.isEmpty())
+
+        val revealRepo = Repo()
+        val revealVm = PuzzleViewModel(revealRepo, PuzzleFilter("fork", 800, 1000), replyDelayMs = 0)
+        runCurrent()
+        revealVm.reveal()
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.RESULT, revealVm.state.value.phase)
+        assertTrue("Revealed puzzle must not earn Nemesis puzzle seal", revealRepo.nemesisCalls.isEmpty())
+    }
+
     private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6", private val saveDelay: Long = 0, fen: String = Position.START.fen,
-        private val personal: PersonalPuzzle? = null) : PuzzleTrainingRepository {
+        private val personal: PersonalPuzzle? = null,
+        private val nemesisResult: List<NemesisState> = emptyList()) : PuzzleTrainingRepository {
         private val puzzle = PuzzleEntity("demo", fen, moves, 900, 60, 80, 20, "fork")
         override suspend fun positions(filter: PuzzleFilter, limit: Int) = load(filter, limit).map { PuzzlePosition(it, personal) }
         var filter: PuzzleFilter? = null
         val saved = mutableListOf<Pair<Boolean, Boolean>>()
+        val nemesisCalls = mutableListOf<Pair<Collection<String>, String>>()
         override suspend fun themes() = listOf("fork", "pin")
         override suspend fun load(filter: PuzzleFilter, limit: Int): List<PuzzleEntity> {
             this.filter = filter
@@ -360,6 +411,10 @@ class PuzzleViewModelTest {
         override suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long) {
             kotlinx.coroutines.delay(saveDelay)
             saved += solved to hintUsed
+        }
+        override suspend fun recordNemesisPuzzleSolved(themes: Collection<String>, puzzleId: String): List<NemesisState> {
+            nemesisCalls += themes to puzzleId
+            return nemesisResult
         }
     }
 }

@@ -145,5 +145,12 @@ class ShellRoutesTest {
         assertEquals("play-shadow/ali-baghdad", minimal)
     }
 
+    @Test fun playRouteEncodesOptionalNemesisPattern() {
+        assertEquals(ShellRoutes.PLAY, ShellRoutes.play())
+        val targeted = ShellRoutes.play("HANGING_PIECE")
+        assertEquals("play?nemesis=HANGING_PIECE", targeted)
+        assertEquals("HANGING_PIECE", query(targeted)[ShellRoutes.NEMESIS_ARG])
+    }
+
     private fun query(route: String) = ShellRoutes.queryArguments(URI(route).rawQuery)
 }
