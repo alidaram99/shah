@@ -3,6 +3,19 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.6.1
+### ar
+- فرض الدور واللون المسموحين بصرامة في الدروس والألغاز والافتتاحيات والمراجعة؛ ما تگدر تحرك قطعة اللون الخطأ أو تلعب دورين متتالين.
+- فصلنا بيانات Lichess السكانية عن التعلم والتحليل والمراجعة: تظهر فقط في تحضير الخصم، وما تدخل في شرح الكورس أو تقييم المباراة.
+- نظام «الخصم المتكرر» صار بثلاثة أختام وتقدّم محفوظ، مع واجهة المجلس واللعب وإعداد الخصم وتوجيه البوت حسب قوته.
+- أضيف ظلّ الخصم، وكتب افتتاحيات حقيقية للشخصيات، وتلميع واجهات اللعب والمراجعة بالعربي والإنكليزي مع دعم RTL/LTR.
+
+### en
+- Strictly enforce side-to-move in lessons, puzzles, opening courses and review: the wrong colour cannot move and turns cannot be repeated.
+- Separate Lichess population data from learning, analysis and review; frequency arrows and panels now appear only in Opponent Prep.
+- Nemesis now has a persisted three-seal progression system, with Majlis, Play Hub and setup UI wired to deterministic bot steering.
+- Added Shadow Bot, real opening books for bot personas, and polished Arabic/English Play and Review layouts with RTL/LTR support.
+
 ## 0.6.0
 ### ar
 - مركز اللعب الجديد: «مباراة مع نديم» أو «مباراة عادية»، وسبعة خصوم بأسماء وتقييمات تقريبية (من ~450 إلى ~2200) أو مستوى مخصّص من 400 إلى 2400، مع اللون والوقت ومفاتيح المساعدة: عين التهديد، التلميحات، التراجع المحسوب، تأكيد النقلة، الترقية التلقائية لوزير.
