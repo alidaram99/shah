@@ -276,8 +276,10 @@ fun ChessBoard(
             // Legal targets of the selected/dragged piece (recomposes once per selection, not per frame).
             val selected = state.selected
             val position = state.position
-            val targets: List<Int> = remember(selected, position, legalMoves, interaction.showLegalMoves) {
-                if (selected == null || !interaction.showLegalMoves) emptyList() else legalMoves(selected).map { it.to }.distinct()
+            val targets: List<Int> = remember(selected, position, legalMoves, interaction) {
+                val piece = selected?.let { position[it] }
+                if (selected == null || !interaction.showLegalMoves || piece == null || !interaction.canMove(piece.side, position.sideToMove)) emptyList()
+                else legalMoves(selected).map { it.to }.distinct()
             }
 
             var focused by remember { mutableStateOf(false) }
@@ -346,7 +348,7 @@ fun ChessBoard(
                     request = req,
                     geometry = geometry,
                     painters = painters,
-                    onChoose = { kind -> handle(state.choosePromotion(kind)) },
+                    onChoose = { kind -> handle(state.choosePromotion(kind, interaction)) },
                 )
             }
 
@@ -447,7 +449,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.boardGes
                     dragging -> {
                         change.consume()
                         val lifted = up - Offset(0f, ShahMotion.dragLiftOffsetSquares * g.squarePx)
-                        onOutcome(state.endDrag(g.squareAt(up), g.boardPointOf(lifted), legal()))
+                        onOutcome(state.endDrag(g.squareAt(up), g.boardPointOf(lifted), legal(), interaction()))
                     }
                     arrowMode -> {
                         change.consume()
@@ -542,7 +544,7 @@ private fun BoardSquaresSemantics(
                             add(CustomAccessibilityAction(describeLabel) {
                                 state.announcement = describePosition(context, state.position); true
                             })
-                            if (piece != null && piece.side in interaction.movableSides) {
+                            if (piece != null && interaction.canMove(piece.side, position.sideToMove)) {
                                 add(CustomAccessibilityAction(showLegalLabel) {
                                     state.announcement = describeLegalMoves(context, sq, piece, legalMoves(sq)); true
                                 })

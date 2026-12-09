@@ -148,8 +148,14 @@ data class BoardInteraction(
     /** Long-press arrows/rings (Review and free board only — never in Play, BOARD.md §4). */
     val allowArrowDrawing: Boolean = false,
     val coordinates: CoordinatesMode = CoordinatesMode.Inside,
+    /** R21: strict side-to-move enforcement by default; only true in an explicit, opt-in pass-turn mode. */
+    val allowOutOfTurn: Boolean = false,
 ) {
     val enabled: Boolean get() = movableSides.isNotEmpty()
+
+    /** True iff a piece of [side] may be picked up or moved when [sideToMove] has the turn. */
+    fun canMove(side: Side, sideToMove: Side): Boolean =
+        side in movableSides && (allowOutOfTurn || side == sideToMove)
 
     companion object {
         val ReadOnly = BoardInteraction(movableSides = emptySet())

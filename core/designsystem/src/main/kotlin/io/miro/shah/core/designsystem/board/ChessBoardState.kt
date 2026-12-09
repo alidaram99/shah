@@ -223,7 +223,7 @@ class ChessBoardState(
 
     internal fun canPickUp(square: Int, interaction: BoardInteraction, legal: LegalMoveProvider): Boolean {
         val piece = position[square] ?: return false
-        return piece.side in interaction.movableSides && legal(square).isNotEmpty()
+        return interaction.canMove(piece.side, position.sideToMove) && legal(square).isNotEmpty()
     }
 
     internal fun tap(square: Int, interaction: BoardInteraction, legal: LegalMoveProvider): BoardTapOutcome {
@@ -236,14 +236,23 @@ class ChessBoardState(
             }
             return BoardTapOutcome.Ignored
         }
+        val selPiece = position[sel]
+        if (selPiece == null || !interaction.canMove(selPiece.side, position.sideToMove)) {
+            selected = null
+            if (canPickUp(square, interaction, legal)) {
+                selected = square
+                return BoardTapOutcome.Selected(square)
+            }
+            return BoardTapOutcome.Ignored
+        }
         if (square == sel) {
             selected = null
             return BoardTapOutcome.Cleared
         }
         val candidates = legal(sel).filter { it.to == square }
-        if (candidates.isNotEmpty()) return commit(sel, square, candidates, BoardAnimation.UserTap, null)
+        if (candidates.isNotEmpty()) return commit(sel, square, candidates, interaction, BoardAnimation.UserTap, null)
         val tapped = position[square]
-        if (tapped != null && tapped.side == position[sel]?.side && canPickUp(square, interaction, legal)) {
+        if (tapped != null && tapped.side == selPiece.side && canPickUp(square, interaction, legal)) {
             selected = square
             return BoardTapOutcome.Selected(square)
         }
@@ -264,16 +273,29 @@ class ChessBoardState(
      * Ends a drag. [target] is the square under the finger (null = off-board); [dropPoint] is the
      * lifted piece's centre in board units, where a legal move settles from.
      */
-    internal fun endDrag(target: Int?, dropPoint: Offset, legal: LegalMoveProvider): BoardTapOutcome {
+    internal fun endDrag(
+        target: Int?,
+        dropPoint: Offset,
+        legal: LegalMoveProvider,
+        interaction: BoardInteraction = BoardInteraction(),
+    ): BoardTapOutcome {
         val from = dragFrom ?: return BoardTapOutcome.Ignored
         dragFrom = null
         dragPointer = Offset.Unspecified
+        val fromPiece = position[from]
+        if (fromPiece == null || !interaction.canMove(fromPiece.side, position.sideToMove)) {
+            selected = null
+            returning = ReturningPiece(from, dropPoint)
+            returnProgress = if (reduceMotion) 1f else 0f
+            returnId++
+            return BoardTapOutcome.Rejected
+        }
         if (target == from) {
             // Put back where it was: keep it selected so a tap can finish the move.
             return BoardTapOutcome.Selected(from)
         }
         val candidates = if (target != null) legal(from).filter { it.to == target } else emptyList()
-        if (target != null && candidates.isNotEmpty()) return commit(from, target, candidates, BoardAnimation.UserDrag, dropPoint)
+        if (target != null && candidates.isNotEmpty()) return commit(from, target, candidates, interaction, BoardAnimation.UserDrag, dropPoint)
         selected = null
         returning = ReturningPiece(from, dropPoint)
         returnProgress = if (reduceMotion) 1f else 0f
@@ -288,25 +310,42 @@ class ChessBoardState(
         selected = from
     }
 
-    private fun commit(from: Int, to: Int, candidates: List<Move>, kind: BoardAnimation, drop: Offset?): BoardTapOutcome {
+    private fun commit(
+        from: Int,
+        to: Int,
+        candidates: List<Move>,
+        interaction: BoardInteraction,
+        kind: BoardAnimation,
+        drop: Offset?,
+    ): BoardTapOutcome {
+        val mover = position[from]
+        if (mover == null || !interaction.canMove(mover.side, position.sideToMove)) {
+            selected = null
+            return BoardTapOutcome.Rejected
+        }
         val promos = candidates.filter { it.promotion != null }
         if (promos.isNotEmpty()) {
-            pendingPromotion = PromotionRequest(from, to, position[from]?.side ?: position.sideToMove, promos, kind, drop)
+            pendingPromotion = PromotionRequest(from, to, mover.side, promos, kind, drop)
             selected = null
             return BoardTapOutcome.PromotionRequested(from, to)
         }
         val move = candidates.first()
-        val capture = position[to] != null || (position[from]?.kind == PieceKind.PAWN && (from % 8) != (to % 8))
+        val capture = position[to] != null || (mover.kind == PieceKind.PAWN && (from % 8) != (to % 8))
         pendingUserMove = PendingUserMove(move, kind, drop)
         selected = null
         return BoardTapOutcome.Moved(move, capture)
     }
 
     /** Resolves the promotion picker. Null [kind] cancels (pawn returns). */
-    internal fun choosePromotion(kind: PieceKind?): BoardTapOutcome {
+    internal fun choosePromotion(
+        kind: PieceKind?,
+        interaction: BoardInteraction = BoardInteraction(),
+    ): BoardTapOutcome {
         val req = pendingPromotion ?: return BoardTapOutcome.Ignored
         pendingPromotion = null
         if (kind == null) return BoardTapOutcome.Cleared
+        val mover = position[req.from]
+        if (mover == null || !interaction.canMove(mover.side, position.sideToMove)) return BoardTapOutcome.Rejected
         val move = req.options.firstOrNull { it.promotion == kind } ?: return BoardTapOutcome.Cleared
         pendingUserMove = PendingUserMove(move, if (req.dropPoint != null) BoardAnimation.UserDrag else BoardAnimation.UserTap, null)
         return BoardTapOutcome.Moved(move, position[req.to] != null)

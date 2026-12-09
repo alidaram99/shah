@@ -6,7 +6,9 @@ import io.miro.shah.core.chess.PieceKind
 import io.miro.shah.core.chess.Position
 import io.miro.shah.core.chess.Side
 import io.miro.shah.core.chess.Squares.sq
+import io.miro.shah.core.chess.Rules
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -158,5 +160,64 @@ class ChessBoardStateTest {
         s.endDrag(sq("f3"), Offset(5f, 2f), legal)
         s.abandonPendingMove()
         assertEquals(sq("g1"), s.returning!!.square)
+    }
+
+    @Test fun outOfTurnPiecesAreRejectedEvenWhenLegalProviderSuppliesBothColours() {
+        val passed = Rules.nullMove(start)!!
+        val permissiveLegal: LegalMoveProvider = { from ->
+            (start.legalMoves() + passed.legalMoves()).filter { it.from == from }
+        }
+        val s = state(start) // White to move
+
+        // Default BoardInteraction has allowOutOfTurn = false: Black piece cannot be picked up, tapped, or dragged.
+        assertFalse(both.allowOutOfTurn)
+        assertFalse(s.canPickUp(sq("e7"), both, permissiveLegal))
+        assertEquals(BoardTapOutcome.Ignored, s.tap(sq("e7"), both, permissiveLegal))
+        assertFalse(s.startDrag(sq("e7"), both, permissiveLegal, Offset.Zero))
+
+        // Even with movableSides = BLACK only, Black still cannot move on White's turn unless allowOutOfTurn = true.
+        val blackOnly = BoardInteraction(movableSides = setOf(Side.BLACK))
+        assertFalse(s.canPickUp(sq("e7"), blackOnly, permissiveLegal))
+        assertEquals(BoardTapOutcome.Ignored, s.tap(sq("e7"), blackOnly, permissiveLegal))
+        assertFalse(s.startDrag(sq("e7"), blackOnly, permissiveLegal, Offset.Zero))
+
+        // After White plays 1. e4, it is Black's turn: White cannot play a second consecutive move.
+        val afterE4 = start.play("e2e4")
+        val afterE4Permissive: LegalMoveProvider = { from ->
+            (afterE4.legalMoves() + Rules.nullMove(afterE4)!!.legalMoves()).filter { it.from == from }
+        }
+        s.setPosition(afterE4, Move.parse("e2e4"))
+        assertFalse(s.canPickUp(sq("d2"), both, afterE4Permissive))
+        assertEquals(BoardTapOutcome.Ignored, s.tap(sq("d2"), both, afterE4Permissive))
+        assertFalse(s.startDrag(sq("d2"), both, afterE4Permissive, Offset.Zero))
+        assertTrue(s.canPickUp(sq("e7"), both, afterE4Permissive))
+
+        // Explicit opt-in allowOutOfTurn = true permits selecting/moving the non-side-to-move piece.
+        val optIn = BoardInteraction(movableSides = setOf(Side.WHITE, Side.BLACK), allowOutOfTurn = true)
+        assertTrue(s.canPickUp(sq("d2"), optIn, afterE4Permissive))
+        assertEquals(BoardTapOutcome.Selected(sq("d2")), s.tap(sq("d2"), optIn, afterE4Permissive))
+        assertEquals(BoardTapOutcome.Moved(Move.parse("d2d4")!!, false), s.tap(sq("d4"), optIn, afterE4Permissive))
+    }
+
+    @Test fun tapDragAndPromotionCannotBypassSideToMoveIfInteractionTightens() {
+        val p = Position.fromFen("4k3/1P6/8/8/8/8/8/4K3 w - - 0 1")
+        val l = legalMovesOf(p)
+        val s = state(p)
+
+        // Selection cleared and rejected if movableSides no longer permits the selected piece.
+        assertEquals(BoardTapOutcome.Selected(sq("b7")), s.tap(sq("b7"), both, l))
+        assertEquals(BoardTapOutcome.Ignored, s.tap(sq("b8"), BoardInteraction.ReadOnly, l))
+        assertNull(s.selected)
+
+        // Drag rejected at drop if interaction no longer permits the dragged piece.
+        assertTrue(s.startDrag(sq("b7"), both, l, Offset.Zero))
+        assertEquals(BoardTapOutcome.Rejected, s.endDrag(sq("b8"), Offset(1f, 7f), l, BoardInteraction.ReadOnly))
+        assertNull(s.pendingPromotion)
+
+        // Promotion resolution rejected if interaction no longer permits the promoting piece.
+        assertEquals(BoardTapOutcome.Selected(sq("b7")), s.tap(sq("b7"), both, l))
+        assertEquals(BoardTapOutcome.PromotionRequested(sq("b7"), sq("b8")), s.tap(sq("b8"), both, l))
+        assertEquals(BoardTapOutcome.Rejected, s.choosePromotion(PieceKind.QUEEN, BoardInteraction.ReadOnly))
+        assertNull(s.pendingPromotion)
     }
 }
