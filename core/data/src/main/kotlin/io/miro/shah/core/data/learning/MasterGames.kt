@@ -519,6 +519,7 @@ class MasterGameRepository(
         lastPly: Int,
         studiedMomentPly: Int? = null,
     ): MasterGameProgress = db.transaction {
+        require(gameId.isNotBlank()) { "gameId must not be blank" }
         val decoded = decodePreserving(db.sync().get(KEY))
         val now = clock()
         val game = gameById(gameId)
@@ -548,6 +549,7 @@ class MasterGameRepository(
      * Always allowed regardless of [MasterGamePreferences.dailyCount] (R8).
      */
     suspend fun markCompleted(gameId: String): MasterGameProgress = db.transaction {
+        require(gameId.isNotBlank()) { "gameId must not be blank" }
         val decoded = decodePreserving(db.sync().get(KEY))
         val now = clock()
         val game = gameById(gameId)
@@ -571,6 +573,7 @@ class MasterGameRepository(
 
     /** Pins [gameId] into today's recommended picks (clearing any skip/swap exclusion for [dayKey]). */
     suspend fun pinForToday(dayKey: String, gameId: String): MasterGamesState = db.transaction {
+        require(gameId.isNotBlank()) { "gameId must not be blank" }
         val decoded = decodePreserving(db.sync().get(KEY))
         if (decoded.corruptRoot) return@transaction decoded.state
         val now = clock()
@@ -599,6 +602,7 @@ class MasterGameRepository(
 
     /** Removes [gameId] from today's explicit pins without skipping it. */
     suspend fun unpinForToday(dayKey: String, gameId: String): MasterGamesState = db.transaction {
+        require(gameId.isNotBlank()) { "gameId must not be blank" }
         val decoded = decodePreserving(db.sync().get(KEY))
         if (decoded.corruptRoot) return@transaction decoded.state
         val pinnedMap = decoded.state.pinnedByDay.toMutableMap()
@@ -611,6 +615,7 @@ class MasterGameRepository(
 
     /** Skips [gameId] from today's recommendations while keeping it accessible in [DailyMasterPlan.allGames]. */
     suspend fun skipForToday(dayKey: String, gameId: String): MasterGamesState = db.transaction {
+        require(gameId.isNotBlank()) { "gameId must not be blank" }
         val decoded = decodePreserving(db.sync().get(KEY))
         if (decoded.corruptRoot) return@transaction decoded.state
         val now = clock()
@@ -635,6 +640,7 @@ class MasterGameRepository(
      * with the next best eligible game promoted in its place.
      */
     suspend fun swapRecommendation(dayKey: String, oldGameId: String): DailyMasterPlan {
+        require(oldGameId.isNotBlank()) { "oldGameId must not be blank" }
         db.transaction {
             val decoded = decodePreserving(db.sync().get(KEY))
             if (decoded.corruptRoot) return@transaction

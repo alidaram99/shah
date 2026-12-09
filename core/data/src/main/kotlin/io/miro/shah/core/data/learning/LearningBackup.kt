@@ -459,7 +459,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
         val incomingPrefs = incoming.preferences.normalized()
         val nextPrefs = when {
             incomingPrefs.updatedAt > localPrefs.updatedAt -> incomingPrefs
-            localPrefs.isDefaultSettings && !incomingPrefs.isDefaultSettings -> incomingPrefs
+            localPrefs.updatedAt == 0L && localPrefs.isDefaultSettings && !incomingPrefs.isDefaultSettings -> incomingPrefs
             else -> localPrefs
         }
         val prefsSettingsChanged = nextPrefs.copy(updatedAt = 0L) != localPrefs.copy(updatedAt = 0L)

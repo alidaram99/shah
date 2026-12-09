@@ -466,5 +466,12 @@ class MasterGamesTest {
         assertEquals(MergeCount(), legacyReport.masterGames)
         assertEquals(2, b.masterGames.state().progress.size)
         assertEquals("1200 rapid", dbB.learning().fact("goal")?.value)
+
+        // 5. Explicit newer reset to default settings on B must not be overwritten by older non-default backup from A.
+        now += 60_000L
+        b.masterGames.updatePreferences { MasterGamePreferences() }
+        val resetMergeReport = b.learningBackup.restore(a.learningBackup.exportJson("0.6.0-test"), RestoreMode.MERGE)
+        assertEquals(RestoreReport.Status.OK, resetMergeReport.status)
+        assertTrue("Newer explicit reset to defaults on B wins over older non-default A prefs", b.masterGames.state().preferences.isDefaultSettings)
     }
 }
