@@ -2,6 +2,7 @@ package io.miro.shah.core.coach.config
 
 import io.miro.shah.core.coach.trust.DataSharing
 import io.miro.shah.core.coach.trust.SpendingLimits
+import io.miro.shah.core.coach.voice.VoicePlaybackSettings
 import kotlinx.serialization.Serializable
 
 /** Which brain answers. [NONE] = the template coach (no key, works offline). */
@@ -47,6 +48,8 @@ data class CoachSettings(
     val limits: SpendingLimits = SpendingLimits(),
     /** M12: write a short AI report automatically after a game's analysis finishes (off by default). */
     val autoReport: Boolean = false,
+    /** P3 #22: Nadeem voice & Review story playback settings (off by default). */
+    val voice: VoicePlaybackSettings = VoicePlaybackSettings(),
 ) {
     val model: String get() = modelId?.takeIf { it.isNotBlank() } ?: CoachModels.defaultFor(provider)?.id.orEmpty()
     val preset: ModelPreset? get() = if (provider == Provider.NONE) null else CoachModels.describe(provider, model)
