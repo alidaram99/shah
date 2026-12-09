@@ -91,6 +91,9 @@ import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.botPersonaNameRes
 import io.miro.shah.feature.games.formatPercent
 import io.miro.shah.feature.games.formatPercentText
+import io.miro.shah.core.data.learning.NemesisRules
+import io.miro.shah.core.data.learning.NemesisState
+import io.miro.shah.feature.memory.patternName
 import io.miro.shah.feature.prep.PrepArchive
 import io.miro.shah.feature.prep.SavedOpponents
 import kotlinx.coroutines.Dispatchers
@@ -109,6 +112,7 @@ fun PlayScreen(
     onBack: (() -> Unit)? = null,
     savedShadows: List<SavedShadowItem> = emptyList(),
     onSelectSavedShadow: ((String) -> Unit)? = null,
+    activeNemeses: List<NemesisState> = emptyList(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val session = state.session
@@ -154,6 +158,8 @@ fun PlayScreen(
                     start = viewModel::start,
                     savedShadows = savedShadows,
                     onSelectSavedShadow = onSelectSavedShadow,
+                    activeNemeses = activeNemeses,
+                    selectNemesis = viewModel::selectNemesis,
                 )
                 session.result != null -> PlayFinished(state.settings, session, session.result, viewModel, onReviewGame)
                 else -> PlayBoard(state, session, viewModel) { resign = true }
@@ -173,6 +179,8 @@ private fun PlaySetup(
     start: () -> Unit,
     savedShadows: List<SavedShadowItem> = emptyList(),
     onSelectSavedShadow: ((String) -> Unit)? = null,
+    activeNemeses: List<NemesisState> = emptyList(),
+    selectNemesis: (String?) -> Unit = {},
 ) {
     val c = ShahTheme.colors
     Column(
@@ -185,6 +193,21 @@ private fun PlaySetup(
                 shadow = shadow,
                 chosenSide = settings.color,
                 startLineUci = settings.startLineUci,
+            )
+        }
+
+        // 0b. Selected Nemesis banner + active Nemeses selector (P1 #12)
+        settings.nemesisPatternKey?.let { key ->
+            SelectedNemesisBanner(
+                patternKey = key,
+                onClear = { selectNemesis(null) },
+            )
+        }
+        if (activeNemeses.isNotEmpty() && settings.shadow == null) {
+            NemesisSetupSelector(
+                nemeses = activeNemeses,
+                selectedKey = settings.nemesisPatternKey,
+                onSelect = selectNemesis,
             )
         }
 
@@ -302,6 +325,10 @@ private fun PlaySetup(
 
         val startLabel = when {
             settings.shadow != null -> stringResource(R.string.play_start_vs, opponentDisplayName(settings))
+            settings.nemesisPatternKey != null -> stringResource(
+                R.string.nemesis_play_start_btn,
+                patternName(settings.nemesisPatternKey),
+            )
             settings.persona != null -> stringResource(R.string.play_start_vs, stringResource(botPersonaNameRes(settings.persona!!)))
             else -> stringResource(R.string.play_start)
         }
@@ -610,6 +637,16 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
             arrows += BoardArrow(pm.from, pm.to, ArrowKind.User)
         }
         BoardDecorations(arrows = arrows, hint = hintSq, pulse = pulse)
+    }
+
+    session.nemesisPatternKey?.let { nemesisKey ->
+        ActiveNemesisBanner(
+            patternKey = nemesisKey,
+            repeatedMoves = session.nemesisRepeatedMoves,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.xs),
+        )
     }
 
     if (session.mode == PlayMode.COACHED) {
@@ -983,6 +1020,16 @@ private fun PlayFinished(
                     color = c.textSecondary,
                 )
             }
+        }
+
+        // Nemesis seal confirmation card (P1 #12)
+        if (session.nemesisPatternKey != null && result.nemesisOutcome != null) {
+            NemesisSummaryCard(
+                patternKey = session.nemesisPatternKey,
+                outcome = result.nemesisOutcome,
+                powerAfter = result.nemesisPowerAfter,
+                repeatedMoves = session.nemesisRepeatedMoves,
+            )
         }
 
         // Post-game practice summary counters
@@ -1381,5 +1428,193 @@ private fun ShadowSourceCard(
             color = c.textPrimary,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun SelectedNemesisBanner(
+    patternKey: String,
+    onClear: () -> Unit,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.card
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.warningContainer)
+            .border(1.5.dp, c.warning, shape)
+            .padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.xs),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                stringResource(R.string.nemesis_play_selected_title, patternName(patternKey)),
+                style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = c.onWarningContainer,
+                modifier = Modifier.weight(1f),
+            )
+            ShahButton(
+                text = stringResource(R.string.nemesis_play_clear),
+                onClick = onClear,
+                variant = ButtonVariant.Ghost,
+                size = ButtonSize.Small,
+            )
+        }
+        Text(
+            stringResource(R.string.nemesis_play_selected_sub),
+            style = ShahTheme.type.bodySmall,
+            color = c.onWarningContainer,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NemesisSetupSelector(
+    nemeses: List<NemesisState>,
+    selectedKey: String?,
+    onSelect: (String?) -> Unit,
+) {
+    val c = ShahTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+        SectionHeader(stringResource(R.string.nemesis_play_section))
+        Text(
+            stringResource(R.string.nemesis_play_section_sub),
+            style = ShahTheme.type.bodySmall,
+            color = c.textSecondary,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+            verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+        ) {
+            ShahFilterChip(
+                label = stringResource(R.string.nemesis_play_none),
+                selected = selectedKey == null,
+                onClick = { onSelect(null) },
+            )
+            nemeses.forEach { nemesis ->
+                val power = ltrIsolate(
+                    stringResource(
+                        R.string.nemesis_power_fraction,
+                        nemesis.power.toString(),
+                        NemesisRules.MAX_POWER.toString(),
+                    ),
+                )
+                ShahFilterChip(
+                    label = "${patternName(nemesis.patternKey)} ? $power",
+                    selected = selectedKey == nemesis.patternKey,
+                    onClick = { onSelect(if (selectedKey == nemesis.patternKey) null else nemesis.patternKey) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveNemesisBanner(
+    patternKey: String,
+    repeatedMoves: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    val c = ShahTheme.colors
+    val shape = ShahShape.chip
+    val repeated = repeatedMoves.isNotEmpty()
+    val bg = if (repeated) c.warningContainer else c.surfaceSunken
+    val fg = if (repeated) c.onWarningContainer else c.textPrimary
+    val statusColor = if (repeated) c.warning else c.success
+    Row(
+        modifier
+            .clip(shape)
+            .background(bg)
+            .border(1.dp, if (repeated) c.warning else c.outline, shape)
+            .padding(horizontal = ShahSpace.md, vertical = ShahSpace.xs + 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            stringResource(R.string.nemesis_play_banner, patternName(patternKey)),
+            style = ShahTheme.type.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            if (repeated) {
+                stringResource(R.string.nemesis_play_banner_repeated, ltrIsolate(repeatedMoves.take(2).joinToString(", ")))
+            } else {
+                stringResource(R.string.nemesis_play_banner_clean)
+            },
+            style = ShahTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = statusColor,
+        )
+    }
+}
+
+@Composable
+private fun NemesisSummaryCard(
+    patternKey: String,
+    outcome: NemesisGameOutcome,
+    powerAfter: Int?,
+    repeatedMoves: List<String>,
+) {
+    val c = ShahTheme.colors
+    val name = patternName(patternKey)
+    val shape = ShahShape.card
+    val (bg, border, titleColor, bodyColor) = when (outcome) {
+        NemesisGameOutcome.SEAL_EARNED, NemesisGameOutcome.NEMESIS_BROKEN ->
+            listOf(c.successContainer, c.success, c.onSuccessContainer, c.onSuccessContainer)
+        NemesisGameOutcome.PATTERN_REPEATED ->
+            listOf(c.warningContainer, c.warning, c.onWarningContainer, c.onWarningContainer)
+        NemesisGameOutcome.ALREADY_EARNED, NemesisGameOutcome.TOO_SHORT ->
+            listOf(c.surface, c.outline, c.textPrimary, c.textSecondary)
+    }
+    val title = when (outcome) {
+        NemesisGameOutcome.SEAL_EARNED -> stringResource(R.string.nemesis_summary_earned_title)
+        NemesisGameOutcome.NEMESIS_BROKEN -> stringResource(R.string.nemesis_summary_broken_title)
+        NemesisGameOutcome.ALREADY_EARNED -> stringResource(R.string.nemesis_summary_already_title)
+        NemesisGameOutcome.PATTERN_REPEATED -> stringResource(R.string.nemesis_summary_repeated_title)
+        NemesisGameOutcome.TOO_SHORT -> stringResource(R.string.nemesis_summary_short_title)
+    }
+    val body = when (outcome) {
+        NemesisGameOutcome.SEAL_EARNED -> {
+            val fraction = ltrIsolate(
+                stringResource(
+                    R.string.nemesis_power_fraction,
+                    (powerAfter ?: 0).toString(),
+                    NemesisRules.MAX_POWER.toString(),
+                ),
+            )
+            stringResource(R.string.nemesis_summary_earned_body, name, fraction)
+        }
+        NemesisGameOutcome.NEMESIS_BROKEN -> stringResource(R.string.nemesis_summary_broken_body, name)
+        NemesisGameOutcome.ALREADY_EARNED -> stringResource(R.string.nemesis_summary_already_body, name)
+        NemesisGameOutcome.PATTERN_REPEATED -> stringResource(
+            R.string.nemesis_summary_repeated_body,
+            name,
+            ltrIsolate(repeatedMoves.take(3).joinToString(", ")),
+        )
+        NemesisGameOutcome.TOO_SHORT -> stringResource(
+            R.string.nemesis_summary_short_body,
+            formatMoveCount(NemesisSteering.MIN_CLEAN_HUMAN_MOVES),
+            name,
+        )
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(bg)
+            .border(1.5.dp, border, shape)
+            .padding(ShahLayout.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.xs),
+    ) {
+        Text(title, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = titleColor)
+        Text(body, style = ShahTheme.type.bodySmall, color = bodyColor)
     }
 }

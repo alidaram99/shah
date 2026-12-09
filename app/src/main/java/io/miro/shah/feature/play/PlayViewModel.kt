@@ -18,6 +18,8 @@ import io.miro.shah.core.chess.TimeControl
 import io.miro.shah.core.data.ShahData
 import io.miro.shah.core.data.analysis.AnalysisScheduler
 import io.miro.shah.core.data.db.GameEntity
+import io.miro.shah.core.data.learning.NemesisSeal
+import io.miro.shah.core.data.learning.NemesisState
 import io.miro.shah.core.engine.Engine
 import io.miro.shah.core.engine.SearchLimit
 import io.miro.shah.core.engine.Strength
@@ -62,6 +64,8 @@ data class PlaySettings(
     val personaId: String? = null,
     /** Non-null when sparring against a saved opponent's Shadow (P2 #19). */
     val shadow: ShadowOpponent? = null,
+    /** Non-null when facing a recurring Nemesis pattern (P1 #12); bot steers toward it. */
+    val nemesisPatternKey: String? = null,
     val mode: PlayMode = PlayMode.COACHED,
     val talkLevel: CoachTalkLevel = CoachTalkLevel.AT_DANGER,
     val threatEye: Boolean = false,
@@ -101,11 +105,21 @@ data class PlaySettings(
         lineUci: List<String> = emptyList(),
     ): PlaySettings = copy(
         shadow = shadow,
+        nemesisPatternKey = null,
         personaId = null,
         color = yourSide,
         startFen = Position.START_FEN,
         startLineUci = lineUci,
     )
+
+    fun withNemesis(patternKey: String?): PlaySettings {
+        val clean = patternKey?.trim()?.takeIf { it.isNotEmpty() }
+        return copy(
+            nemesisPatternKey = clean,
+            shadow = if (clean != null) null else shadow,
+            startLineUci = if (clean != null) emptyList() else startLineUci,
+        )
+    }
 }
 
 data class PlayTurn(val position: Position, val move: GameMove?, val whiteMs: Long?, val blackMs: Long?) {
@@ -123,11 +137,21 @@ enum class FinishReason {
     DRAW_AGREED,
 }
 
+enum class NemesisGameOutcome {
+    SEAL_EARNED,
+    NEMESIS_BROKEN,
+    ALREADY_EARNED,
+    PATTERN_REPEATED,
+    TOO_SHORT,
+}
+
 data class PlayResult(
     val winner: Side?,
     val reason: FinishReason,
     val savedId: String? = null,
     val saveFailed: Boolean = false,
+    val nemesisOutcome: NemesisGameOutcome? = null,
+    val nemesisPowerAfter: Int? = null,
 )
 
 data class PendingBlunderGate(
@@ -179,6 +203,14 @@ data class PlaySession(
     val lastShadowSource: ShadowMoveSource? = null,
     /** SAN of the shadow's most recent move, paired with [lastShadowSource]. */
     val lastShadowMoveSan: String? = null,
+    /** Active Nemesis pattern key targeted by bot steering in this game (P1 #12). */
+    val nemesisPatternKey: String? = null,
+    /** Number of committed human moves that repeated [nemesisPatternKey]. */
+    val nemesisPatternRepeats: Int = 0,
+    /** SAN labels of committed human moves that repeated [nemesisPatternKey]. */
+    val nemesisRepeatedMoves: List<String> = emptyList(),
+    /** Number of bot turns where Nemesis steering selected a motif-targeted move. */
+    val nemesisSteeredMoves: Int = 0,
 ) {
     val turn get() = turns.last()
     val moves get() = turns.mapNotNull { it.move }
@@ -195,6 +227,12 @@ fun interface PlayGameStore {
     suspend fun save(game: GameEntity)
 }
 
+/** Narrow port for Nemesis BOT_GAME seal recording (faked cleanly in unit tests). */
+interface PlayNemesisPort {
+    suspend fun get(patternKey: String): NemesisState? = null
+    suspend fun recordBotGameClean(patternKey: String, gameKey: String): NemesisState? = null
+}
+
 class PlayViewModel(
     private val engine: Engine,
     private val store: PlayGameStore,
@@ -205,6 +243,7 @@ class PlayViewModel(
     private val playerName: suspend () -> String? = { null },
     private val shadowPicker: ShadowMovePicker = ShadowMovePicker(),
     private val bookRandom: Random = Random.Default,
+    private val nemesisPort: PlayNemesisPort = object : PlayNemesisPort {},
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(PlayState())
@@ -242,6 +281,12 @@ class PlayViewModel(
     fun selectShadow(shadow: ShadowOpponent, yourSide: Side? = shadow.opponentSide.opposite, lineUci: List<String> = emptyList()) {
         if (state.value.session == null) {
             mutableState.update { it.copy(settings = it.settings.withShadow(shadow, yourSide, lineUci)) }
+        }
+    }
+
+    fun selectNemesis(patternKey: String?) {
+        if (state.value.session == null) {
+            mutableState.update { it.copy(settings = it.settings.withNemesis(patternKey)) }
         }
     }
 
@@ -314,6 +359,7 @@ class PlayViewModel(
             threatEye = settings.threatEye,
             shadow = activeShadow,
             minTurnIndex = initialTurns.lastIndex,
+            nemesisPatternKey = if (activeShadow == null) settings.nemesisPatternKey else null,
         )
         newTurn(session)
     }
@@ -572,8 +618,10 @@ class PlayViewModel(
                 val settings = state.value.settings
                 val uciPath = prepared.moves.map { it.uci }
                 var shadowSource: ShadowMoveSource? = null
+                var nemesisSteered = false
                 val chosenUci: String? = try {
                     val activeShadow = prepared.shadow
+                    val nemesisKey = prepared.nemesisPatternKey
                     if (activeShadow != null) {
                         val pick = shadowPicker.pick(activeShadow, prepared.turn.position, uciPath)
                         shadowSource = pick.source
@@ -585,6 +633,23 @@ class PlayViewModel(
                                 uciPath,
                             ).move
                         }
+                    } else if (nemesisKey != null) {
+                        val best = withTimeoutOrNull(10_000) {
+                            engine.bestMove(
+                                settings.startFen,
+                                settings.searchLimit,
+                                settings.strength,
+                                uciPath,
+                            )
+                        }
+                        val steered = NemesisSteering.chooseMove(
+                            position = prepared.turn.position,
+                            patternKey = nemesisKey,
+                            engineBestUci = best?.move,
+                            engineEval = best?.eval,
+                        )
+                        nemesisSteered = steered?.steered == true
+                        steered?.uci ?: best?.move
                     } else {
                         val bookMove = if (settings.startFen == Position.START_FEN) {
                             settings.persona?.openingBook?.pickMove(
@@ -613,7 +678,7 @@ class PlayViewModel(
                 val current = state.value.session ?: return@launch
                 if (current.id != prepared.id || current.turn.position.fen != fen || current.result != null) return@launch
                 if (chosenUci != null && current.turn.position.isLegal(chosenUci)) {
-                    play(current, chosenUci, shadowSource)
+                    play(current, chosenUci, shadowSource, nemesisSteered)
                 } else if (!expire(current)) {
                     ticker?.cancel()
                     val turn = current.turn
@@ -625,7 +690,12 @@ class PlayViewModel(
         }
     }
 
-    private fun play(session: PlaySession, uci: String, shadowSource: ShadowMoveSource? = null) {
+    private fun play(
+        session: PlaySession,
+        uci: String,
+        shadowSource: ShadowMoveSource? = null,
+        nemesisSteered: Boolean = false,
+    ) {
         val turn = session.turn
         val position = turn.position
         val parsed = Move.parse(uci) ?: return
@@ -649,12 +719,17 @@ class PlayViewModel(
         val previous = if (note != null && side != session.side) session.coachNote else null
         val nextShadowSource = if (shadowSource != null) shadowSource else session.lastShadowSource
         val nextShadowSan = if (shadowSource != null) san else session.lastShadowMoveSan
+        val repeatedNemesis = side == session.side && session.nemesisPatternKey != null &&
+            NemesisSteering.didHumanRepeatPattern(position, parsed, session.nemesisPatternKey)
         val updated = session.copy(
             turns = session.turns + next,
             coachNote = note,
             previousCoachNote = previous,
             lastShadowSource = nextShadowSource,
             lastShadowMoveSan = nextShadowSan,
+            nemesisPatternRepeats = if (repeatedNemesis) session.nemesisPatternRepeats + 1 else session.nemesisPatternRepeats,
+            nemesisRepeatedMoves = if (repeatedNemesis) session.nemesisRepeatedMoves + san else session.nemesisRepeatedMoves,
+            nemesisSteeredMoves = if (nemesisSteered) session.nemesisSteeredMoves + 1 else session.nemesisSteeredMoves,
         )
         val repetitions = updated.turns.count { it.position.key == next.position.key }
         when (next.position.status(repetitions).outcome) {
@@ -672,7 +747,18 @@ class PlayViewModel(
         ticker?.cancel()
         hintJob?.cancel()
         drawJob?.cancel()
-        val finished = PlayResult(winner, reason)
+        val nemesisKey = session.nemesisPatternKey
+        val humanMoves = session.turns.drop(session.minTurnIndex + 1)
+            .count { it.move != null && it.position.sideToMove == session.side.opposite }
+        val humanWonOrDrew = (winner == session.side || winner == null) && humanMoves >= 1
+        val meaningfulLength = humanMoves >= NemesisSteering.MIN_CLEAN_HUMAN_MOVES || humanWonOrDrew
+        val immediateNemesisOutcome = when {
+            nemesisKey == null -> null
+            session.nemesisPatternRepeats > 0 -> NemesisGameOutcome.PATTERN_REPEATED
+            !meaningfulLength -> NemesisGameOutcome.TOO_SHORT
+            else -> null
+        }
+        val finished = PlayResult(winner, reason, nemesisOutcome = immediateNemesisOutcome)
         val settings = state.value.settings
         val result = when (winner) {
             Side.WHITE -> GameResult.WHITE_WINS
@@ -713,7 +799,46 @@ class PlayViewModel(
                 elapsedMs = 0,
             )
         }
+        if (nemesisKey != null && immediateNemesisOutcome == null) {
+            recordCleanNemesisGame(session.id, nemesisKey)
+        }
         save()
+    }
+
+    private fun recordCleanNemesisGame(sessionId: String, patternKey: String) {
+        viewModelScope.launch {
+            val outcomePair: Pair<NemesisGameOutcome, Int?>? = try {
+                val before = nemesisPort.get(patternKey)
+                val after = nemesisPort.recordBotGameClean(patternKey, sessionId)
+                when {
+                    before != null && (NemesisSeal.BOT_GAME in before.earnedSeals || before.broken) ->
+                        NemesisGameOutcome.ALREADY_EARNED to (after?.power ?: before.power)
+                    after != null && after.broken ->
+                        NemesisGameOutcome.NEMESIS_BROKEN to after.power
+                    after != null && NemesisSeal.BOT_GAME in after.earnedSeals ->
+                        NemesisGameOutcome.SEAL_EARNED to after.power
+                    else -> null
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (outcomePair != null) {
+                mutableState.update { s ->
+                    val current = s.session
+                    if (current?.id != sessionId) s
+                    else s.copy(
+                        session = current.copy(
+                            result = current.result?.copy(
+                                nemesisOutcome = outcomePair.first,
+                                nemesisPowerAfter = outcomePair.second,
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
     }
 
     fun save() {
@@ -753,6 +878,11 @@ class PlayViewModelFactory(data: ShahData, engine: Engine) : ViewModelProvider.F
             },
             playerName = { data.account.username() },
             shadowPicker = app?.let { ShadowMovePicker(ShadowMovePicker.androidBandLookup(it)) } ?: ShadowMovePicker(),
+            nemesisPort = object : PlayNemesisPort {
+                override suspend fun get(patternKey: String): NemesisState? = data.nemeses.get(patternKey)
+                override suspend fun recordBotGameClean(patternKey: String, gameKey: String): NemesisState? =
+                    data.nemeses.recordBotGameClean(patternKey, gameKey)
+            },
         )
     }
 })

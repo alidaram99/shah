@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nemesis section (Me screen) -->
+    <string name="nemesis_section_title">Your Nemeses</string>
+    <string name="nemesis_section_sub">Recurring patterns from your games. Earn all 3 seals to break a Nemesis.</string>
+    <string name="nemesis_broken_section">Broken Nemeses</string>
+    <string name="nemesis_power_label">Power %1$s</string>
+    <string name="nemesis_power_fraction">%1$s/%2$s</string>
+    <string name="nemesis_power_cd">Nemesis power %1$s out of %2$s</string>
+    <string name="nemesis_stats_line">%1$s across %2$s</string>
+    <string name="nemesis_cycle_badge">Cycle %1$s</string>
+    <string name="nemesis_reawakened_badge">Returned · Cycle %1$s</string>
+    <string name="nemesis_broken_badge">Broken</string>
+    <string name="nemesis_broken_on">Broken on %1$s</string>
+    <string name="nemesis_broken_count">Broken %1$s</string>
+    <string name="nemesis_seal_puzzle">Puzzle</string>
+    <string name="nemesis_seal_bot">Bot game</string>
+    <string name="nemesis_seal_real">Real game</string>
+    <string name="nemesis_seal_earned_cd">%1$s seal earned</string>
+    <string name="nemesis_seal_remaining_cd">%1$s seal remaining</string>
+    <string name="nemesis_action_puzzle">Solve puzzle</string>
+    <string name="nemesis_action_face">Face in bot game</string>
+    <string name="nemesis_action_examples">See examples</string>
+
+    <!-- Majlis rail -->
+    <string name="nemesis_rail_kicker">Nemesis · %1$s</string>
+    <string name="nemesis_rail_face_sub">Face it in a bot game to break a seal</string>
+    <string name="nemesis_rail_puzzle_sub">Solve a targeted puzzle to break a seal</string>
+    <string name="nemesis_rail_real_sub">Avoid it in a real game to break it</string>
+
+    <!-- Play hub / setup / active game / summary -->
+    <string name="nemesis_play_section">Face a Nemesis</string>
+    <string name="nemesis_play_section_sub">The bot naturally steers toward this pattern so you can practise spotting it.</string>
+    <string name="nemesis_play_none">Normal game</string>
+    <string name="nemesis_play_selected_title">Facing Nemesis: %1$s</string>
+    <string name="nemesis_play_selected_sub">Finish a clean game without repeating this pattern to earn the bot-game seal.</string>
+    <string name="nemesis_play_clear">Clear</string>
+    <string name="nemesis_play_start_btn">Face %1$s</string>
+    <string name="nemesis_play_banner">Nemesis: %1$s</string>
+    <string name="nemesis_play_banner_clean">Clean so far</string>
+    <string name="nemesis_play_banner_repeated">Pattern appeared (%1$s)</string>
+
+    <!-- Post-game summary seal confirmation -->
+    <string name="nemesis_summary_earned_title">Nemesis seal earned</string>
+    <string name="nemesis_summary_earned_body">Clean game against %1$s. Remaining power: %2$s.</string>
+    <string name="nemesis_summary_broken_title">Nemesis broken</string>
+    <string name="nemesis_summary_broken_body">All 3 seals completed for %1$s. Power is now 0/3.</string>
+    <string name="nemesis_summary_already_title">Bot-game seal already earned</string>
+    <string name="nemesis_summary_already_body">You played cleanly against %1$s, and this cycle\'s bot-game seal was already completed.</string>
+    <string name="nemesis_summary_repeated_title">Bot-game seal not earned</string>
+    <string name="nemesis_summary_repeated_body">The pattern %1$s came up during the game (%2$s). Review the game and try again anytime.</string>
+    <string name="nemesis_summary_short_title">Game too short for a seal</string>
+    <string name="nemesis_summary_short_body">Play at least %1$s (or win/draw cleanly) against %2$s to earn the bot-game seal.</string>
+
+    <!-- Puzzle seal confirmation -->
+    <string name="nemesis_puzzle_seal_done">Nemesis puzzle seal completed: %1$s</string>
+</resources>

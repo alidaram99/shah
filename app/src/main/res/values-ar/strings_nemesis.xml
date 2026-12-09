@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nemesis section (Me screen) -->
+    <string name="nemesis_section_title">خصومك المتكررون</string>
+    <string name="nemesis_section_sub">أنماط تتكرر في مبارياتك. أكمل الأختام الثلاثة لكسر الخصم المتكرر.</string>
+    <string name="nemesis_broken_section">خصوم تم كسرهم</string>
+    <string name="nemesis_power_label">القوة %1$s</string>
+    <string name="nemesis_power_fraction">%1$s/%2$s</string>
+    <string name="nemesis_power_cd">قوة الخصم المتكرر %1$s من أصل %2$s</string>
+    <string name="nemesis_stats_line">%1$s في %2$s</string>
+    <string name="nemesis_cycle_badge">الدورة %1$s</string>
+    <string name="nemesis_reawakened_badge">عاد من جديد · الدورة %1$s</string>
+    <string name="nemesis_broken_badge">مكسور</string>
+    <string name="nemesis_broken_on">كُسِر في %1$s</string>
+    <string name="nemesis_broken_count">كُسِر %1$s</string>
+    <string name="nemesis_seal_puzzle">لغز</string>
+    <string name="nemesis_seal_bot">مباراة بوت</string>
+    <string name="nemesis_seal_real">مباراة حقيقية</string>
+    <string name="nemesis_seal_earned_cd">تم نيل ختم %1$s</string>
+    <string name="nemesis_seal_remaining_cd">ختم %1$s متبقٍ</string>
+    <string name="nemesis_action_puzzle">حل لغزاً</string>
+    <string name="nemesis_action_face">واجهه في مباراة</string>
+    <string name="nemesis_action_examples">شاهد الأمثلة</string>
+
+    <!-- Majlis rail -->
+    <string name="nemesis_rail_kicker">خصم متكرر · %1$s</string>
+    <string name="nemesis_rail_face_sub">واجهه في مباراة بوت لكسر ختم</string>
+    <string name="nemesis_rail_puzzle_sub">حل لغزاً مخصّصاً لكسر ختم</string>
+    <string name="nemesis_rail_real_sub">تجنّبه في مباراة حقيقية لكسره</string>
+
+    <!-- Play hub / setup / active game / summary -->
+    <string name="nemesis_play_section">واجه خصماً متكرراً</string>
+    <string name="nemesis_play_section_sub">يوجّه البوت اللعب طبيعياً نحو هذا النمط لتتدرّب على كشفه.</string>
+    <string name="nemesis_play_none">مباراة عادية</string>
+    <string name="nemesis_play_selected_title">مواجهة الخصم المتكرر: %1$s</string>
+    <string name="nemesis_play_selected_sub">أنهِ مباراة نظيفة دون تكرار هذا النمط لتحصل على ختم مباراة البوت.</string>
+    <string name="nemesis_play_clear">إلغاء</string>
+    <string name="nemesis_play_start_btn">واجه %1$s</string>
+    <string name="nemesis_play_banner">خصم متكرر: %1$s</string>
+    <string name="nemesis_play_banner_clean">نظيف حتى الآن</string>
+    <string name="nemesis_play_banner_repeated">ظهر النمط (%1$s)</string>
+
+    <!-- Post-game summary seal confirmation -->
+    <string name="nemesis_summary_earned_title">تم نيل ختم الخصم المتكرر</string>
+    <string name="nemesis_summary_earned_body">مباراة نظيفة أمام %1$s. القوة المتبقية: %2$s.</string>
+    <string name="nemesis_summary_broken_title">تم كسر الخصم المتكرر</string>
+    <string name="nemesis_summary_broken_body">أكملت الأختام الثلاثة أمام %1$s. القوة الآن &#x2066;0/3&#x2069;.</string>
+    <string name="nemesis_summary_already_title">ختم مباراة البوت مكتمل مسبقاً</string>
+    <string name="nemesis_summary_already_body">لعبت بنظافة أمام %1$s، وختم مباراة البوت لهذه الدورة مكتمل بالفعل.</string>
+    <string name="nemesis_summary_repeated_title">لم يُنَل ختم مباراة البوت</string>
+    <string name="nemesis_summary_repeated_body">ظهر نمط %1$s أثناء المباراة (%2$s). راجع المباراة وحاول مجدداً متى شئت.</string>
+    <string name="nemesis_summary_short_title">المباراة قصيرة جداً للختم</string>
+    <string name="nemesis_summary_short_body">العب %1$s على الأقل (أو فُز أو تعادل بنظافة) أمام %2$s لتحصل على ختم مباراة البوت.</string>
+
+    <!-- Puzzle seal confirmation -->
+    <string name="nemesis_puzzle_seal_done">اكتمل ختم الألغاز للخصم المتكرر: %1$s</string>
+</resources>
