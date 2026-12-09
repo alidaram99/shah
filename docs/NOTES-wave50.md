@@ -34,8 +34,8 @@
 ## Verification (Offline, JDK 17)
 - Command:
   ```powershell
-  $env:JAVA_HOME = Join-Path $env:LOCALAPPDATA 'Chesskey	oolchain\jdk-17.0.21.1+2'
-  $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Chesskey	oolchainndroid-sdk'
+  $env:JAVA_HOME = Join-Path $env:LOCALAPPDATA 'Chesskey\toolchain\jdk-17.0.21.1+2'
+  $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Chesskey\toolchain\android-sdk'
   gradlew.bat --no-daemon --offline :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug
   ```
 - Result: **BUILD SUCCESSFUL — 433/433 debug unit tests, 433/433 release unit tests, 0 failures, 0 errors, 0 skipped; `:app:assembleDebug` succeeded.**
