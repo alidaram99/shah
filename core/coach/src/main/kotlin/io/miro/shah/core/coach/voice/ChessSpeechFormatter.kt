@@ -159,13 +159,25 @@ object ChessSpeechFormatter {
         // 2. Expand numbered moves ("14. Bb5+", "14... Nxf7+", "1. e4 e5").
         s = NUMBERED_MOVE_INLINE.replace(s) { m ->
             val moveNum = m.groupValues[1]
-            val firstRaw = m.groupValues[3]
-            val secondRaw = m.groupValues[4]
-            val (firstToken, firstTrail) = splitTrailingQuestionMark(s, m.range.first, firstRaw)
+            val firstGroup = m.groups[3] ?: return@replace m.value
+            val firstRaw = firstGroup.value
+            val secondGroup = m.groups[4]
+            val secondRaw = secondGroup?.value.orEmpty()
+            val (firstToken, firstTrail) = splitTrailingQuestionMark(
+                fullText = s,
+                beforeEnd = m.range.first,
+                token = firstRaw,
+                afterIdx = firstGroup.range.last + 1,
+            )
             val firstSpoken = parseAndFormatSan(firstToken, lang) ?: return@replace m.value
             val prefix = if (ar) "النقلة $moveNum، " else "move $moveNum, "
-            if (secondRaw.isNotEmpty()) {
-                val (secondToken, secondTrail) = splitTrailingQuestionMark(s, m.range.first, secondRaw)
+            if (secondGroup != null && secondRaw.isNotEmpty()) {
+                val (secondToken, secondTrail) = splitTrailingQuestionMark(
+                    fullText = s,
+                    beforeEnd = m.range.first,
+                    token = secondRaw,
+                    afterIdx = secondGroup.range.last + 1,
+                )
                 val secondSpoken = parseAndFormatSan(secondToken, lang)
                 if (secondSpoken != null) {
                     val connector = if (ar) "، ثم " else ", then "
@@ -248,12 +260,16 @@ object ChessSpeechFormatter {
      * Avoids turning the final '?' of an actual question (e.g. "Why not Nf3?") into a mistake NAG,
      * while preserving '?' as a mistake NAG in annotations (e.g. "14. Kh1? loses a pawn").
      */
-    private fun splitTrailingQuestionMark(fullText: String, matchStart: Int, token: String): Pair<String, String> {
+    private fun splitTrailingQuestionMark(
+        fullText: String,
+        beforeEnd: Int,
+        token: String,
+        afterIdx: Int = beforeEnd + token.length,
+    ): Pair<String, String> {
         if (!token.endsWith("?") || token.endsWith("??") || token.endsWith("!?") || token.endsWith("?!")) {
             return token to ""
         }
-        val before = fullText.substring(0, matchStart)
-        val afterIdx = matchStart + token.length
+        val before = fullText.substring(0, beforeEnd)
         val atClauseEnd = afterIdx >= fullText.length || fullText[afterIdx] in " \t\n\r)\"'"
         if (atClauseEnd && QUESTION_START.containsMatchIn(before)) {
             return token.dropLast(1) to "?"

@@ -217,6 +217,20 @@ class ChessSpeechFormatterTest {
     }
 
     @Test
+    fun formatForSpeechPreservesQuestionMarkOnNumberedMoveButKeepsMistakeNag() {
+        val questionEn = ChessSpeechFormatter.formatForSpeech("Why play 14. Nf3?", SpeechLanguage.EN)
+        assertTrue(questionEn.endsWith("?"))
+        assertFalse(questionEn.contains("mistake"))
+
+        val pairQuestionEn = ChessSpeechFormatter.formatForSpeech("Why play 1. e4 e5?", SpeechLanguage.EN)
+        assertTrue(pairQuestionEn.endsWith("?"))
+        assertFalse(pairQuestionEn.contains("mistake"))
+
+        val nagEn = ChessSpeechFormatter.formatForSpeech("14. Kh1? loses a pawn.", SpeechLanguage.EN)
+        assertTrue(nagEn.contains("mistake"))
+    }
+
+    @Test
     fun formatForSpeechCleansRealMoveExplainerPlainTextInEnAndAr() {
         val parent = Position.START.playSan("e4").playSan("Nf6")
         val move = Move.parse("d1g4")!!

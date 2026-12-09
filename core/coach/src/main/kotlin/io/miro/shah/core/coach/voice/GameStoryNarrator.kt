@@ -332,13 +332,14 @@ class GameStoryNarrator {
                         "خرجت من الافتتاح بموقف متوازن تقريباً، وبقيت المعركة الحقيقية لوسط المباراة."
                 }
             } else {
+                val positions = game.positions()
                 val openingSlice = game.moves.take(openingPly)
                 val youCastled = openingSlice.withIndex().any { (idx, gm) ->
-                    val mover = if (idx % 2 == 0) Side.WHITE else Side.BLACK
+                    val mover = positions[idx].sideToMove
                     mover == you && gm.san.startsWith("O-O")
                 }
                 val oppCastled = openingSlice.withIndex().any { (idx, gm) ->
-                    val mover = if (idx % 2 == 0) Side.WHITE else Side.BLACK
+                    val mover = positions[idx].sideToMove
                     mover != you && gm.san.startsWith("O-O")
                 }
                 parts += when {
@@ -382,13 +383,14 @@ class GameStoryNarrator {
                         "You reached the middlegame in a roughly balanced position, with everything still to play for."
                 }
             } else {
+                val positions = game.positions()
                 val openingSlice = game.moves.take(openingPly)
                 val youCastled = openingSlice.withIndex().any { (idx, gm) ->
-                    val mover = if (idx % 2 == 0) Side.WHITE else Side.BLACK
+                    val mover = positions[idx].sideToMove
                     mover == you && gm.san.startsWith("O-O")
                 }
                 val oppCastled = openingSlice.withIndex().any { (idx, gm) ->
-                    val mover = if (idx % 2 == 0) Side.WHITE else Side.BLACK
+                    val mover = positions[idx].sideToMove
                     mover != you && gm.san.startsWith("O-O")
                 }
                 parts += when {
@@ -556,9 +558,9 @@ class GameStoryNarrator {
         val ar = language == SpeechLanguage.AR
         val lastPly = game.plyCount
         val lastMove = game.moves.last()
-        val mover = if ((lastPly - 1) % 2 == 0) Side.WHITE else Side.BLACK
-        val youWon = mover == you
         val posBefore = game.positions()[lastPly - 1]
+        val mover = posBefore.sideToMove
+        val youWon = mover == you
         val numbered = Notation.numbered(posBefore, listOf(lastMove.san))
         val headline = if (ar) {
             if (youWon) "نهاية حاسمة بكش مات لك" else "نهاية المباراة بكش مات"
