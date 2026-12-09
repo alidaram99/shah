@@ -10,16 +10,16 @@ Reproducible Python calibration harness comparing Shah's `:core:analysis` accura
 
 ## Requirements
 
-- Python 3.11+ (`C:\Users\PREDATOR\AppData\Local\Programs\Python\Python311\python.exe`)
+- Python 3.11+ (`python`)
 - `python-chess` (`pip install python-chess`; no `numpy` or `scipy` required)
-- Local UCI Stockfish binary (default `C:\Users\PREDATOR\AppData\Local\Chesskey\WorkerApp\stockfish.exe`, configurable via `--engine`)
+- Local UCI Stockfish binary (default `%LOCALAPPDATA%\Chesskey\WorkerApp\stockfish.exe`, configurable via `--engine`)
 
 ## Usage
 
 Run the full 60-game calibration (40 older train games + 20 untouched newest holdout games) at depth 12, MultiPV 3:
 
 ```powershell
-& 'C:\Users\PREDATOR\AppData\Local\Programs\Python\Python311\python.exe' `
+python `
   tools\calibration\calibrate_accuracy.py `
   --username alidaram9 `
   --train-games 40 `
@@ -27,7 +27,7 @@ Run the full 60-game calibration (40 older train games + 20 untouched newest hol
   --depth 12 `
   --multipv 3 `
   --workers 8 `
-  --engine 'C:\Users\PREDATOR\AppData\Local\Chesskey\WorkerApp\stockfish.exe' `
+  --engine '%LOCALAPPDATA%\Chesskey\WorkerApp\stockfish.exe' `
   --cache-dir 'C:\projects\shah-wt\wave49-cache' `
   --fit-sides both `
   --objective mae
@@ -38,7 +38,7 @@ Pass `--refresh` to re-fetch the latest Chess.com archive month.
 Emit deterministic synthetic parity vectors for `:core:analysis` unit testing (`AccuracyCalibrationTest.kt`):
 
 ```powershell
-& 'C:\Users\PREDATOR\AppData\Local\Programs\Python\Python311\python.exe' `
+python `
   tools\calibration\calibrate_accuracy.py --emit-parity-vectors
 ```
 

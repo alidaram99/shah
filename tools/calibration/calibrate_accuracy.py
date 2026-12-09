@@ -23,6 +23,8 @@ import json
 import math
 import os
 import re
+import shutil
+import tempfile
 import time
 import urllib.request
 from dataclasses import dataclass
@@ -34,10 +36,19 @@ import chess.engine
 import chess.pgn
 
 USER_AGENT = "mirokey-shah-calibration/2.0 (public-data research)"
-DEFAULT_ENGINE = os.environ.get(
-    "STOCKFISH",
-    r"C:\Users\PREDATOR\AppData\Local\Chesskey\WorkerApp\stockfish.exe",
-)
+def _default_engine() -> str:
+    env = os.environ.get("STOCKFISH")
+    if env:
+        return env
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        candidate = Path(local_app_data) / "Chesskey" / "WorkerApp" / "stockfish.exe"
+        if candidate.exists():
+            return str(candidate)
+    return shutil.which("stockfish") or "stockfish"
+
+
+DEFAULT_ENGINE = _default_engine()
 
 # Exact constants from Shah's Judgment.kt (pre-R6 baseline).
 WIN_CHANCE_SLOPE = 0.00368208
@@ -846,7 +857,7 @@ def main() -> int:
     ap.add_argument(
         "--cache-dir",
         type=Path,
-        default=Path(r"C:\projects\shah-wt\wave49-cache"),
+        default=Path(tempfile.gettempdir()) / "shah-calibration-cache",
         help="External cache directory strictly OUTSIDE the git repository.",
     )
     ap.add_argument("--refresh", action="store_true", help="Re-fetch newest Chess.com archive month.")

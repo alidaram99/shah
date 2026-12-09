@@ -15,19 +15,19 @@
 
 ```powershell
 # 1. Full 60-game calibration (40 older train + 20 untouched newest holdout) at depth 12, MultiPV 3
-& 'C:\Users\PREDATOR\AppData\Local\Programs\Python\Python311\python.exe' `
+python `
   'C:\projects\shah-wt\wave49\tools\calibration\calibrate_accuracy.py' `
   --username alidaram9 --train-games 40 --holdout-games 20 --depth 12 --multipv 3 --workers 8 `
   --cache-dir 'C:\projects\shah-wt\wave49-cache' --fit-sides both --objective mae
 
 # 2. Emit deterministic synthetic Kotlin/Python parity vectors
-& 'C:\Users\PREDATOR\AppData\Local\Programs\Python\Python311\python.exe' `
+python `
   'C:\projects\shah-wt\wave49\tools\calibration\calibrate_accuracy.py' --emit-parity-vectors
 ```
 
 ### Engine & Dataset Details
 
-- **Stockfish binary:** `C:\Users\PREDATOR\AppData\Local\Chesskey\WorkerApp\stockfish.exe` (`id name Stockfish 19`)
+- **Stockfish binary:** `%LOCALAPPDATA%\Chesskey\WorkerApp\stockfish.exe` (`id name Stockfish 19`)
 - **Search policy:** `depth = 12`, `MultiPV = 3`, `Threads = 1`, `Hash = 64 MB` per worker (8 parallel game workers; 60 games evaluated in 46.3 s and cached outside the repo under `C:\projects\shah-wt\wave49-cache`).
 - **Dataset (`alidaram9` public Chess.com PubAPI):** 321 total archived games across 14 months; 184 finished standard chess games with public Chess.com CAPS2 `accuracies` for both players.
 - **Temporal split (zero leakage):**
@@ -82,7 +82,7 @@ Selected strictly by lowest 5-fold Train CV owner MAE among 7 transparent, monot
 
 1. **Substantial holdout improvement, ±3 majority not yet universally reached:** On the 20 untouched newest holdout games (owner side), `r6-caps2-v1` cuts MAE by **44%** (`11.19 -> 6.26`), cuts Median AE by **53%** (`9.39 -> 4.38`), cuts p90 AE by **40%** (`20.61 -> 12.41`), halves signed bias (`+5.35 -> +2.74`), raises `<= ±3` coverage from `20.0%` to `35.0%`, and doubles `<= ±5` coverage from `30.0%` to `60.0%`. However, the strict "most games within ±3" goal is **partially reached** (reached on Train 5-fold CV at `67.5%`, not yet on the harder newest-20 holdout at `35.0%`).
 2. **Root cause of the hardest holdout outliers (e.g. `Worst AE = 29.14`):** Inspection of the largest holdout outlier shows a wild game where evaluations stayed in `+250..+900 cp` for ~28 plies while both players repeatedly dropped 200–400 cp pieces back and forth. Because `WinChance.SLOPE = 0.00368208` (fixed across Shah's classification thresholds and UI adapters) is fitted for ~2000-rated play, it saturates near `85–97%` at `+500..+900 cp`, compressing 300 cp blunders in winning positions into small win-chance losses. Chess.com's private rating-adjusted expected-points curve penalizes those swings much harder at ~650 rating. Changing `WinChance.SLOPE` or adding rating-dependent win curves would alter `Thresholds` and downstream modules and is intentionally out of scope for wave 49.
-3. **Engine mismatch caveat (Windows Stockfish 19 vs Android Stockfish 15.1 NNUE):** Calibration ran on Windows **Stockfish 19** (`C:\Users\PREDATOR\AppData\Local\Chesskey\WorkerApp\stockfish.exe`) at `depth = 12`, `MultiPV = 3`, because no desktop Windows build of the Android app's pinned **Stockfish 15.1 NNUE (`nn-ad9b42354671.nnue`)** binary was available. Re-run `tools/calibration/calibrate_accuracy.py --engine <path-to-sf15.1>` to verify exact drift against the pinned mobile binary/search limit whenever available.
+3. **Engine mismatch caveat (Windows Stockfish 19 vs Android Stockfish 15.1 NNUE):** Calibration ran on Windows **Stockfish 19** (`%LOCALAPPDATA%\Chesskey\WorkerApp\stockfish.exe`) at `depth = 12`, `MultiPV = 3`, because no desktop Windows build of the Android app's pinned **Stockfish 15.1 NNUE (`nn-ad9b42354671.nnue`)** binary was available. Re-run `tools/calibration/calibrate_accuracy.py --engine <path-to-sf15.1>` to verify exact drift against the pinned mobile binary/search limit whenever available.
 4. **Book moves:** Shah's `:core:analysis` does not currently receive an opening-book mask, whereas Chess.com excludes Book moves from its accuracy denominator; this also contributes small per-game drift in short games.
 
 ---
