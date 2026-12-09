@@ -163,7 +163,14 @@ class MasterGameStudyViewModel(
             }
         }
         viewModelScope.launch {
-            val saved = runCatching { port.state().progressMap()[gameId] }.getOrNull()
+            val saved = try {
+                port.state().progressMap()[gameId]
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            completedInSession = saved?.completed == true
             val resumePly = if (saved != null && saved.inProgress && saved.lastPly in 1 until game.totalPlies) {
                 saved.lastPly
             } else {
