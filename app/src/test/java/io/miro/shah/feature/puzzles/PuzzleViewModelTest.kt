@@ -394,14 +394,107 @@ class PuzzleViewModelTest {
         assertTrue("Revealed puzzle must not earn Nemesis puzzle seal", revealRepo.nemesisCalls.isEmpty())
     }
 
+
+    @Test fun survivalRecordsNewPersonalBestOnRunEndAndReloadsGhostOnRestart() = runTest {
+        val repo = Repo(moves = "e2e4 e7e5", initialPb = 1)
+        val vm = PuzzleViewModel(repo, mode = PuzzleMode.SURVIVAL)
+        runCurrent()
+        assertEquals(1, vm.state.value.personalBest)
+        assertFalse(vm.state.value.isNewPersonalBest)
+
+        // Solve 2 puzzles cleanly (beats PB of 1)
+        repeat(2) {
+            vm.move("e7e5")
+            advanceUntilIdle()
+            vm.next()
+            advanceUntilIdle()
+        }
+        assertEquals(2, vm.state.value.solved)
+        assertFalse("PB persists when run finishes, not mid-run", vm.state.value.isNewPersonalBest)
+        assertTrue(repo.savedPersonalBests.isEmpty())
+
+        // 3 misses end the Survival run
+        repeat(3) {
+            vm.reveal()
+            advanceUntilIdle()
+            if (it < 2) {
+                vm.next()
+                advanceUntilIdle()
+            }
+        }
+        assertTrue(vm.state.value.ended)
+        assertTrue(vm.state.value.isNewPersonalBest)
+        assertEquals(1, vm.state.value.previousPersonalBest)
+        assertEquals(2, vm.state.value.personalBest)
+        assertEquals(listOf(PuzzleMode.SURVIVAL to 2), repo.savedPersonalBests)
+
+        // Transitioning to SUMMARY preserves the new personal best banner state
+        vm.finish()
+        advanceUntilIdle()
+        assertEquals(PuzzlePhase.SUMMARY, vm.state.value.phase)
+        assertTrue(vm.state.value.isNewPersonalBest)
+        assertEquals(2, vm.state.value.personalBest)
+
+        // Restarting loads the newly saved PB as the target ghost and clears isNewPersonalBest
+        vm.restart()
+        advanceUntilIdle()
+        assertEquals(2, vm.state.value.personalBest)
+        assertFalse(vm.state.value.isNewPersonalBest)
+    }
+
+    @Test fun sprintRecordsNewPersonalBestWhenTimerExpiresAndDoesNotRegressWhenNotBeaten() = runTest {
+        val clock = object : io.miro.shah.feature.today.TodayClock by io.miro.shah.feature.today.TodayClock.System {
+            override fun now() = testScheduler.currentTime
+        }
+        val repo = Repo(moves = "e2e4 e7e5", initialPb = 2)
+        val vm = PuzzleViewModel(repo, clock = clock, mode = PuzzleMode.SPRINT)
+        runCurrent()
+        assertEquals(2, vm.state.value.personalBest)
+
+        // Solve 3 puzzles cleanly to beat PB of 2
+        repeat(3) {
+            vm.move("e7e5")
+            runCurrent()
+            vm.next()
+            runCurrent()
+        }
+        assertEquals(3, vm.state.value.solved)
+
+        // Let the 3-minute sprint clock expire
+        advanceTimeBy(180_000)
+        runCurrent()
+        assertTrue(vm.state.value.ended)
+        assertTrue(vm.state.value.isNewPersonalBest)
+        assertEquals(2, vm.state.value.previousPersonalBest)
+        assertEquals(3, vm.state.value.personalBest)
+        assertEquals(listOf(PuzzleMode.SPRINT to 3), repo.savedPersonalBests)
+
+        // Second run: solve only 1 puzzle and let timer expire -> must NOT regress PB or flag new PB
+        vm.restart()
+        runCurrent()
+        assertEquals(3, vm.state.value.personalBest)
+        assertFalse(vm.state.value.isNewPersonalBest)
+        vm.move("e7e5")
+        runCurrent()
+        advanceTimeBy(180_000)
+        runCurrent()
+        assertTrue(vm.state.value.ended)
+        assertFalse(vm.state.value.isNewPersonalBest)
+        assertEquals(3, vm.state.value.personalBest)
+        assertEquals(listOf(PuzzleMode.SPRINT to 3), repo.savedPersonalBests)
+    }
+
     private class Repo(moves: String = "e2e4 e7e5 g1f3 b8c6", private val saveDelay: Long = 0, fen: String = Position.START.fen,
         private val personal: PersonalPuzzle? = null,
-        private val nemesisResult: List<NemesisState> = emptyList()) : PuzzleTrainingRepository {
+        private val nemesisResult: List<NemesisState> = emptyList(),
+        initialPb: Int = 0) : PuzzleTrainingRepository {
         private val puzzle = PuzzleEntity("demo", fen, moves, 900, 60, 80, 20, "fork")
         override suspend fun positions(filter: PuzzleFilter, limit: Int) = load(filter, limit).map { PuzzlePosition(it, personal) }
         var filter: PuzzleFilter? = null
         val saved = mutableListOf<Pair<Boolean, Boolean>>()
         val nemesisCalls = mutableListOf<Pair<Collection<String>, String>>()
+        val savedPersonalBests = mutableListOf<Pair<PuzzleMode, Int>>()
+        private var storedPb: Int = initialPb
         override suspend fun themes() = listOf("fork", "pin")
         override suspend fun load(filter: PuzzleFilter, limit: Int): List<PuzzleEntity> {
             this.filter = filter
@@ -415,6 +508,11 @@ class PuzzleViewModelTest {
         override suspend fun recordNemesisPuzzleSolved(themes: Collection<String>, puzzleId: String): List<NemesisState> {
             nemesisCalls += themes to puzzleId
             return nemesisResult
+        }
+        override suspend fun personalBest(mode: PuzzleMode): Int = storedPb
+        override suspend fun savePersonalBest(mode: PuzzleMode, score: Int) {
+            storedPb = score
+            savedPersonalBests += mode to score
         }
     }
 }

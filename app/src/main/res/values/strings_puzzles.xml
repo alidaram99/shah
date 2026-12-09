@@ -115,4 +115,33 @@
     <string name="puzzle_skip">Skip position</string>
     <string name="puzzle_auto_reply_on">Engine reply on</string>
     <string name="puzzle_auto_reply_off">Engine reply off</string>
+    <string name="puzzle_trend_recent_label">Last 10 rated</string>
+    <string name="puzzle_trend_empty">Solve 2 rated puzzles to see your rating trend.</string>
+    <string name="puzzle_trend_min">Low %1$s</string>
+    <string name="puzzle_trend_max">High %1$s</string>
+    <string name="puzzle_trend_cd">Puzzle rating trend: currently %1$s, range %2$s to %3$s</string>
+    <string name="puzzle_trend_cd_delta">Puzzle rating trend: currently %1$s (%2$s recently), range %3$s to %4$s</string>
+    <string name="puzzle_best_score">Best: %1$s</string>
+    <string name="puzzle_ghost_ahead">Ahead of best (%1$s)</string>
+    <string name="puzzle_new_personal_best">New personal best!</string>
+    <string name="puzzle_new_pb_from">Previous best %1$s → %2$s</string>
+    <string name="puzzle_view_summary">Run summary</string>
+    <string name="puzzle_daily_solved_today">Solved today</string>
+    <string name="puzzle_daily_meta">%1$s · %2$s</string>
+    <string name="puzzle_themes_filter_all">All</string>
+    <string name="puzzle_themes_filter_needs_work">Needs work</string>
+    <string name="puzzle_themes_filter_needs_work_count">Needs work (%1$s)</string>
+    <string name="puzzle_themes_no_weak">No weak themes yet — themes under 60%% after 3 attempts appear here.</string>
+    <string name="puzzle_themes_show_all">Show all themes</string>
+    <string name="puzzle_theme_with_pct">%1$s · %2$s</string>
+    <string name="puzzle_theme_stat_cd">%1$s, %2$s solved</string>
+    <string name="puzzle_theme_weak_cd">%1$s, %2$s solved, needs work</string>
+    <plurals name="puzzle_positions_due">
+        <item quantity="one">%1$s position due</item>
+        <item quantity="other">%1$s positions due</item>
+    </plurals>
+    <plurals name="puzzle_positions_ready">
+        <item quantity="one">%1$s position ready</item>
+        <item quantity="other">%1$s positions ready</item>
+    </plurals>
 </resources>

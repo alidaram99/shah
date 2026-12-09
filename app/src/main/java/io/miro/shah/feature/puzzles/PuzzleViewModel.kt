@@ -15,6 +15,7 @@ import io.miro.shah.feature.learn.EngineLessonLab
 import io.miro.shah.feature.learn.ExploreUi
 import io.miro.shah.feature.learn.LessonExplorer
 import io.miro.shah.feature.learn.LessonLab
+import io.miro.shah.core.data.db.KvEntity
 import io.miro.shah.core.data.db.PuzzleAttemptEntity
 import io.miro.shah.core.data.db.PuzzleEntity
 import io.miro.shah.core.data.learning.NemesisState
@@ -54,6 +55,10 @@ interface PuzzleTrainingRepository {
     suspend fun record(puzzle: PuzzleEntity, theme: String?, solved: Boolean, hintUsed: Boolean, elapsedMs: Long)
     /** Records a clean puzzle solve against active Nemeses (default no-op for backward-compatible test fakes). */
     suspend fun recordNemesisPuzzleSolved(themes: Collection<String>, puzzleId: String): List<NemesisState> = emptyList()
+    /** Loads persisted personal best for SPRINT/SURVIVAL (default 0 for backward-compatible test fakes). */
+    suspend fun personalBest(mode: PuzzleMode): Int = 0
+    /** Persists a new personal best for SPRINT/SURVIVAL (default no-op for backward-compatible test fakes). */
+    suspend fun savePersonalBest(mode: PuzzleMode, score: Int) {}
 }
 
 enum class PuzzlePhase { LOADING, EMPTY, ERROR, PLAY, REPLY, WRONG, SAVING, SAVE_ERROR, RESULT, SUMMARY }
@@ -85,6 +90,12 @@ data class PuzzleUi(
     val alternativeMate: Boolean = false,
     /** Active Nemeses matched when the current puzzle was solved cleanly. */
     val nemesisUpdated: List<NemesisState> = emptyList(),
+    /** Personal best for SPRINT / SURVIVAL (ghost target during run; updated score once beaten). */
+    val personalBest: Int = 0,
+    /** Personal best score prior to beating it in the current run. */
+    val previousPersonalBest: Int = 0,
+    /** True when the current SPRINT / SURVIVAL run finished with a score beating the previous personal best. */
+    val isNewPersonalBest: Boolean = false,
 )
 
 class PuzzleViewModel(
@@ -112,6 +123,8 @@ class PuzzleViewModel(
     private var batchIsExplicit = false
     private var deadline: Long? = null
     private var ticker: kotlinx.coroutines.Job? = null
+    private var runBaselineBest: Int = 0
+    private var lastPersistedBest: Int = 0
     private val explorer = LessonExplorer(
         viewModelScope, lab, { state.value.exploration },
         { x -> mutable.update { it.copy(exploration = x) } },
@@ -139,13 +152,21 @@ class PuzzleViewModel(
         val prior = state.value
         mutable.value = PuzzleUi(filter, prior.themes,
             completed = if (more) prior.completed else 0, solved = if (more) prior.solved else 0,
-            misses = prior.misses, secondsLeft = prior.secondsLeft, ended = prior.ended)
+            misses = prior.misses, secondsLeft = prior.secondsLeft, ended = prior.ended,
+            personalBest = if (more) prior.personalBest else 0,
+            previousPersonalBest = if (more) prior.previousPersonalBest else 0,
+            isNewPersonalBest = if (more) prior.isNewPersonalBest else false)
         viewModelScope.launch {
             try {
                 val themes = repository.themes()
                 attempts = repository.attempts()
                 baseRating = repository.baseRating()
                 deviations = repository.deviations()
+                if (!more && mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL)) {
+                    val storedBest = repository.personalBest(mode)
+                    runBaselineBest = PuzzleHubStats.effectivePersonalBest(storedBest, attempts, mode)
+                    lastPersistedBest = runBaselineBest
+                }
                 val rating = estimate()
                 // Themes are matched to the player's level too; a theme with nothing there opens up to the full range.
                 val selected = if (mode != PuzzleMode.DAILY && filter.puzzleIds.isEmpty() &&
@@ -156,7 +177,16 @@ class PuzzleViewModel(
                 batchIsExplicit = filter.puzzleIds.isNotEmpty()
                 puzzles = repository.positions(selected, 12).mapNotNull(::validate)
                     .ifEmpty { if (selected == filter) emptyList() else repository.positions(filter, 12).mapNotNull(::validate) }
-                mutable.update { it.copy(themes = themes, total = puzzles.size, rating = rating, previousRating = rating) }
+                mutable.update {
+                    it.copy(
+                        themes = themes,
+                        total = puzzles.size,
+                        rating = rating,
+                        previousRating = rating,
+                        personalBest = if (more) it.personalBest else runBaselineBest,
+                        previousPersonalBest = if (more) it.previousPersonalBest else runBaselineBest,
+                    )
+                }
                 if (puzzles.isEmpty()) mutable.update { it.copy(phase = PuzzlePhase.EMPTY) } else show(0)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutable.update { it.copy(phase = PuzzlePhase.ERROR) } }
@@ -183,7 +213,10 @@ class PuzzleViewModel(
                 delay(250)
                 val remaining = ((requireNotNull(deadline) - clock.now() + 999) / 1000).coerceAtLeast(0).toInt()
                 mutable.update { it.copy(secondsLeft = remaining, ended = it.ended || remaining == 0) }
-                if (remaining == 0) break
+                if (remaining == 0) {
+                    persistPersonalBestIfBeaten(state.value.solved)
+                    break
+                }
             }
         }
     }
@@ -192,7 +225,8 @@ class PuzzleViewModel(
         if (state.value.phase in setOf(PuzzlePhase.LOADING, PuzzlePhase.REPLY, PuzzlePhase.SAVING, PuzzlePhase.SAVE_ERROR)) return
         ticker?.cancel()
         deadline = null
-        mutable.update { it.copy(ended = false, misses = 0, secondsLeft = null) }
+        lastPersistedBest = runBaselineBest
+        mutable.update { it.copy(ended = false, misses = 0, secondsLeft = null, isNewPersonalBest = false) }
         load(state.value.filter)
     }
 
@@ -337,10 +371,13 @@ class PuzzleViewModel(
                 attempts = attempts + PuzzleAttemptEntity(puzzleId = line.puzzle.id, theme = theme,
                     puzzleRating = line.puzzle.rating, solved = solved, hintUsed = s.usedHint, attemptedAt = clock.now(), mode = mode.name, hintLevel = deepestHint)
                 val misses = s.misses + if (solved && !s.usedHint) 0 else 1
+                val newSolved = s.solved + if (solved && !s.usedHint) 1 else 0
+                val endedNow = state.value.ended || (mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL) && misses >= 3)
                 mutable.update { it.copy(phase = PuzzlePhase.RESULT, completed = it.completed + 1, misses = misses,
-                    ended = it.ended || (mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL) && misses >= 3),
-                    solved = it.solved + if (solved && !s.usedHint) 1 else 0, previousRating = s.rating,
+                    ended = endedNow,
+                    solved = newSolved, previousRating = s.rating,
                     rating = estimate(), nemesisUpdated = nemesisUpdated) }
+                if (endedNow) persistPersonalBestIfBeaten(newSolved)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutable.update { it.copy(phase = PuzzlePhase.SAVE_ERROR) } }
         }
@@ -355,7 +392,32 @@ class PuzzleViewModel(
     }
 
     fun finish() {
-        if (state.value.phase == PuzzlePhase.RESULT) mutable.update { it.copy(phase = PuzzlePhase.SUMMARY) }
+        val s = state.value
+        if (s.phase == PuzzlePhase.RESULT || (s.ended && s.phase in setOf(PuzzlePhase.PLAY, PuzzlePhase.WRONG))) {
+            mutable.update { it.copy(phase = PuzzlePhase.SUMMARY) }
+            viewModelScope.launch { persistPersonalBestIfBeaten(s.solved) }
+        }
+    }
+
+    private suspend fun persistPersonalBestIfBeaten(runSolved: Int) {
+        if (mode !in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL)) return
+        val update = PuzzleHubStats.evaluatePersonalBest(lastPersistedBest, runSolved)
+        if (!update.isNewPersonalBest) return
+        lastPersistedBest = update.newBest
+        mutable.update {
+            it.copy(
+                personalBest = update.newBest,
+                previousPersonalBest = runBaselineBest,
+                isNewPersonalBest = true,
+            )
+        }
+        try {
+            repository.savePersonalBest(mode, update.newBest)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Keep in-memory personal best state; never fail run completion on KV write error.
+        }
     }
 
     private fun estimate() = ProfileAggregates.puzzleRating(attempts, baseRating) { deviations[it] }
@@ -395,6 +457,14 @@ class PuzzleViewModel(
                     }
                     override suspend fun recordNemesisPuzzleSolved(themes: Collection<String>, puzzleId: String): List<NemesisState> =
                         data.nemeses.recordPuzzleSolved(themes, puzzleId)
+                    override suspend fun personalBest(mode: PuzzleMode): Int {
+                        val key = PuzzleHubStats.kvKeyForMode(mode) ?: return 0
+                        return data.db.sync().get(key)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+                    }
+                    override suspend fun savePersonalBest(mode: PuzzleMode, score: Int) {
+                        val key = PuzzleHubStats.kvKeyForMode(mode) ?: return
+                        data.db.sync().put(KvEntity(key, score.coerceAtLeast(0).toString()))
+                    }
                 }, initial, lab = engine?.let { EngineLessonLab(it) }, mode = mode)
             }
         }

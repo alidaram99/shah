@@ -1,9 +1,12 @@
 package io.miro.shah.feature.puzzles
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -14,6 +17,8 @@ import io.miro.shah.core.chess.Side
 import io.miro.shah.core.coach.agent.CoachAttachment
 import io.miro.shah.core.analysis.EngineFact
 import io.miro.shah.feature.coach.InlineCoach
+import io.miro.shah.core.designsystem.ShahShape
+import io.miro.shah.core.designsystem.ShahSpace
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.ShahHaptic
 import io.miro.shah.core.designsystem.rememberShahHaptics
@@ -56,12 +61,63 @@ fun PuzzleScreen(
             Text(san(timer), style = ShahTheme.type.titleSmall)
         }
         if (mode == PuzzleMode.SURVIVAL || mode == PuzzleMode.SPRINT) {
-            Text(tr(R.string.puzzle_score, state.solved, state.misses), style = ShahTheme.type.caption)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(tr(R.string.puzzle_score, state.solved, state.misses), style = ShahTheme.type.caption)
+                if (state.personalBest > 0 && !state.ended) {
+                    val ahead = state.solved > state.personalBest
+                    val ghostText = if (ahead) {
+                        tr(R.string.puzzle_ghost_ahead, state.personalBest)
+                    } else {
+                        tr(R.string.puzzle_best_score, state.personalBest)
+                    }
+                    val bg = if (ahead) ShahTheme.colors.successContainer else ShahTheme.colors.surfaceSunken
+                    val fg = if (ahead) ShahTheme.colors.onSuccessContainer else ShahTheme.colors.textSecondary
+                    Box(
+                        modifier = Modifier
+                            .clip(ShahShape.chip)
+                            .background(bg)
+                            .padding(horizontal = ShahSpace.sm, vertical = ShahSpace.xxs),
+                    ) {
+                        Text(ghostText, style = ShahTheme.type.labelSmall, color = fg)
+                    }
+                }
+            }
         }
-        if (state.ended) {
-            Text(tr(R.string.puzzle_run_finished), style = ShahTheme.type.titleSmall)
-            ShahButton(tr(R.string.puzzle_play_again), viewModel::restart,
-                enabled = state.phase !in setOf(PuzzlePhase.LOADING, PuzzlePhase.REPLY, PuzzlePhase.SAVING, PuzzlePhase.SAVE_ERROR))
+        if (state.ended && state.phase != PuzzlePhase.SUMMARY) {
+            ShahCard(Modifier.fillMaxWidth(), style = CardStyle.Hero) {
+                Text(tr(R.string.puzzle_run_finished), style = ShahTheme.type.titleSmall)
+                if (state.isNewPersonalBest) {
+                    PersonalBestBanner(state.previousPersonalBest, state.personalBest)
+                } else if (state.personalBest > 0) {
+                    Text(
+                        tr(R.string.puzzle_best_score, state.personalBest),
+                        style = ShahTheme.type.caption,
+                        color = ShahTheme.colors.textSecondary,
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                ) {
+                    ShahButton(
+                        tr(R.string.puzzle_play_again),
+                        viewModel::restart,
+                        enabled = state.phase !in setOf(PuzzlePhase.LOADING, PuzzlePhase.REPLY, PuzzlePhase.SAVING, PuzzlePhase.SAVE_ERROR),
+                        modifier = Modifier.weight(1f),
+                    )
+                    ShahButton(
+                        tr(R.string.puzzle_view_summary),
+                        viewModel::finish,
+                        variant = ButtonVariant.Secondary,
+                        enabled = state.phase in setOf(PuzzlePhase.PLAY, PuzzlePhase.WRONG, PuzzlePhase.RESULT),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
         when (state.phase) {
             PuzzlePhase.LOADING -> SkeletonCard(Modifier.fillMaxWidth())
@@ -73,8 +129,30 @@ fun PuzzleScreen(
                 actionLabel = tr(R.string.puzzle_retry), onAction = viewModel::retry)
             PuzzlePhase.ERROR -> ErrorState(tr(R.string.puzzle_error_title), tr(R.string.puzzle_error_body), viewModel::retry)
             PuzzlePhase.SUMMARY -> {
-                ProgressRing(state.solved, state.completed)
-                ShahButton(tr(R.string.puzzle_more_now), onBack)
+                ShahCard(Modifier.fillMaxWidth(), style = CardStyle.Hero) {
+                    if (state.isNewPersonalBest && mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL)) {
+                        PersonalBestBanner(state.previousPersonalBest, state.personalBest)
+                    }
+                    ProgressRing(state.solved, state.completed)
+                    if (mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL) && !state.isNewPersonalBest && state.personalBest > 0) {
+                        Text(
+                            tr(R.string.puzzle_best_score, state.personalBest),
+                            style = ShahTheme.type.bodySmall,
+                            color = ShahTheme.colors.textSecondary,
+                        )
+                    }
+                    if (mode in setOf(PuzzleMode.SPRINT, PuzzleMode.SURVIVAL)) {
+                        ShahButton(tr(R.string.puzzle_play_again), viewModel::restart, modifier = Modifier.fillMaxWidth())
+                        ShahButton(
+                            tr(R.string.puzzle_more_now),
+                            onBack,
+                            variant = ButtonVariant.Secondary,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        ShahButton(tr(R.string.puzzle_more_now), onBack, modifier = Modifier.fillMaxWidth())
+                    }
+                }
             }
             else -> {
                 val puzzle = state.puzzle ?: return@TrainingPage
@@ -187,5 +265,31 @@ fun PuzzleScreen(
             }
         }
         if (state.personal?.moment == null) Text(tr(R.string.puzzle_source), style = ShahTheme.type.caption)
+    }
+}
+
+@Composable
+private fun PersonalBestBanner(previousBest: Int, newBest: Int) {
+    val c = ShahTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ShahShape.moveChip)
+            .background(c.successContainer)
+            .padding(horizontal = ShahSpace.md, vertical = ShahSpace.sm),
+        verticalArrangement = Arrangement.spacedBy(ShahSpace.xxs),
+    ) {
+        Text(
+            tr(R.string.puzzle_new_personal_best),
+            style = ShahTheme.type.titleSmall,
+            color = c.onSuccessContainer,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        val detail = if (previousBest > 0) {
+            tr(R.string.puzzle_new_pb_from, previousBest, newBest)
+        } else {
+            tr(R.string.puzzle_best_score, newBest)
+        }
+        Text(detail, style = ShahTheme.type.bodySmall, color = c.onSuccessContainer)
     }
 }

@@ -117,4 +117,41 @@
     <string name="puzzle_skip">تخطَّ الموقف</string>
     <string name="puzzle_auto_reply_on">ردّ المحرّك مفعّل</string>
     <string name="puzzle_auto_reply_off">ردّ المحرّك متوقّف</string>
+    <string name="puzzle_trend_recent_label">آخر 10 ألغاز مصنّفة</string>
+    <string name="puzzle_trend_empty">حلّ لغزين مصنّفين لترى مسار تصنيفك.</string>
+    <string name="puzzle_trend_min">الأدنى %1$s</string>
+    <string name="puzzle_trend_max">الأعلى %1$s</string>
+    <string name="puzzle_trend_cd">مسار تصنيف الألغاز: الحالي %1$s، النطاق من %2$s إلى %3$s</string>
+    <string name="puzzle_trend_cd_delta">مسار تصنيف الألغاز: الحالي %1$s (%2$s مؤخراً)، النطاق من %3$s إلى %4$s</string>
+    <string name="puzzle_best_score">أفضلك: %1$s</string>
+    <string name="puzzle_ghost_ahead">متقدّم على أفضلك (%1$s)</string>
+    <string name="puzzle_new_personal_best">رقم شخصي جديد!</string>
+    <string name="puzzle_new_pb_from">أفضلك السابق ⁦%1$s → %2$s⁩</string>
+    <string name="puzzle_view_summary">ملخص الجولة</string>
+    <string name="puzzle_daily_solved_today">حُلّ اليوم</string>
+    <string name="puzzle_daily_meta">%1$s · %2$s</string>
+    <string name="puzzle_themes_filter_all">الكل</string>
+    <string name="puzzle_themes_filter_needs_work">يحتاج تدريباً</string>
+    <string name="puzzle_themes_filter_needs_work_count">يحتاج تدريباً (%1$s)</string>
+    <string name="puzzle_themes_no_weak">لا توجد مواضيع ضعيفة بعد — تظهر هنا المواضيع دون 60٪ بعد 3 محاولات.</string>
+    <string name="puzzle_themes_show_all">عرض كل المواضيع</string>
+    <string name="puzzle_theme_with_pct">%1$s · %2$s</string>
+    <string name="puzzle_theme_stat_cd">%1$s، نسبة الحل %2$s</string>
+    <string name="puzzle_theme_weak_cd">%1$s، نسبة الحل %2$s، يحتاج تدريباً</string>
+    <plurals name="puzzle_positions_due">
+        <item quantity="zero">لا توجد مواقف مستحقة</item>
+        <item quantity="one">موقف واحد مستحق</item>
+        <item quantity="two">موقفان مستحقان</item>
+        <item quantity="few">%1$s مواقف مستحقة</item>
+        <item quantity="many">%1$s موقفاً مستحقاً</item>
+        <item quantity="other">%1$s موقف مستحق</item>
+    </plurals>
+    <plurals name="puzzle_positions_ready">
+        <item quantity="zero">لا توجد مواقف جاهزة</item>
+        <item quantity="one">موقف واحد جاهز</item>
+        <item quantity="two">موقفان جاهزان</item>
+        <item quantity="few">%1$s مواقف جاهزة</item>
+        <item quantity="many">%1$s موقفاً جاهزاً</item>
+        <item quantity="other">%1$s موقف جاهز</item>
+    </plurals>
 </resources>
