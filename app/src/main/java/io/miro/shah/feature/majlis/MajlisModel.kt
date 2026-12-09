@@ -109,7 +109,7 @@ sealed interface Suggestion {
     data object Board : Suggestion
 }
 
-/** Primary one-tap action for a Nemesis tile in the Majlis rail (no caps, no streaks ? R8). */
+/** Primary one-tap action for a Nemesis tile in the Majlis rail (no caps, no streaks — R8). */
 enum class NemesisRailAction { FACE_BOT, SOLVE_PUZZLE, VIEW_PATTERN }
 
 sealed interface MajlisUi {

@@ -76,6 +76,7 @@ fun PatternDetailScreen(viewModel: PatternDetailViewModel, pattern: String, acti
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailContent(pattern: String, s: PatternDetailUi.Ready, vm: PatternDetailViewModel, actions: MemoryActions) {
     val d = s.detail
@@ -148,7 +149,10 @@ private fun DetailContent(pattern: String, s: PatternDetailUi.Ready, vm: Pattern
                 ?: formatPositionCount(d.positionsInMemory),
             style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+            verticalArrangement = Arrangement.spacedBy(ShahSpace.xs),
+        ) {
             row.puzzleTheme?.let { theme -> ShahButton(stringResource(R.string.mem_practise_this), { actions.onPractise(theme) }, variant = ButtonVariant.Secondary) }
             actions.onFaceNemesis?.let { face -> ShahButton(stringResource(R.string.nemesis_action_face), { face(pattern) }, variant = ButtonVariant.Primary) }
         }

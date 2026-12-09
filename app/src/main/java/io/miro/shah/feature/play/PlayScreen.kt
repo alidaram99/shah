@@ -1506,7 +1506,7 @@ private fun NemesisSetupSelector(
                     ),
                 )
                 ShahFilterChip(
-                    label = "${patternName(nemesis.patternKey)} ? $power",
+                    label = "${patternName(nemesis.patternKey)} · $power",
                     selected = selectedKey == nemesis.patternKey,
                     onClick = { onSelect(if (selectedKey == nemesis.patternKey) null else nemesis.patternKey) },
                 )

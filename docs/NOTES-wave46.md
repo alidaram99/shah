@@ -1,4 +1,4 @@
-# NOTES ? wave46 (P1 #12 Nemesis System: `:app` UI, Seal Wiring & Deterministic Bot Steering)
+# NOTES — wave46 (P1 #12 Nemesis System: `:app` UI, Seal Wiring & Deterministic Bot Steering)
 
 Branch: `wave46/nemesis-app` (worktree `C:\projects\shah-wt\wave46`, branched from `main` `fed1a3c`)
 Scope: **`:app` ONLY** + `docs/NOTES-wave46.md`. Zero edits to `:core:data`, `:core:designsystem`, `:core:coach`, `:core:analysis`, or any other `:core:*` module (consuming `data.nemeses` and `NemesisMappings` from wave43 in `:core:data` directly).
@@ -17,7 +17,7 @@ Scope: **`:app` ONLY** + `docs/NOTES-wave46.md`. Zero edits to `:core:data`, `:c
   - Combined `data.nemeses.observeNemeses()` into `MeRows` and `MeProfile` (defaulting to `emptyList()` for test backward-compatibility) and rendered `NemesisSection` in `MeUi.Ready`.
 - **`MajlisModel.kt`, `MajlisScreen.kt`, `MajlisNavigation.kt`**:
   - Added `MajlisPort.observeNemeses()` (implemented in `ShahMajlisPort` via `data.nemeses.observeNemeses()`), `Suggestion.Nemesis(state)`, and `MajlisLogic.nemesisNextAction(state)`.
-  - Surfaces the top active Nemesis in the "Nadeem suggests next" rail with remaining power (`3/3`, `2/3`, `1/3`), one-tap face/train routing, and pattern-tile deduplication ? with zero daily limits, timers, or chore streaks (R8).
+  - Surfaces the top active Nemesis in the "Nadeem suggests next" rail with remaining power (`3/3`, `2/3`, `1/3`), one-tap face/train routing, and pattern-tile deduplication — with zero daily limits, timers, or chore streaks (R8).
 - **`HubsModel.kt`, `Hubs.kt`, `MemoryScreen.kt`, `PatternDetailScreen.kt`**:
   - Surfaced top active Nemesis with one-tap "Face in bot game" action in `PlayHub`, and added optional `onFaceNemesis` action to `MemoryActions` / `PatternDetailScreen`.
 - **`ShellRoutes.kt` & `ShahNavigation.kt`**:
@@ -50,7 +50,7 @@ Command:
 $env:JAVA_HOME = "$env:LOCALAPPDATA\Chesskey\toolchain\jdk-17.0.21.1+2"
 .\gradlew.bat -p C:\projects\shah-wt\wave46 --no-daemon --offline :app:testDebugUnitTest
 ```
-Result: **BUILD SUCCESSFUL ? 404 tests across 58 suites, 0 failures, 0 errors, 0 skipped**:
+Result: **BUILD SUCCESSFUL — 404 tests across 58 suites, 0 failures, 0 errors, 0 skipped**:
 - `NemesisSteeringTest`: determinism, pin/fork/back-rank steering, queen-blunder & centipawn safety gate, unknown-pattern fallback, and `didHumanRepeatPattern` checks.
 - `PlayViewModelTest`: clean >= 6-move game seal award, short clean win breaking Nemesis, instant-resign rejection (`TOO_SHORT`), repeated-pattern rejection (`PATTERN_REPEATED`), already-earned honesty (`ALREADY_EARNED`), and zero live `engine.analyse` calls.
 - `PuzzleViewModelTest`: clean solve invokes `recordNemesisPuzzleSolved`; wrong-then-solved and revealed attempts do not.
