@@ -1,0 +1,2312 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.C1",
+  "stage": "S2",
+  "track": "calculation & thinking",
+  "title": {
+    "ar": "طريقة التفكير",
+    "en": "Thinking process"
+  },
+  "summary": {
+    "ar": "طريقة تفكير منظمة لكل نقلة: سؤال النقلة الفارغة، قراءة آخر نقلة للخصم، الوقاية، اختيار ثلاث نقلات مرشحة، الإجباري أولاً، مقارنة المواقف النهائية، فحص الأخطاء الفادحة، ومعرفة متى تتوقف عن الحساب.",
+    "en": "A repeatable thinking method for every move: the null-move question, reading your opponent's last move, prophylaxis, three candidate moves, forcing moves first, comparing end positions, final blunder check, and knowing when to stop calculating."
+  },
+  "prerequisites": [
+    "S1.T1"
+  ],
+  "patterns": [
+    "MISSED_THREAT",
+    "HANGING_PIECE",
+    "ALLOWED_TACTIC",
+    "MISSED_TACTIC"
+  ],
+  "lessons": [
+    {
+      "id": "S2.C1.L01",
+      "minutes": 7,
+      "title": {
+        "ar": "سؤال النقلة الفارغة: لو لم ألعب، ماذا يفعل خصمي؟",
+        "en": "The null-move question: if I pass, what does he do?"
+      },
+      "goal": {
+        "ar": "تتوقف قبل اختيار نقلتك وتسأل: «لو مرّرت دوري مجاناً لخصمي الآن، ما أقوى نقلة سيلعبها؟».",
+        "en": "You pause before choosing your move and ask: 'If I passed my turn for free right now, what would my opponent play?'"
+      },
+      "patterns": [
+        "MISSED_THREAT",
+        "ALLOWED_MATE",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r4rk1/ppp2ppp/2b1p3/6q1/3P4/2N5/PPP1BPPP/R2Q1RK1 w - - 0 12",
+          "orientation": "white",
+          "arrows": [
+            {
+              "from": "c6",
+              "to": "g2",
+              "kind": "threat"
+            },
+            {
+              "from": "g5",
+              "to": "g2",
+              "kind": "threat"
+            }
+          ],
+          "text": {
+            "ar": "قبل أن تختار نقلتك، اسأل نفسك ماذا سيلعب خصمك لو جاء دوره الآن. هنا يهدّد Qxg2# لأن فيله على c6 يحمي g2. ابحث عن رد يزيل التهديد قبل أن تتابع خطتك.",
+            "en": "Before you choose your move, ask what your opponent would play if it were their turn now. Here they threaten Qxg2# because their bishop on c6 protects g2. Look for a move that stops the threat before continuing with your plan."
+          }
+        },
+        {
+          "type": "tap_squares",
+          "id": "q1",
+          "fen": "r4rk1/ppp2ppp/2b1p3/6q1/3P4/2N5/PPP1BPPP/R2Q1RK1 w - - 0 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "لو مرّرتَ دورك مجاناً الآن، على أي مربع سيُنهي خصمك المباراة بكش مات؟",
+            "en": "If you passed your turn for free right now, on which square would your opponent deliver checkmate?"
+          },
+          "answer": {
+            "rule": "listed",
+            "squares": [
+              "g2"
+            ]
+          },
+          "judge": "exact_set",
+          "explain": {
+            "ar": "بيدق g2 مهدد من وزير خصمك على g5 وفيله على c6 معاً؛ لو تجاهلت التهديد، تأخذ Qxg2# وتُنهي المباراة فوراً.",
+            "en": "Your g2 pawn is lined up by both your opponent's queen on g5 and bishop on c6; ignoring the threat allows Qxg2# checkmate at once."
+          },
+          "claim": {
+            "kind": "threat_mate_in_1_on",
+            "square": "g2"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "اتبع خط هجوم وزير خصمك على g5 وقطر فيله على c6.",
+                "en": "Follow your opponent's queen on g5 and the long diagonal from the c6 bishop."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r4rk1/ppp2ppp/2b1p3/6q1/3P4/2N5/PPP1BPPP/R2Q1RK1 w - - 0 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اكتشفتَ تهديد خصمك Qxg2# — أوقفه الآن بأفضل نقلة نشطة.",
+            "en": "You spotted your opponent's Qxg2# threat—stop it now with the cleanest active move."
+          },
+          "solution": [
+            "e2f3"
+          ],
+          "accept": {
+            "moves": [
+              "e2f3",
+              "g2g3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تقطع قطر فيل خصمك على c6 وتمنع Qxg2# تماماً دون إضعاف غطاء ملكك بدفع g3 (الذي يخلق ثقوباً على المربعات الفاتحة).",
+            "en": "{sol0} blocks your opponent's c6 bishop diagonal and stops Qxg2# cleanly, without weakening the light squares around your king with g3."
+          },
+          "refutations": [
+            {
+              "move": "d1d3",
+              "line": [
+                "d1d3",
+                "g5g2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تتجاهل تهديد خصمك تماماً، فيرد فوراً {ref.1} كش مات! اسأل دائماً سؤال النقلة الفارغة قبل تطوير قطعك.",
+                "en": "{ref.0} ignores your opponent's threat completely, walking straight into {ref.1} checkmate! Always ask the null-move question first."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "كيف تقطع قطر فيل خصمك على c6 أو تحمي مربع g2 بأمان؟",
+                "en": "How can you block your opponent's c6 bishop diagonal or stop the mate on g2 cleanly?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "b7/3N2p1/2p4p/Pp1kp3/6P1/4K3/2P4P/8 b - - 4 41",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اسأل سؤال النقلة الفارغة: ماذا يريد خصمك؟ ثم أوقف تهديده بأفضل نقلة.",
+            "en": "Ask the null-move question: what does your opponent want? Then stop it cleanly."
+          },
+          "solution": [
+            "d7b6",
+            "d5c6",
+            "b6a8",
+            "c6b7",
+            "a8b6"
+          ],
+          "accept": {
+            "moves": [
+              "d7b6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "مع {sol0} تهاجم الملك والرخ بحصانك. بعد {sol1} تأخذ الرخ بـ{sol2}، ثم تنقذ حصانك بـ{sol4} عندما يقترب ملك خصمك منه. تنهي السلسلة متفوّقاً بنقطتين في المادة رغم أنك بدأت متأخراً بنقطة.",
+            "en": "With {sol0} you fork the king and rook. After {sol1}, take the rook with {sol2}, then save your knight with {sol4} when their king closes in. You finish two points ahead after starting one point down."
+          },
+          "setup_move": "c6c5",
+          "refutations": [
+            {
+              "move": "c2c4",
+              "line": [
+                "c2c4",
+                "d5c4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ بيدقك على c4 وينجو من الخطر. إجابة سؤال النقلة الفارغة تكشف النقلة الدفاعية أو المضادة الوحيدة التي تحفظ موقفك وتقلب الطاولة.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your pawn on c4 and escaping the danger. Answering the null-move question reveals the exact defensive or counter-attacking resource that saves your position."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "قبل أن تتحرك، تحقّق ما أقوى تهديد يملكه خصمك لو كان الدور له.",
+                "en": "Before moving, check what your opponent's strongest threat would be if it were their turn."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L02",
+      "minutes": 7,
+      "title": {
+        "ar": "تدريب كشف التهديد من آخر نقلة للخصم",
+        "en": "Threat detection drill (his last move)"
+      },
+      "goal": {
+        "ar": "تقرأ آخر نقلة لخصمك وتحدد فوراً ما الذي تهاجمه وما الذي كشفته أو تركته دون حماية.",
+        "en": "You read your opponent's last move and immediately spot what it attacks, uncovers, or leaves undefended."
+      },
+      "patterns": [
+        "MISSED_THREAT",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "6k1/p1p5/2p3KQ/2Pp4/1P2qP2/P7/8/7R w - - 1 46",
+          "setup_move": "g6h5",
+          "orientation": "black",
+          "text": {
+            "ar": "بعد كل نقلة يلعبها خصمك، اسأل سؤالين سريعين: (1) ماذا تهاجم هذه القطعة من مربعها الجديد (أو ماذا كشفت خلفها)؟ (2) ما المربع أو القطعة التي تركتها بلا حماية عندما غادرت مربعها القديم؟ الإجابة على هذين السؤالين تكشف التهديدات والفرص التكتيكية معاً.",
+            "en": "After EVERY move your opponent makes, ask two fast questions: (1) What does that piece now attack—or uncover behind it? (2) What square or piece did it STOP defending when it moved? Those two questions catch threats AND reveal counter-tactics."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "6k1/p1p5/2p3KQ/2Pp4/1P2qP2/P7/8/7R w - - 1 46",
+          "orientation": "black",
+          "prompt": {
+            "ar": "انتبه لآخر نقلة لعبها خصمك! جد الرد الدقيق الذي يعالج الموقف.",
+            "en": "Read your opponent's last move carefully! Find the precise response."
+          },
+          "solution": [
+            "e4h1",
+            "h5g6",
+            "h1h6",
+            "g6h6",
+            "d5d4"
+          ],
+          "accept": {
+            "moves": [
+              "e4h1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "رخ خصمك على h1 بلا حماية. تأخذه بكش عبر {sol0}، ثم تبادل الوزيرين بـ{sol2} و{sol3}. بعد {sol4} تتساوى المادة، لكن لديك بيدق مارّ في عمود d.",
+            "en": "Your opponent left the rook on h1 undefended. Take it with check using {sol0}, then trade queens with {sol2} and {sol3}. After {sol4} material is level, and you have a passed d-pawn."
+          },
+          "setup_move": "g6h5",
+          "refutations": [
+            {
+              "move": "g8f7",
+              "line": [
+                "g8f7",
+                "h1h4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h4 فيضيع عليك الكسب الحاسم. قراءة آخر نقلة للخصم تمنعك من الوقوع في الفخ وتسمح لك بالرد بأقوى نقلة دفاعية أو مضادة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h4, so the winning shot slips away. Reading your opponent's last move keeps you out of trouble and shows the exact refutation or defence."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر جيداً إلى آخر نقلة لعبها خصمك: ماذا تهدد وماذا تركت مكشوفاً؟",
+                "en": "Look closely at your opponent's last move: what does it threaten and what did it leave behind?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/5p2/4kp1p/p1p5/2P2PK1/PP5P/8/8 b - - 2 36",
+          "orientation": "white",
+          "prompt": {
+            "ar": "آخر نقلة لخصمك غيّرت الموقف: اكشف ما تحتاجه الآن.",
+            "en": "Your opponent's last move changed the board: find the exact reply."
+          },
+          "solution": [
+            "g4h5",
+            "a5a4",
+            "b3a4"
+          ],
+          "accept": {
+            "moves": [
+              "g4h5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل ملكك إلى h5. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol2} بلا دفاع كافٍ لخصمك. الانتباه الدائم لآخر نقلة للخصم هو خط الدفاع الأول ضد الأخطاء المفاجئة.",
+            "en": "{sol0} moves your king to h5. After {sol1}, {sol2} keeps complete control and leaves your opponent with no good defence. Staying alert to every opponent move is your #1 shield against sudden tactical knockouts."
+          },
+          "setup_move": "f6f5",
+          "refutations": [
+            {
+              "move": "g4g3",
+              "line": [
+                "g4g3",
+                "e6e7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e7 فيضيع عليك الكسب الحاسم. الانتباه الدائم لآخر نقلة للخصم هو خط الدفاع الأول ضد الأخطاء المفاجئة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e7, so the winning shot slips away. Staying alert to every opponent move is your #1 shield against sudden tactical knockouts."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "راقب القطعة التي حرّكها خصمك للتو والخطوط التي فُتحت بسببها.",
+                "en": "Track the piece your opponent just moved and any lines that opened because of it."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r4r1k/1b2pPbp/p5p1/1pp5/3q2nQ/P1NP1P2/BPP4P/R1B2RK1 w - - 1 17",
+          "orientation": "black",
+          "prompt": {
+            "ar": "خصمك أخطأ في نقلته الأخيرة وترك هدفاً مكشوفاً — عاقبه فوراً!",
+            "en": "Your opponent's last move left a hidden weakness—punish it at once!"
+          },
+          "solution": [
+            "g4e3",
+            "c1e3",
+            "d4h4"
+          ],
+          "accept": {
+            "moves": [
+              "g4e3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى e3 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} وزير خصمك على h4 لتخرج بربح صافٍ (+6 في القيمة المادية). قراءة آخر نقلة للخصم لا تحميك فقط؛ بل تكشف أيضاً متى يترك خصمك قطعة أو خطاً مكشوفاً لتعاقبه فوراً.",
+            "en": "{sol0} moves your knight to e3 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's queen on h4 (net +6 material). Reading your opponent's last move doesn't just save you—it also catches the moment they drop a defender or step into a tactic!"
+          },
+          "setup_move": "g1g2",
+          "refutations": [
+            {
+              "move": "g7f6",
+              "line": [
+                "g7f6",
+                "h4g3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g3 فيضيع عليك الكسب الحاسم. قراءة آخر نقلة للخصم لا تحميك فقط؛ بل تكشف أيضاً متى يترك خصمك قطعة أو خطاً مكشوفاً لتعاقبه فوراً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g3, so the winning shot slips away. Reading your opponent's last move doesn't just save you—it also catches the moment they drop a defender or step into a tactic!"
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ما الذي تركه خصمك غير محمي أو على خط واحد بنقلته الأخيرة؟",
+                "en": "What did your opponent leave undefended or lined up with their last move?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L03",
+      "minutes": 7,
+      "title": {
+        "ar": "الوقاية للمبتدئين",
+        "en": "Prophylaxis for beginners"
+      },
+      "goal": {
+        "ar": "تمنع خطة خصمك قبل أن تبدأ (مثل فتحة تهوية للملك أو منع تثبيت مزعج) دون إبطاء تطويرك.",
+        "en": "You prevent your opponent's main idea before it starts—such as making luft or stopping an annoying pin—without falling behind."
+      },
+      "patterns": [
+        "MISSED_THREAT",
+        "ALLOWED_TACTIC",
+        "BACK_RANK"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1b2rk1/pp1q1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP1QPPP/R1B2RK1 w - - 0 9",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "h3",
+              "kind": "good"
+            },
+            {
+              "square": "g4",
+              "kind": "threat"
+            }
+          ],
+          "text": {
+            "ar": "«الوقاية» تعني أن تسأل «ما الفكرة المزعجة التي يخطط لها خصمي في النقلة القادمة؟» ثم تمنعها بنقلة مفيدة لك أيضاً. مثال كلاسيكي: نقلة h3 تمنع تثبيت حصانك على f3 بـ Bg4 وتفتح في الوقت نفسه متنفساً لملكك ضد مات الصف الأخير!",
+            "en": "Prophylaxis means asking 'What annoying idea is my opponent planning next?' and stopping it with a move that also helps you. Classic example: h3 stops ...Bg4 from pinning your f3 knight AND gives your king luft against back-rank mates!"
+          }
+        },
+        {
+          "type": "safe_or_not",
+          "id": "s1",
+          "fen": "r1b2rk1/pp1q1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP1QPPP/R1B2RK1 w - - 0 9",
+          "orientation": "white",
+          "items": [
+            {
+              "candidate": "h2h3",
+              "answer": "safe",
+              "text": {
+                "ar": "نقلة وقائية ممتازة: تمنع ...Bg4 المزعجة التي تثبّت حصانك وتفتح متنفساً آمناً لملكك.",
+                "en": "Strong prophylactic move: stops the annoying ...Bg4 pin on your knight and creates safe luft for your king."
+              }
+            },
+            {
+              "candidate": "c1e3",
+              "answer": "safe",
+              "text": {
+                "ar": "تطوير نشط ووقائي: يتحدى فيل خصمك القوي على c5 ويكمل ربط رخّيك.",
+                "en": "Active and prophylactic: challenges your opponent's active c5 bishop and connects your rooks."
+              }
+            },
+            {
+              "candidate": "c4f7",
+              "answer": "unsafe",
+              "refutation": [
+                "c4f7",
+                "d7f7"
+              ],
+              "text": {
+                "ar": "تضحية متسرعة تخسر فيلاً مقابل بيدق واحد فقط بعد Qxf7 — ليست وقاية ولا هجوماً محسوباً!",
+                "en": "Reckless sacrifice losing a full bishop for a pawn after Qxf7—neither prophylaxis nor a sound attack!"
+              }
+            }
+          ],
+          "judge": {
+            "unsafe_if_winpct_drop_ge": 15,
+            "safe_if_winpct_drop_le": 5
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "3b4/8/7B/p3pkP1/P1p5/2P5/4K3/8 w - - 1 43",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اقرأ فكرة خصمك القادمة وأوقفها قبل أن تصبح خطيرة.",
+            "en": "Read your opponent's upcoming idea and shut it down before it gets dangerous."
+          },
+          "solution": [
+            "d8g5",
+            "h6g5",
+            "f5g5",
+            "e3e4",
+            "g5f6"
+          ],
+          "accept": {
+            "moves": [
+              "d8g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى g5 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol4} بلا دفاع كافٍ لخصمك. الوقاية المبكرة توفر عليك دفاعاً شاقاً لاحقاً وتحافظ على استقرار موقفك.",
+            "en": "{sol0} moves your bishop to g5, capturing your opponent's pawn with check, stripping your opponent of time to defend. After {sol1}, {sol4} keeps complete control and leaves your opponent with no good defence. Early prophylaxis saves you from desperate defence later and keeps your position rock solid."
+          },
+          "setup_move": "e2e3",
+          "refutations": [
+            {
+              "move": "d8e7",
+              "line": [
+                "d8e7",
+                "e3e2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e2 فيضيع عليك الكسب الحاسم. الوقاية المبكرة توفر عليك دفاعاً شاقاً لاحقاً وتحافظ على استقرار موقفك.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e2, so the winning shot slips away. Early prophylaxis saves you from desperate defence later and keeps your position rock solid."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ما التهديد الذي يحضّره خصمك؟ اختر النقلة التي تمنعه وتُبقي قطعك نشطة.",
+                "en": "What threat is your opponent preparing? Pick the move that stops it while keeping your pieces active."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/2K5/5k2/6p1/1R6/7p/8/8 w - - 0 61",
+          "orientation": "black",
+          "prompt": {
+            "ar": "رخ خصمك قادر على إيقاف بيدق واحد. كيف تخلق تهديدين بالترقية؟",
+            "en": "Your opponent’s rook can stop one passed pawn. How do you create two promotion threats?"
+          },
+          "solution": [
+            "h3h2",
+            "b4b1",
+            "g5g4"
+          ],
+          "accept": {
+            "moves": [
+              "h3h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تهدّد {sol0} بالترقية فوراً. بعد {sol1} يحرس رخ خصمك الصف الأول، فتلعب {sol2} لتقرّب بيدقك الثاني. إذا انشغل الرخ بإيقاف بيدق h، تقدّم ببيدق g.",
+            "en": "With {sol0} you threaten to promote immediately. After {sol1} the rook guards the first rank, so play {sol2} to bring your second pawn closer. If the rook gets tied down stopping your h-pawn, advance the g-pawn."
+          },
+          "setup_move": "c7d6",
+          "refutations": [
+            {
+              "move": "f6f5",
+              "line": [
+                "f6f5",
+                "b4b5"
+              ],
+              "text": {
+                "ar": "تمنح {ref.0} خصمك وقتاً للكش بـ{ref.1}. ابدأ بتهديد الترقية كي يجبر تهديدك الرخ على الدفاع.",
+                "en": "With {ref.0} you give your opponent time to check with {ref.1}. Threaten promotion first to tie the rook to defence."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ليست كل نقلة فائزة كشاً أو أخذاً — ابحث عن نقلة هادئة تمنع دفاع خصمك.",
+                "en": "Not every winning move is a check or capture—look for a quiet move that takes away your opponent's defence."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L04",
+      "minutes": 7,
+      "title": {
+        "ar": "ثلاث نقلات مرشحة",
+        "en": "Three candidate moves"
+      },
+      "goal": {
+        "ar": "تجمع 2–3 نقلات مرشحة واضحة قبل أن تبدأ الحساب العميق، بدلاً من القفز على أول نقلة تخطر ببالك.",
+        "en": "You list 2–3 clear candidate moves before calculating deeply, instead of jumping at the first idea you see."
+      },
+      "patterns": [
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r2q1rk1/ppp2ppp/2n5/2b1p1B1/2B1P3/2NP4/PPP2PPP/R2Q1RK1 w - - 0 9",
+          "orientation": "white",
+          "text": {
+            "ar": "الخطأ الأكبر عند مستوى 900–1200 هو «لعب أول نقلة تبدو معقولة». المدرّبون يعلّمونك طريقة بسيطة: قبل أن تحسب، اختر ثلاث نقلات مرشحة — واحدة إجبارية (كش/أخذ/تهديد)، واحدة تطويرية أو تكتيكية، وواحدة وقائية أو موضعية — ثم قارن بينها!",
+            "en": "The #1 thinking mistake at 900–1200 is playing the very first reasonable move you see. Instead, build a short list of 3 candidate moves FIRST—forcing moves, active tactical moves, and solid improving moves—then compare them!"
+          }
+        },
+        {
+          "type": "select_moves",
+          "id": "s1",
+          "fen": "r2q1rk1/ppp2ppp/2n5/2b1p1B1/2B1P3/2NP4/PPP2PPP/R2Q1RK1 w - - 0 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "قبل اختيار مرشحيك، حدّد كل نقلات الأخذ القانونية المتاحة لك هنا.",
+            "en": "Before picking your candidates, select every legal capture available to you here."
+          },
+          "answer": {
+            "rule": "all_captures",
+            "moves": [
+              "c4f7",
+              "g5d8"
+            ]
+          },
+          "judge": "exact_set",
+          "explain": {
+            "ar": "رؤية كل نقلات الأخذ المتاحة في ثوانٍ تضمن ألا تغفل عن نقلة مرشحة رابحة قبل أن تبدأ الحساب.",
+            "en": "Spotting every legal capture in seconds guarantees you never overlook a winning candidate move before you begin calculating."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r4r2/1bq2pk1/p1pp4/1p2p2Q/2P1P3/P1NP4/1P3P2/1R2K2R b K - 0 21",
+          "orientation": "white",
+          "prompt": {
+            "ar": "افحص مرشحيك الثلاثة (الكش، الأخذ، التهديد) واختر النقلة الفائزة.",
+            "en": "Scan your three candidates (check, capture, threat) and play the winning move."
+          },
+          "solution": [
+            "h5g5",
+            "g7f8",
+            "h1h8"
+          ],
+          "accept": {
+            "moves": [
+              "h5g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى g5 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h8 بنقلة {sol2}. لو لعبت أول نقلة هادئة لما رأيت هذه الضربة؛ إدراج النقلات الإجبارية في قائمة المرشحين يكشفها فوراً.",
+            "en": "{sol0} moves your queen to g5 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h8 with {sol2}. Playing the first quiet move would have missed this shot; putting forcing moves on your candidate list uncovers it right away."
+          },
+          "setup_move": "f8h8",
+          "refutations": [
+            {
+              "move": "h5g4",
+              "line": [
+                "h5g4",
+                "g7f6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f6 فيضيع عليك الكسب الحاسم. لو لعبت أول نقلة هادئة لما رأيت هذه الضربة؛ إدراج النقلات الإجبارية في قائمة المرشحين يكشفها فوراً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f6, so the winning shot slips away. Playing the first quiet move would have missed this shot; putting forcing moves on your candidate list uncovers it right away."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "قارن بين المرشحين الإجباريين أولاً قبل أي نقلة تطويرية.",
+                "en": "Compare your forcing candidate moves first before considering quiet development."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r1b2r1k/pp2pp1p/2np1n2/q7/3N4/4B2P/PPP1BPP1/R1Q2RK1 w - - 1 15",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: اجمع مرشحيك ثم اختر النقلة التي تكسب.",
+            "en": "New position: list your candidates, then play the winning one."
+          },
+          "solution": [
+            "a5d2",
+            "e3d2",
+            "c6d4"
+          ],
+          "accept": {
+            "moves": [
+              "a5d2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى d2 وتأخذ وزير خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} حصان خصمك على d4 لتخرج بربح صافٍ (+3 في القيمة المادية). قائمة من 3 مرشحين تمنحك انضباطاً يمنعك من التسرع ومن تضييع الوقت على نقلات عشوائية.",
+            "en": "{sol0} moves your queen to d2, capturing your opponent's queen. After {sol1}, your follow-up {sol2} wins your opponent's knight on d4 (net +3 material). A 3-candidate shortlist keeps you disciplined—neither rushing into blunders nor wasting time on random moves."
+          },
+          "setup_move": "c1d2",
+          "refutations": [
+            {
+              "move": "f8g8",
+              "line": [
+                "f8g8",
+                "d2a5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على a5 وينجو من الخطر. قائمة من 3 مرشحين تمنحك انضباطاً يمنعك من التسرع ومن تضييع الوقت على نقلات عشوائية.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on a5 and escaping the danger. A 3-candidate shortlist keeps you disciplined—neither rushing into blunders nor wasting time on random moves."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن مرشح يزيل مدافعاً أو يخلق تهديدين معاً.",
+                "en": "Look for a candidate move that removes a defender or creates a double threat."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "a5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L05",
+      "minutes": 7,
+      "title": {
+        "ar": "النقلات الإجبارية أولاً",
+        "en": "Forcing moves first"
+      },
+      "goal": {
+        "ar": "ترتّب حسابك دائماً بالترتيب الذهبي: الكشّات ← الأخذات ← التهديدات المباشرة، لأنها تقلّص ردود خصمك.",
+        "en": "You always calculate in the golden order—Checks, Captures, Threats—because they shrink your opponent's replies."
+      },
+      "patterns": [
+        "MISSED_MATE",
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "5b1k/pR4Qp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 b - - 0 29",
+          "setup_move": "f8g7",
+          "orientation": "white",
+          "text": {
+            "ar": "لماذا نبدأ دائماً بالكشّات ثم الأخذات ثم التهديدات؟ لأن الكش يفرض على خصمك رداً أو ردّين فقط، فيصبح الحساب قصيراً ودقيقاً ومضموناً! حتى الكش الذي يبدو «تضحية مجنونة» يستحق ثانيتين من الفحص لأنه غالباً مفتاح الفوز.",
+            "en": "Why always calculate Checks -> Captures -> Threats first? Because a check shrinks your opponent's legal replies to 1 or 2 moves, making calculation short and exact! Even a check that looks like a crazy sacrifice deserves a 2-second check—it is often the winning blow."
+          }
+        },
+        {
+          "type": "select_moves",
+          "id": "s1",
+          "fen": "7k/pR4bp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 w - - 0 30",
+          "orientation": "white",
+          "prompt": {
+            "ar": "حدّد كل الكشّات القانونية المتاحة لك في هذا الموقف — حتى التضحيات!",
+            "en": "Select EVERY legal check available to you here—even sacrifices!"
+          },
+          "answer": {
+            "rule": "all_checks",
+            "moves": [
+              "b7b8",
+              "e1e8"
+            ]
+          },
+          "judge": "exact_set",
+          "explain": {
+            "ar": "عدم استبعاد أي كش قبل حسابه هو ما يفصل اللاعب التكتيكي عن اللاعب العادي؛ فالكش الأجرأ غالباً ما يكون الأقوى.",
+            "en": "Never dismiss a check before calculating it—the boldest check on the board is very often the winning one."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "5b1k/pR4Qp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 b - - 0 29",
+          "orientation": "white",
+          "prompt": {
+            "ar": "الآن نفّذ أقوى كش من القائمة التي استخرجتها وأنهِ الموقف!",
+            "en": "Now play the winning check from your list and finish the position!"
+          },
+          "solution": [
+            "e1e8",
+            "g7f8",
+            "e8f8"
+          ],
+          "accept": {
+            "moves": [
+              "e1e8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى e8 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f8 بنقلة {sol2}. لأنك فحصت كل الكشّات أولاً لم تتردد في إيجاد السلسلة الإجبارية التي تحسم المباراة.",
+            "en": "{sol0} moves your rook to e8 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f8 with {sol2}. Because you checked every check first, you immediately uncovered the forcing sequence that ends the game."
+          },
+          "setup_move": "f8g7",
+          "refutations": [
+            {
+              "move": "e1e7",
+              "line": [
+                "e1e7",
+                "c2a2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ بيدقك على a2 وينجو من الخطر. لأنك فحصت كل الكشّات أولاً لم تتردد في إيجاد السلسلة الإجبارية التي تحسم المباراة.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your pawn on a2 and escaping the danger. Because you checked every check first, you immediately uncovered the forcing sequence that ends the game."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابدأ بأقوى كش يجبر ملك خصمك على مربع واحد.",
+                "en": "Start with the check that forces your opponent's king onto a single square."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r2qkbnr/2pb3p/p2p1pN1/1p3P1Q/4P3/1nN5/PPPP2PP/R1B1K2R b KQkq - 0 11",
+          "orientation": "white",
+          "prompt": {
+            "ar": "رتّب حسابك: الكشّات أولاً! جد الكش الذي يحسم الموقف.",
+            "en": "Checks first! Find the forcing sequence that decides the game."
+          },
+          "solution": [
+            "h5g6",
+            "e8e7",
+            "c3d5"
+          ],
+          "accept": {
+            "moves": [
+              "h5g6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى g6 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على d5 بنقلة {sol2}. كلما التزمت بترتيب (كش ← أخذ ← تهديد)، لن تفوّت ماتاً في نقلتين ولا تكتيكاً مجانياً.",
+            "en": "{sol0} moves your queen to g6, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on d5 with {sol2}. Stick to Checks -> Captures -> Threats and you will stop missing two-move mates and free tactics."
+          },
+          "setup_move": "h7g6",
+          "refutations": [
+            {
+              "move": "h5h8",
+              "line": [
+                "h5h8",
+                "b3a1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ رخك على a1 وينجو من الخطر. كلما التزمت بترتيب (كش ← أخذ ← تهديد)، لن تفوّت ماتاً في نقلتين ولا تكتيكاً مجانياً.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your rook on a1 and escaping the danger. Stick to Checks -> Captures -> Threats and you will stop missing two-move mates and free tactics."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "افحص كل كش ممكن واحسب رد خصمك الوحيد.",
+                "en": "Examine every legal check and calculate your opponent's forced reply."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "8/3Q1pkp/6p1/1p2p3/8/4q1P1/5nBP/2R3K1 w - - 0 40",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: ابدأ بالكشّات واجعل كل رد لخصمك إجبارياً.",
+            "en": "New position: lead with checks and keep every reply forced."
+          },
+          "solution": [
+            "f2h3",
+            "g1h1",
+            "e3g1",
+            "f1g1",
+            "h3f2"
+          ],
+          "accept": {
+            "moves": [
+              "f2h3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى h3 بكش مزدوج يُجبر ملك خصمك على التحرك. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f2 بنقلة {sol4}. النقلة الإجبارية تحرم خصمك من المبادرة وتجبره على السير داخل حسابك أنت.",
+            "en": "{sol0} moves your knight to h3 with a double check that forces your opponent's king to move. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f2 with {sol4}. Forcing moves steal the initiative and lock your opponent inside your own calculation."
+          },
+          "setup_move": "c1f1",
+          "refutations": [
+            {
+              "move": "f2d1",
+              "line": [
+                "f2d1",
+                "g1h1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h1 فيضيع عليك الكسب الحاسم. النقلة الإجبارية تحرم خصمك من المبادرة وتجبره على السير داخل حسابك أنت.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h1, so the winning shot slips away. Forcing moves steal the initiative and lock your opponent inside your own calculation."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن أقوى كش في الموقف.",
+                "en": "Look for the most forcing check on the board."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L06",
+      "minutes": 7,
+      "title": {
+        "ar": "قارن الموقف النهائي لا النقلة الأولى",
+        "en": "Compare end positions, not first moves"
+      },
+      "goal": {
+        "ar": "تحكم على النقلة المرشحة من شكل الرقعة في نهاية السلسلة الإجبارية، لا من جمال النقلة الأولى وحدها.",
+        "en": "You judge candidate moves by the position at the END of the forcing sequence, not by how tempting move 1 looks."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "8/8/8/2pnBkp1/4n3/3K1N1P/6P1/8 b - - 4 42",
+          "setup_move": "d5b6",
+          "orientation": "white",
+          "text": {
+            "ar": "نقلة أولى قد تبدو «تضحية مخيفة» لكنها تنتهي بمكسب ساحق، ونقلة أخرى تبدو «أخذاً مجانياً» لكنها تنتهي بمات ضدك! القاعدة الصارمة: لا تقيّم النقلة الأولى وحدها؛ ارسم الموقف النهائي بعد انتهاء الكشّات والأخذات وقارن بين المواقف النهائية!",
+            "en": "One move looks like a scary sacrifice yet ends up winning a queen; another looks like a free capture yet ends in checkmate against you! Strict rule: never judge move 1 alone—picture the END position after all forcing replies and compare the end positions!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/8/8/2pnBkp1/4n3/3K1N1P/6P1/8 b - - 4 42",
+          "orientation": "white",
+          "prompt": {
+            "ar": "احسب السلسلة إلى نهايتها وقارن الموقف النهائي لكل خيار.",
+            "en": "Calculate to the end of the sequence and compare the final positions."
+          },
+          "solution": [
+            "g2g4",
+            "f5g6",
+            "d3e4"
+          ],
+          "accept": {
+            "moves": [
+              "g2g4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل بيدقك إلى g4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} حصان خصمك على e4 لتخرج بربح صافٍ (+3 في القيمة المادية). النقلة التي بدت جريئة في البداية أعطتك أفضل موقف نهائي بفارق حاسم.",
+            "en": "{sol0} moves your pawn to g4 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's knight on e4 (net +3 material). The move that looked daring on ply 1 produces a completely winning end position."
+          },
+          "setup_move": "d5b6",
+          "refutations": [
+            {
+              "move": "e5b8",
+              "line": [
+                "e5b8",
+                "e4f2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. النقلة التي بدت جريئة في البداية أعطتك أفضل موقف نهائي بفارق حاسم.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. The move that looked daring on ply 1 produces a completely winning end position."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "لا تتوقف عند النقلة الأولى؛ انظر ماذا يبقى على الرقعة بعد رد خصمك ونقلتك الثانية.",
+                "en": "Don't stop at move 1—check what is left on the board after your opponent's reply and your follow-up."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "3r2k1/p1p3pp/2p5/2q5/8/4Q1P1/PPP4P/4R1K1 b - - 0 25",
+          "orientation": "white",
+          "prompt": {
+            "ar": "قارن نهاية السلسلة: أي نقلة تمنحك الحسم النهائي؟",
+            "en": "Compare the end positions: which move delivers the decisive finish?"
+          },
+          "solution": [
+            "e3e6",
+            "g8h8",
+            "e6e8",
+            "d8e8",
+            "e1e8"
+          ],
+          "accept": {
+            "moves": [
+              "e3e6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى e6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على e8 بنقلة {sol4}. تقييم الموقف النهائي هو ما يمنحك الشجاعة للعب التضحيات الصحيحة والانضباط لرفض الطُّعوم المسمومة.",
+            "en": "{sol0} moves your queen to e6 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on e8 with {sol4}. Evaluating the end position gives you the courage to play sound sacrifices and the discipline to reject poisoned bait."
+          },
+          "setup_move": "c5c2",
+          "refutations": [
+            {
+              "move": "b2b3",
+              "line": [
+                "b2b3",
+                "h7h6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h6 فيضيع عليك الكسب الحاسم. تقييم الموقف النهائي هو ما يمنحك الشجاعة للعب التضحيات الصحيحة والانضباط لرفض الطُّعوم المسمومة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h6, so the winning shot slips away. Evaluating the end position gives you the courage to play sound sacrifices and the discipline to reject poisoned bait."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تخيّل الرقعة بعد 3 إلى 5 أنصاف نقلات، وليس بعد نقلة واحدة فقط.",
+                "en": "Picture the board 3 to 5 plies later, not just after move 1."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "متى تحكم بأن نقلة مرشحة أفضل من أخرى؟",
+            "en": "When should you judge one candidate move better than another?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "بعد حساب السلسلة الإجبارية ومقارنة الموقف النهائي المستقر",
+                "en": "After calculating the forcing sequence and comparing the quiet end positions"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "بمجرد رؤية أن النقلة الأولى تأخذ قطعة دون النظر لرد الخصم",
+                "en": "As soon as move 1 captures a piece, without checking the opponent's reply"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "دائماً باختيار النقلة التي تُبقي كل القطع على الرقعة",
+                "en": "Always by picking the move that avoids all trades"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "المادة والتهديدات لا تُقاس في منتصف تبادل! فقط عند الوصول إلى موقف هادئ خالٍ من كشّات أو أخذات فورية يمكنك مقارنة من ربح فعلاً.",
+            "en": "Material and threats cannot be judged mid-exchange! Only when the forcing replies stop and the position settles can you honestly compare who came out ahead."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L07",
+      "minutes": 7,
+      "title": {
+        "ar": "فحص الأخطاء الفادحة في الموقف النهائي",
+        "en": "Blunder check of the final position"
+      },
+      "goal": {
+        "ar": "قبل أن تُفلت القطعة، تتأكد أن الموقف النهائي لا يترك لك قطعة سائبة ولا يمنح خصمك كشاً أو شوكة قاتلة.",
+        "en": "Before releasing your piece, you verify that the resulting position leaves no hanging piece, fork, or mate for your opponent."
+      },
+      "patterns": [
+        "HANGING_PIECE",
+        "ALLOWED_TACTIC",
+        "ALLOWED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7",
+          "orientation": "white",
+          "text": {
+            "ar": "حتى عندما تحسب خطة جميلة، قد تنسى «فحص الأخطاء الفادحة» في اللحظة الأخيرة: بعد أن تتحرك قطعتك إلى المربع الجديد، اسأل لمدة ثانيتين: (1) هل المربع الجديد آمن؟ (2) هل تركتُ قطعة أخرى أو مربع مات بلا حماية؟ (3) هل صار لخصمي كش أو شوكة فورية؟",
+            "en": "Even with a great plan, one missed blunder check ruins the game. Right before moving, spend 2 seconds checking: (1) Is my destination square safe? (2) Did I just uncover a loose piece or back-rank mate? (3) Does my opponent suddenly have a forcing check or fork?"
+          }
+        },
+        {
+          "type": "safe_or_not",
+          "id": "s1",
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7",
+          "orientation": "white",
+          "items": [
+            {
+              "candidate": "c1g5",
+              "answer": "safe",
+              "text": {
+                "ar": "نقلة سليمة ونشطة: الفيل محمي، وتثبّت حصان f6 دون ترك أي قطعة سائبة.",
+                "en": "Sound, active move: your bishop is safe and pins the f6 knight without hanging anything."
+              }
+            },
+            {
+              "candidate": "h2h3",
+              "answer": "safe",
+              "text": {
+                "ar": "نقلة آمنة تمنع ...Bg4 وتفتح متنفساً لملكك دون إضعاف الموقف.",
+                "en": "Safe move stopping ...Bg4 and giving your king luft without weakening your camp."
+              }
+            },
+            {
+              "candidate": "g2g4",
+              "answer": "unsafe",
+              "refutation": [
+                "g2g4",
+                "c8g4"
+              ],
+              "text": {
+                "ar": "فحص الأخطاء يكشف الكارثة فوراً: بيدق g4 غير محمي فيأخذه خصمك بـ Bxg4 مع تثبيت حصان f3 وتمزيق غطاء ملكك!",
+                "en": "A 2-second blunder check catches the disaster: g4 is undefended, so Bxg4 wins the pawn, pins your f3 knight, and shreds your king's shield!"
+              }
+            }
+          ],
+          "judge": {
+            "unsafe_if_winpct_drop_ge": 15,
+            "safe_if_winpct_drop_le": 5
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/3r2k1/6pp/1B3p2/p2q4/6PP/2Q1K3/8 b - - 1 45",
+          "orientation": "white",
+          "prompt": {
+            "ar": "افحص الخطر في الموقف النهائي واختر النقلة الوحيدة التي تجنبك الخطأ الفادح.",
+            "en": "Run your blunder check on the resulting position and play the safe, accurate move."
+          },
+          "solution": [
+            "c2e4",
+            "f5e4",
+            "b5d7",
+            "a4a3",
+            "d7e6"
+          ],
+          "accept": {
+            "moves": [
+              "c2e4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تبادل الوزيرين بـ{sol0} و{sol1}، ثم خذ الرخ السائب بـ{sol2}. قبل أن تحكم على النتيجة، انظر إلى بيدق خصمك المارّ على a3 وخطّط لإيقافه بالفيل، كما تفعل بـ{sol4}.",
+            "en": "Trade queens with {sol0} and {sol1}, then take the loose rook with {sol2}. Before judging the result, account for your opponent’s passed a-pawn and plan to stop it with your bishop, as in {sol4}."
+          },
+          "setup_move": "d4e4",
+          "refutations": [
+            {
+              "move": "e2f1",
+              "line": [
+                "e2f1",
+                "e4c2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على c2 وينجو من الخطر. فحص ثانيتين للموقف النهائي يحفظ لك نقاطاً كاملة في كل أسبوع من اللعب.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on c2 and escaping the danger. A two-second blunder check on the final position saves full rating points every single week."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي نقلة تحمي قطعتك وتمنع رد خصمك القاتل؟",
+                "en": "Which move keeps your pieces safe and prevents your opponent's killer reply?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "2k4q/5R1P/1p4P1/p1p5/8/6K1/P7/8 b - - 0 44",
+          "orientation": "white",
+          "prompt": {
+            "ar": "خصمك نسي فحص الأخطاء الفادحة وترك ملكه مكشوفاً — استغل ذلك فوراً!",
+            "en": "Your opponent skipped their blunder check and left their king exposed—punish it!"
+          },
+          "solution": [
+            "g6g7",
+            "h8h7",
+            "f7f8",
+            "d8c7",
+            "g7g8q"
+          ],
+          "accept": {
+            "moves": [
+              "g6g7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تقرّب {sol0} بيدقك من الترقية. عندما يأخذ وزير خصمك بيدق h بـ{sol1}، تكسب نقلة بالكش {sol2}، ثم ترقّي بيدقك إلى وزير بـ{sol4}. احسب الكش قبل أن تفترض أن الوزير يستطيع إيقاف بيدقك.",
+            "en": "With {sol0} your pawn is one step from promotion. When your opponent’s queen takes the h-pawn with {sol1}, gain a tempo with {sol2} and then promote with {sol4}. Calculate the check before assuming the queen can stop your passer."
+          },
+          "setup_move": "c8d8",
+          "refutations": [
+            {
+              "move": "g3f4",
+              "line": [
+                "g3f4",
+                "h8d4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. فحص الأخطاء الفادحة يعمل في الاتجاهين: يمنعك من الهدايا ويجعلك تصطاد هدايا خصمك فوراً.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. The blunder check works both ways: it stops your gifts and immediately punishes your opponent's oversights."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن النقلة الإجبارية التي تستغل انكشاف ملك خصمك.",
+                "en": "Find the forcing move that punishes your opponent's exposed king."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L08",
+      "minutes": 7,
+      "title": {
+        "ar": "متى تتوقف عن الحساب؟",
+        "en": "When to stop calculating"
+      },
+      "goal": {
+        "ar": "تتوقف عن الحساب فقط عندما تهدأ التبادلات والكشّات — لا في منتصف سلسلة أخذات معلّقة.",
+        "en": "You stop calculating only when all checks and captures finish—never right in the middle of a hanging exchange."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1b1k1nB/2p4p/p1p5/3p2p1/8/1P2P3/P1PP1P1q/RN1QK3 w Qq - 0 14",
+          "setup_move": "d1f3",
+          "orientation": "black",
+          "text": {
+            "ar": "«تأثير الأفق» هو أن تتوقف عن الحساب نقلةً واحدة قبل نهاية التبادل فتعتقد أنك فزت، ثم تفاجئك نقلة أخيرة لخصمك! القاعدة الواضحة: لا تتوقف عن الحساب ما دام هناك كش، أو أخذ لقطعة معلّقة، أو تهديد مات فوري — استمر حتى تهدأ الرقعة.",
+            "en": "The 'horizon effect' happens when you stop calculating one move too early, think you won, and get hit by one last capture or check! Clear rule: never stop calculating while there is a check, a hanging capture, or a mate threat—keep going until the board is quiet."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "متى يحين الوقت الصحيح للتوقف عن حساب تفرّع معين وتقييم الموقف؟",
+            "en": "When is the right moment to stop calculating a line and evaluate the position?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "عندما تنتهي كل الكشّات والأخذات الفورية ويصبح الموقف هادئاً",
+                "en": "Once all forcing checks and immediate captures are over and the board is quiet"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "دائماً بعد نقلة واحدة بالضبط مهما كان الموقف معقداً",
+                "en": "Always after exactly one move, no matter how sharp the position is"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "فوراً بعد أن تأخذ قطعة خصمك وقبل أن تحسب استرداده",
+                "en": "Right after you capture a piece, before checking your opponent's recapture"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "التوقف في منتصف سلسلة إجبارية يضلل تقييمك تماماً؛ استمر حتى تنتهي الكشّات والاستردادات، أو حتى يظهر مكسب حاسم واضح (مات أو ربح قطعة صافية بلا تعويض).",
+            "en": "Stopping mid-sequence gives a false evaluation; always calculate until the forcing checks and recaptures finish—or until you reach a clear forced mate or decisive material win."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1b1k1nB/2p4p/p1p5/3p2p1/8/1P2P3/P1PP1P1q/RN1QK3 w Qq - 0 14",
+          "orientation": "black",
+          "prompt": {
+            "ar": "لا تتوقف بعد نقلة واحدة: احسب السلسلة الإجبارية كاملة حتى تهدأ الرقعة!",
+            "en": "Don't stop after move 1: calculate the full forcing line until the dust settles!"
+          },
+          "solution": [
+            "h2g1",
+            "e1e2",
+            "c8g4",
+            "f3g4",
+            "g1g4"
+          ],
+          "accept": {
+            "moves": [
+              "h2g1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى g1 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} وزير خصمك على g4 لتخرج بربح صافٍ (+6 في القيمة المادية). مواصلة الحساب حتى آخر استرداد وكش كشفت لك أنك تخرج فائزاً بوضوح في نهاية السلسلة.",
+            "en": "{sol0} moves your queen to g1 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's queen on g4 (net +6 material). Calculating all the way until the forcing moves stop proved that you come out clearly winning at the end."
+          },
+          "setup_move": "d1f3",
+          "refutations": [
+            {
+              "move": "h7h5",
+              "line": [
+                "h7h5",
+                "f3g3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g3 فيضيع عليك الكسب الحاسم. مواصلة الحساب حتى آخر استرداد وكش كشفت لك أنك تخرج فائزاً بوضوح في نهاية السلسلة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g3, so the winning shot slips away. Calculating all the way until the forcing moves stop proved that you come out clearly winning at the end."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "احسب نقلتك الأولى، ورد خصمك، ثم نقلتك الثانية والثالثة حتى ينتهي التبادل.",
+                "en": "Trace your first move, your opponent's reply, and your follow-up until the forcing moves end."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r6r/pbq3pN/1p2Rnk1/2b2p2/2P4Q/1P6/PB3PPP/R5K1 b - - 4 20",
+          "orientation": "white",
+          "prompt": {
+            "ar": "سلسلة إجبارية طويلة نسبياً: احسب حتى النهاية الهادئة ثم نفّذ!",
+            "en": "Longer forcing sequence: calculate to the quiet end position, then play it!"
+          },
+          "solution": [
+            "e6f6",
+            "g7f6",
+            "h4f6",
+            "g6h5",
+            "f6f5"
+          ],
+          "accept": {
+            "moves": [
+              "e6f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى f6 وتأخذ حصان خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol4} بلا دفاع كافٍ لخصمك. العادة هنا بسيطة: كلما بقي كش أو أخذ، واصل الحساب نصف نقلة أخرى قبل أن تحكم.",
+            "en": "{sol0} moves your rook to f6, capturing your opponent's knight with check, stripping your opponent of time to defend. After {sol1}, {sol4} keeps complete control and leaves your opponent with no good defence. Keep the rule simple: as long as a check or capture remains, push your calculation one ply further before judging."
+          },
+          "setup_move": "h8h7",
+          "refutations": [
+            {
+              "move": "b2f6",
+              "line": [
+                "b2f6",
+                "h7h4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على h4 وينجو من الخطر. العادة هنا بسيطة: كلما بقي كش أو أخذ، واصل الحساب نصف نقلة أخرى قبل أن تحكم.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on h4 and escaping the danger. Keep the rule simple: as long as a check or capture remains, push your calculation one ply further before judging."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "لا تتعجل التوقف بعد النقلة الأولى — تابع السلسلة حتى آخر ضربة.",
+                "en": "Don't stop after move 1—follow the forcing replies to the final blow."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L09",
+      "minutes": 8,
+      "title": {
+        "ar": "نفس الخطأ مرتين: أنماطك المتكررة",
+        "en": "Same mistake twice: your own patterns"
+      },
+      "goal": {
+        "ar": "تتعرف أشهر الأخطاء المتكررة في مباريات مستوى 900–1200 وتكسر العادة التي تعيدها في مبارياتك.",
+        "en": "You recognise the most common recurring mistakes at 900–1200 and break the habit that causes them in your own games."
+      },
+      "patterns": [
+        "HANGING_PIECE",
+        "MISSED_THREAT",
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "8/8/8/2b2pB1/8/4P3/4k1Kp/8 w - - 12 71",
+          "setup_move": "g2h2",
+          "orientation": "black",
+          "text": {
+            "ar": "معظم اللاعبين لا يخسرون بسبب 50 خطأً مختلفاً، بل بسبب 3 أخطاء تتكرر في كل مباراة: (1) إهمال تهديد آخر نقلة للخصم، (2) ترك قطعة غير محمية بعد نقلة هجومية، (3) الاسترداد الآلي دون فحص النقلة البينية. عندما تلعب مبارياتك ويحللها شاه، سيضيف لك المدرب موقفاً حقيقياً من مبارياتك في نهاية هذا الدرس أيضاً!",
+            "en": "Most players don't lose to 50 different errors—they lose to the same 3 habits repeating game after game: (1) missing the opponent's last-move threat, (2) leaving a loose piece behind after an attacking move, and (3) recapturing on autopilot. When your own games are analysed in Shah, your coach also appends a real position from your games at the end of this lesson!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/8/8/2b2pB1/8/4P3/4k1Kp/8 w - - 12 71",
+          "orientation": "black",
+          "prompt": {
+            "ar": "سدّ ملك خصمك طريق بيدقك على عمود h. كيف تخلق تهديداً ببيدقك الآخر؟",
+            "en": "Your opponent’s king blocks your h-pawn. How can you create a threat with your other pawn?"
+          },
+          "solution": [
+            "c5e3",
+            "g5h4",
+            "f5f4"
+          ],
+          "accept": {
+            "moves": [
+              "c5e3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تأخذ {sol0} البيدق الذي كان يستطيع إيقاف بيدقك على f5. بعد {sol1} تدفعه بـ{sol2}، وفيلك على e3 يحميه على f4. عندما يوقف خصمك بيدقاً مارّاً، افحص فرصة صنع بيدق مارّ آخر.",
+            "en": "With {sol0} you remove the pawn that could stop your f5-pawn. After {sol1}, push it with {sol2}: your bishop on e3 protects it on f4. When the opposing king blocks one passer, look for a chance to create another."
+          },
+          "setup_move": "g2h2",
+          "refutations": [
+            {
+              "move": "e2f3",
+              "line": [
+                "e2f3",
+                "e3e4"
+              ],
+              "text": {
+                "ar": "مع {ref.0} تتيح لخصمك دفع {ref.1}، فيهدد بأخذ بيدقك على f5. خذ بيدق e3 أولاً لتفتح طريق بيدقك.",
+                "en": "With {ref.0} you allow {ref.1}, threatening to take your f5-pawn. Capture on e3 first to clear its path."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "توقّف واسأل: ما الذي يهدده خصمك لو لعبت نقلة عادية؟",
+                "en": "Pause and ask: what does your opponent threaten if you play a routine move?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r3kb1r/ppp2ppp/2n1pn2/7q/6b1/2NP1N1P/PPPBBPP1/R2QK2R w KQkq - 0 9",
+          "orientation": "black",
+          "prompt": {
+            "ar": "خطأ متكرر آخر: تفويت إزالة المدافع والقبول بموقف هادئ. جد الضربة!",
+            "en": "Another recurring habit: missing a tactical shot by assuming a piece is safely defended. Find the strike!"
+          },
+          "solution": [
+            "g4f3",
+            "e2f3",
+            "h5g5"
+          ],
+          "accept": {
+            "moves": [
+              "g4f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى f3 وتأخذ حصان خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} فيل خصمك على g5 لتخرج بربح صافٍ (+3 في القيمة المادية). تحويل ملاحظة الأنماط المتكررة إلى عادة عملية (فحص التهديد ← فحص الإجباري ← فحص الخطأ) يرفع دقتك فوراً.",
+            "en": "{sol0} moves your bishop to f3, capturing your opponent's knight. After {sol1}, your follow-up {sol2} wins your opponent's bishop on g5 (net +3 material). Turning your recurring mistakes into a concrete checklist (threat check -> forcing moves -> blunder check) raises your accuracy fast."
+          },
+          "setup_move": "d2g5",
+          "refutations": [
+            {
+              "move": "f8b4",
+              "line": [
+                "f8b4",
+                "d1d2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على d2 فيضيع عليك الكسب الحاسم. تحويل ملاحظة الأنماط المتكررة إلى عادة عملية (فحص التهديد ← فحص الإجباري ← فحص الخطأ) يرفع دقتك فوراً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on d2, so the winning shot slips away. Turning your recurring mistakes into a concrete checklist (threat check -> forcing moves -> blunder check) raises your accuracy fast."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "لا تفترض أن قطعة خصمك محمية بأمان — افحص إمكانية إزالة مدافعها.",
+                "en": "Don't assume your opponent's piece is safely guarded—check if you can remove its defender."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "عندما تكتشف في مراجعة مبارياتك أن خطأ «القطعة السائبة» أو «تجاهل التهديد» تكرر ثلاث مرات، ما أفضل طريقة لعلاجه؟",
+            "en": "When post-game review shows you repeated the same mistake (like a loose piece or missed threat) three times, what fixes it best?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تحديد السؤال الذهني الذي كان سيمنعه وتطبيقه في كل نقلة في مبارياتك القادمة",
+                "en": "Pinpointing the exact checklist question that catches it and running that check every move in your next games"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "حفظ 20 نقلة افتتاحية جديدة دون تغيير طريقة التفكير في وسط المباراة",
+                "en": "Memorising 20 new opening moves without changing your middlegame thinking habit"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "اللعب بسرعة أكبر حتى لا تفكر كثيراً",
+                "en": "Playing faster so you don't overthink"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "الأخطاء المتكررة تأتي من «عادة تفكير» ناقصة لا من نقص الحفظ. استبدال العادة بسؤال ثابت (ماذا يريد خصمي؟ هل قطعتي آمنة؟) يعالج الجذر مباشرة.",
+            "en": "Recurring mistakes come from a missing thinking habit, not from missing opening theory. Fixing the habit with a concrete question ('What does my opponent want? Is every piece safe?') cures the root cause."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L10",
+      "minutes": 12,
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.75
+      },
+      "title": {
+        "ar": "اختبار التفكير (ثمانية مواقف تدريبية)",
+        "en": "Thinking test (eight practice positions)"
+      },
+      "goal": {
+        "ar": "ثمانية مواقف اختبارية واقعية بلا تلميحات تختبر عملية التفكير الكاملة: كشف التهديد، الإجباري أولاً، وفحص الأخطاء. النجاح 75٪ من المحاولة الأولى.",
+        "en": "Eight realistic no-hint test positions testing your full thinking process: threat check, forcing moves first, and blunder check. Pass with 75% on the first try."
+      },
+      "patterns": [
+        "HANGING_PIECE",
+        "MISSED_THREAT",
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "find_move",
+          "id": "t1",
+          "fen": "5r2/8/P7/3P4/4K3/8/R5p1/7k w - - 2 60",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 1: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 1: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "f8f1",
+            "a1f1",
+            "g2f1q"
+          ],
+          "accept": {
+            "moves": [
+              "f8f1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى f1. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على f1 لتخرج بربح صافٍ (+8 في القيمة المادية). تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your rook to f1. After {sol1}, your follow-up {sol2} wins your opponent's rook on f1 (net +8 material). Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "a2a1",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t2",
+          "fen": "1rbqk2r/1p4p1/p2p1b1p/3Bp3/2NpPp2/P2P3P/1PP1QPP1/R3K2R b KQk - 3 15",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار التفكير 2: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 2: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "e2h5",
+            "g7g6",
+            "h5g6",
+            "e8e7",
+            "g6f7"
+          ],
+          "accept": {
+            "moves": [
+              "e2h5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h5 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f7 بنقلة {sol4}. تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your queen to h5 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f7 with {sol4}. Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "c8d7",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t3",
+          "fen": "8/1p3kpp/4pp2/2Np4/2nPP1P1/7P/1rn2P2/R3R1K1 w - - 1 30",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 3: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 3: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "c2a1",
+            "e2b2",
+            "c4b2"
+          ],
+          "accept": {
+            "moves": [
+              "c2a1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى a1 وتأخذ رخ خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على b2 لتخرج بربح صافٍ (+5 في القيمة المادية). تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your knight to a1, capturing your opponent's rook. After {sol1}, your follow-up {sol2} wins your opponent's rook on b2 (net +5 material). Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "e1e2",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t4",
+          "fen": "5r1k/1R4b1/p2P2Pp/1p5n/2p5/P4B1P/1pP5/5R1K w - - 1 32",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 4: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 4: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "h5g3",
+            "h1g2",
+            "g3f1"
+          ],
+          "accept": {
+            "moves": [
+              "h5g3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g3 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على f1 لتخرج بربح صافٍ (+5 في القيمة المادية). تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your knight to g3 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on f1 (net +5 material). Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "b7f7",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t5",
+          "fen": "6k1/6p1/3r1PB1/pp6/8/1PPn2r1/P2R4/3R2K1 w - - 1 37",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 5: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 5: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "g3g2",
+            "g1g2",
+            "d3f4",
+            "g2f2",
+            "d6d1"
+          ],
+          "accept": {
+            "moves": [
+              "g3g2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى g2 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على d1 لتخرج بربح صافٍ (+5 في القيمة المادية). تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your rook to g2, capturing your opponent's rook with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's rook on d1 (net +5 material). Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "d2g2",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t6",
+          "fen": "8/6pk/p3Q2p/1p1p4/3Pnq2/2P2N2/PP4PP/6K1 w - - 3 37",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 6: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 6: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "f4c1",
+            "f3e1",
+            "c1e1"
+          ],
+          "accept": {
+            "moves": [
+              "f4c1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى c1 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على e1 بنقلة {sol2}. تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your queen to c1 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on e1 with {sol2}. Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "g1h1",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t7",
+          "fen": "8/2k5/K7/1P2p2p/2p1P2P/8/8/8 w - - 0 58",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 7: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 7: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "c7b8",
+            "a6b5",
+            "c4c3",
+            "b5c4",
+            "c3c2"
+          ],
+          "accept": {
+            "moves": [
+              "c7b8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل ملكك إلى b8. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol4} بلا دفاع كافٍ لخصمك. تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your king to b8. After {sol1}, {sol4} keeps complete control and leaves your opponent with no good defence. Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "b5b6",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t8",
+          "fen": "4r2k/8/7p/1p2PQ2/8/2P3p1/1P2K1q1/4R3 w - - 0 43",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التفكير 8: طبّق خطواتك الأربع (التهديد ← المرشحون ← الحساب ← فحص الخطأ).",
+            "en": "Thinking test 8: run your 4 steps (threat -> candidates -> calculate -> blunder check)."
+          },
+          "solution": [
+            "e8d8",
+            "d1c1",
+            "g2d2",
+            "c1b1",
+            "d2e1"
+          ],
+          "accept": {
+            "moves": [
+              "e8d8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى d8 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على e1 لتخرج بربح صافٍ (+5 في القيمة المادية). تطبيق عملية التفكير المنظمة يكشف النقلة الصحيحة سواء كانت دفاعاً دقيقاً أو ضربة تكتيكية حاسمة.",
+            "en": "{sol0} moves your rook to d8 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's rook on e1 (net +5 material). Running an organised thinking process reveals the exact move whether it is a sharp tactic or a crucial defence."
+          },
+          "setup_move": "e2d1",
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.C1.L11",
+      "minutes": 12,
+      "kind": "playout",
+      "title": {
+        "ar": "تطبيق عملي مع فحص ذاتي لكل نقلة",
+        "en": "Play-out with move-by-move self-check"
+      },
+      "goal": {
+        "ar": "تلعب 10 نقلات نظيفة بلا أخطاء فادحة مع تطبيق سؤال النقلة الفارغة وفحص الأخطاء في كل نقلة.",
+        "en": "You play 10 clean moves with zero blunders while running the null-move question and final blunder check on every turn."
+      },
+      "patterns": [
+        "HANGING_PIECE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+          "orientation": "white",
+          "text": {
+            "ar": "حان وقت التطبيق الحقيقي! العب 10 نقلات متتالية من هذا الموقف المتوازن دون أي خطأ فادح. قبل كل نقلة مرّ على ثلاث خطوات ثابتة: (1) ماذا يريد خصمي؟ (2) ما مرشحاي الإجباريان أو النشطان؟ (3) هل الموقف النهائي آمن تماماً؟",
+            "en": "Time to put the method into practice! Play 10 consecutive moves from this balanced position without blundering. Before every single move, run your 3-step check: (1) What does my opponent want? (2) What are my best forcing or active candidates? (3) Is my final position completely safe?"
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+          "orientation": "white",
+          "opponent": {
+            "engine": "stockfish",
+            "skill_level": 5
+          },
+          "goal": {
+            "type": "no_error",
+            "moves": 10,
+            "max_takebacks": 2
+          },
+          "coach": {
+            "on_success": {
+              "ar": "عشر نقلات منظمة بلا أخطاء فادحة! خذ هذه الطريقة نفسها إلى مباراتك القادمة.",
+              "en": "Ten disciplined moves with zero blunders! Bring this exact routine into your next real game."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

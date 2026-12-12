@@ -1,0 +1,4035 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.T1",
+  "stage": "S2",
+  "track": "tactics",
+  "title": {
+    "ar": "التكتيك 2",
+    "en": "Tactics II"
+  },
+  "summary": {
+    "ar": "الأنماط التكتيكية الأساسية لمستوى 900–1200: الهجوم والكش المكشوف، الكش المزدوج، الطاحونة، إزالة المدافع، التشتيت والاستدراج، التحميل الزائد، الأشعة السينية، التدخل، الإخلاء، الصيد، النقلة البينية، والقطعة اليائسة.",
+    "en": "Core tactical motifs for 900–1200: discoveries, double check, windmill, removing the defender, deflection, decoy, overloading, X-ray, interference, clearance, trapped pieces, zwischenzug, and desperado."
+  },
+  "prerequisites": [
+    "S1.T2",
+    "S1.T3"
+  ],
+  "patterns": [
+    "MISSED_TACTIC",
+    "ALLOWED_TACTIC",
+    "HANGING_PIECE"
+  ],
+  "lessons": [
+    {
+      "id": "S2.T1.L01",
+      "minutes": 7,
+      "title": {
+        "ar": "الهجوم المكشوف",
+        "en": "Discovered attack"
+      },
+      "goal": {
+        "ar": "تُحرّك قطعة أمامية لتفتح الطريق لقطعة خلفية وتصنع تهديدين في نقلة واحدة.",
+        "en": "You move a front piece to uncover a back piece and create two threats in one move."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r5k1/pp5p/2p3p1/3P4/1q2P3/6P1/PbQ1b1BP/1R4K1 w - - 0 24",
+          "setup_move": "c2e2",
+          "orientation": "black",
+          "text": {
+            "ar": "في الهجوم المكشوف تحرّك قطعة تقف في طريق قطعة بعيدة المدى (فيل أو رخ أو وزير). القطعة التي تتحرك تصنع تهديداً، والقطعة التي خلفها تكشف هجوماً ثانياً في اللحظة نفسها، فلا يستطيع خصمك إيقاف التهديدين معاً.",
+            "en": "In a discovered attack, you move a piece out of a long-range piece's line (bishop, rook, or queen). The moving piece creates one threat while the uncovered piece hits a second target at the same instant, so your opponent cannot stop both."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r5k1/pp5p/2p3p1/3P4/1q2P3/6P1/PbQ1b1BP/1R4K1 w - - 0 24",
+          "orientation": "black",
+          "prompt": {
+            "ar": "افتح الخط بقطعتك الأمامية واكسب قطعة من خصمك.",
+            "en": "Uncover the line with your front piece and win material from your opponent."
+          },
+          "solution": [
+            "b2d4",
+            "g1h1",
+            "b4b1"
+          ],
+          "accept": {
+            "moves": [
+              "b2d4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى d4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على b1 لتخرج بربح صافٍ (+5 في القيمة المادية). هذا هو جوهر الهجوم المكشوف: نقلة واحدة تُنتج تهديدين في آنٍ واحد فلا يجد خصمك دفاعاً عن الهدفين معاً.",
+            "en": "{sol0} moves your bishop to d4 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on b1 (net +5 material). That is the power of a discovered attack: one move creates two simultaneous threats, leaving your opponent unable to save both targets."
+          },
+          "setup_move": "c2e2",
+          "refutations": [
+            {
+              "move": "b4c5",
+              "line": [
+                "b4c5",
+                "g1h1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h1 فيضيع عليك الكسب الحاسم. هذا هو جوهر الهجوم المكشوف: نقلة واحدة تُنتج تهديدين في آنٍ واحد فلا يجد خصمك دفاعاً عن الهدفين معاً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h1, so the winning shot slips away. That is the power of a discovered attack: one move creates two simultaneous threats, leaving your opponent unable to save both targets."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى القطعة الخلفية التي ستنكشف فور تحرك القطعة التي أمامها.",
+                "en": "Look at the hidden long-range piece behind your front piece and ask what it attacks once the line opens."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/p4ppk/1p2p2p/4nq2/P7/1P1r3P/2Q2PP1/R4R1K w - - 9 30",
+          "orientation": "black",
+          "prompt": {
+            "ar": "ابحث عن الهجوم المكشوف الحاسم في هذا الموقف.",
+            "en": "Find the decisive discovered attack in this position."
+          },
+          "solution": [
+            "d3h3",
+            "g2h3",
+            "f5c2"
+          ],
+          "accept": {
+            "moves": [
+              "d3h3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى h3 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} وزير خصمك على c2 لتخرج بربح صافٍ (+5 في القيمة المادية). تحريك القطعة الأمامية مع تهديد مباشر يُجبر خصمك على الرد بينما تبقى القطعة المكشوفة بلا حماية.",
+            "en": "{sol0} moves your rook to h3, capturing your opponent's pawn with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's queen on c2 (net +5 material). Moving the front piece with an urgent threat forces your opponent to react while the uncovered target falls."
+          },
+          "setup_move": "a1d1",
+          "refutations": [
+            {
+              "move": "g7g6",
+              "line": [
+                "g7g6",
+                "d1d3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ رخك على d3 وينجو من الخطر. تحريك القطعة الأمامية مع تهديد مباشر يُجبر خصمك على الرد بينما تبقى القطعة المكشوفة بلا حماية.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your rook on d3 and escaping the danger. Moving the front piece with an urgent threat forces your opponent to react while the uncovered target falls."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن قطعتين لك على خط واحد مع قطعة لخصمك.",
+                "en": "Spot two of your pieces lined up with an enemy target along a file, rank, or diagonal."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r3k2r/pp2bppp/1qn1pn2/1N1p4/3P2b1/1QN1P1P1/PP3PBP/R1B1K2R b KQkq - 6 11",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: استغل المحاذاة لتنفيذ هجوم مكشوف رابح.",
+            "en": "New position: use the alignment to launch a winning discovered attack."
+          },
+          "solution": [
+            "b5d6",
+            "e7d6",
+            "b3b6"
+          ],
+          "accept": {
+            "moves": [
+              "b5d6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى d6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} وزير خصمك على b6 لتخرج بربح صافٍ (+6 في القيمة المادية). تذكّر دائماً فحص المحاذاة بين قطعك الثقيلة وقطع خصمك قبل التفكير في التبادل العادي.",
+            "en": "{sol0} moves your knight to d6 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's queen on b6 (net +6 material). Always check alignments between your sliding pieces and your opponent's valuable pieces before settling for routine trades."
+          },
+          "setup_move": "a7a6",
+          "refutations": [
+            {
+              "move": "h2h3",
+              "line": [
+                "h2h3",
+                "c6a5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على a5 فيضيع عليك الكسب الحاسم. تذكّر دائماً فحص المحاذاة بين قطعك الثقيلة وقطع خصمك قبل التفكير في التبادل العادي.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on a5, so the winning shot slips away. Always check alignments between your sliding pieces and your opponent's valuable pieces before settling for routine trades."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة من قطعك تسدّ خط هجوم قطعة أخرى لك؟",
+                "en": "Which of your pieces is blocking the line of another attacking piece?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L02",
+      "minutes": 7,
+      "title": {
+        "ar": "الكش المكشوف",
+        "en": "Discovered check"
+      },
+      "goal": {
+        "ar": "تكشف كشاً على ملك خصمك بينما تلتقط قطعتك المتحركة هدفاً ثميناً دون رد.",
+        "en": "You uncover a check on your opponent's king while your moving piece captures or threatens freely."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "Q7/7k/4r1qp/3p2p1/4nP2/3Bb2P/6PB/4R2K w - - 8 46",
+          "setup_move": "a8d5",
+          "orientation": "black",
+          "text": {
+            "ar": "الكش المكشوف هو أقوى صور الهجوم المكشوف: عندما تتحرك قطعتك الأمامية، يتعرض ملك خصمك لكش مباشر من القطعة الخلفية. وبما أن خصمك مجبر على معالجة الكش أولاً، تصبح قطعتك المتحركة حرة تماماً لأخذ قطعة أو تهديد الوزير.",
+            "en": "A discovered check is the deadliest form of discovered attack: as your front piece moves away, your back piece checks your opponent's king. Because your opponent must answer the check first, your moving piece gets a free tempo to grab material."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "Q7/7k/4r1qp/3p2p1/4nP2/3Bb2P/6PB/4R2K w - - 8 46",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اكشف الكش واكسب مادة صافية من خصمك.",
+            "en": "Uncover the check and win clear material from your opponent."
+          },
+          "solution": [
+            "e4f2",
+            "h1g1",
+            "f2d3"
+          ],
+          "accept": {
+            "moves": [
+              "e4f2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى f2 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} فيل خصمك على d3 لتخرج بربح صافٍ (+3 في القيمة المادية). الكش المكشوف يمنحك نقلة مجانية تماماً، لأن ملك خصمك مضطر للنجاة قبل إنقاذ قطعه الأخرى.",
+            "en": "{sol0} moves your knight to f2 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's bishop on d3 (net +3 material). The discovered check buys you a completely free move, because your opponent must save the king before rescuing any other piece."
+          },
+          "setup_move": "a8d5",
+          "refutations": [
+            {
+              "move": "g5f4",
+              "line": [
+                "g5f4",
+                "e1f1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f1 فيضيع عليك الكسب الحاسم. الكش المكشوف يمنحك نقلة مجانية تماماً، لأن ملك خصمك مضطر للنجاة قبل إنقاذ قطعه الأخرى.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f1, so the winning shot slips away. The discovered check buys you a completely free move, because your opponent must save the king before rescuing any other piece."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حرّك القطعة التي تقف بين قطعتك البعيدة وملك خصمك إلى مربع يهاجم هدفاً ثميناً.",
+                "en": "Move the piece standing between your slider and your opponent's king to a square that wins material."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/p3R3/2k1P3/5P2/1p1p3P/nPnR2P1/r7/4K3 w - - 0 45",
+          "orientation": "black",
+          "prompt": {
+            "ar": "استخدم الكش المكشوف لاختطاف هدف لخصمك.",
+            "en": "Use a discovered check to pick up a target from your opponent."
+          },
+          "solution": [
+            "a3c2",
+            "e1d2",
+            "c2d4"
+          ],
+          "accept": {
+            "moves": [
+              "a3c2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى c2 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على d4 لتخرج بربح صافٍ (+5 في القيمة المادية). بما أن الكش إجباري، تختار للقطعة الأمامية أقوى مربع هجومي دون خوف من أن يأخذها خصمك فوراً.",
+            "en": "{sol0} moves your knight to c2 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on d4 (net +5 material). Because the check is forcing, you can send the front piece to its most destructive square without worrying about an immediate counter-capture."
+          },
+          "setup_move": "d3d4",
+          "refutations": [
+            {
+              "move": "a2e2",
+              "line": [
+                "a2e2",
+                "e1f1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f1 فيضيع عليك الكسب الحاسم. بما أن الكش إجباري، تختار للقطعة الأمامية أقوى مربع هجومي دون خوف من أن يأخذها خصمك فوراً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f1, so the winning shot slips away. Because the check is forcing, you can send the front piece to its most destructive square without worrying about an immediate counter-capture."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تأكّد أين يمكن للقطعة الأمامية أن تضرب بينما ينكشف الكش على الملك.",
+                "en": "Check where your front piece can strike while uncovering a check on the king."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "a3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r5k1/5pp1/2Q5/7q/3PP3/2PBB3/1PK4p/r6R b - - 0 25",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: حوّل الكش المكشوف إلى ربح حاسم.",
+            "en": "New position: turn the discovered check into a decisive gain."
+          },
+          "solution": [
+            "c6a8",
+            "g8h7",
+            "e4e5",
+            "g7g6",
+            "a8h1"
+          ],
+          "accept": {
+            "moves": [
+              "c6a8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى a8 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على h1 لتخرج بربح صافٍ (+10 في القيمة المادية). كلما اصطفّت قطعة لك أمام ملك خصمك على عمود أو قطر مفتوح، ابحث أولاً عن أقوى قفزة للقطعة الأمامية.",
+            "en": "{sol0} moves your queen to a8, capturing your opponent's rook with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's rook on h1 (net +10 material). Whenever your slider lines up with your opponent's king, check every aggressive jump of the blocking piece first."
+          },
+          "setup_move": "a1h1",
+          "refutations": [
+            {
+              "move": "d3f1",
+              "line": [
+                "d3f1",
+                "h1f1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ فيلك على f1 وينجو من الخطر. كلما اصطفّت قطعة لك أمام ملك خصمك على عمود أو قطر مفتوح، ابحث أولاً عن أقوى قفزة للقطعة الأمامية.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your bishop on f1 and escaping the danger. Whenever your slider lines up with your opponent's king, check every aggressive jump of the blocking piece first."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن القطعة التي تكشف الكش عند تحركها.",
+                "en": "Look for the piece whose departure uncovers check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L03",
+      "minutes": 7,
+      "title": {
+        "ar": "الكش المزدوج",
+        "en": "Double check"
+      },
+      "goal": {
+        "ar": "تُعطي كشاً بقطعتين معاً فتُجبر ملك خصمك على الحركة وتمنع أي صد أو أخذ.",
+        "en": "You deliver check with two pieces at once, forcing your opponent's king to move with no block or capture."
+      },
+      "patterns": [
+        "MISSED_MATE",
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "3q1rk1/2R4p/p3ppB1/2p5/2Pb4/6QP/P4PP1/6K1 b - - 0 29",
+          "setup_move": "d4e5",
+          "orientation": "white",
+          "text": {
+            "ar": "في الكش المزدوج تُهاجم قطعتان من قطعك ملك خصمك في النقلة نفسها: القطعة المتحركة والقطعة التي انكشفت خلفها. لا يمكن لخصمك تغطية خطّين ولا أخذ قطعتين في نقلة واحدة؛ الرد القانوني الوحيد هو تحريك الملك!",
+            "en": "In a double check, two of your pieces attack your opponent's king on the same move: the piece that moved and the piece uncovered behind it. Your opponent cannot block two lines or capture two pieces in one turn—the king MUST move!"
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "عندما يتعرض ملك خصمك لكش مزدوج من قطعتين، ما الرد القانوني الوحيد الممكن؟",
+            "en": "When your opponent's king is in double check from two pieces, what is the only legal response?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تحريك الملك نفسه إلى مربع آمن",
+                "en": "Moving the king itself to a safe square"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "أخذ إحدى القطعتين المهاجمتين بقطعة أخرى",
+                "en": "Capturing one of the checking pieces with another piece"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "وضع قطعة في الوسط لصد الكش",
+                "en": "Blocking one of the checking lines with a piece"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "في الكش المزدوج لا يكفي صد خط واحد ولا أخذ قطعة واحدة لأن القطعة الثانية تبقى تكش الملك. لذلك لا خيار لخصمك سوى تحريك الملك، وهو ما يجعل حتى التضحية بالمربع المراقَب ممكنة.",
+            "en": "Against double check, blocking one line or capturing one attacker still leaves the king in check from the second piece. Only a king move is legal, which is why your moving piece can even land on a guarded square safely."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "3q1rk1/2R4p/p3ppB1/2p5/2Pb4/6QP/P4PP1/6K1 b - - 0 29",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استخدم الكش المزدوج لإجبار الملك وحسم الموقف.",
+            "en": "Use a double check to force the king and decide the position."
+          },
+          "solution": [
+            "g6h7",
+            "g8h8",
+            "g3g7"
+          ],
+          "accept": {
+            "moves": [
+              "g6h7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى h7 وتأخذ بيدق خصمك بكش مزدوج يُجبر ملك خصمك على التحرك. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g7 بنقلة {sol2}. الكش المزدوج يجبر الملك على التراجع أو الخروج إلى مربع مميت، فيسقط دفاع خصمك فوراً.",
+            "en": "{sol0} moves your bishop to h7, capturing your opponent's pawn with a double check that forces your opponent's king to move. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g7 with {sol2}. Double check forces the king into a fatal square because no piece can capture or interpose against two attackers at once."
+          },
+          "setup_move": "d4e5",
+          "refutations": [
+            {
+              "move": "g3g4",
+              "line": [
+                "g3g4",
+                "d8c7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ رخك على c7 وينجو من الخطر. الكش المزدوج يجبر الملك على التراجع أو الخروج إلى مربع مميت، فيسقط دفاع خصمك فوراً.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your rook on c7 and escaping the danger. Double check forces the king into a fatal square because no piece can capture or interpose against two attackers at once."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حرّك القطعة الأمامية إلى مربع تعطي منه كشاً هي أيضاً بينما ينكشف الكش الخلفي.",
+                "en": "Move the front piece to a square where it also checks the king while uncovering the back piece's check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "6k1/p4p1p/1p6/2p2Np1/P1PqP3/5nPP/3r1nBK/1Q3R2 w - - 2 31",
+          "orientation": "black",
+          "prompt": {
+            "ar": "جد الكش المزدوج الذي يكسر دفاع خصمك.",
+            "en": "Find the double check that breaks your opponent's defence."
+          },
+          "solution": [
+            "f2g4",
+            "h2h1",
+            "d2h2"
+          ],
+          "accept": {
+            "moves": [
+              "f2g4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g4 بكش مزدوج يُجبر ملك خصمك على التحرك. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h2 بنقلة {sol2}. حتى لو كان المربع مراقباً من قطع خصمك، فالكش المزدوج يمنعه من أخذ قطعتك لأن الملك مجبر على الحركة.",
+            "en": "{sol0} moves your knight to g4 with a double check that forces your opponent's king to move. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h2 with {sol2}. Even if the landing square is guarded, your opponent cannot capture your piece during a double check because the king must move."
+          },
+          "setup_move": "g2f3",
+          "refutations": [
+            {
+              "move": "f2d3",
+              "line": [
+                "f2d3",
+                "h2h1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h1 فيضيع عليك الكسب الحاسم. حتى لو كان المربع مراقباً من قطع خصمك، فالكش المزدوج يمنعه من أخذ قطعتك لأن الملك مجبر على الحركة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h1, so the winning shot slips away. Even if the landing square is guarded, your opponent cannot capture your piece during a double check because the king must move."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن نقلة تُعطي كشاً بالقطعة المتحركة والقطعة الخلفية معاً.",
+                "en": "Find the move that gives check with both the moving piece and the uncovered piece together."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "1r3r2/4RNbk/1qbp2pQ/2pB4/6P1/1PP4P/5P2/R5K1 b - - 0 32",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: طبّق الكش المزدوج لإنهاء الهجوم.",
+            "en": "New position: unleash the double check to finish the attack."
+          },
+          "solution": [
+            "f7g5",
+            "h7h8",
+            "e7h7"
+          ],
+          "accept": {
+            "moves": [
+              "f7g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g5 بكش مزدوج يُجبر ملك خصمك على التحرك. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h7 بنقلة {sol2}. تذكّر القاعدة الذهبية: أمام الكش المزدوج لا ينفع إلا تحريك الملك، فإن لم يجد الملك مخرجاً آمناً حُسمت المباراة.",
+            "en": "{sol0} moves your knight to g5 with a double check that forces your opponent's king to move. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h7 with {sol2}. Remember the golden rule: only a king move answers a double check, so once the king's squares are controlled the attack is decisive."
+          },
+          "setup_move": "g7h6",
+          "refutations": [
+            {
+              "move": "d5c6",
+              "line": [
+                "d5c6",
+                "b6b3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ بيدقك على b3 وينجو من الخطر. تذكّر القاعدة الذهبية: أمام الكش المزدوج لا ينفع إلا تحريك الملك، فإن لم يجد الملك مخرجاً آمناً حُسمت المباراة.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your pawn on b3 and escaping the danger. Remember the golden rule: only a king move answers a double check, so once the king's squares are controlled the attack is decisive."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أين تصطف قطعتك البعيدة مع ملك خصمك؟",
+                "en": "Which line connects your back piece to your opponent's king?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L04",
+      "minutes": 8,
+      "title": {
+        "ar": "الطاحونة (مقدمة)",
+        "en": "Windmill (intro)"
+      },
+      "goal": {
+        "ar": "تتعرف آلية الطاحونة: تناوب متكرر بين كش مباشر وكش مكشوف يكتسح قطع خصمك.",
+        "en": "You learn the windmill mechanism: alternating direct check and discovered check to sweep away your opponent's pieces."
+      },
+      "patterns": [
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r4rk1/pp1q1pp1/4pB1p/8/8/6R1/PPP2PPP/5RK1 w - - 0 1",
+          "orientation": "white",
+          "text": {
+            "ar": "الطاحونة هي سلسلة متكررة من كشّين: يعطي رخّك كشاً على g7 محمياً بالفيل على f6، فيُجبر ملك خصمك على الزاوية h8. ثم يلتقط رخّك قطعة أو بيدقاً على الصف السابع بكش مكشوف من الفيل، فيعود الملك إلى g8، ويكرر الرخ الضربة حتى يكتسح الصف السابع!",
+            "en": "A windmill is a repeating two-step machine: your rook checks on g7 protected by your bishop on f6, forcing your opponent's king into the corner h8. Then your rook grabs material along the 7th rank with a discovered check from the bishop, forcing the king back to g8 so the rook can repeat the cycle."
+          },
+          "solution": [
+            "g3g7",
+            "g8h8",
+            "g7f7",
+            "h8g8",
+            "f7d7"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يأخذ رخّك بيدق g7 مع كش محمي بالفيل، فتبدأ آلة الطاحونة.",
+              "en": "Your rook takes on g7 with check, protected by the bishop—the windmill begins."
+            },
+            "2": {
+              "ar": "ملك خصمك مجبر على الذهاب إلى الزاوية h8 لأنه لا يستطيع أخذ الرخ المحمي.",
+              "en": "Your opponent's king is forced to h8 because the rook is defended by your bishop."
+            },
+            "3": {
+              "ar": "يلتقط رخّك بيدق f7 ويكشف كشاً من الفيل على f6، فلا يملك خصمك وقتاً لإنقاذ وزيره.",
+              "en": "Your rook captures on f7 while uncovering check from the f6 bishop, leaving your opponent no time to save the queen."
+            },
+            "4": {
+              "ar": "ملك خصمك مجبر مجدداً على العودة إلى g8 للخروج من كش الفيل.",
+              "en": "Your opponent's king is forced back to g8 to escape the bishop's check."
+            },
+            "5": {
+              "ar": "والآن يلتقط رخّك وزير خصمك على d7 مجاناً بعد أن فتح الصف السابع بكشّات إجبارية!",
+              "en": "Now your rook sweeps up your opponent's queen on d7 after clearing the 7th rank with forcing checks!"
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r4rk1/pp1q1pp1/4pB1p/8/8/6R1/PPP2PPP/5RK1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ابدأ الطاحونة واكتسح الصف السابع لربح وزير خصمك.",
+            "en": "Start the windmill and sweep the 7th rank to win your opponent's queen."
+          },
+          "solution": [
+            "g3g7",
+            "g8h8",
+            "g7f7",
+            "h8g8",
+            "f7d7"
+          ],
+          "accept": {
+            "moves": [
+              "g3g7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تبدأ الطاحونة بكش محمي من فيل f6. بعد {sol1} الإجبارية، تفتح {sol2} كشاً مكشوفاً وتزيل البيدق الفاصل على الصف السابع، ثم تعود لالتقاط وزير خصمك على d7 بنقلة {sol4}.",
+            "en": "{sol0} launches the windmill with a protected check. After the forced {sol1}, {sol2} uncovers check from your bishop and clears the 7th rank, so after {sol3} you win your opponent's queen with {sol4}."
+          },
+          "refutations": [
+            {
+              "move": "f6g7",
+              "line": [
+                "f6g7",
+                "g8h7"
+              ],
+              "text": {
+                "ar": "أخذ البيدق بالفيل {ref.0} يهدر الطاحونة تماماً؛ يبتعد ملك خصمك بنقلة {ref.1} ويبقى متقدماً بوزير كامل.",
+                "en": "Taking with the bishop ({ref.0}) throws away the windmill completely; your opponent steps out with {ref.1} and stays a full queen ahead."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "رخك على g3 وفيلك على f6 يصوّبان معاً إلى g7؛ أي قطعة يجب أن تأخذ على g7 لتبقى الآلة تعمل؟",
+                "en": "Both your rook and bishop aim at g7; which piece must capture on g7 to keep the discovered-check machine alive?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r4r1k/pp1q1pR1/4pB1p/8/8/8/PPP2PPP/5RK1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أنت الآن في قلب الطاحونة: استمر بالكش المكشوف واكسب الوزير.",
+            "en": "You are right inside the windmill: use the discovered check to win the queen."
+          },
+          "solution": [
+            "g7f7",
+            "h8g8",
+            "f7d7"
+          ],
+          "accept": {
+            "moves": [
+              "g7f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تفتح كش الفيل على ملك خصمك في h8 وتفتح الصف السابع نحو الوزير على d7. وبعد {sol1} الإجبارية، تلتقط {sol2} الوزير مجاناً.",
+            "en": "{sol0} uncovers check from your f6 bishop while clearing the 7th rank toward the queen on d7. After forced {sol1}, {sol2} wins the queen cleanly."
+          },
+          "refutations": [
+            {
+              "move": "f1e1",
+              "line": [
+                "f1e1",
+                "d7d2"
+              ],
+              "text": {
+                "ar": "اللعب الهادئ {ref.0} يمنح خصمك وقتاً للهجوم المضاد بنقلة {ref.1} ويفوّت ربح الوزير الإجباري.",
+                "en": "A quiet move like {ref.0} lets your opponent counterattack with {ref.1} instead of losing the queen by force."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حرّك الرخ لأخذ بيدق على الصف السابع بحيث ينكشف كش الفيل على h8.",
+                "en": "Capture along the 7th rank with your rook so your bishop uncovers check on h8."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما الشرطان الأساسيان لنجاح تكتيك الطاحونة؟",
+            "en": "What are the two essential ingredients that make a windmill work?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "قطعة خلفية تكشف كشاً + قطعة أمامية تستطيع العودة لإعطاء كش محمي",
+                "en": "A back piece that uncovers check + a front piece that can return to give a protected check"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "تقدم بيدق إلى الصف السابع مع وجود الوزيرين على الرقعة",
+                "en": "A pawn on the 7th rank while both queens remain on the board"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "وجود حصانين في المركز فقط دون قطع بعيدة المدى",
+                "en": "Two knights in the centre without any long-range pieces"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "تحتاج الطاحونة إلى تناغم قطعة بعيدة المدى (عادة فيل على قطر مفتوح) مع قطعة تتحرك ذهاباً وإياباً (عادة رخ على الصف السابع) لتكرر الكش المباشر والكش المكشوف وتلتقط قطع خصمك واحدة تلو الأخرى.",
+            "en": "A windmill relies on a long-range back piece (often a bishop) paired with a mobile front piece (often a rook on the 7th) that shuttles back and forth between direct check and discovered check, harvesting targets along the way."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L05",
+      "minutes": 7,
+      "title": {
+        "ar": "إزالة المدافع",
+        "en": "Remove the defender"
+      },
+      "goal": {
+        "ar": "تتخلص من القطعة التي تحمي هدفاً ثميناً لخصمك — بالأخذ أو بالطرد — ثم تأخذ الهدف.",
+        "en": "You eliminate the piece guarding a key target—by capturing or chasing it—and then win the undefended target."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r6k/pb1q1B1p/1pn3pb/2p3N1/8/2PP2N1/P2Q1PPP/4R1K1 w - - 1 21",
+          "setup_move": "d2f4",
+          "orientation": "black",
+          "text": {
+            "ar": "كثيراً ما ترى قطعة لخصمك أو مربع مات يبدو محمياً بقطعة واحدة فقط. لا تتوقف هنا! اسأل نفسك: «هل أستطيع أخذ هذا المدافع أو إبعاده؟» بمجرد إزالة المدافع يسقط الهدف الذي كان يحرسه.",
+            "en": "Often an enemy piece or mating square looks safe only because one defender is guarding it. Don't stop there! Ask: 'Can I capture or chase away that defender?' Once the defender is gone, the target collapses."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r6k/pb1q1B1p/1pn3pb/2p3N1/8/2PP2N1/P2Q1PPP/4R1K1 w - - 1 21",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أزِل المدافع الأساسي ثم التقط الهدف غير المحمي.",
+            "en": "Eliminate the key defender, then win the newly undefended target."
+          },
+          "solution": [
+            "h6g5",
+            "f4g5",
+            "d7f7"
+          ],
+          "accept": {
+            "moves": [
+              "h6g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى g5 وتأخذ حصان خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} فيل خصمك على f7 لتخرج بربح صافٍ (+3 في القيمة المادية). هذه هي قاعدة إزالة المدافع: كلما حمى خصمك هدفاً مهماً بقطعة واحدة، افحص إمكانية أخذ المدافع أولاً.",
+            "en": "{sol0} moves your bishop to g5, capturing your opponent's knight. After {sol1}, your follow-up {sol2} wins your opponent's bishop on f7 (net +3 material). That is removing the defender: whenever your opponent relies on a single guard, check if you can eliminate the guard first."
+          },
+          "setup_move": "d2f4",
+          "refutations": [
+            {
+              "move": "a8f8",
+              "line": [
+                "a8f8",
+                "g3e4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e4 فيضيع عليك الكسب الحاسم. هذه هي قاعدة إزالة المدافع: كلما حمى خصمك هدفاً مهماً بقطعة واحدة، افحص إمكانية أخذ المدافع أولاً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e4, so the winning shot slips away. That is removing the defender: whenever your opponent relies on a single guard, check if you can eliminate the guard first."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حدّد أي قطعة لخصمك تحمي الهدف الثمين، ثم تخلّص منها أولاً.",
+                "en": "Identify which piece of your opponent is guarding the real target, then remove it first."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "1k1b4/ppp2pp1/2p2nb1/4B2P/8/2N2B2/PP3P1P/6K1 b - - 0 19",
+          "orientation": "white",
+          "prompt": {
+            "ar": "قطعة واحدة لخصمك تُمسك الدفاع كله؛ أزلها الآن.",
+            "en": "One enemy piece holds the defence together; remove it now."
+          },
+          "solution": [
+            "e5f6",
+            "d8f6",
+            "f3h5"
+          ],
+          "accept": {
+            "moves": [
+              "e5f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى f6 وتأخذ حصان خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} فيل خصمك على h5 لتخرج بربح صافٍ (+3 في القيمة المادية). بعد إزالة المدافع، يجد خصمك نفسه عاجزاً عن حماية الهدف أو منع الكسب الحاسم.",
+            "en": "{sol0} moves your bishop to f6, capturing your opponent's knight. After {sol1}, your follow-up {sol2} wins your opponent's bishop on h5 (net +3 material). Once the defender disappears, your opponent is left unable to hold the target together."
+          },
+          "setup_move": "g6h5",
+          "refutations": [
+            {
+              "move": "f3g2",
+              "line": [
+                "f3g2",
+                "h5g4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g4 فيضيع عليك الكسب الحاسم. بعد إزالة المدافع، يجد خصمك نفسه عاجزاً عن حماية الهدف أو منع الكسب الحاسم.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g4, so the winning shot slips away. Once the defender disappears, your opponent is left unable to hold the target together."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى القطعة التي تمنعك من تنفيذ التهديد المباشر.",
+                "en": "Look at the piece stopping your immediate capture or checkmate threat."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r4r1k/1b3p1p/5p2/p4N2/Pb5R/1P1B1qPP/4RP2/3Q2K1 w - - 5 33",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: دمّر المدافع واكسب التكتيك.",
+            "en": "New position: destroy the defender and win the tactic."
+          },
+          "solution": [
+            "b7e4",
+            "h4e4",
+            "f3f5"
+          ],
+          "accept": {
+            "moves": [
+              "b7e4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى e4 وتأخذ فيل خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} حصان خصمك على f5 لتخرج بربح صافٍ (+3 في القيمة المادية). لا تقبل مظهر «المربع المحمي» قبل أن تفحص هل يمكنك أخذ المدافع نفسه بربح أو مع إجبار.",
+            "en": "{sol0} moves your bishop to e4, capturing your opponent's bishop. After {sol1}, your follow-up {sol2} wins your opponent's knight on f5 (net +3 material). Never accept 'that square is defended' at face value before checking whether you can remove the defender."
+          },
+          "setup_move": "d3e4",
+          "refutations": [
+            {
+              "move": "f8d8",
+              "line": [
+                "f8d8",
+                "d1a1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على a1 فيضيع عليك الكسب الحاسم. لا تقبل مظهر «المربع المحمي» قبل أن تفحص هل يمكنك أخذ المدافع نفسه بربح أو مع إجبار.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on a1, so the winning shot slips away. Never accept 'that square is defended' at face value before checking whether you can remove the defender."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة لخصمك هي العمود الوحيد للدفاع؟",
+                "en": "Which defender is holding everything together for your opponent?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L06",
+      "minutes": 7,
+      "title": {
+        "ar": "التشتيت",
+        "en": "Deflection"
+      },
+      "goal": {
+        "ar": "تسحب قطعة مدافعة لخصمك بعيداً عن مهمتها الأساسية لتفتح الطريق للكسب أو المات.",
+        "en": "You lure a defending piece away from its vital duty so your main threat lands unopposed."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "8/8/5r2/8/7K/6R1/5k2/8 w - - 17 107",
+          "setup_move": "h4h3",
+          "orientation": "black",
+          "text": {
+            "ar": "في التشتيت لا تأخذ المدافع دائماً، بل تُجبره على ترك مربعه الدفاعي بمهاجمته أو بتقديم تضحية لا يستطيع رفضها. وما إن يبتعد المدافع خطوة واحدة حتى ينهار المربع أو القطعة التي كان يحرسها.",
+            "en": "In a deflection, you force a defending piece to abandon its post—either by attacking it or offering a sacrifice it must capture. The moment the defender steps away, the square or piece it guarded collapses."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/8/5r2/8/7K/6R1/5k2/8 w - - 17 107",
+          "orientation": "black",
+          "prompt": {
+            "ar": "شتّت قطعة خصمك المدافعة عن مهمتها واكسب.",
+            "en": "Deflect your opponent's defending piece from its post and win."
+          },
+          "solution": [
+            "f6h6",
+            "h3g4",
+            "h6g6",
+            "g4f4",
+            "g6g3"
+          ],
+          "accept": {
+            "moves": [
+              "f6h6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تطرد ملك خصمك من h3 بالكش {sol0}. بعد {sol1} تلعب {sol2}: رخك يربط رخ g3 بملكه على عمود g. وعندما يخرج الملك من العمود بـ{sol3} تأخذ الرخ بـ{sol4}، وملكك على f2 يحمي مربع الأخذ.",
+            "en": "Drive your opponent’s king off h3 with {sol0}. After {sol1}, play {sol2}, pinning the g3 rook to its king along the g-file. Once the king leaves the file with {sol3}, take the rook with {sol4}. Your king on f2 guards the capture square."
+          },
+          "setup_move": "h4h3",
+          "refutations": [
+            {
+              "move": "f6f3",
+              "line": [
+                "f6f3",
+                "g3f3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تُضيّع التكتيك الإجباري وتسمح لخصمك بنقلة {ref.1} التي تأخذ على f3 مع كش وتخطف المبادرة. أجبرتَ المدافع على التخلي عن واجبه الأساسي، فوقع الهدف الآخر بلا أي حماية.",
+                "en": "{ref.0} misses the forcing tactic and allows your opponent to play {ref.1}, capturing on f3 with check and seizing the initiative. You dragged the defender away from its key job, leaving the main target completely exposed."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن كش أو تضحية تُجبر القطعة المدافعة على مغادرة خطها.",
+                "en": "Look for a check or forcing sacrifice that pulls the defending piece off its guard duty."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/2p4p/3kb1p1/p4p2/P1P1p3/1B6/1rP2PPP/R4K2 w - - 1 24",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اسحب المدافع بعيداً عن الحماية في هذا الموقف.",
+            "en": "Pull the defender off its guard square in this position."
+          },
+          "solution": [
+            "e6c4",
+            "b3c4",
+            "b2c2"
+          ],
+          "accept": {
+            "moves": [
+              "e6c4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى c4 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol2} بلا دفاع كافٍ لخصمك. التشتيت يعمل بقوة عندما يكون المدافع مربوطاً بحماية الصف الأخير أو قطعة ثمينة.",
+            "en": "{sol0} moves your bishop to c4, capturing your opponent's pawn with check, stripping your opponent of time to defend. After {sol1}, {sol2} keeps complete control and leaves your opponent with no good defence. Deflection is especially lethal when a defender is tied down to the back rank or a high-value piece."
+          },
+          "setup_move": "f1e2",
+          "refutations": [
+            {
+              "move": "d6e5",
+              "line": [
+                "d6e5",
+                "e2d2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على d2 فيضيع عليك الكسب الحاسم. التشتيت يعمل بقوة عندما يكون المدافع مربوطاً بحماية الصف الأخير أو قطعة ثمينة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on d2, so the winning shot slips away. Deflection is especially lethal when a defender is tied down to the back rank or a high-value piece."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة لخصمك إذا تحركت ستترك خلفها هدفاً مكشوفاً؟",
+                "en": "Which enemy piece would leave a huge weakness behind if forced to move?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "2kr3r/1ppb1ppp/p1p5/2qnPN2/5P2/2P1B3/P1PQ2PP/1R3RK1 b - - 6 15",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: نفّذ تشتيتاً حاسماً ضد خصمك.",
+            "en": "New position: execute a decisive deflection against your opponent."
+          },
+          "solution": [
+            "f5e7",
+            "d5e7",
+            "d2c3"
+          ],
+          "accept": {
+            "moves": [
+              "f5e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى e7 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} وزير خصمك على c3 لتخرج بربح صافٍ (+6 في القيمة المادية). كلما تمنّيت أن قطعة معيّنة لخصمك لم تكن في مكانها، ابحث عن نقلة تُجبرها على المغادرة.",
+            "en": "{sol0} moves your knight to e7 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's queen on c3 (net +6 material). Whenever you wish an enemy piece were not standing on its square, look for a forcing move that pulls it away."
+          },
+          "setup_move": "c5c3",
+          "refutations": [
+            {
+              "move": "e5e6",
+              "line": [
+                "e5e6",
+                "d7e6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ بيدقك على e6 وينجو من الخطر. كلما تمنّيت أن قطعة معيّنة لخصمك لم تكن في مكانها، ابحث عن نقلة تُجبرها على المغادرة.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your pawn on e6 and escaping the danger. Whenever you wish an enemy piece were not standing on its square, look for a forcing move that pulls it away."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "كيف تُجبر القطعة المدافعة على ترك موقعها؟",
+                "en": "How can you force the defending piece to leave its square?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L07",
+      "minutes": 7,
+      "title": {
+        "ar": "الاستدراج والجذب",
+        "en": "Decoy / attraction"
+      },
+      "goal": {
+        "ar": "تستدرج ملك خصمك أو وزيره إلى مربع سيئ حيث يقع في شوكة أو سيخ أو كش مات.",
+        "en": "You lure your opponent's king or queen onto a bad square where it runs into a fork, skewer, or checkmate."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "8/p5p1/Pkb2p1p/4pB2/1K3P1P/2R1P1P1/3r4/8 b - - 0 41",
+          "setup_move": "d2g2",
+          "orientation": "white",
+          "text": {
+            "ar": "الفرق بين التشتيت والاستدراج بسيط: في التشتيت تُبعد القطعة عن مربع جيد، أما في الاستدراج فتجذب ملك خصمك أو وزيره إلى مربع سيئ (عادة بتضحية) لتصطاده فوراً بشوكة أو ربط أو كش مات.",
+            "en": "Deflection pulls a piece AWAY from a good square; decoy (attraction) pulls your opponent's king or queen ONTO a bad square—usually with a sacrifice—so your next move lands a fork, skewer, or checkmate."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/p5p1/Pkb2p1p/4pB2/1K3P1P/2R1P1P1/3r4/8 b - - 0 41",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استدرج قطعة خصمك إلى المربع الخطأ ثم استغلها فوراً.",
+            "en": "Lure your opponent's piece onto the fatal square and strike immediately."
+          },
+          "solution": [
+            "c3c6",
+            "b6c6",
+            "f5e4",
+            "c6b6",
+            "e4g2"
+          ],
+          "accept": {
+            "moves": [
+              "c3c6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى c6 وتأخذ فيل خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على g2 لتخرج بربح صافٍ (+3 في القيمة المادية). بجذب قطعة خصمك إلى مربع محدد، صنعتَ بنفسك الشوكة أو الكش الذي لم يكن موجوداً قبل التضحية.",
+            "en": "{sol0} moves your rook to c6, capturing your opponent's bishop with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's rook on g2 (net +3 material). By attracting your opponent's piece onto that exact square, you created a tactic that did not exist before the lure."
+          },
+          "setup_move": "d2g2",
+          "refutations": [
+            {
+              "move": "f4e5",
+              "line": [
+                "f4e5",
+                "g2b2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. بجذب قطعة خصمك إلى مربع محدد، صنعتَ بنفسك الشوكة أو الكش الذي لم يكن موجوداً قبل التضحية.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. By attracting your opponent's piece onto that exact square, you created a tactic that did not exist before the lure."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تخيّل المربع الذي تتمنى أن يقف عليه ملك خصمك أو وزيره لتنجح ضربتك التالية.",
+                "en": "Imagine which square you want your opponent's king or queen to stand on so your next move wins."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "5rk1/5ppp/1p1r3q/4p3/p7/P3b1P1/1PQ3PN/N1R2R1K w - - 4 26",
+          "orientation": "black",
+          "prompt": {
+            "ar": "قدّم الطُّعم الإجباري واجذب خصمك إلى الفخ.",
+            "en": "Offer the forcing bait and attract your opponent into the trap."
+          },
+          "solution": [
+            "h6h2",
+            "h1h2",
+            "d6h6"
+          ],
+          "accept": {
+            "moves": [
+              "h6h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h2 وتأخذ حصان خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h6 بنقلة {sol2}. التضحية الاستدراجية تبدو جريئة، لكنها محسوبة بالكامل لأن الرد الإجباري يضع خصمك في مرمى ضربتك التالية.",
+            "en": "{sol0} moves your queen to h2, capturing your opponent's knight with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h6 with {sol2}. An attraction sacrifice looks bold, yet it is completely concrete because the forced recapture places your opponent right into your follow-up."
+          },
+          "setup_move": "c1e1",
+          "refutations": [
+            {
+              "move": "d6d2",
+              "line": [
+                "d6d2",
+                "c2f5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f5 فيضيع عليك الكسب الحاسم. التضحية الاستدراجية تبدو جريئة، لكنها محسوبة بالكامل لأن الرد الإجباري يضع خصمك في مرمى ضربتك التالية.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f5, so the winning shot slips away. An attraction sacrifice looks bold, yet it is completely concrete because the forced recapture places your opponent right into your follow-up."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "هل هناك تضحية تُجبر الملك أو الوزير على الوقوف على مربع مزدحم بالتهديدات؟",
+                "en": "Is there a sacrifice that forces the king or queen onto a vulnerable square?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r1bqr1k1/ppp1npp1/4Pn1p/8/2P5/B2B1N2/P4PPP/R3QRK1 b - - 0 15",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: استدرج ملك خصمك أو قطعته الثمينة واكسب.",
+            "en": "New position: decoy your opponent's king or key piece and win."
+          },
+          "solution": [
+            "e6f7",
+            "g8f7",
+            "f3e5",
+            "f7g8",
+            "e5d3"
+          ],
+          "accept": {
+            "moves": [
+              "e6f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل بيدقك إلى f7 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} وزير خصمك على d3 لتخرج بربح صافٍ (+9 في القيمة المادية). عندما تكون قريباً جداً من شوكة أو سيخ أو مات وينقصك فقط أن تقف قطعة خصمك على مربع واحد، فكّر فوراً في الاستدراج.",
+            "en": "{sol0} moves your pawn to f7, capturing your opponent's pawn with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's queen on d3 (net +9 material). When a fork, skewer, or mate is just one square away from working, look for a decoy to pull the piece onto that square."
+          },
+          "setup_move": "d8d3",
+          "refutations": [
+            {
+              "move": "f3e5",
+              "line": [
+                "f3e5",
+                "d3a3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ فيلك على a3 وينجو من الخطر. عندما تكون قريباً جداً من شوكة أو سيخ أو مات وينقصك فقط أن تقف قطعة خصمك على مربع واحد، فكّر فوراً في الاستدراج.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your bishop on a3 and escaping the danger. When a fork, skewer, or mate is just one square away from working, look for a decoy to pull the piece onto that square."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ما التضحية التي تسحب قطعة خصمك إلى المربع المطلوب؟",
+                "en": "Which forcing move pulls your opponent's piece onto the target square?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L08",
+      "minutes": 7,
+      "title": {
+        "ar": "التحميل الزائد",
+        "en": "Overloading"
+      },
+      "goal": {
+        "ar": "تكتشف القطعة التي تحمي هدفين في الوقت نفسه وتضرب أحدهما لتسقط الحماية عن الآخر.",
+        "en": "You spot an enemy piece trying to defend two things at once and strike one so the other collapses."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "2r3k1/pp1q1ppp/4n3/8/2B5/5Q2/PP3PPP/3R2K1 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "d7",
+              "kind": "target"
+            }
+          ],
+          "text": {
+            "ar": "تحدث حالة «التحميل الزائد» حين تُكلَّف قطعة واحدة لخصمك بواجبين دفاعيين معاً. هنا يحاول رخ خصمك على c8 حماية الصف الأخير، بينما يحمل الوزير على d7 عبء الدفاع عن الحصان في e6، والصف الأخير في الوقت نفسه! عندما تضرب إحدى المهمتين ينكشف الانهيار فوراً.",
+            "en": "Overloading happens when a single enemy piece is forced to perform two defensive duties at once. Here your opponent's queen on d7 is tied down while rook c8 defends the back rank: strike one duty and the other duty collapses!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "2r3k1/pp1q1ppp/4n3/8/2B5/5Q2/PP3PPP/3R2K1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استغل التحميل الزائد على رخ c8 واكسب وزير خصمك!",
+            "en": "Exploit the overloaded rook on c8 and win your opponent's queen!"
+          },
+          "solution": [
+            "d1d7"
+          ],
+          "accept": {
+            "moves": [
+              "d1d7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تأخذ وزير خصمك مباشرة! لو استعاد خصمك الرخ بنقلة Rxc4 أو Qxd7 غير ممكنة — بل إذا أخذ Rxc4 كان رخه قد ترك الصف الأخير، بل هنا الرخ على c8 لا يستطيع حتى أخذ d7، ووزير خصمك كان عالقاً لأن الفيل على c4 يربط الحصان e6 نحو f7 والصف الأخير ضعيف. الرخ يربح الوزير فوراً.",
+            "en": "{sol0} captures your opponent's queen outright! Your opponent's rook on c8 is overloaded guarding the back rank and cannot rescue the queen, while your bishop on c4 eyes e6 and f7. Always check whether an enemy piece is actually defended or only looks safe."
+          },
+          "refutations": [
+            {
+              "move": "c4e6",
+              "line": [
+                "c4e6",
+                "d7e6"
+              ],
+              "text": {
+                "ar": "أخذ الحصان {ref.0} يسمح لوزير خصمك بالأخذ {ref.1} والهروب من تهديد رخك على العمود d!",
+                "en": "Capturing the knight with {ref.0} lets your opponent's queen recapture {ref.1} and escape your rook on the d-file!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى العمود d: هل وزير خصمك على d7 محمي فعلاً؟",
+                "en": "Look down the d-file: is your opponent's queen on d7 actually defended?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "2rq2k1/pp3ppp/5n2/8/8/2B2Q2/PP3PPP/3R2K1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "وزير خصمك على d8 يحمي الحصان على f6، والرخ على c8 يحمي الصف الأخير. استغل التحميل الزائد!",
+            "en": "Your opponent's queen on d8 guards the f6 knight, and the rook on c8 guards the back rank. Exploit the overload!"
+          },
+          "solution": [
+            "d1d8",
+            "c8d8",
+            "c3f6"
+          ],
+          "accept": {
+            "moves": [
+              "d1d8"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تُجبر رخ خصمك على استعادة الرخ {sol1}، وبذلك يفقد الحصان في f6 حماية الوزير فيسقط بنقلة {sol2} مع تهديد مستمر على الملك.",
+            "en": "{sol0} forces your opponent's rook to recapture with {sol1}, stripping the f6 knight of the queen's protection so {sol2} wins the piece cleanly."
+          },
+          "refutations": [
+            {
+              "move": "c3f6",
+              "line": [
+                "c3f6",
+                "d8f6"
+              ],
+              "text": {
+                "ar": "إذا أخذت الحصان أولاً بنقلة {ref.0} يرد خصمك {ref.1} ويحتفظ بوزيره وحصانه معاً. أزل المدافع أولاً على العمود d!",
+                "en": "If you take the knight first with {ref.0}, your opponent recaptures {ref.1} and keeps everything defended. Remove the overloaded queen on d8 first!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أجبر القطعة التي تحمي الحصان على مغادرة الرقعة بكش على الصف الأخير أولاً.",
+                "en": "Force the piece defending the f6 knight off the board with a back-rank check first."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "3r2k1/pp2qppp/5b2/8/8/5Q2/PP3PPP/3RR1K1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "وزير خصمك يحمي رخ d8، وفيل f6 يحمي الوزير. كيف تكسب مادة رغم هذا التسلسل؟",
+            "en": "Your opponent’s queen guards the d8 rook, and the f6 bishop guards the queen. How can you win material despite that chain?"
+          },
+          "solution": [
+            "e1e7"
+          ],
+          "accept": {
+            "moves": [
+              "e1e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "تربح مادة بـ{sol0}. إذا ردّ خصمك بالفيل على e7، تأخذ رخ d8 بكش، وحتى بعد استرداد الفيل للرخ تكون قد حصلت على وزير ورخ مقابل رخّيك. احسب دورة الأخذ كاملة قبل أن تقيّم الدفاع.",
+            "en": "Win material with {sol0}. If your opponent recaptures with the bishop on e7, take the d8 rook with check. Even if the bishop then takes your rook, you have won a queen and a rook for your two rooks. Count the full exchange before judging the defence."
+          },
+          "refutations": [
+            {
+              "move": "d1d8",
+              "line": [
+                "d1d8",
+                "e7d8"
+              ],
+              "text": {
+                "ar": "التبادل {ref.0} يسمح لوزير خصمك بالأخذ {ref.1} والنجاة من التحميل الزائد! اضرب الوزير نفسه على e7.",
+                "en": "Trading rooks with {ref.0} lets your opponent's queen recapture {ref.1} and escape the overload! Hit the queen on e7 directly."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "بعد أخذ الوزير، احسب ما يمكنك أخذه بكش إذا استرد الفيل رخك.",
+                "en": "After taking the queen, calculate what you can capture with check if the bishop takes your rook."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m4",
+          "fen": "3rR1k1/6pp/5b2/1p6/1qpp3P/5BP1/4QP2/6K1 b - - 1 33",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: استغل القطعة المحمّلة بواجبين لخصمك واكسب.",
+            "en": "New position: punish your opponent's overloaded defender."
+          },
+          "solution": [
+            "e2e8",
+            "b4f8",
+            "f3d5",
+            "g8h8",
+            "e8f8"
+          ],
+          "accept": {
+            "moves": [
+              "e2e8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى e8 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f8 بنقلة {sol4}. هذه علامة التحميل الزائد: قطعة واحدة لا تستطيع أن تكون في مكانين في اللحظة نفسها.",
+            "en": "{sol0} moves your queen to e8, capturing your opponent's rook with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f8 with {sol4}. That is the signature of overloading: one defender cannot stay in two places at once."
+          },
+          "setup_move": "d8e8",
+          "refutations": [
+            {
+              "move": "f3d5",
+              "line": [
+                "f3d5",
+                "g8f8"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f8 فيضيع عليك الكسب الحاسم. هذه علامة التحميل الزائد: قطعة واحدة لا تستطيع أن تكون في مكانين في اللحظة نفسها.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f8, so the winning shot slips away. That is the signature of overloading: one defender cannot stay in two places at once."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حدّد القطعة التي يعتمد عليها خصمك لحماية أكثر من مربع.",
+                "en": "Spot the enemy piece trying to defend more than one square or piece."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L09",
+      "minutes": 7,
+      "title": {
+        "ar": "الأشعة السينية",
+        "en": "X-ray"
+      },
+      "goal": {
+        "ar": "تستعمل قطعة بعيدة المدى تهاجم أو تحمي مربعاً حاسماً عبر قطعة خصمك التي تقف في الطريق.",
+        "en": "You use a long-range piece to attack or defend a critical square right through an intervening enemy piece."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "BACK_RANK"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "2r3k1/1Q3ppp/p1r1p3/3qP3/1P6/P1Rp4/5PPP/2R3K1 b - - 0 27",
+          "setup_move": "c6c3",
+          "orientation": "white",
+          "text": {
+            "ar": "في تكتيك الأشعة السينية يضغط رخّك أو وزيرك أو فيلك على مربع أو قطعة «عبر» قطعة لخصمك تقف بينهما. يظن خصمك أن قطعته تسد الطريق، لكنك تأخذ بها أو تضحي على المربع الحاسم فتدخل قطعتك الخلفية فوراً على الخط!",
+            "en": "In an X-ray tactic, your rook, queen, or bishop attacks or defends a key square RIGHT THROUGH an enemy piece standing in the way. Your opponent assumes the line is blocked, until you capture on the target square and your piece penetrates straight through!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "2r3k1/1Q3ppp/p1r1p3/3qP3/1P6/P1Rp4/5PPP/2R3K1 b - - 0 27",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استفد من تأثير الأشعة السينية عبر قطعة خصمك لحسم الموقف.",
+            "en": "Use the X-ray through your opponent's piece to decide the position."
+          },
+          "solution": [
+            "b7c8",
+            "c3c8",
+            "c1c8",
+            "d5d8",
+            "c8d8"
+          ],
+          "accept": {
+            "moves": [
+              "b7c8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى c8 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على d8 بنقلة {sol4}. قطعتك بعيدة المدى كانت تراقب المربع الحاسم طوال الوقت عبر قطعة خصمك، فتفوقتَ في عدد المهاجمين.",
+            "en": "{sol0} moves your queen to c8, capturing your opponent's rook with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on d8 with {sol4}. Your sliding piece was supporting the critical square through your opponent's piece the entire time, tipping the attacker count in your favour."
+          },
+          "setup_move": "c6c3",
+          "refutations": [
+            {
+              "move": "c1c3",
+              "line": [
+                "c1c3",
+                "d5b7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على b7 وينجو من الخطر. قطعتك بعيدة المدى كانت تراقب المربع الحاسم طوال الوقت عبر قطعة خصمك، فتفوقتَ في عدد المهاجمين.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on b7 and escaping the danger. Your sliding piece was supporting the critical square through your opponent's piece the entire time, tipping the attacker count in your favour."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تخيّل أن قطعة خصمك التي تقف على الخط اختفت: أي مربع حاسم تراه قطعتك الخلفية؟",
+                "en": "Imagine the intervening enemy piece disappears: what critical square does your long-range piece control?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "R2r2k1/5ppp/2Q5/6q1/3P4/P3n2P/r4P2/5R1K b - - 5 26",
+          "orientation": "white",
+          "prompt": {
+            "ar": "جد الضربة التي تُفعّل الأشعة السينية على الخط.",
+            "en": "Find the strike that activates your X-ray along the line."
+          },
+          "solution": [
+            "c6e8",
+            "d8e8",
+            "a8e8"
+          ],
+          "accept": {
+            "moves": [
+              "c6e8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى e8 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على e8 بنقلة {sol2}. الأشعة السينية تجعل قطعة خصمك نفسها تساعدك من غير أن تشعر؛ ما إن تتبادل حتى تظهر سيطرتك الكاملة.",
+            "en": "{sol0} moves your queen to e8 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on e8 with {sol2}. X-ray defence and attack often decide back-rank and open-file battles: count pieces BEHIND enemy pieces too."
+          },
+          "setup_move": "e3f1",
+          "refutations": [
+            {
+              "move": "a8d8",
+              "line": [
+                "a8d8",
+                "g5d8"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ رخك على d8 وينجو من الخطر. الأشعة السينية تجعل قطعة خصمك نفسها تساعدك من غير أن تشعر؛ ما إن تتبادل حتى تظهر سيطرتك الكاملة.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your rook on d8 and escaping the danger. X-ray defence and attack often decide back-rank and open-file battles: count pieces BEHIND enemy pieces too."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "افحص الخطوط المفتوحة والأقطار التي يقف عليها وزراء ورخاخ.",
+                "en": "Check files, ranks, and diagonals where rooks, queens, or bishops line up through another piece."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "3r2k1/R4ppp/4p3/1N6/8/1P2Q2P/PB3PP1/1q3K2 w - - 1 28",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: استخدم الأشعة السينية لإنهاء التكتيك.",
+            "en": "New position: use an X-ray to finish the tactic."
+          },
+          "solution": [
+            "d8d1",
+            "c1d1",
+            "b1d1"
+          ],
+          "accept": {
+            "moves": [
+              "d8d1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى d1 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على d1 بنقلة {sol2}. عندما تحسب عدد المدافعين والمهاجمين على مربع، لا تنسَ القطع التي تدعم عبر قطعة للخصم.",
+            "en": "{sol0} moves your rook to d1 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on d1 with {sol2}. When counting attackers and defenders on a critical square, always include pieces exerting X-ray pressure through enemy pieces."
+          },
+          "setup_move": "e3c1",
+          "refutations": [
+            {
+              "move": "b1d3",
+              "line": [
+                "b1d3",
+                "f1g1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g1 فيضيع عليك الكسب الحاسم. عندما تحسب عدد المدافعين والمهاجمين على مربع، لا تنسَ القطع التي تدعم عبر قطعة للخصم.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g1, so the winning shot slips away. When counting attackers and defenders on a critical square, always include pieces exerting X-ray pressure through enemy pieces."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة لك تدعم الهجوم عبر قطعة لخصمك؟",
+                "en": "Which of your long-range pieces supports the critical square through an enemy piece?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L10",
+      "minutes": 7,
+      "title": {
+        "ar": "التدخل وقطع الخط",
+        "en": "Interference"
+      },
+      "goal": {
+        "ar": "تضع قطعة لك على خط الاتصال بين قطعتين لخصمك فتقطع الحماية أو خط المات فوراً.",
+        "en": "You place a piece on the line between two of your opponent's pieces, cutting their coordination at once."
+      },
+      "patterns": [
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "4rr2/pbp1Npbk/1p1p4/6B1/8/1P1P3P/1PP3P1/R4RK1 w - - 1 23",
+          "setup_move": "c2c3",
+          "orientation": "black",
+          "text": {
+            "ar": "في التدخل (قطع الخط) تضع قطعة لك — غالباً كتضحية — بين قطعة مدافعة لخصمك والهدف الذي تحميه. إن أخذ خصمك قطعتك بقطعة ما، ينقطع خط الدفاع الآخر؛ وإن لم يأخذها، يبقى الدفاع مقطوعاً وتسقط القطعة أو يقع المات!",
+            "en": "In an interference tactic, you step a piece—often as a sacrifice—onto the line between a defending enemy piece and what it guards. Blocking that line breaks your opponent's coordination, winning material or forcing mate."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "4rr2/pbp1Npbk/1p1p4/6B1/8/1P1P3P/1PP3P1/R4RK1 w - - 1 23",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اقطع خط الاتصال بين قطع خصمك بنقلة تدخّل دقيقة.",
+            "en": "Cut the communication line between your opponent's pieces with an interference move."
+          },
+          "solution": [
+            "f7f6",
+            "g5f4",
+            "e8e7"
+          ],
+          "accept": {
+            "moves": [
+              "f7f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل بيدقك إلى f6. وبعد {sol1}، تلتقط بنقلة {sol2} حصان خصمك على e7 لتخرج بربح صافٍ (+3 في القيمة المادية). بوضع قطعتك في منتصف خط الدفاع، عزلتَ الهدف عن حاميه فأصبحت ضربتك التالية حاسمة.",
+            "en": "{sol0} moves your pawn to f6. After {sol1}, your follow-up {sol2} wins your opponent's knight on e7 (net +3 material). By stepping onto the defensive line, you cut the target off from its defender so your threat becomes unstoppable."
+          },
+          "setup_move": "c2c3",
+          "refutations": [
+            {
+              "move": "a7a5",
+              "line": [
+                "a7a5",
+                "f1f4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f4 فيضيع عليك الكسب الحاسم. بوضع قطعتك في منتصف خط الدفاع، عزلتَ الهدف عن حاميه فأصبحت ضربتك التالية حاسمة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f4, so the winning shot slips away. By stepping onto the defensive line, you cut the target off from its defender so your threat becomes unstoppable."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن مربع تقاطع على الخط الذي تحمي منه قطعة خصمك هدفاً مهماً.",
+                "en": "Look for a square right on the line connecting an enemy defender to the square or piece it guards."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "5rk1/6p1/p3R1pq/1p1p1r2/3P4/2PQ1N2/PP3PPb/R4K2 w - - 3 24",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اعترض خط دفاع خصمك بنقلة تدخّل قوية.",
+            "en": "Interrupt your opponent's defensive line with a sharp interference move."
+          },
+          "solution": [
+            "f5f3",
+            "g2f3",
+            "h6h3",
+            "f1e2",
+            "h3e6"
+          ],
+          "accept": {
+            "moves": [
+              "f5f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى f3 وتأخذ حصان خصمك. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على e6 لتخرج بربح صافٍ (+3 في القيمة المادية). نقلة التدخل تبدو وكأنها تضع القطعة تحت الأخذ، لكنها تشل تنسيق قطع خصمك بالكامل.",
+            "en": "{sol0} moves your rook to f3, capturing your opponent's knight. After {sol1}, your follow-up {sol4} wins your opponent's rook on e6 (net +3 material). An interference move often looks like it puts a piece en prise, yet it completely paralyzes your opponent's defence."
+          },
+          "setup_move": "a1e1",
+          "refutations": [
+            {
+              "move": "h2c7",
+              "line": [
+                "h2c7",
+                "f1e2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e2 فيضيع عليك الكسب الحاسم. نقلة التدخل تبدو وكأنها تضع القطعة تحت الأخذ، لكنها تشل تنسيق قطع خصمك بالكامل.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e2, so the winning shot slips away. An interference move often looks like it puts a piece en prise, yet it completely paralyzes your opponent's defence."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي خط أفقي أو عمودي أو قطري يربط بين مدافع خصمك والهدف؟ اقطعه.",
+                "en": "Find the rank, file, or diagonal connecting your opponent's defender to its target, and block it."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r7/1q2kpQ1/4p1p1/4P3/p7/7R/6PP/6K1 b - - 0 31",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: اقطع خط الدفاع وحقّق الكسب.",
+            "en": "New position: cut the defensive line and win."
+          },
+          "solution": [
+            "g7f6",
+            "e7e8",
+            "h3h8",
+            "e8d7",
+            "f6f7"
+          ],
+          "accept": {
+            "moves": [
+              "g7f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى f6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol4} بلا دفاع كافٍ لخصمك. كلما رأيت رخاً أو فيلاً أو وزيراً يحمي مربعاً من مسافة بعيدة، افحص المربعات الفارغة بينه وبين الهدف.",
+            "en": "{sol0} moves your queen to f6 with check, stripping your opponent of time to defend. After {sol1}, {sol4} keeps complete control and leaves your opponent with no good defence. Whenever a rook, bishop, or queen defends from afar, scan every empty square between it and its target for an interference move."
+          },
+          "setup_move": "a4a3",
+          "refutations": [
+            {
+              "move": "h3f3",
+              "line": [
+                "h3f3",
+                "b7b6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. كلما رأيت رخاً أو فيلاً أو وزيراً يحمي مربعاً من مسافة بعيدة، افحص المربعات الفارغة بينه وبين الهدف.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. Whenever a rook, bishop, or queen defends from afar, scan every empty square between it and its target for an interference move."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أين يمكنك وضع قطعة تقطع بها خط الحماية؟",
+                "en": "Where can you drop a piece to cut the line of protection?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L11",
+      "minutes": 7,
+      "title": {
+        "ar": "إخلاء المربع أو الخط",
+        "en": "Clearance"
+      },
+      "goal": {
+        "ar": "تُخلي مربعاً أو خطاً تشغله قطعتك نفسها — بنقلة إجبارية أو تضحية — لتدخل قطعة أقوى مكانها.",
+        "en": "You vacate a square or line occupied by your own piece—with tempo or a sacrifice—so a stronger piece steps straight in."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r2q1rk1/p1p1npb1/1p2p1p1/6NN/3P4/4P2Q/PPP4P/R3K2R b KQ - 0 17",
+          "setup_move": "e7f5",
+          "orientation": "white",
+          "text": {
+            "ar": "أحياناً تكون قطعتك أنت هي العقبة الوحيدة أمام كش مات أو ضربة حاسمة! في تكتيك الإخلاء تزيح قطعتك (بكش أو تهديد أو تضحية) لتفتح المربع أو العمود أو القطر أمام قطعة أقوى تحسم الموقف فوراً.",
+            "en": "Sometimes your OWN piece is the only thing blocking a checkmate or winning strike! In a clearance tactic, you move or sacrifice that blocking piece with tempo so a stronger piece rushes into the newly opened square or line."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r2q1rk1/p1p1npb1/1p2p1p1/6NN/3P4/4P2Q/PPP4P/R3K2R b KQ - 0 17",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أخلِ المربع أو الخط بضربة إجبارية وافتح الطريق للحسم.",
+            "en": "Clear the square or line with tempo and unleash the winning follow-up."
+          },
+          "solution": [
+            "h5f6",
+            "g7f6",
+            "h3h7"
+          ],
+          "accept": {
+            "moves": [
+              "h5f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى f6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h7 بنقلة {sol2}. بإخلاء الطريق بنقلة إجبارية، لم تمنح خصمك وقتاً للتنظيم فدخلت قطعتك التالية مباشرة إلى الهدف.",
+            "en": "{sol0} moves your knight to f6 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h7 with {sol2}. Clearing the way with a forcing move gave your opponent zero time to regroup before your next piece landed the decisive blow."
+          },
+          "setup_move": "e7f5",
+          "refutations": [
+            {
+              "move": "h1g1",
+              "line": [
+                "h1g1",
+                "g7h6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h6 فيضيع عليك الكسب الحاسم. بإخلاء الطريق بنقلة إجبارية، لم تمنح خصمك وقتاً للتنظيم فدخلت قطعتك التالية مباشرة إلى الهدف.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h6, so the winning shot slips away. Clearing the way with a forcing move gave your opponent zero time to regroup before your next piece landed the decisive blow."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة من قطعك تسدّ الطريق على قطعة أخرى لك تملك ضربة أقوى؟",
+                "en": "Which of your own pieces is standing in the way of a stronger attacking piece?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "4r3/6pk/3Rn1p1/p1PQ1p2/P4P1P/6P1/4r1K1/8 w - - 1 33",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أزح قطعتك التي تسدّ الخط بأقوى إيقاع ممكن.",
+            "en": "Vacate the blocking square or line with maximum tempo."
+          },
+          "solution": [
+            "e6f4",
+            "g3f4",
+            "e8e3",
+            "d5f3",
+            "e3f3"
+          ],
+          "accept": {
+            "moves": [
+              "e6f4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى f4 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f3 بنقلة {sol4}. تكتيك الإخلاء ينجح لأن النقلة الأولى إجبارية (كش أو تهديد قاتل)، فلا يستطيع خصمك إغلاق الخط بعد انفتاحه.",
+            "en": "{sol0} moves your knight to f4, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f3 with {sol4}. Clearance works because the vacating move is forcing, denying your opponent time to close the newly opened line."
+          },
+          "setup_move": "g2h3",
+          "refutations": [
+            {
+              "move": "e6c7",
+              "line": [
+                "e6c7",
+                "d5h1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h1 فيضيع عليك الكسب الحاسم. تكتيك الإخلاء ينجح لأن النقلة الأولى إجبارية (كش أو تهديد قاتل)، فلا يستطيع خصمك إغلاق الخط بعد انفتاحه.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h1, so the winning shot slips away. Clearance works because the vacating move is forcing, denying your opponent time to close the newly opened line."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى القطعة التي تحتاج أن تمر إلى مربع حاسم؛ مَن يقف في طريقها من قطعك؟",
+                "en": "See which piece wants to enter a critical square, then move your own blocker out of its way with tempo."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "4rn1k/3qr3/6pP/p1pPp2R/1pP1B3/1P1P2Q1/P7/5RK1 w - - 0 37",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: استخدم الإخلاء لإتمام الهجوم.",
+            "en": "New position: use a clearance move to complete the attack."
+          },
+          "solution": [
+            "f8g6",
+            "g3g6",
+            "e8g8"
+          ],
+          "accept": {
+            "moves": [
+              "f8g6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g6 وتأخذ فيل خصمك. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol2} بلا دفاع كافٍ لخصمك. عندما تقول «لو لم تكن قطعتي على هذا المربع لفزتُ فوراً»، ابحث عن طريقة للتخلص منها بكش أو تهديد!",
+            "en": "{sol0} moves your knight to g6, capturing your opponent's bishop. After {sol1}, {sol2} keeps complete control and leaves your opponent with no good defence. Whenever you think 'if only my own piece weren't standing there, I'd win!', look for a forcing move to vacate it."
+          },
+          "setup_move": "e4g6",
+          "refutations": [
+            {
+              "move": "e8d8",
+              "line": [
+                "e8d8",
+                "g6f5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f5 فيضيع عليك الكسب الحاسم. عندما تقول «لو لم تكن قطعتي على هذا المربع لفزتُ فوراً»، ابحث عن طريقة للتخلص منها بكش أو تهديد!",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f5, so the winning shot slips away. Whenever you think 'if only my own piece weren't standing there, I'd win!', look for a forcing move to vacate it."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حرّك القطعة التي تسدّ الطريق بنقلة إجبارية.",
+                "en": "Move the piece blocking your own attack with a forcing threat or check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L12",
+      "minutes": 7,
+      "title": {
+        "ar": "القطع المحاصرة",
+        "en": "Trapped pieces"
+      },
+      "goal": {
+        "ar": "تُغلق كل مربعات الهروب على قطعة خصمك المتوغلة ثم تصطادها بلا مقابل.",
+        "en": "You seal off every escape square of an overextended enemy piece and win it cleanly."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "HANGING_PIECE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "5kbQ/ppp3p1/7p/4p2P/4n1P1/PP2N3/5K2/8 w - - 0 29",
+          "setup_move": "f2f3",
+          "orientation": "black",
+          "text": {
+            "ar": "القطعة التي تتوغل في معسكرك بلا خط رجعة — خصوصاً الفيل أو الحصان أو الوزير الطمّاع — غالباً ما تقع في المصيدة. قبل أن تطاردها بعشوائية، احسب مربعات هروبها كلها وأغلق آخر مخرج لها أولاً!",
+            "en": "A piece that dives deep into your camp without a retreat—especially a greedy bishop, knight, or queen—often gets trapped. Count every escape square first and cut off its last exit!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "5kbQ/ppp3p1/7p/4p2P/4n1P1/PP2N3/5K2/8 w - - 0 29",
+          "orientation": "black",
+          "prompt": {
+            "ar": "حاصر قطعة خصمك واقطع عليها كل مربعات الهروب.",
+            "en": "Trap your opponent's piece by sealing off every escape square."
+          },
+          "solution": [
+            "e4g5",
+            "f3e2",
+            "g5f7",
+            "h8g8",
+            "f8g8"
+          ],
+          "accept": {
+            "moves": [
+              "e4g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g5 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} وزير خصمك على g8 لتخرج بربح صافٍ (+6 في القيمة المادية). إغلاق مربعات الهروب قبل أو مع مهاجمة القطعة يجعل خصمك عاجزاً عن إنقاذها.",
+            "en": "{sol0} moves your knight to g5 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's queen on g8 (net +6 material). Cutting off the escape squares leaves your opponent with no safe retreat for the trapped piece."
+          },
+          "setup_move": "f2f3",
+          "refutations": [
+            {
+              "move": "e4c5",
+              "line": [
+                "e4c5",
+                "e3f5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f5 فيضيع عليك الكسب الحاسم. إغلاق مربعات الهروب قبل أو مع مهاجمة القطعة يجعل خصمك عاجزاً عن إنقاذها.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f5, so the winning shot slips away. Cutting off the escape squares leaves your opponent with no safe retreat for the trapped piece."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى القطعة التي تملك أقل عدد من المربعات الآمنة لخصمك، ثم أغلق مخرجها.",
+                "en": "Spot which enemy piece has almost no safe squares left, then shut down its last exit."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "rn1qkb1r/1pp2ppp/p7/3pp2b/3PnBP1/2PBPP2/PP5P/RN1QK1NR w KQkq - 0 8",
+          "orientation": "black",
+          "prompt": {
+            "ar": "قطعة لخصمك في ورطة: اصطدها قبل أن تهرب.",
+            "en": "One of your opponent's pieces is running out of squares: trap it before it escapes."
+          },
+          "solution": [
+            "d8h4",
+            "f4g3",
+            "e4g3",
+            "h2g3",
+            "h4h1"
+          ],
+          "accept": {
+            "moves": [
+              "d8h4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على h1 لتخرج بربح صافٍ (+5 في القيمة المادية). الدرس المزدوج هنا واضح: اصطد قطع خصمك المتوغلة، ولا تترك قطعك أنت بلا طريق عودة.",
+            "en": "{sol0} moves your queen to h4 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's rook on h1 (net +5 material). This teaches both sides of the coin: punish overextended enemy pieces, and always keep a retreat square for your own."
+          },
+          "setup_move": "g4h5",
+          "refutations": [
+            {
+              "move": "e5f4",
+              "line": [
+                "e5f4",
+                "f3e4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ حصانك على e4 وينجو من الخطر. الدرس المزدوج هنا واضح: اصطد قطع خصمك المتوغلة، ولا تترك قطعك أنت بلا طريق عودة.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your knight on e4 and escaping the danger. This teaches both sides of the coin: punish overextended enemy pieces, and always keep a retreat square for your own."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تحقّق من كل مربع تستطيع قطعة خصمك التراجع إليه.",
+                "en": "Check every square your opponent's exposed piece could retreat to."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r1bqr3/pp3k2/4pp1Q/4B1p1/3Pp3/P1P1P3/5PPP/R3K2R w KQ - 0 21",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: أغلق المصيدة واكسب القطعة.",
+            "en": "New position: spring the trap and win the piece."
+          },
+          "solution": [
+            "e8h8",
+            "h6h8",
+            "d8h8"
+          ],
+          "accept": {
+            "moves": [
+              "e8h8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى h8. وبعد {sol1}، تلتقط بنقلة {sol2} وزير خصمك على h8 لتخرج بربح صافٍ (+4 في القيمة المادية). أكثر المصائد شيوعاً في مستوى 900–1200 هي صيد الفيل أو الرخ أو الوزير بعد أخذ بيدق مسموم.",
+            "en": "{sol0} moves your rook to h8. After {sol1}, your follow-up {sol2} wins your opponent's queen on h8 (net +4 material). The most common traps at the 900–1200 level punish greedy pawn-grabs by sealing in a bishop, rook, or queen."
+          },
+          "setup_move": "e5g3",
+          "refutations": [
+            {
+              "move": "e8g8",
+              "line": [
+                "e8g8",
+                "h6h7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. أكثر المصائد شيوعاً في مستوى 900–1200 هي صيد الفيل أو الرخ أو الوزير بعد أخذ بيدق مسموم.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. The most common traps at the 900–1200 level punish greedy pawn-grabs by sealing in a bishop, rook, or queen."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة لخصمك محصورة ويمكنك إغلاق آخر منفذ أمامها؟",
+                "en": "Which enemy piece is boxed in and ready to be trapped?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L13",
+      "minutes": 7,
+      "title": {
+        "ar": "النقلة البينية",
+        "en": "In-between move (zwischenzug)"
+      },
+      "goal": {
+        "ar": "تتوقف قبل الاسترداد التلقائي لتلعب كشاً أو تهديداً وسطياً يغيّر نتيجة التبادل لصالحك.",
+        "en": "You pause before an automatic recapture to slip in a forcing check or threat that swings the trade in your favour."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "1R4rk/r2p1p2/2p2p2/4p2p/4P3/2PP2Pq/P2Q1P2/1R4K1 b - - 1 24",
+          "setup_move": "g8b8",
+          "orientation": "white",
+          "text": {
+            "ar": "عندما يأخذ خصمك قطعة لك، يدفعك رد الفعل السريع إلى الاسترداد فوراً. لكن اللاعب التكتيكي يسأل أولاً: «هل أملك كشاً أو تهديداً أقوى قبل أن أسترد؟» هذه النقلة الوسطية تُسمّى «النقلة البينية» وغالباً ما تكسب قطعة أو تفرض المات!",
+            "en": "When your opponent captures a piece, reflex tells you to recapture immediately. A strong tactician asks first: 'Do I have a stronger check or threat BEFORE recapturing?' That surprise insert is an in-between move (zwischenzug), and it often wins material or forces mate."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "1R4rk/r2p1p2/2p2p2/4p2p/4P3/2PP2Pq/P2Q1P2/1R4K1 b - - 1 24",
+          "orientation": "white",
+          "prompt": {
+            "ar": "لا تستعجل الاسترداد التلقائي! جد النقلة البينية الحاسمة.",
+            "en": "Don't recapture on autopilot! Find the decisive in-between move."
+          },
+          "solution": [
+            "d2h6",
+            "h8g8",
+            "b1b8"
+          ],
+          "accept": {
+            "moves": [
+              "d2h6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على b8 بنقلة {sol2}. النقلة البينية قلبت الموقف رأساً على عقب لأنها أجبرت خصمك على الرد قبل أن ينتهي التبادل.",
+            "en": "{sol0} moves your queen to h6 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on b8 with {sol2}. The in-between move flipped the entire sequence by forcing your opponent to react before the exchange even finished."
+          },
+          "setup_move": "g8b8",
+          "refutations": [
+            {
+              "move": "b1b8",
+              "line": [
+                "b1b8",
+                "h8h7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h7 فيضيع عليك الكسب الحاسم. النقلة البينية قلبت الموقف رأساً على عقب لأنها أجبرت خصمك على الرد قبل أن ينتهي التبادل.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h7, so the winning shot slips away. The in-between move flipped the entire sequence by forcing your opponent to react before the exchange even finished."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تجاهل الاسترداد العادي للحظة، وابحث عن كش أو تهديد أقوى أولاً.",
+                "en": "Pause the automatic recapture for a moment and check every check or bigger threat first."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "4kb1r/p2n1pp1/np1qp3/3p2Pp/2rQ3P/P3PPB1/1PP5/2KR2NR w k - 0 17",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أدخل نقلة بينية قوية قبل إكمال التبادل.",
+            "en": "Insert a sharp in-between move before finishing the trade."
+          },
+          "solution": [
+            "c4d4",
+            "d1d4",
+            "f8d6"
+          ],
+          "accept": {
+            "moves": [
+              "c4d4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى d4 وتأخذ وزير خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} فيل خصمك على d6 لتخرج بربح صافٍ (+7 في القيمة المادية). تذكّر العادة الذهبية: لا تسترد أي قطعة قبل أن تفحص الكشّات والتهديدات المباشرة في الموقف.",
+            "en": "{sol0} moves your rook to d4, capturing your opponent's queen. After {sol1}, your follow-up {sol2} wins your opponent's bishop on d6 (net +7 material). Build the habit: never recapture automatically until you check all forcing checks and counter-threats first."
+          },
+          "setup_move": "g3d6",
+          "refutations": [
+            {
+              "move": "f8d6",
+              "line": [
+                "f8d6",
+                "d4c4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ رخك على c4 وينجو من الخطر. تذكّر العادة الذهبية: لا تسترد أي قطعة قبل أن تفحص الكشّات والتهديدات المباشرة في الموقف.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your rook on c4 and escaping the danger. Build the habit: never recapture automatically until you check all forcing checks and counter-threats first."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "هل تملك كشاً أو أخذاً بتهديد أكبر قبل الاسترداد؟",
+                "en": "Do you have a check or a higher-value threat before recapturing?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "2k3r1/1pp5/p1n4p/2bNp2r/4R3/P2P2Bq/1PPQ1PP1/5RK1 w - - 7 23",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: استغل النقلة البينية لكسب أفضلية حاسمة.",
+            "en": "New position: use an in-between move to seize a winning edge."
+          },
+          "solution": [
+            "g8g3",
+            "g1h2",
+            "h5h3"
+          ],
+          "accept": {
+            "moves": [
+              "g8g3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى g3 وتأخذ فيل خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h3 بنقلة {sol2}. النقلات البينية تفاجئ الخصوم في هذا المستوى لأنهم يحسبون الاسترداد التلقائي فقط.",
+            "en": "{sol0} moves your rook to g3, capturing your opponent's bishop with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h3 with {sol2}. In-between moves catch opponents completely off guard because most players only calculate the automatic recapture."
+          },
+          "setup_move": "g2h3",
+          "refutations": [
+            {
+              "move": "h5g5",
+              "line": [
+                "h5g5",
+                "g1h2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h2 فيضيع عليك الكسب الحاسم. النقلات البينية تفاجئ الخصوم في هذا المستوى لأنهم يحسبون الاسترداد التلقائي فقط.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h2, so the winning shot slips away. In-between moves catch opponents completely off guard because most players only calculate the automatic recapture."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "فكّر في النقلة الإجبارية التي تأتي قبل الاسترداد.",
+                "en": "Look for the forcing move that comes BEFORE the expected recapture."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L14",
+      "minutes": 7,
+      "title": {
+        "ar": "القطعة اليائسة",
+        "en": "Desperado"
+      },
+      "goal": {
+        "ar": "حين تكون قطعتك محكومة بالسقوط، تبيعها بأعلى ثمن ممكن قبل أن يأخذها خصمك.",
+        "en": "When your piece is doomed anyway, you sell it for the highest price possible before your opponent takes it."
+      },
+      "patterns": [
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bq1rk1/ppp2pp1/2np1n1p/2b1p1N1/2BPP3/8/PPP2PPP/RNBQ1RK1 w - - 0 7",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "g5",
+              "kind": "loose"
+            },
+            {
+              "square": "c5",
+              "kind": "target"
+            }
+          ],
+          "text": {
+            "ar": "أحياناً يهاجم خصمك قطعة لك وفي اللحظة نفسها تهاجم أنت قطعة له (أو تكون قطعتك محاصرة ولا مفر لها). بدلاً من الاستسلام أو التراجع السلبي، تضرب قطعتك «اليائسة» بيدقاً أو قطعة لخصمك أولاً لتخرج بربح صافٍ بعد التبادل!",
+            "en": "Sometimes your piece is attacked at the exact same moment you are attacking an enemy piece—or your piece is trapped and doomed. Instead of retreating meekly, your 'desperado' piece grabs a pawn or piece first so you come out ahead after the smoke clears!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bq1rk1/ppp2pp1/2np1n1p/2b1p1N1/2BPP3/8/PPP2PPP/RNBQ1RK1 w - - 0 7",
+          "orientation": "white",
+          "prompt": {
+            "ar": "حصانك على g5 مهدد وفيل خصمك على c5 مهدد أيضاً. استعمل «القطعة اليائسة» للربح!",
+            "en": "Your g5 knight is attacked and your opponent's c5 bishop is also attacked. Use the desperado tactic to win!"
+          },
+          "solution": [
+            "g5f7",
+            "f8f7",
+            "c4f7",
+            "g8f7",
+            "d4c5"
+          ],
+          "accept": {
+            "moves": [
+              "g5f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تبيع الحصان المهدد بأعلى ثمن: تأخذ بيدق f7 وتضرب الوزير والرخ معاً! بعد {sol1} و{sol2} ثم {sol3} تسترد الفيل بنقلة {sol4} وتخرج متفوقاً بالرخ والبيدق مقابل قطعتين (ربح الفرق وبيدق وكشف ملك خصمك)!",
+            "en": "{sol0} sells your attacked knight for maximum value on f7, forking the queen and rook! After {sol1} {sol2} {sol3}, you take the c5 bishop with {sol4}, emerging ahead an exchange and a pawn with your opponent's king exposed."
+          },
+          "refutations": [
+            {
+              "move": "d4c5",
+              "line": [
+                "d4c5",
+                "h6g5"
+              ],
+              "text": {
+                "ar": "إذا أخذت الفيل أولاً بنقلة {ref.0}، يأخذ خصمك حصانك {ref.1} وتنتهي بتبادل متكافئ دون ربح! بيع الحصان المهدد على f7 أولاً يكسب الفرق وبيدقاً.",
+                "en": "Taking the bishop first with {ref.0} lets your opponent capture your knight ({ref.1}) for an even trade! Selling your doomed knight on f7 first wins the exchange and a pawn."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "حصانك على g5 مهدد ببيدق h6، وفيل خصمك على c5 مهدد أيضاً — ماذا يستطيع حصانك أن يأخذ قبل أن يموت؟",
+                "en": "Your g5 knight is under attack while your opponent’s c5 bishop is also hanging—what valuable target can your knight grab first?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r1bq1rk1/ppp2ppp/2np4/2b5/2B1p1n1/2NP1N1P/PPP2PP1/R1BQ1RK1 b - - 0 8",
+          "orientation": "black",
+          "prompt": {
+            "ar": "حصانك على g4 مهدد ببيدق h3، بينما بيدقك على e4 يهدد حصان f3. أطلق القطعة اليائسة!",
+            "en": "Your g4 knight is attacked by h3 while your e4 pawn attacks f3. Launch the desperado!"
+          },
+          "solution": [
+            "g4f2",
+            "f1f2",
+            "c5f2",
+            "g1f2"
+          ],
+          "accept": {
+            "moves": [
+              "g4f2",
+              "c5f2",
+              "e4f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تضرب بيدق f2 وتهاجم الوزير والرخ معاً قبل أن يُؤخذ حصانك! وبعد {sol1} و{sol2} و{sol3} تخرج فائزاً بالفرق والبيدق بينما يبقى حصان f3 تحت التهديد.",
+            "en": "{sol0} grabs f2 and attacks both queen and rook before your knight can be taken! After {sol1} {sol2} {sol3}, you have won the exchange and a pawn while still threatening on f3."
+          },
+          "refutations": [
+            {
+              "move": "g4e5",
+              "line": [
+                "g4e5",
+                "f3e5"
+              ],
+              "text": {
+                "ar": "التراجع السلبي {ref.0} يترك خصمك يبادل بحرية عبر {ref.1} ويهدر كل الميزة التكتيكية في f2 وf3.",
+                "en": "Retreating meekly with {ref.0} lets your opponent trade cleanly via {ref.1} and throws away the huge material win on f2."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "لا تهرب بالحصان إلى الوراء؛ انظر ماذا يمكن أن يلتقطه على f2.",
+                "en": "Don't retreat the knight passively—look at what it can capture on f2 first."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r1bqk2r/1pp2ppp/p1np1n2/1B2P3/4P3/2N2N2/PPP2PPP/R1BQ1RK1 w kq - 0 8",
+          "orientation": "white",
+          "prompt": {
+            "ar": "فيلك على b5 مهدد ببيدق a6، وحصان خصمك على f6 مهدد ببيدق e5. كيف تستفيد من القطعة اليائسة؟",
+            "en": "Your b5 bishop is attacked by a6, and your opponent's f6 knight is attacked by e5. How do you use the desperado?"
+          },
+          "solution": [
+            "b5c6",
+            "b7c6",
+            "e5f6"
+          ],
+          "accept": {
+            "moves": [
+              "b5c6",
+              "e5f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تبيع فيلك المهدد مقابل حصان c6 مع كش، فتُضعف هيكل بيادق خصمك وتكسب الوقت لالتقاط الحصان على f6 بنقلة {sol2} بعد {sol1}!",
+            "en": "{sol0} trades off your attacked bishop for the c6 knight WITH CHECK, shattering your opponent's queenside pawns before you capture the f6 knight with {sol2} after {sol1}!"
+          },
+          "refutations": [
+            {
+              "move": "b5d3",
+              "line": [
+                "b5d3",
+                "d6e5"
+              ],
+              "text": {
+                "ar": "التراجع إلى d3 بنقلة {ref.0} يسمح لخصمك بأخذ بيدقك {ref.1} وإنقاذ حصانه في f6! اضرب أولاً بالقطعة المهددة.",
+                "en": "Retreating with {ref.0} lets your opponent take on e5 ({ref.1}) and rescue the f6 knight! Cash in with the attacked bishop first."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "قبل أن تترك فيلك المهدد، انظر هل يستطيع أخذ قطعة بكش.",
+                "en": "Before saving or losing your b5 bishop, see if it can capture a piece with check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L15",
+      "minutes": 15,
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.75
+      },
+      "title": {
+        "ar": "اختبار التكتيك 2 (16 موقفاً متنوعاً)",
+        "en": "Tactics II test (16 mixed)"
+      },
+      "goal": {
+        "ar": "ستة عشر موقفاً متنوعاً بلا تلميحات تغطي جميع أنماط التكتيك 2. النجاح من المحاولة الأولى بنسبة 75٪ فأكثر.",
+        "en": "Sixteen mixed no-hint positions covering every Tactics II motif. Pass with 75% or more on the first try."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "find_move",
+          "id": "t1",
+          "fen": "r3kbnr/pppbq1pp/5p2/3Pn3/Q2p4/2PB1N2/PP3PPP/RNB1R1K1 w kq - 2 10",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 1: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 1: find the winning tactical move."
+          },
+          "solution": [
+            "e5f3",
+            "g2f3",
+            "e7e1"
+          ],
+          "accept": {
+            "moves": [
+              "e5f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى f3 وتأخذ حصان خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على e1 لتخرج بربح صافٍ (+5 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your knight to f3, capturing your opponent's knight with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on e1 (net +5 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "a4b3",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t2",
+          "fen": "3r2k1/2p3p1/b2q1p1p/1p1Pp3/4P3/1PQ2PN1/6PP/R4K2 w - - 1 26",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 2: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 2: find the winning tactical move."
+          },
+          "solution": [
+            "b5b4",
+            "f1e1",
+            "b4c3",
+            "f5d6",
+            "d8d6"
+          ],
+          "accept": {
+            "moves": [
+              "b5b4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل بيدقك إلى b4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} حصان خصمك على d6 لتخرج بربح صافٍ (+3 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your pawn to b4 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's knight on d6 (net +3 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "g3f5",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t3",
+          "fen": "7k/2Q3pp/2b5/1p2p3/4n3/P1N3bP/BPP2rK1/8 w - - 2 31",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 3: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 3: find the winning tactical move."
+          },
+          "solution": [
+            "g3h2",
+            "g1h1",
+            "e4g3"
+          ],
+          "accept": {
+            "moves": [
+              "g3h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى h2 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g3 بنقلة {sol2}. ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your bishop to h2 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g3 with {sol2}. In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "g2g1",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t4",
+          "fen": "5rk1/pp1r1pp1/2n1b2p/4p3/1qP5/1Q2P2P/P2NBPP1/3R1RK1 b - - 6 18",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 4: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 4: find the winning tactical move."
+          },
+          "solution": [
+            "b3b4",
+            "c6b4",
+            "d1d2"
+          ],
+          "accept": {
+            "moves": [
+              "b3b4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى b4 وتأخذ وزير خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على d2 لتخرج بربح صافٍ (+5 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your queen to b4, capturing your opponent's queen. After {sol1}, your follow-up {sol2} wins your opponent's rook on d2 (net +5 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "d7d2",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t5",
+          "fen": "2r1r3/pp4pk/3q3p/3pNQp1/3Pn3/2P4P/PP4P1/4R1K1 b - - 9 32",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 5: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 5: find the winning tactical move."
+          },
+          "solution": [
+            "f5f7",
+            "h7h8",
+            "e5g6",
+            "d6g6",
+            "f7g6"
+          ],
+          "accept": {
+            "moves": [
+              "f5f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى f7 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} وزير خصمك على g6 لتخرج بربح صافٍ (+7 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your queen to f7 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's queen on g6 (net +7 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "g7g6",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t6",
+          "fen": "r1b1Qbk1/pp1n1ppp/8/5q2/8/2P5/PP4PP/2KRR3 b - - 3 22",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 6: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 6: find the winning tactical move."
+          },
+          "solution": [
+            "e8f8",
+            "g8f8",
+            "d1d8"
+          ],
+          "accept": {
+            "moves": [
+              "e8f8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى f8 وتأخذ فيل خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على d8 بنقلة {sol2}. ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your queen to f8, capturing your opponent's bishop with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on d8 with {sol2}. In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "d7c5",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t7",
+          "fen": "3r4/pp1r1p1k/3bR1p1/7q/5Q2/B7/P1P2PPP/3R2K1 w - - 0 23",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 7: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 7: find the winning tactical move."
+          },
+          "solution": [
+            "h5d1",
+            "d6d1",
+            "d7d1"
+          ],
+          "accept": {
+            "moves": [
+              "h5d1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى d1 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على d1 بنقلة {sol2}. ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your queen to d1, capturing your opponent's rook with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on d1 with {sol2}. In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "e6d6",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t8",
+          "fen": "1R5R/5pk1/4r1r1/8/7p/8/5K2/8 b - - 7 57",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 8: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 8: find the winning tactical move."
+          },
+          "solution": [
+            "b8g8",
+            "g7f6",
+            "h8h6"
+          ],
+          "accept": {
+            "moves": [
+              "b8g8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى g8 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على h6 لتخرج بربح صافٍ (+5 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your rook to g8 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on h6 (net +5 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "g6h6",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t9",
+          "fen": "5rk1/5pp1/1Q5p/3Nq2n/1P1N4/P3bP2/2B3PP/3R3K w - - 1 30",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 9: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 9: find the winning tactical move."
+          },
+          "solution": [
+            "h5g3",
+            "h2g3",
+            "e5h5"
+          ],
+          "accept": {
+            "moves": [
+              "h5g3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g3 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h5 بنقلة {sol2}. ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your knight to g3 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h5 with {sol2}. In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "c2e4",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t10",
+          "fen": "r3k1nr/pbpp1ppp/1p6/3pq3/2P5/1QB1P3/PP2BPPP/R3K2R b KQkq - 0 11",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 10: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 10: find the winning tactical move."
+          },
+          "solution": [
+            "c3g7",
+            "g8e7",
+            "g7h8"
+          ],
+          "accept": {
+            "moves": [
+              "c3g7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى g7 وتأخذ بيدق خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على h8 لتخرج بربح صافٍ (+6 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your bishop to g7, capturing your opponent's pawn. After {sol1}, your follow-up {sol2} wins your opponent's rook on h8 (net +6 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "e5e6",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t11",
+          "fen": "r1bnk1r1/1pp2p2/p2p4/1P2n2p/P1B1P3/1QP2q2/1B2RbP1/R4N1K w q - 0 20",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 11: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 11: find the winning tactical move."
+          },
+          "solution": [
+            "g8g1",
+            "h1h2",
+            "e5f3"
+          ],
+          "accept": {
+            "moves": [
+              "g8g1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى g1 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f3 بنقلة {sol2}. ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your rook to g1 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f3 with {sol2}. In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "g2f3",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t12",
+          "fen": "5R2/pp1k4/2pn4/3p4/3P4/KP3N2/PP1r4/8 b - - 4 39",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 12: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 12: find the winning tactical move."
+          },
+          "solution": [
+            "f3e5",
+            "d7e6",
+            "f8f2"
+          ],
+          "accept": {
+            "moves": [
+              "f3e5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى e5 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على f2 لتخرج بربح صافٍ (+5 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your knight to e5 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on f2 (net +5 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "d2f2",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t13",
+          "fen": "7r/R6P/3b4/1P2kp2/3p2p1/6K1/2P5/7R w - - 5 45",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 13: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 13: find the winning tactical move."
+          },
+          "solution": [
+            "e5f6",
+            "g3f2",
+            "f6g7"
+          ],
+          "accept": {
+            "moves": [
+              "e5f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل ملكك إلى f6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على g7 لتخرج بربح صافٍ (+5 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your king to f6 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's rook on g7 (net +5 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "a7g7",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t14",
+          "fen": "2R2Nqk/6pQ/p2p1b1p/1p6/4p3/8/1P3PPP/6K1 b - - 8 38",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 14: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 14: find the winning tactical move."
+          },
+          "solution": [
+            "f8g6"
+          ],
+          "accept": {
+            "moves": [
+              "f8g6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر حصانك على g6. ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} delivers checkmate immediately with your knight on g6. In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "g8h7",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t15",
+          "fen": "rq3rk1/3bbppp/3p1n2/pN1P4/Pp1BPN2/6PP/4Q1B1/R1R3K1 w - - 4 25",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف الاختبار 15: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 15: find the winning tactical move."
+          },
+          "solution": [
+            "d7b5",
+            "a4b5",
+            "b8c7"
+          ],
+          "accept": {
+            "moves": [
+              "d7b5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى b5 وتأخذ حصان خصمك. وبعد {sol1}، تلتقط بنقلة {sol2} رخ خصمك على c7 لتخرج بربح صافٍ (+5 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your bishop to b5, capturing your opponent's knight. After {sol1}, your follow-up {sol2} wins your opponent's rook on c7 (net +5 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "c1c7",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t16",
+          "fen": "r2qk2r/p3bppp/2p2n2/2Qp4/5P2/4R3/PPP3PP/RNB3K1 b kq - 4 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف الاختبار 16: جد النقلة التكتيكية الحاسمة.",
+            "en": "Test position 16: find the winning tactical move."
+          },
+          "solution": [
+            "e3e7",
+            "d7e7",
+            "c5c6",
+            "e7d7",
+            "c6a8"
+          ],
+          "accept": {
+            "moves": [
+              "e3e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى e7 وتأخذ فيل خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol4} رخ خصمك على a8 لتخرج بربح صافٍ (+4 في القيمة المادية). ابحث دائماً عن النقلات الإجبارية أولاً: الكش والأخذ والتهديد المباشر هي مفتاح كشف التكتيك في المواقف المختلطة.",
+            "en": "{sol0} moves your rook to e7, capturing your opponent's bishop with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol4} wins your opponent's rook on a8 (net +4 material). In mixed positions, always scan forcing moves first—checks, captures, and direct threats unlock the winning tactic."
+          },
+          "setup_move": "d8d7",
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T1.L16",
+      "minutes": 12,
+      "kind": "playout",
+      "title": {
+        "ar": "تطبيق تكتيكي: حوّل تفوق +3 إلى فوز",
+        "en": "Tactics play-out: win from +3"
+      },
+      "goal": {
+        "ar": "تتفوق بقطعة كاملة (+3): حافظ على تفوقك لـ 12 نقلة بالتبادل الهادئ ومنع اللعب المضاد.",
+        "en": "You are a full piece up (+3): keep your winning edge for 12 moves with clean trades and zero counterplay."
+      },
+      "patterns": [
+        "HANGING_PIECE",
+        "ALLOWED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r2q1rk1/ppp2ppp/3p1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "text": {
+            "ar": "الفوز بالتكتيك نصف المهمة فقط؛ النصف الثاني هو تحويل التفوق إلى فوز نظيف! أنت هنا متفوق بحصان كامل (+3). العب 12 نقلة بتركيز: طوّر قطعك، ابقَ آمناً من الأخطاء الفادحة، وبادل القطع المتساوية عندما يكون التبادل نظيفاً.",
+            "en": "Winning a tactic is only half the job; converting the extra material cleanly is the other half! You are a full knight ahead (+3). Play 12 focused moves: finish development, run a blunder check on every move, and trade equal pieces when it simplifies safely."
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "fen": "r2q1rk1/ppp2ppp/3p1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "opponent": {
+            "engine": "stockfish",
+            "skill_level": 6
+          },
+          "goal": {
+            "type": "hold_eval",
+            "min_cp": 250,
+            "moves": 12
+          },
+          "coach": {
+            "on_success": {
+              "ar": "تحويل نظيف! حافظتَ على قطعتك الزائدة دون أن تمنح خصمك أي فرصة للعودة.",
+              "en": "Clean conversion! You kept your extra piece intact and gave your opponent no way back."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

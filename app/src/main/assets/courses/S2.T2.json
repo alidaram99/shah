@@ -1,0 +1,3295 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.T2",
+  "stage": "S2",
+  "track": "tactics",
+  "title": {
+    "ar": "التركيبات وأنماط الكش 2",
+    "en": "Combinations and mate patterns II"
+  },
+  "summary": {
+    "ar": "أنماط الكش الكلاسيكية (أناستازيا، العربي، بودن، داميانو، غريكو، الخطاف، الأوبرا، بيلسبري، الكتفية، ذيل الحمامة، وذيل السنونو) بالإضافة إلى تضحيات f7 والهدية الإغريقية وتركيبات الفكرتين والثلاث نقلات.",
+    "en": "Classic checkmate patterns (Anastasia, Arabian, Boden, Damiano, Greco, Hook, Opera, Pillsbury, Epaulette, Dovetail, Swallow's Tail) plus f7 sacrifices, the Greek Gift, and 2- to 3-move combinations."
+  },
+  "prerequisites": [
+    "S2.T1"
+  ],
+  "patterns": [
+    "MISSED_MATE",
+    "MISSED_TACTIC",
+    "ALLOWED_MATE"
+  ],
+  "lessons": [
+    {
+      "id": "S2.T2.L01",
+      "minutes": 7,
+      "title": {
+        "ar": "كش أناستازيا",
+        "en": "Anastasia's mate"
+      },
+      "goal": {
+        "ar": "تُغلق هروب الملك بحصانك على العمود g أو b وتنهي المباراة بالرخ أو الوزير على العمود h أو a.",
+        "en": "You seal the king's escape squares with your knight and deliver mate down the edge file with your rook or queen."
+      },
+      "patterns": [
+        "MISSED_MATE",
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "3r3r/pk3pQ1/1p2p3/6q1/8/P1P5/4nPPP/R4R1K w - - 0 22",
+          "setup_move": "g7g5",
+          "orientation": "black",
+          "text": {
+            "ar": "في كش أناستازيا يحاصر حصانك ملك خصمك على حافة الرقعة (يغطي مربعي الهروب للداخل مثل g8 وg6)، بينما يقف بيدق خصمك حاجزاً بجانب ملكه، ثم ينقضّ رخّك على العمود الجانبي (h أو a) — وغالباً بعد تضحية وزير أو رخ لفتح العمود!",
+            "en": "In Anastasia's mate, your knight traps your opponent's king on the edge file by covering both inward escape squares, an enemy pawn blocks the king's side, and your rook crashes down the h- or a-file—often after a queen or rook sacrifice opens the file!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "3r3r/pk3pQ1/1p2p3/6q1/8/P1P5/4nPPP/R4R1K w - - 0 22",
+          "orientation": "black",
+          "prompt": {
+            "ar": "نفّذ نمط كش أناستازيا لإنهاء المباراة.",
+            "en": "Execute Anastasia's mate to finish the game."
+          },
+          "solution": [
+            "h8h2",
+            "h1h2",
+            "d8h8",
+            "g5h4",
+            "h8h4"
+          ],
+          "accept": {
+            "moves": [
+              "h8h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى h2 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h4 بنقلة {sol4}. حصانك يغلق مربعات الهروب نحو الوسط بينما يُطبق الرخ على العمود الجانبي بلا مخرج للملك.",
+            "en": "{sol0} moves your rook to h2, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h4 with {sol4}. Your knight takes away the inward escape squares while your rook finishes the king down the edge file."
+          },
+          "setup_move": "g7g5",
+          "refutations": [
+            {
+              "move": "e2c3",
+              "line": [
+                "e2c3",
+                "g5g7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g7 فيضيع عليك الكسب الحاسم. حصانك يغلق مربعات الهروب نحو الوسط بينما يُطبق الرخ على العمود الجانبي بلا مخرج للملك.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g7, so the winning shot slips away. Your knight takes away the inward escape squares while your rook finishes the king down the edge file."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تأكّد من المربعات التي يغطيها حصانك، ثم افتح العمود الجانبي لرخّك بكش إجباري.",
+                "en": "Notice which squares your knight seals off, then open the edge file for your rook with a forcing check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r4rk1/1p3ppp/p7/3Np3/4PR2/4Q2R/PPq3PP/6K1 b - - 0 21",
+          "orientation": "white",
+          "prompt": {
+            "ar": "افتح عمود h بالتضحية برخك، ثم استخدم وزيرك لإكمال شبكة أناستازيا.",
+            "en": "Open the h-file with a rook sacrifice, then use your queen to complete the Anastasia pattern."
+          },
+          "solution": [
+            "d5e7",
+            "g8h8",
+            "h3h7",
+            "h8h7",
+            "e3h3"
+          ],
+          "accept": {
+            "moves": [
+              "d5e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "يكسب {sol0} الوقت بالكش، ويحرس حصانك على e7 مربعي g6 وg8. وبعد {sol2} و{sol3} ينفتح عمود h، فيتمّ وزيرك الكش مات بـ{sol4}.",
+            "en": "With {sol0} you gain time with check and your e7 knight covers g6 and g8. After {sol2} and {sol3} the h-file opens, and your queen delivers mate with {sol4}."
+          },
+          "setup_move": "e5f4",
+          "refutations": [
+            {
+              "move": "e3f4",
+              "line": [
+                "e3f4",
+                "c2d1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. متى ما وصل حصانك إلى e7 (أو e2) وملك خصمك على الحافة، فكّر فوراً في فتح العمود h لرخّك.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. Whenever your knight reaches e7 (or e2) against a castled king, immediately check for a sacrifice that opens the h-file for your rook."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن كش يجذب ملك خصمك إلى العمود الجانبي تحت مرمى الرخ.",
+                "en": "Look for a check that forces your opponent's king onto the edge file in front of your rook."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r4rk1/pp2bppp/1q3n2/8/N1B2P2/7P/PBPPn1P1/R2Q1RK1 w - - 3 16",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: أتمّ كش أناستازيا بدقة.",
+            "en": "New position: complete Anastasia's mate cleanly."
+          },
+          "solution": [
+            "f6g4",
+            "h3g4",
+            "b6h6"
+          ],
+          "accept": {
+            "moves": [
+              "f6g4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تجذب {sol0} بيدق خصمك بعيداً عن عمود h بـ{sol1}. حصانك على e2 يحرس g1 وg3، فيتمكن وزيرك من الكش مات على العمود المفتوح بـ{sol2}.",
+            "en": "With {sol0} you draw your opponent’s pawn away from the h-file with {sol1}. Your e2 knight covers g1 and g3, so your queen mates down the open file with {sol2}."
+          },
+          "setup_move": "g1h2",
+          "refutations": [
+            {
+              "move": "b6c6",
+              "line": [
+                "b6c6",
+                "d1e2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ حصانك على e2 وينجو من الخطر. حفظ هذا النمط يجعلك ترى تضحيات الوزير والرخ على h7 أو h2 في ثوانٍ أثناء المباريات.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your knight on e2 and escaping the danger. Knowing Anastasia's pattern lets you spot queen and rook sacrifices on h7 or h2 in seconds during real games."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "راقب الحصان الذي يقطع الطريق على الملك ثم افتح خط الرخ.",
+                "en": "Spot how the knight cuts off the king's escape, then open the rook's file."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L02",
+      "minutes": 7,
+      "title": {
+        "ar": "الكش العربي",
+        "en": "Arabian mate"
+      },
+      "goal": {
+        "ar": "تُطبِق على ملك خصمك في الزاوية بتعاون الحصان والرخ: الحصان يحمي الرخ ويقطع الهروب القطري.",
+        "en": "You corner your opponent's king with rook and knight: the knight guards the rook and cuts off the diagonal escape."
+      },
+      "patterns": [
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "2r2rk1/p2N1pp1/2p1p3/3p2Rp/1B1n3P/P7/2b2PP1/5RK1 b - - 3 22",
+          "setup_move": "f8d8",
+          "orientation": "white",
+          "text": {
+            "ar": "في كش مات العرب تحاصر ملك خصمك في الزاوية بالرخ والحصان. عندما يكون الملك على h8 وحصانك على f6، يستطيع رخك إعطاء الكش من h7: الحصان يحمي الرخ ويسيطر على g8، والرخ يسيطر على g7.",
+            "en": "In the Arabian mate, you trap your opponent’s king in a corner with a rook and knight. Against a king on h8, your f6 knight guards the rook on h7 and covers g8. Your rook covers g7."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "2r2rk1/p2N1pp1/2p1p3/3p2Rp/1B1n3P/P7/2b2PP1/5RK1 b - - 3 22",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استخدم الحصان والرخ معاً لتنفيذ الكش العربي.",
+            "en": "Coordinate your knight and rook to deliver the Arabian mate."
+          },
+          "solution": [
+            "d7f6",
+            "g8h8",
+            "g5h5",
+            "c2h7",
+            "h5h7"
+          ],
+          "accept": {
+            "moves": [
+              "d7f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "بعد {sol0} يذهب ملك خصمك إلى h8. افتح الطريق إلى h7 بالكش {sol2}، ثم خذ الفيل بـ{sol4}. يحمي حصانك الرخ على h7 ويغطي g8، والرخ يقطع g7.",
+            "en": "After {sol0} your opponent’s king goes to h8. Clear the way to h7 with {sol2}, then take the bishop with {sol4}. Your knight guards h7 and covers g8, and your rook cuts off g7."
+          },
+          "setup_move": "f8d8",
+          "refutations": [
+            {
+              "move": "d7c5",
+              "line": [
+                "d7c5",
+                "f7f6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f6 فيضيع عليك الكسب الحاسم. الحصان والرخ يكفيان وحدهما لإنهاء ملك في الزاوية: الحصان يحمي الرخ ويقفل مربع الهروب القطري.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f6, so the winning shot slips away. Rook and knight alone suffice against a cornered king: the knight supports the rook and seals the diagonal exit."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "احصر ملك خصمك في الزاوية باستخدام كشّات الحصان والرخ.",
+                "en": "Force your opponent's king into the corner with knight and rook checks."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/1k6/1pp2pr1/8/1PR2Q2/5nrP/4R1P1/6K1 w - - 1 45",
+          "orientation": "black",
+          "prompt": {
+            "ar": "ملك خصمك قرب الزاوية: أتمّ الكش العربي.",
+            "en": "Your opponent's king is near the corner: finish the Arabian mate."
+          },
+          "solution": [
+            "g3h3",
+            "g2h3",
+            "g6g1"
+          ],
+          "accept": {
+            "moves": [
+              "g3h3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تجذب {sol0} بيدق خصمك بعيداً عن عمود g. بعد {sol1} تعطي الكش مات بـ{sol2}: حصان f3 يحمي g1 ويسيطر على h2، ورخك يسيطر على g2.",
+            "en": "With {sol0} you lure your opponent’s pawn off the g-file. After {sol1}, mate with {sol2}. Your f3 knight guards g1 and controls h2, while your rook controls g2."
+          },
+          "setup_move": "g1h1",
+          "refutations": [
+            {
+              "move": "g6g5",
+              "line": [
+                "g6g5",
+                "g2f3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ حصانك على f3 وينجو من الخطر. انظر كيف يسيطر الحصان على مربعين حيويين معاً، فلا يبقى للملك أي نفس.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your knight on f3 and escaping the danger. Notice how the knight covers both the rook's square and the king's diagonal escape at the same time."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ضع رخّك في مربع يحميه حصانك مباشرة بجانب الملك.",
+                "en": "Deliver rook check on a square directly guarded by your knight."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "4r1k1/ppp3p1/3b2rp/2Rpnp1q/NP1P4/P2BP2P/5P1K/3Q2R1 w - - 0 23",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: أنهِ المباراة بالكش العربي.",
+            "en": "New position: finish the game with the Arabian mate."
+          },
+          "solution": [
+            "e5f3",
+            "h2h1",
+            "g6g1"
+          ],
+          "accept": {
+            "moves": [
+              "e5f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى f3 بكش مزدوج يُجبر ملك خصمك على التحرك. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g1 بنقلة {sol2}. في نهايات الرخ والحصان يصبح الكش العربي سلاحاً حاسماً متى ما دفعتَ ملك خصمك إلى الزاوية.",
+            "en": "{sol0} moves your knight to f3 with a double check that forces your opponent's king to move. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g1 with {sol2}. In rook-and-knight middlegames and endgames, the Arabian mate becomes lethal the moment your opponent's king touches the corner."
+          },
+          "setup_move": "d1h5",
+          "refutations": [
+            {
+              "move": "e5d3",
+              "line": [
+                "e5d3",
+                "f2f4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f4 فيضيع عليك الكسب الحاسم. في نهايات الرخ والحصان يصبح الكش العربي سلاحاً حاسماً متى ما دفعتَ ملك خصمك إلى الزاوية.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f4, so the winning shot slips away. In rook-and-knight middlegames and endgames, the Arabian mate becomes lethal the moment your opponent's king touches the corner."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "كيف تُغلق الزاوية بتناغم الرخ والحصان؟",
+                "en": "How do your rook and knight seal the corner together?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L03",
+      "minutes": 7,
+      "title": {
+        "ar": "كش بودن",
+        "en": "Boden's mate"
+      },
+      "goal": {
+        "ar": "تُنهي ملك خصمك بفيلين متقاطعين على قطرين متوازيين — وغالباً بعد تضحية وزير أو رخ تفتح القطر.",
+        "en": "You mate with two criss-crossing bishops on parallel diagonals—often after a queen or rook sacrifice opens the diagonal."
+      },
+      "patterns": [
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "2rq1rk1/pp3ppp/3b1n2/3p4/8/1NPbBQ1P/PP1N1PP1/2KR3R w - - 8 18",
+          "setup_move": "e3g5",
+          "orientation": "black",
+          "text": {
+            "ar": "في كش بودن يقطع فيلاك الطريق على الملك بتقاطع مقصّي جميل: أحد الفيلين يغلق مربعات الهروب على قطر، والفيل الآخر يعطي المات على القطر المتقاطع — وغالباً تبدأ الخطة بتضحية وزير أو رخ لإجبار بيدق خصمك على فتح القطر الثاني!",
+            "en": "In Boden's mate, your two bishops slice across the king like scissors: one bishop seals the escape diagonal while the second delivers mate along the crossing diagonal—often unlocked by a queen or rook sacrifice that drags an enemy pawn out of the way!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "2rq1rk1/pp3ppp/3b1n2/3p4/8/1NPbBQ1P/PP1N1PP1/2KR3R w - - 8 18",
+          "orientation": "black",
+          "prompt": {
+            "ar": "افتح القطر بتضحية إجبارية وأنهِ المباراة بكش بودن!",
+            "en": "Open the diagonal with a forcing sacrifice and finish with Boden's mate!"
+          },
+          "solution": [
+            "c8c3",
+            "b2c3",
+            "d6a3"
+          ],
+          "accept": {
+            "moves": [
+              "c8c3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى c3 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على a3 بنقلة {sol2}. التضحية أجبرت بيدق خصمك على فتح القطر الحاسم، فتقاطع فيلاك كالمقص وأنهيا الملك.",
+            "en": "{sol0} moves your rook to c3, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on a3 with {sol2}. The sacrifice forced your opponent's pawn to open the diagonal so your two bishops could criss-cross for checkmate."
+          },
+          "setup_move": "e3g5",
+          "refutations": [
+            {
+              "move": "d3g6",
+              "line": [
+                "d3g6",
+                "g5f6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ حصانك على f6 وينجو من الخطر. التضحية أجبرت بيدق خصمك على فتح القطر الحاسم، فتقاطع فيلاك كالمقص وأنهيا الملك.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your knight on f6 and escaping the danger. The sacrifice forced your opponent's pawn to open the diagonal so your two bishops could criss-cross for checkmate."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى الفيل الذي يغطي مربعات هروب الملك؛ كيف تفتح القطر أمام فيلك الثاني؟",
+                "en": "See which diagonal one bishop already covers—how do you rip open the crossing diagonal for your other bishop?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r3kb1r/pp1n2p1/2p1ppp1/8/3P1B2/8/PP2BPPP/2RR2K1 b kq - 1 15",
+          "orientation": "white",
+          "prompt": {
+            "ar": "طبّق نمط الفيلين المتقاطعين (كش بودن) هنا.",
+            "en": "Apply the criss-cross bishop pattern (Boden's mate) here."
+          },
+          "solution": [
+            "c1c6",
+            "b7c6",
+            "e2a6"
+          ],
+          "accept": {
+            "moves": [
+              "c1c6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى c6 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على a6 بنقلة {sol2}. عندما يبيّت خصمك طويلاً أو يضع ملكه محصوراً بقطعه، راقب دائماً قطري الفيلين المتقاطعين.",
+            "en": "{sol0} moves your rook to c6, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on a6 with {sol2}. Whenever your opponent castles queenside or has a hemmed-in king, always scan for two crossing bishop diagonals."
+          },
+          "setup_move": "e8c8",
+          "refutations": [
+            {
+              "move": "d4d5",
+              "line": [
+                "d4d5",
+                "d7e5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e5 فيضيع عليك الكسب الحاسم. عندما يبيّت خصمك طويلاً أو يضع ملكه محصوراً بقطعه، راقب دائماً قطري الفيلين المتقاطعين.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e5, so the winning shot slips away. Whenever your opponent castles queenside or has a hemmed-in king, always scan for two crossing bishop diagonals."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن كش أو تضحية تُطلق الفيل الثاني في كش مات.",
+                "en": "Look for the check or sacrifice that unleashes the second bishop for mate."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r3n1k1/ppp4p/3p2pb/3Np1q1/2P1P3/5B1b/PP5P/R2Q1NKR w - - 6 21",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: أنهِ المباراة بكش بودن.",
+            "en": "New position: deliver Boden's mate."
+          },
+          "solution": [
+            "g5e3",
+            "d5e3",
+            "h6e3"
+          ],
+          "accept": {
+            "moves": [
+              "g5e3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى e3 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على e3 بنقلة {sol2}. تذكّر قوة زوج الفيلة على الرقعة المفتوحة: فيلان متناغمان يصنعان شبكة مات كاملة دون مساعدة من الوزير.",
+            "en": "{sol0} moves your queen to e3 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on e3 with {sol2}. Remember the power of the bishop pair on open diagonals: two coordinated bishops can build a complete mating net all by themselves."
+          },
+          "setup_move": "f1g3",
+          "refutations": [
+            {
+              "move": "c7c6",
+              "line": [
+                "c7c6",
+                "f3g2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g2 فيضيع عليك الكسب الحاسم. تذكّر قوة زوج الفيلة على الرقعة المفتوحة: فيلان متناغمان يصنعان شبكة مات كاملة دون مساعدة من الوزير.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g2, so the winning shot slips away. Remember the power of the bishop pair on open diagonals: two coordinated bishops can build a complete mating net all by themselves."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "وجّه فيلك الثاني ليكمل تقاطع المقص على ملك خصمك.",
+                "en": "Bring your second bishop onto the crossing diagonal to complete the mate."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L04",
+      "minutes": 7,
+      "title": {
+        "ar": "كش داميانو وغريكو",
+        "en": "Damiano / Greco"
+      },
+      "goal": {
+        "ar": "تتعرف هجومين كلاسيكيين على العمود h: تضحية الرخ مع بيدق على g6 (داميانو)، وتثبيت f7 مع العمود h (غريكو).",
+        "en": "You master two classic h-file mating patterns: Damiano's rook sacrifice backed by a g6/f6 pawn, and Greco's bishop-plus-h-file mate."
+      },
+      "patterns": [
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r4rk1/ppp2pp1/3p2P1/8/8/8/PPP2PP1/2KQ3R w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "g6",
+              "kind": "target"
+            },
+            {
+              "square": "h8",
+              "kind": "loose"
+            }
+          ],
+          "text": {
+            "ar": "في كش داميانو يدعم بيدقك المتقدم على g6 (أو f6) هجوماً ساحقاً على العمود h: تضحي بالرخ Rh8+! فيُجبر الملك على الأخذ Kxh8، ثم يدخل وزيرك Qh5+ Kg8 Qh7# لأن بيدق g6 يحمي h7 ويمنع الملك من الهروب إلى f7! أما كش غريكو فيجمع فيلاً يثبّت f7 مع وزير أو رخ ينقضّ على العمود h.",
+            "en": "In Damiano's mate, your advanced pawn on g6 (or f6) supports a devastating h-file attack: you sacrifice Rh8+! forcing Kxh8, then Qh5+ Kg8 Qh7# because the g6 pawn guards h7 and stops f7! Greco's mate similarly pairs a bishop pinning f7 with a queen or rook crashing down the h-file."
+          },
+          "solution": [
+            "h1h8",
+            "g8h8",
+            "d1h5",
+            "h8g8",
+            "h5h7"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تضحية داميانو الشهيرة: تجبر ملك خصمك على الخروج إلى h8 وتُخلي الطريق لوزيرك.",
+              "en": "Damiano's classic sacrifice: forces your opponent's king onto h8 and clears the h-file for your queen."
+            },
+            "2": {
+              "ar": "ملك خصمك مجبر على أخذ الرخ لأن بيدق g6 يقطع f7 ومربعات الهروب مغلقة.",
+              "en": "Your opponent's king must capture the rook."
+            },
+            "3": {
+              "ar": "يدخل وزيرك على العمود h بكش لا يمكن صده، فلا يجد الملك إلا العودة إلى g8.",
+              "en": "Your queen rushes onto the h-file with check, forcing the king back to g8."
+            },
+            "4": {
+              "ar": "يعود ملك خصمك إلى g8 فيقترب من المات الحتمي.",
+              "en": "Your opponent's king is driven back to g8."
+            },
+            "5": {
+              "ar": "كش مات! بيدقك على g6 يحمي الوزير على h7 ويقطع مربع الهروب f7 في الوقت نفسه.",
+              "en": "Checkmate! Your g6 pawn guards the queen on h7 and cuts off f7 at the same time."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r4rk1/ppp2pp1/3p2P1/8/8/8/PPP2PP1/2KQ3R w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "طبّق كش داميانو الكلاسيكي: ضحّ بالرخ لفتح العمود h لوزيرك.",
+            "en": "Execute the classic Damiano's mate: sacrifice your rook to clear the h-file for your queen."
+          },
+          "solution": [
+            "h1h8",
+            "g8h8",
+            "d1h5",
+            "h8g8",
+            "h5h7"
+          ],
+          "accept": {
+            "moves": [
+              "h1h8"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} هي تضحية داميانو الكلاسيكية: تُجبر الملك على {sol1}، ثم تهاجم {sol2} على العمود h المفتوح، وبعد {sol3} تحسم {sol4} المباراة بمات مدعوم ببيدق g6.",
+            "en": "{sol0} is Damiano's classic clearance sacrifice: after forced {sol1}, {sol2} enters the h-file with check, and after {sol3}, {sol4} delivers checkmate backed by your g6 pawn."
+          },
+          "refutations": [
+            {
+              "move": "g6f7",
+              "line": [
+                "g6f7",
+                "g8f7"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} يُخلّص ملك خصمك من الشبكة بعد {ref.1} ويهدر المات الإجباري في 3 نقلات! أبقِ البيدق على g6 وضحّ بالرخ على h8.",
+                "en": "Capturing {ref.0} lets your opponent's king escape via {ref.1} and throws away mate in 3! Keep the pawn on g6 and sacrifice your rook on h8."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "بيدقك على g6 يحمي h7 — كيف تُفرغ العمود h ليدخل وزيرك بكش؟",
+                "en": "Your g6 pawn already guards h7—how do you clear the h-file so your queen enters with check?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r2q1rk1/ppp2ppp/2np4/2b1p2Q/2B1P3/3P3R/PPP2PPP/R5K1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "فيلك على c4 يثبّت بيدق f7 ورخك يدعم العمود h. جد مات غريكو الفوري!",
+            "en": "Your c4 bishop pins f7 and your rook backs the h-file. Find the immediate Greco-style mate!"
+          },
+          "solution": [
+            "h5h7"
+          ],
+          "accept": {
+            "moves": [
+              "h5h7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} كش مات فوري! رخك على h3 يحمي الوزير على h7، وملك خصمك لا يستطيع أخذ الوزير ولا الهروب لأن f7 ومربعات الصف الثامن مسدودة.",
+            "en": "{sol0} is instant checkmate! Your rook on h3 protects the queen on h7, and your opponent's king has zero escape squares."
+          },
+          "refutations": [
+            {
+              "move": "c4f7",
+              "line": [
+                "c4f7",
+                "f8f7"
+              ],
+              "text": {
+                "ar": "التضحية {ref.0} غير ضرورية هنا لأن رخ خصمك يأخذ {ref.1} بينما كان لديك مات في نقلة واحدة على h7!",
+                "en": "Sacrificing {ref.0} lets your opponent capture {ref.1} when you already had mate in one on h7!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "العمود h مفتوح والوزير والرخ يصطفان نحو h7.",
+                "en": "Your queen and rook battery aims straight at h7."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "rnb1k2r/1p1p1p2/2p1p2p/p3P1p1/1bPPNq2/3Q1P2/PP2KB2/R4B2 b kq - 5 15",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: استغل ضعف جناح ملك خصمك على الخطوط المفتوحة.",
+            "en": "New position: exploit your opponent's weakened kingside along the open lines."
+          },
+          "solution": [
+            "e4f6",
+            "f4f6",
+            "e5f6"
+          ],
+          "accept": {
+            "moves": [
+              "e4f6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى f6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} وزير خصمك على f6 لتخرج بربح صافٍ (+6 في القيمة المادية). متى ما انفتح العمود h أو ضعفت المربعات أمام ملك خصمك، ابحث عن التضحيات التي تُدخل القطع الثقيلة بكش.",
+            "en": "{sol0} moves your knight to f6 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's queen on f6 (net +6 material). Whenever the h-file opens or dark/light squares around your opponent's king weaken, scan for forcing checks and sacrifices."
+          },
+          "setup_move": "e8g8",
+          "refutations": [
+            {
+              "move": "f2g3",
+              "line": [
+                "f2g3",
+                "f4f5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f5 فيضيع عليك الكسب الحاسم. متى ما انفتح العمود h أو ضعفت المربعات أمام ملك خصمك، ابحث عن التضحيات التي تُدخل القطع الثقيلة بكش.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f5, so the winning shot slips away. Whenever the h-file opens or dark/light squares around your opponent's king weaken, scan for forcing checks and sacrifices."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ركّز على القطع التي تصوّب نحو ملك خصمك وابحث عن أقوى كش.",
+                "en": "Focus on the pieces aiming at your opponent's king and find the strongest forcing check."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L05",
+      "minutes": 7,
+      "title": {
+        "ar": "كش الخطاف وكش الأوبرا",
+        "en": "Hook and Opera mates"
+      },
+      "goal": {
+        "ar": "تُنهي الملك برُخّك مع حصان وبيدق (كش الخطاف) أو برُخّك على الصف الأخير بمساعدة الفيل (كش الأوبرا).",
+        "en": "You mate with rook, knight, and pawn (Hook mate) or with a rook on the back rank supported by a bishop (Opera mate)."
+      },
+      "patterns": [
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "8/4bpk1/8/5p2/5Pn1/1P1R2P1/P3r1K1/7Q w - - 7 39",
+          "setup_move": "g2f3",
+          "orientation": "black",
+          "text": {
+            "ar": "نمطان شائعان جداً في المباريات الحقيقية: في «كش الخطاف» يحمي بيدقٌ حصانَك، ويحمي حصانُك رخّك المهاجم بجانب الملك بينما يسدّ بيدق خصمك مخرجه. وفي «كش الأوبرا» (المسمّى على مباراة مورفي الشهيرة) يعطي رخّك مات على الصف الأخير محمياً بفيل بعيد المدى.",
+            "en": "Two patterns you will meet constantly: in the Hook mate, a pawn defends your knight, your knight defends your mating rook next to the king, and an enemy pawn blocks the exit. In the Opera mate (named after Morphy's Opera Game), your rook delivers back-rank mate protected by a distant bishop."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/4bpk1/8/5p2/5Pn1/1P1R2P1/P3r1K1/7Q w - - 7 39",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أتمّ كش الخطاف بتعاون الرخ والحصان والبيدق.",
+            "en": "Complete the Hook mate with your rook, knight, and pawn."
+          },
+          "solution": [
+            "e2f2"
+          ],
+          "accept": {
+            "moves": [
+              "e2f2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر رخك على f2. هذه هندسة كش الخطاف: الحصان يحمي الرخ ويقطع الهروب، والبيدق يسند الحصان، فلا يجد ملك خصمك أي مفر.",
+            "en": "{sol0} delivers checkmate immediately with your rook on f2. That is the Hook mate geometry: knight guards rook and cuts off escape, pawn guards knight, and the king is completely boxed in."
+          },
+          "setup_move": "g2f3",
+          "refutations": [
+            {
+              "move": "e2a2",
+              "line": [
+                "e2a2",
+                "h1e1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e1 فيضيع عليك الكسب الحاسم. هذه هندسة كش الخطاف: الحصان يحمي الرخ ويقطع الهروب، والبيدق يسند الحصان، فلا يجد ملك خصمك أي مفر.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e1, so the winning shot slips away. That is the Hook mate geometry: knight guards rook and cuts off escape, pawn guards knight, and the king is completely boxed in."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أين يستطيع رخّك أن يعطي كشاً محمياً من حصانك؟",
+                "en": "Where can your rook deliver check while protected by your knight?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/R7/5pk1/7R/3b4/5nP1/2r2P2/5K2 w - - 1 44",
+          "orientation": "black",
+          "prompt": {
+            "ar": "استخدم دعم فيلك البعيد للرخ كما في نمط الأوبرا. أين تعطي الكش مات؟",
+            "en": "Use a distant bishop to support your rook, as in the Opera pattern. Where can you give mate?"
+          },
+          "solution": [
+            "c2f2"
+          ],
+          "accept": {
+            "moves": [
+              "c2f2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تُعطي {sol0} الكش مات على عمود f. فيلك على d4 يحمي الرخ على f2، وحصانك على f3 يغلق e1 وg1.",
+            "en": "With {sol0} you mate down the f-file. Your d4 bishop protects your rook on f2, and your f3 knight seals e1 and g1."
+          },
+          "setup_move": "a7h7",
+          "refutations": [
+            {
+              "move": "c2a2",
+              "line": [
+                "c2a2",
+                "h7h6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. في كش الأوبرا يكفي فيل واحد بعيد المدى ليحمي الرخ ويحرم الملك من الهروب.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. In the Opera mate, a single distant bishop protects your rook on the back rank and seals the king's fate."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى القطر الذي يسيطر عليه فيلك؛ ضع رخّك في مربع المات الذي يحميه الفيل.",
+                "en": "Follow your bishop's diagonal to spot the mating square where your rook is protected."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r2bR3/1pp2rpk/p2p3p/3P1q2/3B1P2/2P3QP/PP5K/6R1 b - - 5 27",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: نفّذ كش الأوبرا لحسم المباراة.",
+            "en": "New position: deliver the Opera mate to end the game."
+          },
+          "solution": [
+            "g3g7",
+            "f7g7",
+            "g1g7"
+          ],
+          "accept": {
+            "moves": [
+              "g3g7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تجبر {sol0} رخ خصمك على الأخذ في g7 بـ{sol1}، ثم تستعيده بـ{sol2}. فيلك على d4 يحمي رخ g7، ورخك الآخر على e8 يغلق الصف الثامن.",
+            "en": "With {sol0} you draw your opponent’s rook to g7 with {sol1}, then recapture with {sol2}. Your d4 bishop guards the g7 rook, and your other rook on e8 seals the eighth rank."
+          },
+          "setup_move": "d8h4",
+          "refutations": [
+            {
+              "move": "g3e3",
+              "line": [
+                "g3e3",
+                "a8e8"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ رخك على e8 وينجو من الخطر. متى ما وقف ملك خصمك على الصف الأخير بجوار بيدق يسدّ أحد جانبيه، افحص دائماً تعاون الرخ والفيل.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your rook on e8 and escaping the danger. Whenever your opponent's king sits on the back rank with one side blocked, always check for rook-and-bishop Opera mates."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن كش بالرخ على الصف الأخير بدعم الفيل.",
+                "en": "Look for a back-rank rook check supported by your bishop."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L06",
+      "minutes": 7,
+      "title": {
+        "ar": "كش بيلسبري وكش الكتفية",
+        "en": "Pillsbury and epaulette"
+      },
+      "goal": {
+        "ar": "تتعرف كش بيلسبري (رخ على العمود g مع فيل يقطع الزاوية) وكش الكتفية (قطعتان لخصمك تسدّان جانبي ملكه).",
+        "en": "You master Pillsbury's mate (rook on the open g-file + bishop sealing the corner) and the Epaulette mate (enemy pieces blocking both sides of the king)."
+      },
+      "patterns": [
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "1k6/7p/6p1/1N1r2K1/5P1P/6P1/Rb6/8 w - - 1 49",
+          "setup_move": "g5h6",
+          "orientation": "black",
+          "text": {
+            "ar": "في كش بيلسبري يُغلق فيلك المربع القطري أمام الملك المبيّت ثم يعطي رخّك المات على العمود المفتوح (g أو b). وفي كش الكتفية تقف قطعتان لخصمك على يمين ملكه ويساره مثل «الكتفيتين» فتمنعانه من الهروب جانبياً أمام كش وزيرك أو رخّك!",
+            "en": "In Pillsbury's mate, your bishop seals off the corner escape while your rook delivers mate along the open g- or b-file. In the Epaulette mate, two of your opponent's own pieces stand on either side of their king like shoulder epaulettes, blocking both side exits against your queen or rook!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "1k6/7p/6p1/1N1r2K1/5P1P/6P1/Rb6/8 w - - 1 49",
+          "orientation": "black",
+          "prompt": {
+            "ar": "استفد من تعاون الرخ والفيل لتنفيذ كش بيلسبري.",
+            "en": "Use your rook and bishop together to deliver Pillsbury's mate."
+          },
+          "solution": [
+            "d5h5"
+          ],
+          "accept": {
+            "moves": [
+              "d5h5"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر رخك على h5. فيلك يقطع مربع الهروب بينما ينزل رخّك على العمود المفتوح لإنهاء الملك فوراً.",
+            "en": "{sol0} delivers checkmate immediately with your rook on h5. Your bishop seals the king's escape while your rook crashes down the open file for mate."
+          },
+          "setup_move": "g5h6",
+          "refutations": [
+            {
+              "move": "d5b5",
+              "line": [
+                "d5b5",
+                "h6h7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ بيدقك على h7 وينجو من الخطر. فيلك يقطع مربع الهروب بينما ينزل رخّك على العمود المفتوح لإنهاء الملك فوراً.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your pawn on h7 and escaping the danger. Your bishop seals the king's escape while your rook crashes down the open file for mate."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تحقّق من العمود المفتوح أمام ملك خصمك ومن القطر الذي يغلقه فيلك.",
+                "en": "Check the open file in front of your opponent's king and the diagonal your bishop already controls."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "3rkr2/8/4p3/8/4Q3/8/8/6K1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "رخّا خصمك يسدّان جانبي ملكه. أعطِ كش مات بنقلة واحدة.",
+            "en": "Your opponent’s rooks block both sides of their king. Give mate in one."
+          },
+          "solution": [
+            "e4e6"
+          ],
+          "accept": {
+            "moves": [
+              "e4e6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تعطي {sol0} كش مات. رخّا خصمك يسدّان d8 وf8، ووزيرك يقطع مربعات d7 وe7 وf7. هكذا تتحول قطعتان مدافعتان إلى حاجزين أمام ملكهما.",
+            "en": "With {sol0} you give mate. Your opponent’s rooks block d8 and f8, and your queen covers d7, e7 and f7. The two defending pieces confine their own king."
+          },
+          "refutations": [
+            {
+              "move": "e4d5",
+              "line": [
+                "e4d5",
+                "e6d5"
+              ],
+              "text": {
+                "ar": "بعد {ref.0} يستطيع بيدق خصمك أخذ وزيرك بـ{ref.1}. ابحث عن كش يسيطر أيضاً على مربعات الصف السابع.",
+                "en": "After {ref.0}, your opponent’s pawn can take your queen with {ref.1}. Look for a check that also controls the seventh-rank exits."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "رخّا خصمك يغلقان d8 وf8. هل يستطيع وزيرك إغلاق مربعات الصف السابع الثلاثة؟",
+                "en": "Your opponent’s rooks seal d8 and f8. Can your queen cover all three seventh-rank exits?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "rn4k1/pp4pp/2pp1r2/4p3/2N1Pp2/P2P1P1q/1PPN4/R3QRK1 w - - 2 18",
+          "orientation": "black",
+          "prompt": {
+            "ar": "قطع خصمك تسد بعض مربعات الهروب. احسب كيف يغلق بيدقك ووزيرك البقية.",
+            "en": "Your opponent’s pieces block some escape squares. Work out how your pawn and queen can close the rest."
+          },
+          "solution": [
+            "h3h2"
+          ],
+          "accept": {
+            "moves": [
+              "h3h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تعطي {sol0} كش مات من h2. بيدقك على f4 يسيطر على e3 وg3، وقطع خصمك تسد e1 وf1 وf3. يقطع وزيرك بقية المخارج على مربعات g1 وg2 وe2.",
+            "en": "With {sol0} you mate from h2. Your f4 pawn covers e3 and g3, and your opponent’s pieces block e1, f1 and f3. Your queen closes the remaining exits on g1, g2 and e2."
+          },
+          "setup_move": "g1f2",
+          "refutations": [
+            {
+              "move": "b7b5",
+              "line": [
+                "b7b5",
+                "f1h1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h1 فيضيع عليك الكسب الحاسم. عندما تزدحم القطع الثقيلة حول ملك خصمك على الصف الأخير أو في الوسط، افحص فوراً كش الكتفية.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h1, so the winning shot slips away. Whenever heavy pieces crowd beside your opponent's king, scan immediately for an Epaulette mate."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أعطِ كشاً مباشراً يُلغي المربعات القليلة الباقية أمام الملك.",
+                "en": "Deliver a direct check that covers the remaining escape squares in front of the king."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L07",
+      "minutes": 7,
+      "title": {
+        "ar": "كش ذيل الحمامة وذيل السنونو",
+        "en": "Dovetail and swallow's tail"
+      },
+      "goal": {
+        "ar": "تصطاد ملك خصمك في وسط الرقعة بوزير محمي حين تسدّ قطعه هو نفسه مربعي هروبه الخلفيين.",
+        "en": "You mate your opponent's king in the open with a protected queen when their own pieces block the two rear escape squares."
+      },
+      "patterns": [
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "4k1Q1/3b4/2n1p2B/5p2/8/bpPP1N1P/4qP2/6K1 b - - 1 36",
+          "setup_move": "e8e7",
+          "orientation": "white",
+          "text": {
+            "ar": "في كش «ذيل الحمامة» يقف وزيرك محمياً على مربع قطري ملاصق لملك خصمك، بينما تسدّ قطعتان لخصمك المربعين الخلفيين. وفي كش «ذيل السنونو» يقف وزيرك مباشرة أمام الملك، بينما تسدّ قطعتان لخصمك المربعين القطريين خلف الملك على شكل ذيل طائر!",
+            "en": "In the Dovetail mate, your protected queen stands diagonally next to your opponent's king while two enemy pieces block the two far exits. In the Swallow's Tail mate, your protected queen stands directly in front of the king while two enemy pieces block the two diagonal squares behind it!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "4k1Q1/3b4/2n1p2B/5p2/8/bpPP1N1P/4qP2/6K1 b - - 1 36",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ملك خصمك مسدود الخلف بقطعه: أنهِ المباراة بكش ذيل الحمامة.",
+            "en": "Your opponent's king is blocked behind by its own pieces: deliver the Dovetail mate."
+          },
+          "solution": [
+            "g8f8"
+          ],
+          "accept": {
+            "moves": [
+              "g8f8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر وزيرك على f8. الوزير المحمي على المربع القطري يغطي كل مربعات الهروب المفتوحة، بينما تكمل قطع خصمك نفسها إغلاق القفص.",
+            "en": "{sol0} delivers checkmate immediately with your queen on f8. A protected queen diagonally next to the king covers every open square while your opponent's own pieces seal the remaining two."
+          },
+          "setup_move": "e8e7",
+          "refutations": [
+            {
+              "move": "f3d4",
+              "line": [
+                "f3d4",
+                "e2d1"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تسمح لخصمك بخطف الإيقاع بكش {ref.1} وإبطال تهديدك. الوزير المحمي على المربع القطري يغطي كل مربعات الهروب المفتوحة، بينما تكمل قطع خصمك نفسها إغلاق القفص.",
+                "en": "{ref.0} lets your opponent seize the tempo with the check {ref.1}, neutralising your threat. A protected queen diagonally next to the king covers every open square while your opponent's own pieces seal the remaining two."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن مربع قطري مجاور للملك يكون محمياً بإحدى قطعك.",
+                "en": "Find a diagonal square right next to your opponent's king that one of your pieces defends."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r1bR4/p3q1k1/3R1r1p/1p1Q4/2p1pPpP/2P1P3/PP3P2/2K5 b - - 7 30",
+          "orientation": "white",
+          "prompt": {
+            "ar": "الآن كش ذيل السنونو: ضع وزيرك محمياً أمام الملك مباشرة.",
+            "en": "Now the Swallow's Tail mate: place your protected queen straight in front of the king."
+          },
+          "solution": [
+            "d5g8"
+          ],
+          "accept": {
+            "moves": [
+              "d5g8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر وزيرك على g8. لأن المربعين القطريين خلف الملك مشغولان بقطع خصمك، يصبح كش الوزير المحمي أمام الملك ماتاً فورياً.",
+            "en": "{sol0} delivers checkmate immediately with your queen on g8. Because the two rear diagonal squares are occupied by enemy pieces, a protected queen check directly in front of the king is instant checkmate."
+          },
+          "setup_move": "c8b7",
+          "refutations": [
+            {
+              "move": "d6d7",
+              "line": [
+                "d6d7",
+                "b7d5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على d5 وينجو من الخطر. لأن المربعين القطريين خلف الملك مشغولان بقطع خصمك، يصبح كش الوزير المحمي أمام الملك ماتاً فورياً.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on d5 and escaping the danger. Because the two rear diagonal squares are occupied by enemy pieces, a protected queen check directly in front of the king is instant checkmate."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تحقّق من المربع الملاصق لملك خصمك والمحمي بإحدى قطعك أو بيادقك.",
+                "en": "Check the square directly adjacent to the king that is guarded by one of your pieces or pawns."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "8/8/1Q2qkpp/4P3/8/4P1K1/8/8 b - - 0 40",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: استغل شكل ذيل السنونو لإنهاء المباراة.",
+            "en": "New position: spot the Swallow's Tail pattern and mate."
+          },
+          "solution": [
+            "b6d4",
+            "e5f5",
+            "d4f4"
+          ],
+          "accept": {
+            "moves": [
+              "b6d4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى d4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f4 بنقلة {sol2}. تعرف هذين الشكلين يمنعك من تفويت مات سريع في وسط الرقعة حين يظن خصمك أن ملكه محاط بمدافعين!",
+            "en": "{sol0} moves your queen to d4 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f4 with {sol2}. Knowing these two shapes stops you from missing quick mates in the middle of the board when your opponent thinks their king is 'surrounded by defenders'!"
+          },
+          "setup_move": "f6e5",
+          "refutations": [
+            {
+              "move": "b6c5",
+              "line": [
+                "b6c5",
+                "e6d5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على d5 فيضيع عليك الكسب الحاسم. تعرف هذين الشكلين يمنعك من تفويت مات سريع في وسط الرقعة حين يظن خصمك أن ملكه محاط بمدافعين!",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on d5, so the winning shot slips away. Knowing these two shapes stops you from missing quick mates in the middle of the board when your opponent thinks their king is 'surrounded by defenders'!"
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى القطع التي تسدّ الطريق خلف ملك خصمك.",
+                "en": "Look at the two enemy pieces clogging the squares behind your opponent's king."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L08",
+      "minutes": 7,
+      "title": {
+        "ar": "التضحية على f7 وf2",
+        "en": "Sacrifice on f7/f2"
+      },
+      "goal": {
+        "ar": "تضرب أضعف مربع في معسكر خصمك (f7 أو f2) بتضحية محسوبة تخرج ملكه إلى العراء أو تكسب مادة.",
+        "en": "You strike your opponent's weakest point (f7 or f2) with a calculated sacrifice that drags the king out or wins material."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "1r2k3/5pP1/4P3/3q4/p1pP4/2P5/2b3B1/5RK1 b - - 0 40",
+          "setup_move": "d5g5",
+          "orientation": "white",
+          "text": {
+            "ar": "في بداية المباراة لا يحمي مربع f7 (أو f2) إلا الملك وحده. لكن التضحية على f7 لا تكون عشوائية أبداً: تنجح فقط عندما تكون لديك متابعة ملموسة (شوكة، كش مكشوف، استرداد قطعة، أو هجوم مات مباشر على الملك المكشوف).",
+            "en": "Early in the game, f7 (or f2) is guarded only by the king. Yet sacrificing on f7 is never guesswork: it works only when you have a concrete follow-up—a fork, discovered attack, material recovery, or a direct mating attack against the exposed king."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "1r2k3/5pP1/4P3/3q4/p1pP4/2P5/2b3B1/5RK1 b - - 0 40",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اضرب نقطة الضعف f7/f2 مع متابعة محسوبة.",
+            "en": "Strike the weak f7/f2 square with a concrete follow-up."
+          },
+          "solution": [
+            "e6f7",
+            "e8d7",
+            "f7f8q"
+          ],
+          "accept": {
+            "moves": [
+              "e6f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "تأخذ بيدق f7 بكش عبر {sol0}. بعد {sol1} ترقّي بيدقك بـ{sol2} وتصبح متفوّقاً ببيدق في القيمة المادية. قيمة الكش هنا في أنه يكسبك الوقت اللازم للترقية.",
+            "en": "Capture on f7 with check using {sol0}. After {sol1} you promote with {sol2} and finish a pawn ahead in material. The check buys the tempo you need to promote."
+          },
+          "setup_move": "d5g5",
+          "refutations": [
+            {
+              "move": "g7g8q",
+              "line": [
+                "g7g8q",
+                "g5g8"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على g8 وينجو من الخطر. هنا التضحية أو الضربة على النقطة الضعيفة مضمونة لأنها تُجبر الملك وتسمح لمتابعتك بالحسم فوراً.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on g8 and escaping the danger. Here striking the weak f7/f2 point is completely sound because the king's forced reply walks right into your follow-up."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ركّز على نقطة f7 أو f2 واحسب رد خصمك الإجباري ونقلتك التالية.",
+                "en": "Focus on f7/f2 and calculate both your opponent's forced reply and your follow-up move."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "e6"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r2qk2r/4bpp1/p1pp1nbp/8/2B1PQ2/P1N1B2P/1PP3P1/R4RK1 b kq - 2 15",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استغل ضعف f7/f2 بتضحية أو ضربة رابحة.",
+            "en": "Exploit the weak f7/f2 square with a winning strike."
+          },
+          "solution": [
+            "c4f7",
+            "g6f7",
+            "f4f7"
+          ],
+          "accept": {
+            "moves": [
+              "c4f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى f7 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تفرض السيطرة الكاملة بنقلة {sol2} بلا دفاع كافٍ لخصمك. قبل التضحية على f7/f2، تأكد دائماً من وجود نقلة ثانية قاتلة؛ وإلا فأنت تخسر قطعة مقابل بيدق فقط.",
+            "en": "{sol0} moves your bishop to f7, capturing your opponent's pawn with check, stripping your opponent of time to defend. After {sol1}, {sol2} keeps complete control and leaves your opponent with no good defence. Before sacrificing on f7/f2, always confirm the killer second move—otherwise you just lose a piece for a pawn."
+          },
+          "setup_move": "f6h5",
+          "refutations": [
+            {
+              "move": "f4f3",
+              "line": [
+                "f4f3",
+                "e8g8"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g8 فيضيع عليك الكسب الحاسم. قبل التضحية على f7/f2، تأكد دائماً من وجود نقلة ثانية قاتلة؛ وإلا فأنت تخسر قطعة مقابل بيدق فقط.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g8, so the winning shot slips away. Before sacrificing on f7/f2, always confirm the killer second move—otherwise you just lose a piece for a pawn."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "احسب ما الذي ينكشف أو يسقط بعد ضرب f7/f2.",
+                "en": "Calculate what target opens up right after hitting f7/f2."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r1bqkr2/ppp4Q/2n1p3/3pP3/7P/2PB4/PP3PP1/RNb1K2R b KQq - 0 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: عاقب خصمك على ترك f7/f2 ضعيفاً.",
+            "en": "New position: punish your opponent for leaving f7/f2 vulnerable."
+          },
+          "solution": [
+            "d3g6",
+            "f8f7",
+            "h7f7"
+          ],
+          "accept": {
+            "moves": [
+              "d3g6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل فيلك إلى g6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f7 بنقلة {sol2}. حماية f7/f2 بالتبييت المبكر وتنشيط القطع تمنع خصمك من تنفيذ هذه الضربات ضدك أنت أيضاً.",
+            "en": "{sol0} moves your bishop to g6 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f7 with {sol2}. Remember the defensive lesson too: castling early and keeping pieces coordinated stops your opponent from doing this to you."
+          },
+          "setup_move": "c1b2",
+          "refutations": [
+            {
+              "move": "a2a4",
+              "line": [
+                "a2a4",
+                "c6e5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ بيدقك على e5 وينجو من الخطر. حماية f7/f2 بالتبييت المبكر وتنشيط القطع تمنع خصمك من تنفيذ هذه الضربات ضدك أنت أيضاً.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your pawn on e5 and escaping the danger. Remember the defensive lesson too: castling early and keeping pieces coordinated stops your opponent from doing this to you."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن أقوى ضربة إجبارية تستهدف مربع f7 أو f2.",
+                "en": "Look for the strongest forcing strike targeting f7 or f2."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L09",
+      "minutes": 8,
+      "title": {
+        "ar": "أساسيات الهدية الإغريقية (Bxh7+)",
+        "en": "Greek gift basics (Bxh7+)"
+      },
+      "goal": {
+        "ar": "تتعرف شروط تضحية الهدية الإغريقية Bxh7+ Kxh7 Ng5+ ثم Qh5 وكيف تميز متى تنجح.",
+        "en": "You learn the conditions of the Greek Gift sacrifice (Bxh7+ Kxh7 Ng5+ and Qh5) and how to spot when it works."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bq1rk1/pp2nppp/2n1p3/2ppP3/3P4/2PB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "h7",
+              "kind": "target"
+            },
+            {
+              "square": "g5",
+              "kind": "good"
+            }
+          ],
+          "text": {
+            "ar": "«الهدية الإغريقية» (Bxh7+!) هي أشهر تضحية ضد التبييت القصير. شروطها الأساسية: 1) لا يوجد حصان لخصمك على f6 يدافع عن h7؛ 2) فيلك على d3 يصوّب إلى h7؛ 3) حصانك يستطيع القفز فوراً إلى g5 بكش؛ 4) وزيرك يستطيع الدخول إلى h5 بسرعة؛ 5) بيدقك على e5 يمنع حصان الخصم من العودة للدفاع عن f6!",
+            "en": "The Greek Gift (Bxh7+!) is the most famous kingside sacrifice. Its key checklist: (1) no enemy knight on f6 guarding h7; (2) your bishop aims at h7; (3) your knight jumps immediately to g5 with check; (4) your queen reaches h5 quickly; (5) your e5 pawn shuts enemy defenders out of the kingside!"
+          },
+          "solution": [
+            "d3h7",
+            "g8h7",
+            "f3g5",
+            "h7g8",
+            "d1h5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "الهدية الإغريقية! تضحي بالفيل لتمزيق غطاء الملك وإخراجه إلى h7.",
+              "en": "The Greek Gift! You sacrifice your bishop to rip open the king's shelter and pull it to h7."
+            },
+            "2": {
+              "ar": "يأخذ ملك خصمك الفيل على h7 (ورفضه بـ Kh8 يبقيك متفوقاً ببيدق وهجوم ساحق).",
+              "en": "Your opponent's king accepts the bishop on h7 (declining leaves you a clean pawn up with a raging attack)."
+            },
+            "3": {
+              "ar": "تقفز بالحصان إلى g5 بكش، فتطرد الملك وتفتح القطر d1–h5 أمام وزيرك فوراً!",
+              "en": "You jump Ng5+ with check, driving the king and opening the d1–h5 diagonal for your queen!"
+            },
+            "4": {
+              "ar": "إذا تراجع خصمك إلى g8 (أو تقدم إلى g6)، يهاجم وزيرك مباشرة على المربعات المكشوفة.",
+              "en": "When the king retreats to g8 (or walks to g6), your queen enters immediately."
+            },
+            "5": {
+              "ar": "يدخل وزيرك إلى h5 مهدداً Qh7# بشكل شبه لا يُصدّ — لا يوجد حصان على f6 للدفاع!",
+              "en": "Your queen storms into h5 threatening Qh7# with no f6 knight anywhere to defend!"
+            }
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما أهم قطعة مدافعة يجب أن تغيب عن جناح ملك خصمك حتى تنجح الهدية الإغريقية (Bxh7+) غالباً؟",
+            "en": "Which crucial defending piece usually MUST be absent from your opponent's kingside for the Greek Gift (Bxh7+) to work?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "حصان الخصم على مربع f6 (لأنه يحمي h7 ويمنع Qh5)",
+                "en": "Your opponent's knight on f6 (which guards h7 and blocks Qh5)"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "رخ الخصم على مربع a8 في الجناح البعيد",
+                "en": "Your opponent's rook on a8 on the far side of the board"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "بيدق الخصم على مربع a7",
+                "en": "Your opponent's a7 pawn"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "الحصان على f6 هو أفضل مدافع عن الملك المبيّت؛ يحمي h7 ويصد Qh5. عندما تطرده ببيدق e5 أو يغيب عن f6، يصبح مربع h7 مكشوفاً أمام تعاون Bd3 وNg5 وQh5.",
+            "en": "A knight on f6 is the castled king's best bodyguard: it defends h7 and stops Qh5. Once your e5 pawn kicks it away—or it moves elsewhere—h7 falls to the Bd3 + Ng5 + Qh5 battery."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bq1rk1/pp2nppp/2n1p3/2ppP3/3P4/2PB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "كل شروط الهدية الإغريقية متوفرة هنا: لا حصان على f6، وبيدقك على e5، وفيلك وحصانك ووزيرك جاهزون. نفّذ الضربة!",
+            "en": "Every Greek Gift condition is met: no knight on f6, e5 pawn cutting off defenders, and bishop, knight, and queen ready. Unleash it!"
+          },
+          "solution": [
+            "d3h7",
+            "g8h7",
+            "f3g5",
+            "h7g6",
+            "h2h4"
+          ],
+          "accept": {
+            "moves": [
+              "d3h7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تطلق الهدية الإغريقية! بعد {sol1} تقفز {sol2} بكش، وإذا خرج الملك {sol3} فـ {sol4} تهدد h5+ وتطارد ملك خصمك في العراء (وإذا عاد Kg8 دخلت Qh5 مهدداً بالمات).",
+            "en": "{sol0} launches the Greek Gift! After {sol1}, {sol2} checks the king; if {sol3}, {sol4} prepares h5+ against the stranded king (and if ...Kg8, Qh5 threatens immediate mate)."
+          },
+          "refutations": [
+            {
+              "move": "c1g5",
+              "line": [
+                "c1g5",
+                "h7h6"
+              ],
+              "text": {
+                "ar": "التطوير الهادئ {ref.0} يمنح خصمك فرصة لإغلاق الموقف بـ {ref.1} وتحصين ملكه؛ اضرب h7 فوراً قبل أن يغلق الدفاع!",
+                "en": "Developing quietly with {ref.0} gives your opponent time for {ref.1} to challenge your bishop and shore up the kingside; strike h7 while the conditions are ripe!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى بيدق h7 المحمي بالملك فقط — استدعِ الهدية الإغريقية!",
+                "en": "Look at h7 defended only by the king—unleash the Greek Gift!"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r2q1r2/pppb1ppk/2n1p3/3pP3/3P4/5N2/PPP2PPP/R1BQ1RK1 w - - 0 10",
+          "orientation": "white",
+          "prompt": {
+            "ar": "قدّمتَ الهدية الإغريقية للتو وأخذ خصمك الفيل على h7. ما نقلة المتابعة الإجبارية؟",
+            "en": "You just sacrificed the bishop on h7 and your opponent captured it. What is the mandatory follow-up?"
+          },
+          "solution": [
+            "f3g5",
+            "h7g6",
+            "h2h4"
+          ],
+          "accept": {
+            "moves": [
+              "f3g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} هي القلب النابض للهدية الإغريقية: تعطي كشاً يطرد الملك وتفتح الطريق لوزيرك إلى h5 أو d3 في النقلة التالية! وبعد {sol1} تواصل {sol2} الهجوم الساحق على الملك المكشوف.",
+            "en": "{sol0} is the engine of the Greek Gift: it checks the king and immediately clears the d1–h5 diagonal for your queen! After {sol1}, {sol2} keeps the king trapped in a deadly mating net."
+          },
+          "refutations": [
+            {
+              "move": "f1e1",
+              "line": [
+                "f1e1",
+                "f7f6"
+              ],
+              "text": {
+                "ar": "نقلة بطيئة مثل {ref.0} تتركك متأخراً بقطعة وتسمح لخصمك بفتح الدفاع بـ {ref.1}! بعد التضحية لا تتباطأ — العب بالكش الإجباري.",
+                "en": "A slow move like {ref.0} leaves you a piece down and lets your opponent break out with {ref.1}! After a sacrifice, play with forcing checks."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أعطِ كشاً بالحصان يفتح القطر أمام وزيرك في النقلة نفسها.",
+                "en": "Give a knight check that also opens the diagonal for your queen."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r3r3/p1p4k/1p1p3p/3P1p2/2P1p3/6q1/PP2QN2/R3R2K w - - 0 28",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: شنّ هجوماً حاسماً على ملك خصمك المبيّت.",
+            "en": "New position: launch a decisive attack against your opponent's castled king."
+          },
+          "solution": [
+            "g3h4",
+            "f2h3",
+            "h4h3"
+          ],
+          "accept": {
+            "moves": [
+              "g3h4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد {sol1}، تلتقط بنقلة {sol2} حصان خصمك على h3 لتخرج بربح صافٍ (+3 في القيمة المادية). مفتاح الهجوم الناجح على الملك المبيّت هو إحضار أكبر عدد من القطع بأسرع إيقاع قبل أن تصل مدافعات خصمك.",
+            "en": "{sol0} moves your queen to h4 with check, stripping your opponent of time to defend. After {sol1}, your follow-up {sol2} wins your opponent's knight on h3 (net +3 material). The secret to successful kingside attacks is speed: bring attackers in with forcing checks before enemy defenders arrive."
+          },
+          "setup_move": "e1g1",
+          "refutations": [
+            {
+              "move": "g3f3",
+              "line": [
+                "g3f3",
+                "e2f3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} بطيئة وتُفوّت الفرصة: يرد خصمك بنقلة {ref.1} فيأخذ وزيرك على f3 وينجو من الخطر. مفتاح الهجوم الناجح على الملك المبيّت هو إحضار أكبر عدد من القطع بأسرع إيقاع قبل أن تصل مدافعات خصمك.",
+                "en": "{ref.0} is too slow: your opponent answers with {ref.1}, capturing your queen on f3 and escaping the danger. The secret to successful kingside attacks is speed: bring attackers in with forcing checks before enemy defenders arrive."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن ضربة مباشرة تفتح خطوط الهجوم على ملك خصمك.",
+                "en": "Look for a direct blow that tears open lines toward your opponent's king."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "g3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L10",
+      "minutes": 7,
+      "title": {
+        "ar": "التضحية لكشف الملك",
+        "en": "Sacrifice to open the king"
+      },
+      "goal": {
+        "ar": "تُدمّر غطاء البيادق أمام ملك خصمك بتضحية محسوبة ثم تصطاده بالقطع الثقيلة.",
+        "en": "You shatter the pawn shield in front of your opponent's king with a calculated sacrifice and hunt it down with your heavy pieces."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "MISSED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "3qr1k1/pp3p1p/4r1pB/1b6/1P3Q2/8/P4PPP/R4RK1 w - - 1 25",
+          "setup_move": "f1d1",
+          "orientation": "black",
+          "text": {
+            "ar": "قيمة القطع ليست ثابتة دائماً: إذا كان لديك وزير ورخّان جاهزة للهجوم ولا يفصلها عن ملك خصمك إلا بيدق أو مدافع واحد، فإن التضحية بقطعة لتمزيق ذلك الدرع تساوي المباراة كلها!",
+            "en": "Piece values are not static: when your heavy pieces are aimed at your opponent's king and only one pawn or defender stands in the way, sacrificing a piece to smash that shield is worth the entire game!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "3qr1k1/pp3p1p/4r1pB/1b6/1P3Q2/8/P4PPP/R4RK1 w - - 1 25",
+          "orientation": "black",
+          "prompt": {
+            "ar": "ضحِّ لتمزيق دفاع ملك خصمك وافرض الحسم.",
+            "en": "Sacrifice to rip open your opponent's king defence and force the win."
+          },
+          "solution": [
+            "d8d1",
+            "a1d1",
+            "e6e1",
+            "d1e1",
+            "e8e1"
+          ],
+          "accept": {
+            "moves": [
+              "d8d1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى d1 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على e1 بنقلة {sol4}. المادة التي ضحيت بها لم تعد مهمة لأن ملك خصمك بقي عارياً أمام قطعك الثقيلة بلا أي غطاء.",
+            "en": "{sol0} moves your queen to d1, capturing your opponent's rook with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on e1 with {sol4}. The sacrificed material does not matter once your opponent's king is stripped bare in front of your heavy pieces."
+          },
+          "setup_move": "f1d1",
+          "refutations": [
+            {
+              "move": "d8e7",
+              "line": [
+                "d8e7",
+                "f2f3"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على f3 فيضيع عليك الكسب الحاسم. المادة التي ضحيت بها لم تعد مهمة لأن ملك خصمك بقي عارياً أمام قطعك الثقيلة بلا أي غطاء.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on f3, so the winning shot slips away. The sacrificed material does not matter once your opponent's king is stripped bare in front of your heavy pieces."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "لا تخف من التضحية إذا كانت كل ردود خصمك إجبارية وتفتح خط المات.",
+                "en": "Don't fear a sacrifice when every reply by your opponent is forced and opens the mating line."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d8"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r5rk/p1R3pp/4p3/8/3P1N2/6QP/Pn3PPK/1q2B3 b - - 1 28",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اكسر الدرع المحيط بملك خصمك بتضحية دقيقة.",
+            "en": "Shatter the shield around your opponent's king with a precise sacrifice."
+          },
+          "solution": [
+            "f4g6",
+            "h7g6",
+            "g3h4"
+          ],
+          "accept": {
+            "moves": [
+              "f4g6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى g6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h4 بنقلة {sol2}. تذكّر أن تحسب النقلة الثانية بعد التضحية قبل أن تلعب الأولى: التضحية بلا متابعة مجرد هدية!",
+            "en": "{sol0} moves your knight to g6 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h4 with {sol2}. Always calculate the follow-up move before playing a sacrifice: a sacrifice without a concrete follow-up is just a blunder!"
+          },
+          "setup_move": "b1e1",
+          "refutations": [
+            {
+              "move": "c7c2",
+              "line": [
+                "c7c2",
+                "e1e4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على e4 فيضيع عليك الكسب الحاسم. تذكّر أن تحسب النقلة الثانية بعد التضحية قبل أن تلعب الأولى: التضحية بلا متابعة مجرد هدية!",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on e4, so the winning shot slips away. Always calculate the follow-up move before playing a sacrifice: a sacrifice without a concrete follow-up is just a blunder!"
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن التضحية التي تجبر خصمك على فتح عمود أو صف نحو ملكه.",
+                "en": "Look for the sacrifice that forces your opponent to open a file or rank onto their king."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "1k1r1r2/p1p3pp/1p6/PR6/1Q1P3q/1P2P3/2P3PP/4R1K1 w - - 1 26",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: جد التضحية التي تفتح طريق المات أو الربح الساحق.",
+            "en": "New position: find the sacrifice that opens the road to mate or crushing gain."
+          },
+          "solution": [
+            "h4f2",
+            "g1h1",
+            "f2f1",
+            "e1f1",
+            "f8f1"
+          ],
+          "accept": {
+            "moves": [
+              "h4f2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى f2 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f1 بنقلة {sol4}. عندما تلتقي ثلاث قطع لك قرب ملك خصمك، ابحث دائماً عن التضحية التي تحطم آخر حاجز.",
+            "en": "{sol0} moves your queen to f2 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f1 with {sol4}. When three of your pieces converge near your opponent's king, always scan for a sacrifice that smashes the final barrier."
+          },
+          "setup_move": "a5b6",
+          "refutations": [
+            {
+              "move": "a7b6",
+              "line": [
+                "a7b6",
+                "b4d2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على d2 فيضيع عليك الكسب الحاسم. عندما تلتقي ثلاث قطع لك قرب ملك خصمك، ابحث دائماً عن التضحية التي تحطم آخر حاجز.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on d2, so the winning shot slips away. When three of your pieces converge near your opponent's king, always scan for a sacrifice that smashes the final barrier."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ما القطعة التي تستطيع التضحية بها لإزالة آخر حاجز أمام الملك؟",
+                "en": "Which piece can you sacrifice to remove the last barrier in front of the king?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L11",
+      "minutes": 8,
+      "title": {
+        "ar": "تركيبات من فكرتين",
+        "en": "Two-motif combinations"
+      },
+      "goal": {
+        "ar": "تربط فكرتين تكتيكيتين في سلسلة واحدة: مثلاً استدراج ثم شوكة، أو تشتيت ثم كش مات.",
+        "en": "You chain two tactical motifs into one combination—such as decoy into fork, or deflection into mate."
+      },
+      "patterns": [
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "7k/2r3p1/p4p2/4pN2/P3P1K1/6P1/Q2R4/5r1q b - - 2 41",
+          "setup_move": "g7g6",
+          "orientation": "white",
+          "text": {
+            "ar": "الفرق بين «التكتيك» و«التركيبة» هو الربط: في التركيبة تمهّد النقلة الأولى (استدراج أو تشتيت أو إزالة مدافع أو تضحية) للمسرح، ثم تحسم النقلة الثانية بالفكرة الأساسية (شوكة أو سيخ أو مات). احسب الفكرتين معاً كوحدة واحدة!",
+            "en": "A combination chains two motifs together: move 1 sets the stage (a decoy, deflection, clearance, or sacrifice) so move 2 lands the knockout (a fork, skewer, or checkmate). Calculate both motifs as one connected idea!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "7k/2r3p1/p4p2/4pN2/P3P1K1/6P1/Q2R4/5r1q b - - 2 41",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اربط الفكرة الأولى بالثانية لإنهاء الموقف في نقلتين.",
+            "en": "Chain the first forcing motif into the finishing blow in two moves."
+          },
+          "solution": [
+            "d2d8",
+            "h8h7",
+            "a2g8"
+          ],
+          "accept": {
+            "moves": [
+              "d2d8"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى d8 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g8 بنقلة {sol2}. النقلة الأولى هيّأت المربع الإجباري لملك خصمك، والنقلة الثانية حسمت المباراة فوراً.",
+            "en": "{sol0} moves your rook to d8 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g8 with {sol2}. Move 1 forced your opponent's king into the fatal square, and move 2 delivered the knockout."
+          },
+          "setup_move": "g7g6",
+          "refutations": [
+            {
+              "move": "d2h2",
+              "line": [
+                "d2h2",
+                "c7h7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h7 فيضيع عليك الكسب الحاسم. النقلة الأولى هيّأت المربع الإجباري لملك خصمك، والنقلة الثانية حسمت المباراة فوراً.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h7, so the winning shot slips away. Move 1 forced your opponent's king into the fatal square, and move 2 delivered the knockout."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن كش يضيّق خيارات ملك خصمك إلى مربع واحد ثم أنهِ الهجوم.",
+                "en": "Find the check that funnels your opponent's king onto one square, then finish it."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "1k1r2n1/ppp5/6Qp/1q1r4/4NP2/2B1b3/PPP5/1K3R1R w - - 2 30",
+          "orientation": "black",
+          "prompt": {
+            "ar": "امزج التضحية أو التشتيت مع الضربة الحاسمة في هذا الموقف.",
+            "en": "Combine a sacrifice or deflection with the finishing tactic here."
+          },
+          "solution": [
+            "b5f1",
+            "h1f1",
+            "d5d1",
+            "f1d1",
+            "d8d1"
+          ],
+          "accept": {
+            "moves": [
+              "b5f1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى f1 وتأخذ رخ خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على d1 بنقلة {sol4}. تعلّم أن تسأل: «لو تحركت هذه القطعة لخصمك، ماذا سأضرب بعدها؟» — هكذا تولد التركيبات من فكرتين.",
+            "en": "{sol0} moves your queen to f1, capturing your opponent's rook with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on d1 with {sol4}. Train yourself to ask: 'If I force this enemy piece to move, what lands next?'—that question unlocks two-motif combinations."
+          },
+          "setup_move": "f4f5",
+          "refutations": [
+            {
+              "move": "g8e7",
+              "line": [
+                "g8e7",
+                "g6g2"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g2 فيضيع عليك الكسب الحاسم. تعلّم أن تسأل: «لو تحركت هذه القطعة لخصمك، ماذا سأضرب بعدها؟» — هكذا تولد التركيبات من فكرتين.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g2, so the winning shot slips away. Train yourself to ask: 'If I force this enemy piece to move, what lands next?'—that question unlocks two-motif combinations."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ما النقلة التمهيدية الإجبارية التي تفتح الطريق لضربتك الثانية؟",
+                "en": "What forcing first move sets up your decisive second move?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "r5r1/ppq2pkn/3p2p1/2pPpN2/4P3/2P4R/PP3PPP/R1Q3K1 b - - 1 20",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: نفّذ تركيبة من فكرتين بدقة.",
+            "en": "New position: execute a two-motif combination cleanly."
+          },
+          "solution": [
+            "c1h6",
+            "g7h8",
+            "h6h7"
+          ],
+          "accept": {
+            "moves": [
+              "c1h6"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h6 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h7 بنقلة {sol2}. التركيبات الناجحة تبدأ بنقلة لا يستطيع خصمك تجاهلها، فتجعل النقلة الثانية مضمونة مئة بالمئة.",
+            "en": "{sol0} moves your queen to h6 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h7 with {sol2}. Winning combinations begin with a move your opponent cannot ignore, guaranteeing the second blow lands."
+          },
+          "setup_move": "g6f5",
+          "refutations": [
+            {
+              "move": "e4f5",
+              "line": [
+                "e4f5",
+                "g7h8"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على h8 فيضيع عليك الكسب الحاسم. التركيبات الناجحة تبدأ بنقلة لا يستطيع خصمك تجاهلها، فتجعل النقلة الثانية مضمونة مئة بالمئة.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on h8, so the winning shot slips away. Winning combinations begin with a move your opponent cannot ignore, guaranteeing the second blow lands."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابدأ بالنقلة الأكثر إجباراً واحسب الرد الوحيد لخصمك.",
+                "en": "Start with the most forcing move and trace your opponent's only legal reply."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L12",
+      "minutes": 9,
+      "title": {
+        "ar": "تركيبات من ثلاث نقلات",
+        "en": "Three-move combinations"
+      },
+      "goal": {
+        "ar": "تحسب سلسلة إجبارية من ثلاث نقلات لك (5 أنصاف نقلات) حتى المات أو الربح الحاسم دون تشتت.",
+        "en": "You calculate a 3-move forcing sequence (5 plies) all the way to checkmate or decisive gain without losing the thread."
+      },
+      "patterns": [
+        "MISSED_MATE",
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "rnb1qb1r/k1B3p1/p2N1n1p/1p3p2/4p3/1Q6/PP3PPP/RN2KB1R b KQ - 0 17",
+          "setup_move": "f8d6",
+          "orientation": "white",
+          "text": {
+            "ar": "للوصول إلى مستوى 1200 يجب أن تحسب 3 نقلات إجبارية بهدوء: (1) نقلتك الإجبارية الأولى ← رد خصمك؛ (2) نقلتك الثانية ← رد خصمك؛ (3) الضربة القاضية! السر هو اختيار النقلات التي تُبقي خصمك بلا خيارات حرة — كش بعد كش أو تهديد مات مباشر.",
+            "en": "To break past 1200, you need to calculate 3 forcing moves calmly: (1) your forcing move -> opponent's reply; (2) your second blow -> opponent's reply; (3) the knockout! The secret is choosing moves that leave your opponent zero free choices—check after check or unstoppable mate threats."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "rnb1qb1r/k1B3p1/p2N1n1p/1p3p2/4p3/1Q6/PP3PPP/RN2KB1R b KQ - 0 17",
+          "orientation": "white",
+          "prompt": {
+            "ar": "احسب سلسلة المات من ثلاث نقلات حتى النهاية قبل أن تحرّك.",
+            "en": "Calculate this 3-move mating combination all the way to the end before moving."
+          },
+          "solution": [
+            "b3e3",
+            "d6c5",
+            "e3c5",
+            "a7b7",
+            "c5b6"
+          ],
+          "accept": {
+            "moves": [
+              "b3e3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى e3 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على b6 بنقلة {sol4}. كل نقلة من نقلاتك الثلاث كانت إجبارية تماماً، فلم يجد ملك خصمك أي نفس للهروب.",
+            "en": "{sol0} moves your queen to e3 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on b6 with {sol4}. Every single one of your three moves was forcing, leaving your opponent's king zero breathing room."
+          },
+          "setup_move": "f8d6",
+          "refutations": [
+            {
+              "move": "c7d6",
+              "line": [
+                "c7d6",
+                "e8c6"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على c6 فيضيع عليك الكسب الحاسم. كل نقلة من نقلاتك الثلاث كانت إجبارية تماماً، فلم يجد ملك خصمك أي نفس للهروب.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on c6, so the winning shot slips away. Every single one of your three moves was forcing, leaving your opponent's king zero breathing room."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابدأ بالكش الذي يدفع ملك خصمك في اتجاه واحد، ثم تابع بالكش الثاني حتى المات.",
+                "en": "Start with the check that drives your opponent's king one way, then keep checking until mate."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "8/1pp3kp/5Rbr/3QP1p1/2P5/1P2N1Pq/P6P/6K1 w - - 1 36",
+          "orientation": "black",
+          "prompt": {
+            "ar": "سلسلة إجبارية من ثلاث نقلات: جد البداية الصحيحة وتابعها حتى المات.",
+            "en": "3-move forcing sequence: find the right first move and follow it to mate."
+          },
+          "solution": [
+            "h3h2",
+            "g1f1",
+            "g6d3",
+            "f1e1",
+            "h2e2"
+          ],
+          "accept": {
+            "moves": [
+              "h3h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h2 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على e2 بنقلة {sol4}. لاحظ كيف تقلّصت خيارات خصمك نقلةً بعد نقلة؛ حين تكون كل نقلة إجبارية يصبح حساب 3 نقلات سهلاً ومنظماً.",
+            "en": "{sol0} moves your queen to h2, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on e2 with {sol4}. Notice how your opponent's options shrank move by move; when every move is forcing, calculating 3 moves ahead becomes clean and reliable."
+          },
+          "setup_move": "d5b7",
+          "refutations": [
+            {
+              "move": "h6h4",
+              "line": [
+                "h6h4",
+                "b7c7"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تُضيّع التكتيك الإجباري وتسمح لخصمك بنقلة {ref.1} التي تأخذ على c7 مع كش وتخطف المبادرة. لاحظ كيف تقلّصت خيارات خصمك نقلةً بعد نقلة؛ حين تكون كل نقلة إجبارية يصبح حساب 3 نقلات سهلاً ومنظماً.",
+                "en": "{ref.0} misses the forcing tactic and allows your opponent to play {ref.1}, capturing on c7 with check and seizing the initiative. Notice how your opponent's options shrank move by move; when every move is forcing, calculating 3 moves ahead becomes clean and reliable."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "افحص الكشّات أولاً وتأكّد أنك تغلق مربعات الهروب في النقلة الثانية.",
+                "en": "Check all checks first and make sure move 2 seals the escape squares."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "Q7/2p3pk/7B/4p3/4P3/2P3KP/1r6/R2bn3 w - - 1 39",
+          "orientation": "black",
+          "prompt": {
+            "ar": "موقف جديد: احسب التركيبة الثلاثية حتى المات.",
+            "en": "New position: calculate the 3-move combination all the way to checkmate."
+          },
+          "solution": [
+            "b2g2",
+            "g3h4",
+            "e1f3",
+            "h4h5",
+            "g7g6"
+          ],
+          "accept": {
+            "moves": [
+              "b2g2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى g2 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g6 بنقلة {sol4}. إتقان سلاسل الثلاث نقلات يمنحك ثقة هائلة في الهجوم ويجعلك ترى التضحيات الفائزة قبل أن يتوقعها خصمك.",
+            "en": "{sol0} moves your rook to g2 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g6 with {sol4}. Mastering 3-move combinations gives you huge attacking confidence and lets you spot winning sacrifices before your opponent senses danger."
+          },
+          "setup_move": "a1d1",
+          "refutations": [
+            {
+              "move": "b2b6",
+              "line": [
+                "b2b6",
+                "h6g5"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تمنح خصمك وقتاً للتماسك بنقلة {ref.1} على g5 فيضيع عليك الكسب الحاسم. إتقان سلاسل الثلاث نقلات يمنحك ثقة هائلة في الهجوم ويجعلك ترى التضحيات الفائزة قبل أن يتوقعها خصمك.",
+                "en": "{ref.0} gives your opponent time to consolidate with {ref.1} on g5, so the winning shot slips away. Mastering 3-move combinations gives you huge attacking confidence and lets you spot winning sacrifices before your opponent senses danger."
+              }
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "تخيّل موقع ملك خصمك بعد النقلة الأولى والثانية قبل أن تبدأ.",
+                "en": "Picture where your opponent's king stands after move 1 and move 2 before touching a piece."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "b2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.T2.L13",
+      "minutes": 12,
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.75
+      },
+      "title": {
+        "ar": "اختبار التركيبات",
+        "en": "Combination test"
+      },
+      "goal": {
+        "ar": "عشرة مواقف اختبارية بلا تلميحات في أنماط الكش والتضحيات والتركيبات. النجاح بنسبة 75٪ من المحاولة الأولى.",
+        "en": "Ten no-hint test positions covering mate patterns, sacrifices, and multi-move combinations. Pass with 75% on the first try."
+      },
+      "patterns": [
+        "MISSED_MATE",
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "find_move",
+          "id": "t1",
+          "fen": "r3k2r/p2p1pp1/b1p5/5N1p/4nP2/P1q3P1/2P3KP/R2Q3R b kq - 1 17",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار التركيبات 1: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 1: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "f5e7",
+            "g8h7",
+            "d1h5"
+          ],
+          "accept": {
+            "moves": [
+              "f5e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى e7 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h5 بنقلة {sol2}. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} moves your knight to e7 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h5 with {sol2}. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "e8g8",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t2",
+          "fen": "8/6pk/P5pp/2Q1p3/4P3/4bnPP/5r2/7K w - - 2 37",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التركيبات 2: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 2: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "f2h2"
+          ],
+          "accept": {
+            "moves": [
+              "f2h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر رخك على h2. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} delivers checkmate immediately with your rook on h2. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "c5e3",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t3",
+          "fen": "8/p6k/1b2pp1p/1N6/Q4PK1/1P1R2P1/P4r1P/8 w - - 0 36",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التركيبات 3: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 3: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "f2h2",
+            "h5g4",
+            "f6f5",
+            "g4f3",
+            "h2f2"
+          ],
+          "accept": {
+            "moves": [
+              "f2h2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى h2 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f2 بنقلة {sol4}. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} moves your rook to h2, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f2 with {sol4}. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "g4h5",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t4",
+          "fen": "5kr1/6bR/3p2PB/1B2p3/p7/P1P2b2/1P6/1K6 b - - 0 35",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار التركيبات 4: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 4: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "h7f7"
+          ],
+          "accept": {
+            "moves": [
+              "h7f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر رخك على f7. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} delivers checkmate immediately with your rook on f7. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "g7h6",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t5",
+          "fen": "2k3r1/ppp5/4p3/2bpP2p/8/2PBnN2/PP4P1/4RK1R w - - 3 25",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التركيبات 5: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 5: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "g8g2"
+          ],
+          "accept": {
+            "moves": [
+              "g8g2"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر رخك على g2. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} delivers checkmate immediately with your rook on g2. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "f1e2",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t6",
+          "fen": "8/2R5/4rkp1/1r2p2p/1P1p4/5P1P/5NP1/6K1 b - - 1 41",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار التركيبات 6: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 6: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "f2e4",
+            "f6f5",
+            "c7f7",
+            "e6f6",
+            "f7f6"
+          ],
+          "accept": {
+            "moves": [
+              "f2e4"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل حصانك إلى e4 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على f6 بنقلة {sol4}. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} moves your knight to e4 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on f6 with {sol4}. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "b5b4",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t7",
+          "fen": "rn1qkb1r/ppp2ppp/5n2/8/2BpN3/5Q2/PPP2PPP/R1B1K2R b KQkq - 1 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار التركيبات 7: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 7: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "f3f7"
+          ],
+          "accept": {
+            "moves": [
+              "f3f7"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحسم المباراة بكش مات فوري عبر وزيرك على f7. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} delivers checkmate immediately with your queen on f7. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "f6e4",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t8",
+          "fen": "r5k1/6bp/p1p3p1/2NbB1q1/2pQ4/5r2/PP4PP/R3R1K1 w - - 0 23",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التركيبات 8: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 8: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "f3f1",
+            "e1f1",
+            "g5g2"
+          ],
+          "accept": {
+            "moves": [
+              "f3f1"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى f1 مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g2 بنقلة {sol2}. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} moves your rook to f1 with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g2 with {sol2}. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "e5g7",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t9",
+          "fen": "1k5r/4pp2/p6q/1ppP4/2p1Pp2/5QrP/PP3P1K/3R1R2 w - - 1 27",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التركيبات 9: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 9: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "h6h3",
+            "h2g1",
+            "h3h2"
+          ],
+          "accept": {
+            "moves": [
+              "h6h3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل وزيرك إلى h3 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على h2 بنقلة {sol2}. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} moves your queen to h3, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on h2 with {sol2}. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "f2g3",
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t10",
+          "fen": "3b2qk/pp3prp/2p1p2r/2PpNp2/PP1P1P2/4P2P/4QRP1/R6K w - - 11 29",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار التركيبات 10: جد التركيبة أو نمط المات الحاسم.",
+            "en": "Combination test 10: find the decisive mate pattern or combination."
+          },
+          "solution": [
+            "h6h3",
+            "g2h3",
+            "g7g1",
+            "h1h2",
+            "g8g3"
+          ],
+          "accept": {
+            "moves": [
+              "h6h3"
+            ],
+            "rule": {
+              "max_winpct_drop": 4.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تنقل رخك إلى h3 وتأخذ بيدق خصمك مع كش يحرم خصمك من أي وقت للدفاع. وبعد رد خصمك الإجباري {sol1}، تُغلق شبكة المات بدقة على g3 بنقلة {sol4}. قراءة النمط مع فحص الكشّات والتضحيات الإجبارية تكشف الطريق الأقصر للحسم.",
+            "en": "{sol0} moves your rook to h3, capturing your opponent's pawn with check, stripping your opponent of time to defend. After your opponent's forced reply {sol1}, you finish the mating net cleanly on g3 with {sol4}. Pattern recognition combined with forcing checks and sacrifices reveals the cleanest path to victory."
+          },
+          "setup_move": "a1g1",
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}
