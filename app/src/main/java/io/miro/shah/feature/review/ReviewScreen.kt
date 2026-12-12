@@ -97,6 +97,10 @@ import io.miro.shah.core.designsystem.components.SkeletonBlock
 import io.miro.shah.core.designsystem.icons.ShahIcons
 import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
+import io.miro.shah.feature.share.ShareMoment
+import io.miro.shah.feature.share.ShareMomentDialog
+import io.miro.shah.feature.share.decisivePly
+import io.miro.shah.feature.share.shareMoment
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.games.dayLabel
 import io.miro.shah.feature.games.formatPercent
@@ -192,6 +196,8 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
         dayLabel(header.endTimeMs),
     ).joinToString(" · ")
     var menu by remember { mutableStateOf(false) }
+    var share by remember { mutableStateOf<ShareMoment?>(null) }
+    share?.let { ShareMomentDialog(it) { share = null } }
     val clipboard = LocalClipboardManager.current
     ShahTopBar(title = vs, subtitle = sub, onBack = onBack, actions = {
         Box {
@@ -203,6 +209,16 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
                     onClick = { menu = false; vm.toggleOpponentArrows() },
                 )
                 state.game?.let { g ->
+                    val sharePly = state.index.takeIf {
+                        state.tab == ReviewTab.MOVES && state.mode == ReviewMode.Browse && it > 0
+                    } ?: decisivePly(g)
+                    if (sharePly != null && state.mode == ReviewMode.Browse) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.share_moment)) }, onClick = {
+                            menu = false
+                            val side = if (state.flipped) g.header.me.opposite else g.header.me
+                            share = g.shareMoment(sharePly, side)
+                        })
+                    }
                     DropdownMenuItem(text = { Text(stringResource(R.string.review_copy_pgn)) }, onClick = { menu = false; clipboard.setText(AnnotatedString(g.pgn)) })
                     state.board()?.let { b ->
                         DropdownMenuItem(text = { Text(stringResource(DsR.string.board_copy_fen)) }, onClick = { menu = false; clipboard.setText(AnnotatedString(b.fen)) })

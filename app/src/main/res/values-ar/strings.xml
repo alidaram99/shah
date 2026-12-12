@@ -617,4 +617,18 @@
     <string name="side_white">الأبيض</string>
     <string name="side_black">الأسود</string>
     <string name="promote_to">ترقية إلى %1$s</string>
+    <string name="share_moment">مشاركة اللحظة</string>
+    <string name="share_image">مشاركة صورة</string>
+    <string name="share_full_pgn">مشاركة المباراة كاملة بصيغة PGN</string>
+    <string name="share_moment_pgn">مشاركة PGN حتى هذه النقلة</string>
+    <string name="share_fen">مشاركة الوضعية بصيغة FEN</string>
+    <string name="share_unclassified">لا تقييم لهذه النقلة</string>
+    <string name="share_master_key_move">نقلة محورية</string>
+    <string name="share_master_position">وضعية من مباراة أساتذة</string>
+    <string name="share_move_verdict">%2$s · %1$s</string>
+    <string name="share_verdict_eval">%1$s · %2$s</string>
+    <string name="share_error">تعذّر فتح المشاركة</string>
+    <string name="share_close">إغلاق</string>
+    <string name="moment_widget_title">آخر تحليل</string>
+    <string name="moment_widget_empty">لا توجد مباراة محلّلة بعد</string>
 </resources>

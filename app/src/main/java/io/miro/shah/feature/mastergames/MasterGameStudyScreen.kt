@@ -25,6 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import io.miro.shah.feature.share.ShareMoment
+import io.miro.shah.feature.share.ShareMomentDialog
+import io.miro.shah.feature.share.shareMoment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -173,6 +180,9 @@ private fun MasterGameStudyReady(
         buildStudyDecorations(state)
     }
 
+    var share by remember { mutableStateOf<ShareMoment?>(null) }
+    var more by remember { mutableStateOf(false) }
+    share?.let { ShareMomentDialog(it) { share = null } }
     val mainMoveItems = remember(state.sanMoves) {
         state.sanMoves.mapIndexed { idx, san -> MoveItem(ply = idx + 1, san = san, quality = null) }
     }
@@ -194,6 +204,17 @@ private fun MasterGameStudyReady(
                     contentDescription = tr(DsR.string.board_flip),
                     onClick = viewModel::flipBoard,
                 )
+                if (state.explore == null) {
+                    Box {
+                        ShahIconButton(ShahIcons.MoreVert, tr(DsR.string.action_more), onClick = { more = true })
+                        DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                            DropdownMenuItem(text = { Text(tr(R.string.share_moment)) }, onClick = {
+                                more = false
+                                share = state.shareMoment()
+                            })
+                        }
+                    }
+                }
             },
         )
 

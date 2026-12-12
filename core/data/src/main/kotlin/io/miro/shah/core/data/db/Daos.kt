@@ -114,6 +114,9 @@ interface AnalysisDao {
     @Query("SELECT * FROM analyses WHERE status = :status")
     suspend fun withStatus(status: String): List<AnalysisEntity>
 
+    @Query("SELECT * FROM analyses WHERE status = :status ORDER BY createdAt DESC, id DESC LIMIT 1")
+    suspend fun latestWithStatus(status: String): AnalysisEntity?
+
     @Insert
     suspend fun insertMoves(moves: List<MoveEntity>)
 
