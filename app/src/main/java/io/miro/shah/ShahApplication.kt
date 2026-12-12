@@ -4,6 +4,8 @@ import android.app.ActivityManager
 import android.app.Application
 import android.os.Build
 import android.os.Process
+import android.content.res.Configuration
+import io.miro.shah.feature.share.MomentWidget
 
 /** Creates the one [AppContainer]. Screens reach it with `AppContainer.from(context)`. */
 class ShahApplication : Application() {
@@ -15,7 +17,15 @@ class ShahApplication : Application() {
         container = AppContainer(this)
         // The engine runs in its own ":stockfish" process, which also creates this Application: start-up work
         // (scheduling background analysis) belongs to the main process only.
-        if (isMainProcess()) container.onAppStart()
+        if (isMainProcess()) {
+            container.onAppStart()
+            MomentWidget.observe(this, container)
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (isMainProcess()) MomentWidget.refresh()
     }
 
     private fun isMainProcess(): Boolean {

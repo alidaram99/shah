@@ -7,6 +7,7 @@ import io.miro.shah.core.analysis.Motif
 import io.miro.shah.core.analysis.Role
 import io.miro.shah.core.analysis.SacrificeFact
 import io.miro.shah.core.analysis.TacticFact
+import io.miro.shah.core.chess.GameResult
 import io.miro.shah.core.chess.Game
 import io.miro.shah.core.chess.Move
 import io.miro.shah.core.chess.Pgn
@@ -156,6 +157,7 @@ data class ReviewGame(
     val pgn: String,
     /** F16–F18: where the game and its analysis came from. */
     val method: ReviewMethod = ReviewMethod.EMPTY,
+    val result: GameResult = GameResult.UNFINISHED,
 ) {
     val plyCount: Int get() = plies.size
     fun fenAt(index: Int): String = if (index <= 0) startFen else plies[index - 1].fenAfter
@@ -278,6 +280,7 @@ object ReviewBuilder {
                 shahAnalysed = detail.analyses.any { it.source == AnalysisSource.SHAH_ENGINE && it.status == AnalysisStatus.READY },
                 pgn = pgn,
                 method = ReviewMethod.of(detail, game.plyCount),
+                result = game.result,
             ),
         )
     }

@@ -485,4 +485,18 @@
     <string name="opening_guided_finish">Finish lesson</string>
     <string name="opening_course_save_drill">Save and drill</string>
     <string name="opening_guided_opponent">Opponent’s course reply</string>
+    <string name="share_moment">Share moment</string>
+    <string name="share_image">Share image</string>
+    <string name="share_full_pgn">Share full PGN</string>
+    <string name="share_moment_pgn">Share PGN up to this move</string>
+    <string name="share_fen">Share FEN</string>
+    <string name="share_unclassified">No move verdict</string>
+    <string name="share_master_key_move">Key move</string>
+    <string name="share_master_position">Master game position</string>
+    <string name="share_move_verdict">%1$s · %2$s</string>
+    <string name="share_verdict_eval">%1$s · %2$s</string>
+    <string name="share_error">Couldn’t open sharing</string>
+    <string name="share_close">Close</string>
+    <string name="moment_widget_title">Latest analysis</string>
+    <string name="moment_widget_empty">No analysed game yet</string>
 </resources>
