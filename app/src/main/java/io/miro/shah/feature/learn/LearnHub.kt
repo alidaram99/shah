@@ -1,5 +1,7 @@
 package io.miro.shah.feature.learn
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -128,7 +130,7 @@ internal fun LearnSectionCard(
                 Icon(icon, null, tint = colors.primary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
-                Text(title, style = ShahTheme.type.titleSmall, color = colors.textPrimary)
+                Text(title, style = ShahTheme.type.titleSmall, color = colors.textPrimary, modifier = Modifier.semantics { heading() })
                 Text(purpose, style = ShahTheme.type.bodySmall, color = colors.textSecondary)
                 Text(progress, style = ShahTheme.type.labelSmall, color = if (featured) colors.primary else colors.textSecondary)
             }

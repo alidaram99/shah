@@ -8,7 +8,9 @@ import androidx.compose.ui.res.stringResource
 import io.miro.shah.core.chess.Piece
 import io.miro.shah.core.chess.PieceKind
 import io.miro.shah.core.chess.Side
-import io.miro.shah.core.chess.Squares
+import io.miro.shah.core.designsystem.board.BoardCastle
+import io.miro.shah.core.designsystem.board.BoardSpeechNames
+import io.miro.shah.core.designsystem.board.SpokenBoardMove
 import io.miro.shah.core.designsystem.components.Evaluation
 import io.miro.shah.core.designsystem.components.shortLabel
 import kotlin.math.abs
@@ -207,25 +209,37 @@ val Side.nameRes: Int get() = if (this == Side.WHITE) R.string.side_white else R
  * string resource). The square name is always Latin (notation never translates).
  */
 fun squareLabel(context: Context, square: Int, piece: Piece?): String {
-    val name = Squares.name(square)
+    val arabic = isArabic(context)
+    val name = BoardSpeechNames.coordinate(square, arabic)
     return if (piece == null) context.getString(R.string.a11y_square_empty, name)
-    else context.getString(
-        R.string.a11y_square_piece,
-        name,
-        context.getString(piece.side.colorLabelRes),
-        context.getString(piece.kind.labelRes),
-    )
+    else context.getString(R.string.a11y_square_piece, name, BoardSpeechNames.piece(piece, arabic))
 }
 
-/** Polite live-region text after a move: "Black: knight takes e5, check". */
-fun moveAnnouncement(context: Context, piece: Piece, to: Int, capture: Boolean, check: Boolean): String {
-    val base = context.getString(
-        if (capture) R.string.a11y_move_announce_capture else R.string.a11y_move_announce,
-        context.getString(piece.side.nameRes),
-        context.getString(piece.kind.labelRes),
-        Squares.name(to),
-    )
-    return if (check) base + (if (isArabic(context)) "، " else ", ") + context.getString(R.string.a11y_check_suffix) else base
+internal fun moveAnnouncement(context: Context, move: SpokenBoardMove): String {
+    val arabic = isArabic(context)
+    val side = context.getString(move.piece.side.nameRes)
+    val piece = BoardSpeechNames.kind(move.piece.kind, arabic)
+    val target = BoardSpeechNames.coordinate(move.to, arabic)
+    val base = when (move.castle) {
+        BoardCastle.KingSide -> context.getString(R.string.a11y_castle_short, side)
+        BoardCastle.QueenSide -> context.getString(R.string.a11y_castle_long, side)
+        null -> context.getString(
+            if (move.capture) R.string.a11y_move_announce_capture else R.string.a11y_move_announce,
+            side, piece, target,
+        )
+    }
+    val separator = context.getString(R.string.a11y_board_separator)
+    return buildString {
+        append(base)
+        move.promotion?.let {
+            append(separator)
+            append(context.getString(R.string.a11y_board_promotion, BoardSpeechNames.kind(it, arabic)))
+        }
+        if (move.check) {
+            append(separator)
+            append(context.getString(if (move.mate) R.string.a11y_checkmate_suffix else R.string.a11y_check_suffix))
+        }
+    }
 }
 
 internal fun isArabic(context: Context): Boolean =

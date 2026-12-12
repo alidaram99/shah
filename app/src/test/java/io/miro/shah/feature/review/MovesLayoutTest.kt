@@ -1,8 +1,6 @@
 package io.miro.shah.feature.review
 
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.miro.shah.core.designsystem.ShahLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,22 +40,6 @@ class MovesLayoutTest {
         assertEquals(playerStripHeight(2f), playerStripHeight(3f))
         // name line (17sp/26) + captured row (16dp) must fit
         assertTrue(playerStripHeight(2f) >= 26.dp * 2 + 16.dp - 8.dp)
-    }
-
-    @Test fun topBarSubtitleIsDroppedOnlyAtLargeFonts() {
-        assertTrue(showTopBarSubtitle(1f))
-        assertTrue(showTopBarSubtitle(1.3f))
-        assertTrue(!showTopBarSubtitle(2f))
-    }
-
-    @Test fun labelsOverFixedColumnsGrowWithTheFontOnlyUpTo130Percent() {
-        val style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
-        assertEquals(style, style.capScale(1f))
-        assertEquals(style, style.capScale(1.3f))
-        // at 200% the system multiplies by 2, so the dp-fixed text ends up at exactly 1.3x
-        val capped = style.capScale(2f)
-        assertEquals(12f * 1.3f / 2f, capped.fontSize.value, 1e-4f)
-        assertEquals(16f * 1.3f / 2f, capped.lineHeight.value, 1e-4f)
     }
 
     @Test fun fontScaleIsClampedForTheReserve() {

@@ -1,5 +1,7 @@
 package io.miro.shah.feature.puzzles
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -102,9 +104,11 @@ fun PuzzleHub(
         }
     }
 
+    val largeText = LocalDensity.current.fontScale > 1f
     TrainingPage(Modifier) {
         ShahButton(tr(R.string.puzzle_close), back, variant = ButtonVariant.Ghost)
-        Text(tr(R.string.puzzle_title), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary)
+        Text(tr(R.string.puzzle_title), style = ShahTheme.type.title, color = ShahTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() })
         if (failed) {
             ErrorState(tr(R.string.puzzle_error_title), tr(R.string.puzzle_error_body), { reload++ })
         } else if (hub == null) {
@@ -125,16 +129,18 @@ fun PuzzleHub(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                maxItemsInEachRow = if (largeText) 1 else 2,
             ) {
                 PuzzleModeTile(
                     title = tr(R.string.puzzle_sprint),
                     subtitle = tr(R.string.puzzle_sprint_body),
                     badge = snapshot.sprintBest.takeIf { it > 0 }?.let { tr(R.string.puzzle_best_score, it) },
                     badgeSuccess = false,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f).fillMaxRowHeight(),
                 ) { onMode(PuzzleMode.SPRINT, null) }
 
                 PuzzleModeTile(
@@ -142,12 +148,14 @@ fun PuzzleHub(
                     subtitle = tr(R.string.puzzle_survival_body),
                     badge = snapshot.survivalBest.takeIf { it > 0 }?.let { tr(R.string.puzzle_best_score, it) },
                     badgeSuccess = false,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f).fillMaxRowHeight(),
                 ) { onMode(PuzzleMode.SURVIVAL, null) }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                verticalArrangement = Arrangement.spacedBy(ShahSpace.sm),
+                maxItemsInEachRow = if (largeText) 1 else 2,
             ) {
                 val personalSub = when {
                     snapshot.personalReady.dueNow > 0 -> trPlural(
@@ -167,7 +175,7 @@ fun PuzzleHub(
                     subtitle = personalSub,
                     badge = null,
                     badgeSuccess = false,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f).fillMaxRowHeight(),
                 ) { onMode(PuzzleMode.PERSONAL, null) }
 
                 val dailySub = if (snapshot.daily.theme != null && snapshot.daily.rating != null) {
@@ -185,7 +193,7 @@ fun PuzzleHub(
                     subtitle = dailySub,
                     badge = if (snapshot.daily.solvedToday) tr(R.string.puzzle_daily_solved_today) else null,
                     badgeSuccess = true,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f).fillMaxRowHeight(),
                 ) { onMode(PuzzleMode.DAILY, null) }
             }
 
@@ -445,7 +453,7 @@ private fun PuzzleModeTile(
             title,
             style = ShahTheme.type.titleSmall,
             color = c.textPrimary,
-            maxLines = 2,
+            maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (badge != null) {
@@ -461,7 +469,7 @@ private fun PuzzleModeTile(
                     badge,
                     style = ShahTheme.type.labelSmall,
                     color = fg,
-                    maxLines = 1,
+                    maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -470,7 +478,7 @@ private fun PuzzleModeTile(
             subtitle,
             style = ShahTheme.type.caption,
             color = c.textSecondary,
-            maxLines = 2,
+            maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

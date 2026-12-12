@@ -35,7 +35,7 @@
     <string name="color_white">white</string>
     <string name="color_black">black</string>
     <!-- TalkBack square label, e.g. "e4, white knight" -->
-    <string name="a11y_square_piece">%1$s, %2$s %3$s</string>
+    <string name="a11y_square_piece">%1$s, %2$s</string>
     <string name="a11y_square_empty">%1$s, empty</string>
     <string name="a11y_legal_move">legal move</string>
 
@@ -57,8 +57,8 @@
     <string name="a11y_show_legal_moves">Show legal moves for this piece</string>
     <string name="a11y_enter_move_by_list">Enter move by list</string>
     <!-- "Black: knight to e5" -->
-    <string name="a11y_move_announce">%1$s: %2$s to %3$s</string>
-    <string name="a11y_move_announce_capture">%1$s: %2$s takes %3$s</string>
+    <string name="a11y_move_announce">%1$s plays %2$s to %3$s</string>
+    <string name="a11y_move_announce_capture">%1$s captures on %3$s with %2$s</string>
     <string name="a11y_check_suffix">check</string>
     <string name="a11y_position_side">%1$s: %2$s</string>
     <string name="a11y_none">none</string>
@@ -201,4 +201,9 @@
     <string name="arrow_observed_opponent">Opponent played</string>
     <string name="arrow_population">Lichess replies</string>
     <string name="arrow_observed_field">Their opponents played</string>
+    <string name="a11y_castle_short">%1$s castles kingside</string>
+    <string name="a11y_castle_long">%1$s castles queenside</string>
+    <string name="a11y_board_promotion">promotes to %1$s</string>
+    <string name="a11y_checkmate_suffix">checkmate</string>
+    <string name="a11y_board_separator">", "</string>
 </resources>

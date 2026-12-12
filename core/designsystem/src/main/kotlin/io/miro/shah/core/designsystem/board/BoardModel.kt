@@ -17,7 +17,15 @@ import io.miro.shah.core.designsystem.MoveQuality
  * `legalMoves` lambda passed to [ChessBoard].
  */
 @Immutable
-class BoardPosition(cells: List<Piece?>, val sideToMove: Side = Side.WHITE, val checkSquare: Int? = null) {
+class BoardPosition private constructor(
+    cells: List<Piece?>,
+    val sideToMove: Side,
+    val checkSquare: Int?,
+    internal val chessPosition: Position?,
+) {
+    constructor(cells: List<Piece?>, sideToMove: Side = Side.WHITE, checkSquare: Int? = null) :
+        this(cells, sideToMove, checkSquare, null)
+
     private val cells: List<Piece?> = cells.toList()
 
     init {
@@ -60,6 +68,7 @@ class BoardPosition(cells: List<Piece?>, val sideToMove: Side = Side.WHITE, val 
             cells = List(64) { position[it] },
             sideToMove = position.sideToMove,
             checkSquare = if (position.inCheck) position.kingSquare(position.sideToMove).takeIf { it >= 0 } else null,
+            chessPosition = position,
         )
 
         /**

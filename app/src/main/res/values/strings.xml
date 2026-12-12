@@ -485,4 +485,37 @@
     <string name="opening_guided_finish">Finish lesson</string>
     <string name="opening_course_save_drill">Save and drill</string>
     <string name="opening_guided_opponent">Opponent’s course reply</string>
+    <!-- Board accessibility. The design system carries the same defaults for standalone use. -->
+    <string name="a11y_square_piece">%1$s, %2$s</string>
+    <string name="a11y_square_empty">%1$s, empty</string>
+    <string name="a11y_legal_move">legal move</string>
+    <string name="a11y_selected">selected</string>
+    <string name="a11y_last_move">last move</string>
+    <string name="a11y_in_check">in check</string>
+    <string name="a11y_describe_position">Describe position</string>
+    <string name="a11y_show_legal_moves">Show legal moves for this piece</string>
+    <string name="a11y_enter_move_by_list">Enter move by list</string>
+    <string name="a11y_move_announce">%1$s plays %2$s to %3$s</string>
+    <string name="a11y_move_announce_capture">%1$s captures on %3$s with %2$s</string>
+    <string name="a11y_check_suffix">check</string>
+    <string name="a11y_position_side">%1$s: %2$s</string>
+    <string name="a11y_none">none</string>
+    <string name="a11y_legal_moves_for">%1$s can go to %2$s</string>
+    <string name="a11y_no_legal_moves">No legal moves</string>
+    <string name="a11y_castle_short">%1$s castles kingside</string>
+    <string name="a11y_castle_long">%1$s castles queenside</string>
+    <string name="a11y_board_promotion">promotes to %1$s</string>
+    <string name="a11y_checkmate_suffix">checkmate</string>
+    <string name="a11y_board_separator">", "</string>
+    <string name="piece_king">king</string>
+    <string name="piece_queen">queen</string>
+    <string name="piece_rook">rook</string>
+    <string name="piece_bishop">bishop</string>
+    <string name="piece_knight">knight</string>
+    <string name="piece_pawn">pawn</string>
+    <string name="color_white">white</string>
+    <string name="color_black">black</string>
+    <string name="side_white">White</string>
+    <string name="side_black">Black</string>
+    <string name="promote_to">Promote to %1$s</string>
 </resources>

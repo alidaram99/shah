@@ -35,9 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -235,12 +233,12 @@ fun CoachLine(
                     kicker,
                     style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Bold),
                     color = c.primary,
-                    maxLines = 1,
+                    maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
             }
-            Text(text, style = ShahTheme.type.body, color = c.textPrimary, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            Text(text, style = ShahTheme.type.body, color = c.textPrimary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else maxLines, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -303,11 +301,11 @@ fun RailTile(
         }
         Column(Modifier.weight(1f)) {
             if (kicker != null) {
-                Text(kicker, style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(kicker, style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = c.primary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(title, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Text(subtitle, style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Normal), color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Normal), color = c.textSecondary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
             }
             if (footer != null) {
                 Spacer(Modifier.height(6.dp))
@@ -363,8 +361,8 @@ fun GameRow(
                 .background(stripe, RoundedCornerShape(ShahLayout.gameRowStripe)),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = ShahTheme.type.titleSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, style = ShahTheme.type.labelSmall.copy(fontWeight = FontWeight.Normal), color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = ShahTheme.type.titleSmall, color = c.textPrimary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = ShahTheme.type.labelSmall.copy(fontWeight = FontWeight.Normal), color = c.textSecondary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
             if (badges != null) badges()
         }
         if (trailing != null) {
@@ -490,25 +488,18 @@ private fun NavCentre(label: String, selected: Boolean, state: NadeemState, onCl
 
 @Composable
 private fun NavLabel(text: String, color: Color, weight: FontWeight) {
-    // Five slots share the width, so a large system font scale would push the labels to the screen edges
-    // (wave9 emulator check, font 1.6). The labels follow the user's scale up to NAV_LABEL_MAX_SCALE only;
-    // everything else in the app still uses the full scale.
-    val d = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(NAV_LABEL_MAX_SCALE))) {
-        Text(
-            text,
-            style = ShahTheme.type.caption.copy(fontWeight = weight, letterSpacing = 0.sp),
-            color = color,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    val largeText = LocalDensity.current.fontScale > 1f
+    Text(
+        text,
+        style = ShahTheme.type.caption.copy(fontWeight = weight, letterSpacing = 0.sp),
+        color = color,
+        textAlign = TextAlign.Center,
+        maxLines = if (largeText) Int.MAX_VALUE else 1,
+        softWrap = largeText,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
-
-private const val NAV_LABEL_MAX_SCALE = 1.3f
 
 /** Draws and hit-tests the content [raise] higher, while reporting [raise] less height to the parent. */
 private fun Modifier.raisedBy(raise: Dp): Modifier = layout { measurable, constraints ->
@@ -539,7 +530,7 @@ fun StatusChip(
     val chip: @Composable (Modifier) -> Unit = { m ->
         Row(
             m
-                .height(ShahLayout.statusChipHeight)
+                .heightIn(min = ShahLayout.statusChipHeight)
                 .clip(ShahShape.chip)
                 .background(c.surface)
                 .border(1.dp, c.outline, ShahShape.chip)

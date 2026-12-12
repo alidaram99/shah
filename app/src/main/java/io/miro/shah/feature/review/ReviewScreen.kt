@@ -1,5 +1,7 @@
 package io.miro.shah.feature.review
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,10 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.miro.shah.R
 import io.miro.shah.core.chess.Position
@@ -193,7 +193,7 @@ private fun ReviewTopBar(state: ReviewUiState, vm: ReviewViewModel, onBack: (() 
     ).joinToString(" · ")
     var menu by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
-    ShahTopBar(title = vs, subtitle = sub.takeIf { showTopBarSubtitle(LocalDensity.current.fontScale) }, onBack = onBack, actions = {
+    ShahTopBar(title = vs, subtitle = sub, onBack = onBack, actions = {
         Box {
             ShahIconButton(ShahIcons.MoreVert, stringResource(DsR.string.action_more), onClick = { menu = true })
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -261,6 +261,7 @@ private fun ColumnScope.SummaryTab(
 ) {
     val me = game.header.mySide ?: Side.WHITE
     val running = state.analysis is AnalysisUi.Running || state.analysis is AnalysisUi.Queued
+    val actionsInScroll = LocalDensity.current.fontScale > 1f
     Column(
         Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = ShahLayout.screenPadding),
         verticalArrangement = Arrangement.spacedBy(ShahSpace.lg),
@@ -292,8 +293,14 @@ private fun ColumnScope.SummaryTab(
         }
         MoveTypes(game, me)
         ReviewMethodCard(game.method)
+        if (actionsInScroll) SummaryActions(game, vm, onTrainMoment)
         Spacer(Modifier.height(ShahSpace.sm))
     }
+    if (!actionsInScroll) SummaryActions(game, vm, onTrainMoment)
+}
+
+@Composable
+private fun SummaryActions(game: ReviewGame, vm: ReviewViewModel, onTrainMoment: (Long) -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(ShahTheme.colors.surface).padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -414,7 +421,7 @@ private fun MoveTypes(game: ReviewGame, me: Side) {
     var open by rememberSaveable { mutableStateOf(false) }
     val mine = game.counts[me].orEmpty()
     val theirs = game.counts[me.opposite].orEmpty()
-    val headerStyle = ShahTheme.type.labelSmall.capScale(LocalDensity.current.fontScale)
+    val headerStyle = ShahTheme.type.labelSmall
     ShahCard(onClick = { open = !open }) {
         Text(
             stringResource(R.string.review_move_types), style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary,
@@ -422,18 +429,29 @@ private fun MoveTypes(game: ReviewGame, me: Side) {
         )
         Spacer(Modifier.height(ShahSpace.sm))
         val rows = if (open) MoveLabel.entries.toList() else MoveLabel.errors
-        Row(Modifier.fillMaxWidth()) {
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.review_you), style = headerStyle, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center, maxLines = 1)
-            Text(stringResource(R.string.review_opponent), style = headerStyle, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center, maxLines = 1)
-        }
-        rows.forEach { l ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
-                MoveQualityBadge(GameLabels.quality(l))
-                Spacer(Modifier.width(ShahSpace.md))
-                Text(GameLabels.quality(l).label(), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary, modifier = Modifier.weight(1f))
-                Text(ltrIsolate("${mine[l] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
-                Text(ltrIsolate("${theirs[l] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textSecondary, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val countWidth = minOf(88.dp, maxWidth / 3)
+            Column {
+                Row(Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.weight(1f))
+                    Text(stringResource(R.string.review_you), style = headerStyle, color = ShahTheme.colors.textSecondary,
+                        modifier = Modifier.width(countWidth), textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.review_opponent), style = headerStyle, color = ShahTheme.colors.textSecondary,
+                        modifier = Modifier.width(countWidth), textAlign = TextAlign.Center)
+                }
+                rows.forEach { label ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
+                            MoveQualityBadge(GameLabels.quality(label))
+                            Text(GameLabels.quality(label).label(), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
+                        }
+                        Text(ltrIsolate("${mine[label] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textPrimary,
+                            modifier = Modifier.width(countWidth), textAlign = TextAlign.Center)
+                        Text(ltrIsolate("${theirs[label] ?: 0}"), style = ShahTheme.type.notation, color = ShahTheme.colors.textSecondary,
+                            modifier = Modifier.width(countWidth), textAlign = TextAlign.Center)
+                    }
+                }
             }
         }
         Text(
@@ -569,6 +587,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
     TransportBar(state, vm)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StoryCard(mode: ReviewMode.Story, vm: ReviewViewModel) {
     val beat = mode.story.beats[mode.beatIndex]
@@ -577,7 +596,7 @@ private fun StoryCard(mode: ReviewMode.Story, vm: ReviewViewModel) {
         Text(stringResource(R.string.review_story_progress, ltrIsolate("${mode.beatIndex + 1} / ${mode.story.beats.size}")),
             style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
         Text(beat.displayText, style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
-        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
             ShahButton(stringResource(R.string.review_story_previous), vm::prevStoryBeat, variant = ButtonVariant.Ghost,
                 size = ButtonSize.Small, enabled = mode.beatIndex > 0)
             ShahButton(stringResource(if (mode.playing) R.string.voice_pause else R.string.voice_play), vm::toggleStoryPlayPause,
@@ -590,24 +609,7 @@ private fun StoryCard(mode: ReviewMode.Story, vm: ReviewViewModel) {
 }
 
 /**
- * Style whose text grows with the system font only up to [max]x: for labels over fixed-width (dp) columns, where
- * "Opponent" broke into "Oppo / nent" at 200%. Returns the style unchanged at or below [max].
- */
-internal fun TextStyle.capScale(fontScale: Float, max: Float = 1.3f): TextStyle {
-    if (fontScale <= max) return this
-    val k = max / fontScale
-    return copy(fontSize = (fontSize.value * k).sp, lineHeight = (lineHeight.value * k).sp)
-}
-
-/**
- * The 64dp top bar cannot hold title + subtitle once the font is much larger than 100%: at 200% in Arabic the
- * subtitle (time control and date, also on the Games card) was cut to a sliver under the title. Drop it there.
- */
-internal fun showTopBarSubtitle(fontScale: Float): Boolean = fontScale <= 1.3f
-
-/**
- * Height of a player strip. The design system fixes it at 48dp, which clips the name and the captured-pieces row once
- * the system font is larger than 100% (v0.1.1: "Legal ▲" cut off at 200%), so it grows by the extra line height.
+ * Minimum space reserved for a player strip in Review. The strip can expand inside the scroll area.
  */
 internal fun playerStripHeight(fontScale: Float): Dp = ShahLayout.playerStrip + 26.dp * (fontScale.coerceIn(1f, 2f) - 1f)
 
@@ -680,10 +682,11 @@ private fun stripName(name: String?, mine: Boolean): String {
 @Composable
 private fun ModeBar(title: String, onBack: () -> Unit, prominent: Boolean = false) {
     Row(
-        Modifier.fillMaxWidth().height(ShahLayout.moveStrip).background(ShahTheme.colors.surfaceSunken).padding(horizontal = ShahSpace.md),
+        Modifier.fillMaxWidth().heightIn(min = ShahLayout.moveStrip).background(ShahTheme.colors.surfaceSunken).padding(horizontal = ShahSpace.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = ShahTheme.type.label, color = ShahTheme.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 1)
+        Text(title, style = ShahTheme.type.label, color = ShahTheme.colors.textPrimary, modifier = Modifier.weight(1f),
+            maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1)
         // R15: in a free variation "back to the game" is the one clear way home.
         ShahButton(stringResource(DsR.string.moves_back_to_game), onClick = onBack,
             variant = if (prominent) ButtonVariant.Secondary else ButtonVariant.Ghost, size = ButtonSize.Small)

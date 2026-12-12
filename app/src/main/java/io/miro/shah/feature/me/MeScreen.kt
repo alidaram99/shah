@@ -1,5 +1,7 @@
 package io.miro.shah.feature.me
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import io.miro.shah.feature.today.trPlural
 import io.miro.shah.core.designsystem.formatGameCount
 import androidx.compose.foundation.Canvas
@@ -45,7 +47,7 @@ fun MeScreen(
     val timeClass by viewModel.timeClass.collectAsStateWithLifecycle()
     TrainingPage(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(tr(R.string.me_title), style = ShahTheme.type.title)
+            Text(tr(R.string.me_title), Modifier.weight(1f).semantics { heading() }, style = ShahTheme.type.title)
             ShahButton(tr(R.string.me_settings), onOpenSettings, variant = ButtonVariant.Ghost)
         }
         progress()
