@@ -1,0 +1,951 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.E2",
+  "stage": "S2",
+  "track": "endgames",
+  "title": {
+    "ar": "نهايات الرخ 1",
+    "en": "Rook endgames I"
+  },
+  "summary": {
+    "ar": "نشّط رخك واقطع طريق الملك، ثم تدرّب على جسر لوسينا ودفاع فيليدور.",
+    "en": "Activate your rook and cut off the king, then practise the Lucena bridge and Philidor defence."
+  },
+  "prerequisites": [
+    "S1.E1"
+  ],
+  "patterns": [
+    "LOST_WON_ENDGAME*",
+    "PASSIVE_ROOK*"
+  ],
+  "lessons": [
+    {
+      "id": "S2.E2.L01",
+      "minutes": 7,
+      "title": {
+        "en": "Rook behind the passed pawn",
+        "ar": "الرخ خلف البيدق الحر"
+      },
+      "goal": {
+        "ar": "تضع رخك خلف البيدق الحر عند توفر عمود آمن.",
+        "en": "You put your rook behind a passer when there is a safe file."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "من خلف بيدقك الحر يظل الرخ يحميه بينما يتقدم. إذا كان البيدق للطرف الآخر، فالوقوف خلفه يسمح لك بمهاجمته على العمود كلما تقدّم. افحص الكش والأخذ قبل تطبيق القاعدة.",
+            "en": "Behind your passer, your rook keeps supporting it as it advances. Behind a your opponent passer, your rook can keep attacking it down the file. Check for checks and captures before using the rule."
+          },
+          "fen": "8/6kr/8/P7/8/8/6K1/1R6 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "a1",
+              "kind": "focus"
+            },
+            {
+              "square": "a5",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/6kr/8/P7/8/8/6K1/1R6 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ضع رخك خلف بيدق a.",
+            "en": "Put your rook behind the a-pawn."
+          },
+          "solution": [
+            "b1a1"
+          ],
+          "accept": {
+            "moves": [
+              "b1a1"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "من a1 يحمي رخك البيدق الآن على a5 وسيظل يحميه على a6 وa7 ما دام العمود خالياً بينهما.",
+            "en": "From a1, your rook guards the pawn on a5 and will still guard it on a6 and a7 while the file between them stays clear."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "b1"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "لماذا يُفضّل الوقوف خلف البيدق في هذا المثال؟",
+            "en": "Why go behind the pawn in this example?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "يمكن للبيدق التحرك إلى الخلف",
+                "en": "The pawn can move backward"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "يبقى طريق البيدق خالياً ويحميه الرخ على امتداد العمود",
+                "en": "The pawn’s path stays clear and the rook guards it along the file"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "يعطي الرخ كشاً من a1",
+                "en": "The rook gives check from a1"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "الملك المدافع على g7 فلا كش من a1. قيمة النقلة هي دعم تقدم البيدق من مسافة بعيدة.",
+            "en": "The defending king is on g7, so Ra1 gives no check. Its value is long-range support for the advance."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L02",
+      "minutes": 7,
+      "title": {
+        "en": "Cut the king off",
+        "ar": "اقطع طريق الملك"
+      },
+      "goal": {
+        "ar": "تمنع الملك المدافع من الاقتراب من مربع الترقية.",
+        "en": "You keep the defending king away from the promotion square."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "ملكك على مربع الترقية أمام بيدق b7. قبل إخراجه اتّخذ من الرخ حاجزاً يدفع الملك المدافع بعيداً عن عمود b.",
+            "en": "Your king stands on the promotion square ahead of b7. Before stepping out, use your rook as a barrier to drive the defending king away from the b-file."
+          },
+          "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "d1",
+              "kind": "focus"
+            },
+            {
+              "square": "d8",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أعط كشاً وضع حاجزاً على عمود d.",
+            "en": "Give check and set a barrier on the d-file."
+          },
+          "solution": [
+            "c1d1"
+          ],
+          "accept": {
+            "moves": [
+              "c1d1"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يُخرج {sol0} الملك من d8. بعد Ke7 يسيطر رخك على عمود d، ويبقى الملك المدافع على الجهة البعيدة بينما تهيّئ خروج ملكك.",
+            "en": "{sol0} drives the king off d8. After Ke7 your rook controls the d-file, keeping the defending king on the far side as you prepare to step out."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c1"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L03",
+      "minutes": 7,
+      "title": {
+        "en": "Active rook beats passive rook",
+        "ar": "رخ نشط أمام رخ ساكن"
+      },
+      "goal": {
+        "ar": "تحوّل الرخ من الدفاع إلى الضغط على جناحين.",
+        "en": "You turn your rook from a defender into a threat on both wings."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت متأخر ببيدقين. من الصف السابع يستطيع رخك مهاجمة a7 وh7. حدّد أيهما تحميه قطعة من الجهة الأخرى، وأيهما يجبر الطرف الآخر على الرد.",
+            "en": "You are two pawns down. From the seventh rank your rook can hit a7 and h7. Identify which pawn is defended and which one forces your opponent to respond."
+          },
+          "fen": "r4k2/p6p/8/8/8/8/6K1/1R6 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "b7",
+              "kind": "focus"
+            },
+            {
+              "square": "a7",
+              "kind": "focus"
+            },
+            {
+              "square": "h7",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r4k2/p6p/8/8/8/8/6K1/1R6 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "فعّل رخك على الصف السابع وهاجم البيدقين.",
+            "en": "Activate your rook on the seventh rank and attack both pawns."
+          },
+          "solution": [
+            "b1b7"
+          ],
+          "accept": {
+            "moves": [
+              "b1b7"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "يضغط {sol0} على a7 الذي يحميه رخ a8، ويهدّد البيدق غير المحمي على h7. ابحث عن كش أو هدف جديد إذا تحرّك أحد البيدقين.",
+            "en": "{sol0} attacks a7, which Ra8 defends, and threatens the unguarded h7-pawn. Look for a check or a new target if either pawn moves."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "b1"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "أي بيدق يمكنك تهديده بالأخذ من b7 دون أن يستعيده رخ a8 مباشرة؟",
+            "en": "Which pawn can you threaten from b7 without an immediate recapture by the a8-rook?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "a7",
+                "en": "A7"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "كلاهما محمي بالرخ",
+                "en": "The rook guards both"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "h7",
+                "en": "H7"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "يسيطر رخ a8 على a7 على عموده. لا يصل منه إلى h7 بنقلة رخ واحدة.",
+            "en": "The a8-rook controls a7 down its file and cannot reach h7 in one rook move."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L04",
+      "minutes": 9,
+      "title": {
+        "en": "Lucena: building the bridge",
+        "ar": "لوسينا: بناء الجسر"
+      },
+      "goal": {
+        "ar": "تبني جسراً بالرخ يحجب الكش ويحرّر بيدقك للترقية.",
+        "en": "You build a rook bridge to block checks and free your pawn to promote."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أُبعد الملك المدافع بالفعل عن عمود b. تابع كيف تستخدم الصف الرابع لإيقاف الكش.",
+            "en": "The defending king is already cut off from the b-file. Follow how you use the fourth rank to stop the checks."
+          },
+          "fen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
+          "orientation": "white",
+          "solution": [
+            "d1d4",
+            "a2a1",
+            "b8c7",
+            "a1c1",
+            "c7b6",
+            "c1b1",
+            "b6c6",
+            "b1c1",
+            "c6b5",
+            "c1b1",
+            "d4b4"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "ترفع الرخ إلى الصف الرابع ليتمكّن من اعتراض كش عمود b.",
+              "en": "You lift the rook to the fourth rank so it can block a b-file check."
+            },
+            "2": {
+              "ar": "يستعد رخ الطرف الآخر للكش من الخلف.",
+              "en": "The defending rook prepares to check from behind."
+            },
+            "3": {
+              "ar": "تخلي مربع الترقية وتحمي بيدقك بملكك.",
+              "en": "You clear the promotion square and guard your pawn with the king."
+            },
+            "4": {
+              "ar": "يبدأ الطرف الآخر سلسلة كش على أعمدة تنقّل الملك.",
+              "en": "Your opponent starts checking down the files your king visits."
+            },
+            "5": {
+              "ar": "تعود إلى عمود البيدق وتقترب من صف الرخ.",
+              "en": "You return to the pawn’s file and approach your rook’s rank."
+            },
+            "6": {
+              "ar": "هذا الكش يأتي من أسفل عمود b.",
+              "en": "This check comes from the bottom of the b-file."
+            },
+            "7": {
+              "ar": "تستدرج الرخ إلى عمود c مرة أخرى.",
+              "en": "You draw the rook back to the c-file."
+            },
+            "8": {
+              "ar": "يواصل الطرف الآخر الكش من العمود المفتوح.",
+              "en": "Your opponent continues checking down the open file."
+            },
+            "9": {
+              "ar": "ملكك الآن بجوار مربع b4 الذي سيشغله رخك.",
+              "en": "Your king now stands next to b4, where your rook will land."
+            },
+            "10": {
+              "ar": "يترك رخ الطرف الآخر عمود c ويعطي الكش الأخير من b1.",
+              "en": "The defending rook leaves the c-file and gives one more check from b1."
+            },
+            "11": {
+              "ar": "رخك يحجب الكش ويحميه الملك. إذا أخذ الطرف الآخر على b4 يستعيد ملكك الرخ ويترقّى البيدق.",
+              "en": "Your king guards the rook that blocks the check. If your opponent takes on b4, your king recaptures and the pawn promotes."
+            }
+          },
+          "highlights": [
+            {
+              "square": "b4",
+              "kind": "focus"
+            },
+            {
+              "square": "d4",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/1P2k3/8/1K6/3R4/8/8/1r6 w - - 10 6",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أوقف الكش الأخير ببناء الجسر.",
+            "en": "Stop the final check by completing the bridge."
+          },
+          "solution": [
+            "d4b4"
+          ],
+          "accept": {
+            "moves": [
+              "d4b4"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يحجب {sol0} خط الكش، ويحمي ملكك على b5 الرخ. بعد Rxb4+ تستعيده بـKxb4 ويبقى طريق b8 خالياً.",
+            "en": "{sol0} blocks the check under the protection of your king on b5. After Rxb4+ you recapture with Kxb4, leaving the path to b8 clear."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "d4"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L05",
+      "minutes": 9,
+      "title": {
+        "en": "Philidor: third-rank defence",
+        "ar": "فيليدور: دفاع الصف الثالث"
+      },
+      "goal": {
+        "ar": "تسد الصف الثالث حتى يُدفع البيدق ثم تبدأ الكش من الخلف.",
+        "en": "You block the third rank until the pawn advances, then start checking from behind."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود. عدّ الصفوف من جهتك: السادس في التدوين هو الثالث بالنسبة إليك.",
+            "en": "You are Black. Count the ranks from your side: rank six in notation is your third rank."
+          },
+          "fen": "4k3/R7/8/3KP3/8/8/7r/8 b - - 0 1",
+          "orientation": "black",
+          "solution": [
+            "h2h6",
+            "e5e6",
+            "h6h1",
+            "d5d6",
+            "h1d1",
+            "d6e5",
+            "d1e1"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "أنت بالأسود. تقطع صفك الثالث أمام الملك المهاجم، فلا يستطيع الدخول إلى d6 أو e6.",
+              "en": "You are Black. You cut off your third rank, denying the attacking king entry to d6 or e6."
+            },
+            "2": {
+              "ar": "يدفع الطرف الآخر بيدقه إلى الصف السادس ويحجب به رخّك عن امتداد الصف.",
+              "en": "Your opponent advances to the sixth rank, where the pawn blocks your rook’s rank."
+            },
+            "3": {
+              "ar": "تنقل رخك إلى الخلف لأن بيدق e6 لم يعد يحمي الملك من الكش من ورائه.",
+              "en": "You drop the rook back because the e6-pawn can no longer shield the king from rear checks."
+            },
+            "4": {
+              "ar": "الملك المهاجم يقترب لحماية البيدق.",
+              "en": "The other king steps up to support the pawn."
+            },
+            "5": {
+              "ar": "تمنع الملك من البقاء على d6 بالكش من الطرف البعيد للعمود.",
+              "en": "You deny the king d6 with a check from the far end of the file."
+            },
+            "6": {
+              "ar": "يعود الملك إلى الصف الخامس تحت البيدق.",
+              "en": "The king comes back to the fifth rank behind the pawn."
+            },
+            "7": {
+              "ar": "تتابع الكش من الخلف، ويبقى ملكك على e8 أمام بيدق الترقية.",
+              "en": "You keep checking from behind, with your king on e8 in front of the promotion square."
+            }
+          },
+          "highlights": [
+            {
+              "square": "h6",
+              "kind": "focus"
+            },
+            {
+              "square": "e8",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "4k3/R7/3KP3/8/8/8/8/7r b - - 2 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أعط الكش من الخلف لإبعاد الملك عن بيدقه.",
+            "en": "Check from behind to drive the king away from its pawn."
+          },
+          "solution": [
+            "h1d1"
+          ],
+          "accept": {
+            "moves": [
+              "h1d1"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يعطي {sol0} كشاً على عمود d. رخّك بعيد عن الأخذ، وملكك يسد e8. تابع موضع الملك المهاجم لتكرار الكش على العمود المناسب.",
+            "en": "{sol0} checks down the d-file. Your rook is out of reach and your king blocks e8. Follow the attacking king and check down the appropriate file."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "h1"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L06",
+      "minutes": 7,
+      "title": {
+        "en": "Back-rank defence: when it fails",
+        "ar": "متى يفشل دفاع الصف الأخير؟"
+      },
+      "goal": {
+        "ar": "تميّز متى يخسر الرخ الساكن على الصف الأخير.",
+        "en": "You recognise when a passive rook loses on the back rank."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "دفاع الصف الأخير قد يكفي أمام بعض بيادق الحافة أو الحصان عندما يقف الملك أمام البيدق. هنا بيدق e مركزي وملكك على f6: احسب مربعات هروب الملك بعد كش الرخ.",
+            "en": "Back-rank defence can work against some rook or knight pawns with the king in front. Here the e-pawn is central and your king is on f6. Count the escape squares after a rook check."
+          },
+          "fen": "4k2r/R7/4PK2/8/8/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "a8",
+              "kind": "focus"
+            },
+            {
+              "square": "e8",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "4k2r/R7/4PK2/8/8/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "عاقب بقاء الرخ على الصف الأخير بمات في نقلة.",
+            "en": "Punish the passive rook with mate in one."
+          },
+          "solution": [
+            "a7a8"
+          ],
+          "accept": {
+            "moves": [
+              "a7a8"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يغلق الصف الثامن. يحرس بيدقك d7 ويحرس ملكك e7 وf7. رخ h8 وراء ملكه ولا يستطيع اعتراض الكش.",
+            "en": "{sol0} seals the eighth rank. Your pawn covers d7 and your king covers e7 and f7. The h8-rook is behind its own king and cannot block the check."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "a7"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L07",
+      "minutes": 10,
+      "title": {
+        "ar": "تدريب لوسينا أمام المحرك",
+        "en": "Lucena practice against the engine"
+      },
+      "goal": {
+        "ar": "تتدرّب على إبقاء موقف لوسينا رابحاً أمام ردود المحرك.",
+        "en": "You practise keeping the Lucena position won against engine replies."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما نتيجة موضع لوسينا هنا مع اللعب الدقيق؟",
+            "en": "What result can you secure in this Lucena position with accurate play?"
+          },
+          "fen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
+          "orientation": "white",
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "فوز لك",
+                "en": "A win for you"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "تعادل",
+                "en": "A draw"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "فوز للطرف الآخر",
+                "en": "A win for your opponent"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "الملك المدافع مقطوع بعمود d. تستطيع إخلاء b8 وتغطية كش الرخ بجسر على الصف الرابع.",
+            "en": "The defending king is cut off by the d-file. You can clear b8 and shield your king from rook checks with a fourth-rank bridge."
+          },
+          "claim": {
+            "kind": "tb_wdl",
+            "value": "win"
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "prompt": {
+            "ar": "حافظ على الموقف الرابح ثماني نقلات أمام المحرك.",
+            "en": "Keep the winning position for eight moves against the engine."
+          },
+          "explain": {
+            "ar": "جهّز الرخ لاعتراض الكش، وأخرج الملك على الجانب المتاح بحسب موضع رخ الطرف الآخر. إذا تبدّل الرخّان، تأكد أن بيدقك يستطيع الترقية.",
+            "en": "Prepare your rook to interrupt checks, and step out on the available side based on the defending rook. If the rooks come off, make sure your pawn can promote."
+          },
+          "opponent": {
+            "engine": "stockfish"
+          },
+          "goal": {
+            "type": "hold_eval",
+            "moves": 8,
+            "min_cp": 150
+          },
+          "fen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
+          "orientation": "white"
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L08",
+      "minutes": 10,
+      "title": {
+        "ar": "تدريب فيليدور أمام المحرك",
+        "en": "Philidor practice against the engine"
+      },
+      "goal": {
+        "ar": "تتدرّب على إبقاء موقف فيليدور متعادلاً أمام ردود المحرك.",
+        "en": "You practise keeping the Philidor position level against engine replies."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما نتيجة هذا الموضع مع الدفاع الدقيق؟",
+            "en": "What result can you hold here with accurate defence?"
+          },
+          "fen": "4k3/R7/8/3KP3/8/8/7r/8 b - - 0 1",
+          "orientation": "black",
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "تعادل",
+                "en": "A draw"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "فوز لك",
+                "en": "A win for you"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "فوز إجباري للطرف الآخر",
+                "en": "A forced win for your opponent"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "من h6 تمنع دخول الملك. بعد تقدم البيدق، يحافظ الكش من الخلف على مسافة رخّك عن الملك.",
+            "en": "From h6, deny the king entry. Once the pawn advances, rear checks keep your rook at a safe distance from the king."
+          },
+          "claim": {
+            "kind": "tb_wdl",
+            "value": "draw"
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "prompt": {
+            "ar": "أنت بالأسود. حافظ على التعادل ثماني نقلات أمام المحرك.",
+            "en": "You are Black. Hold the balance for eight moves against the engine."
+          },
+          "explain": {
+            "ar": "ابدأ بحاجز الصف الثالث. بعد e6 تراجع بالرخ لتجد كشاً من وراء الملك المهاجم. أبق ملكك أمام البيدق ما أمكن.",
+            "en": "Start with the third-rank barrier. After e6, drop your rook back to check from behind your opponent’s king. Keep your king ahead of the pawn when possible."
+          },
+          "opponent": {
+            "engine": "stockfish"
+          },
+          "goal": {
+            "type": "hold_eval",
+            "moves": 8,
+            "min_cp": -25
+          },
+          "fen": "4k3/R7/8/3KP3/8/8/7r/8 b - - 0 1",
+          "orientation": "black"
+        }
+      ]
+    },
+    {
+      "id": "S2.E2.L09",
+      "minutes": 10,
+      "title": {
+        "en": "Rook endgame test",
+        "ar": "اختبار نهايات الرخ"
+      },
+      "goal": {
+        "ar": "تتعرف على الجسر وحاجز الصف الثالث عند تبديل الأعمدة.",
+        "en": "You recognise the bridge and third-rank barrier when the files change."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "6K1/3k2P1/8/8/8/8/7r/4R3 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "جهّز الجسر في هذا الموضع المعكوس من لوسينا.",
+            "en": "Prepare the bridge in this mirrored Lucena position."
+          },
+          "solution": [
+            "e1e4"
+          ],
+          "accept": {
+            "moves": [
+              "e1e4"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "يضع {sol0} الرخ على الصف الرابع ليتمكّن من الانتقال إلى g4 وحجب الكش عندما يصل ملكك إلى g5.",
+            "en": "{sol0} places the rook on the fourth rank so it can reach g4 and screen a check when your king gets to g5."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "e1"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "3k4/7R/8/3PK3/8/8/r7/8 b - - 0 1",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أنت بالأسود. اقطع طريق دخول الملك المهاجم.",
+            "en": "You are Black. Cut off your opponent’s king’s entry."
+          },
+          "solution": [
+            "a2a6"
+          ],
+          "accept": {
+            "moves": [
+              "a2a6"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يغلق {sol0} الصف السادس أمام الملك. إذا تقدّم بيدق d إلى d6، انقل رخك إلى الخلف واستخدم الكش البعيد.",
+            "en": "{sol0} seals the sixth rank against the king. If the d-pawn reaches d6, drop your rook back and check from a distance."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "a2"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "متى تنقل رخّ فيليدور إلى الخلف؟",
+            "en": "When do you switch your Philidor rook to rear checks?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "حالما يبدأ التمرين أياً كان موضع البيدق",
+                "en": "As soon as the exercise begins, regardless of the pawn"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "بعد أن يدفع الطرف الآخر بيدقه إلى السادس فيحجب الصف",
+                "en": "After your opponent advances the pawn to the sixth and blocks the rank"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "بعد الترقية",
+                "en": "After promotion"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "قبل تقدّم البيدق يحول الرخ دون دخول الملك. بعد الدفع يصبح الكش من بعيد هو الوسيلة لإبعاده.",
+            "en": "Before the advance, the rook denies king entry. After the push, distant checks drive the king away."
+          }
+        }
+      ],
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.8
+      }
+    }
+  ]
+}

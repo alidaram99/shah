@@ -1,0 +1,930 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.E1",
+  "stage": "S2",
+  "track": "endgames",
+  "title": {
+    "ar": "نهايات البيادق 1",
+    "en": "Pawn endgames I"
+  },
+  "summary": {
+    "ar": "استخدم المعارضة والمربعات المفتاحية، ثم احسب سباق البيادق حتى الترقية.",
+    "en": "Use opposition and key squares, then calculate pawn races through promotion."
+  },
+  "prerequisites": [
+    "S1.E1"
+  ],
+  "patterns": [
+    "LOST_WON_ENDGAME*"
+  ],
+  "lessons": [
+    {
+      "id": "S2.E1.L01",
+      "minutes": 7,
+      "title": {
+        "en": "Distant opposition",
+        "ar": "المعارضة البعيدة"
+      },
+      "goal": {
+        "ar": "تضبط المسافة بين الملكين قبل الاقتراب من بيدقك.",
+        "en": "You adjust the distance between the kings before approaching with your pawn."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "في المعارضة البعيدة يفصل بين الملكين عدد فردي من المربعات على العمود نفسه. إذا وجب على الملك الآخر أن يتحرك، يمكنك الرد على اقترابه والإبقاء على الطريق إلى المربعات المفتاحية أمام بيدقك. وجود نقلة بيدق مفيدة قد يغيّر حساب الدور.",
+            "en": "In distant opposition an odd number of squares separates the kings on the same file. When the other king must move, you can answer its approach and keep access to the key squares ahead of your pawn. A useful pawn tempo can change that calculation."
+          },
+          "fen": "8/3k4/8/8/8/4P3/3K4/8 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "d2",
+              "kind": "focus"
+            },
+            {
+              "square": "d7",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/3k4/8/8/8/4P3/3K4/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اتخذ المعارضة البعيدة على العمود d.",
+            "en": "Take distant opposition on the d-file."
+          },
+          "solution": [
+            "d2d3"
+          ],
+          "accept": {
+            "moves": [
+              "d2d3"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "بعد {sol0} تبقى d4 وd5 وd6 بين الملكين، ويحين دور الطرف الآخر. إذا اقترب إلى d6 تستطيع الوقوف على d4 في المعارضة القريبة.",
+            "en": "After {sol0}, d4, d5 and d6 separate the kings, and your opponent must move. If the king approaches d6, you can meet it on d4 in direct opposition."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "d2"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "إذا جاء الملك المدافع إلى d6 بعد Kd3، فأين تقف لتأخذ المعارضة القريبة؟",
+            "en": "If your opponent reaches d6 after Kd3, where do you take direct opposition?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "على c4",
+                "en": "On c4"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "على d4",
+                "en": "On d4"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تبقى على d3",
+                "en": "Stay on d3"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "على d4 يظل مربع d5 وحده بين الملكين والطرف الآخر هو من يتحرك.",
+            "en": "On d4, only d5 separates the kings, and Your opponent has the move."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L02",
+      "minutes": 7,
+      "title": {
+        "en": "Outflanking",
+        "ar": "الالتفاف بالملك"
+      },
+      "goal": {
+        "ar": "تلتف بملكك إلى مربع دخول عندما يسد الملك الآخر الطريق المباشر.",
+        "en": "You outflank the other king when it blocks the direct route."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "ترقية بيدق d تبدأ بدخول ملكك إلى مربع مفتاحي. الملك المدافع يمنع Kd5، لكن بإمكانك الاقتراب عبر عمود c. فكّر في الطريق الذي تسلكه بعد النقلة الأولى.",
+            "en": "Promoting your d-pawn starts with getting your king to a key square. Your opponent bars Kd5, but you can approach via the c-file. Think about the route after your first move."
+          },
+          "fen": "8/8/4k3/2K5/3P4/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "c5",
+              "kind": "focus"
+            },
+            {
+              "square": "c6",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/8/4k3/2K5/3P4/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ادخل الصف السادس من الجانب.",
+            "en": "Enter the sixth rank from the side."
+          },
+          "solution": [
+            "c5c6"
+          ],
+          "accept": {
+            "moves": [
+              "c5c6"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "تصل بـ{sol0} إلى الصف السادس من دون المرور عبر d5. إذا ابتعد الملك المدافع إلى f5، يصل ملكك إلى d6 أمام البيدق.",
+            "en": "With {sol0} you reach the sixth rank without passing through d5. If your opponent goes to f5, your king can step to d6 ahead of the pawn."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c5"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L03",
+      "minutes": 7,
+      "title": {
+        "en": "Triangulation (intro)",
+        "ar": "مدخل إلى التثليث"
+      },
+      "goal": {
+        "ar": "تمرّر الدور إلى الطرف الآخر بإعادة ملكك إلى مربعه عبر مثلث.",
+        "en": "You return your king through a triangle to hand your opponent the move."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "تتبّع مثلث الملك d5–e5–d4. راقب ترتيب النقلات وعددها عند كل لون.",
+            "en": "Follow your king around d5–e5–d4. Count how many moves each side spends."
+          },
+          "fen": "8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "solution": [
+            "d5e5",
+            "d7c6",
+            "e5d4",
+            "c6d7",
+            "d4d5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تبدأ الالتفاف عبر e5 وتترك بيادقك في مكانها.",
+              "en": "You start the detour via e5 and keep your pawns in place."
+            },
+            "2": {
+              "ar": "يبقى الملك المدافع قرب بيدقيك.",
+              "en": "Your opponent stays near your pawns."
+            },
+            "3": {
+              "ar": "هذا ضلع المثلث الثاني، ومنه تستطيع العودة إلى d5.",
+              "en": "This is your second leg, with d5 available next."
+            },
+            "4": {
+              "ar": "يعود الملك المدافع في نقلتين إلى مربع البداية.",
+              "en": "Your opponent returns to its starting square in two moves."
+            },
+            "5": {
+              "ar": "عدت إلى الشكل نفسه في ثلاث نقلات. صار الدور للطرف الآخر وعليه أن يختار مربعاً جديداً.",
+              "en": "You have restored the shape in three moves. The defending king now has to choose a new square."
+            }
+          },
+          "highlights": [
+            {
+              "square": "d5",
+              "kind": "focus"
+            },
+            {
+              "square": "e5",
+              "kind": "focus"
+            },
+            {
+              "square": "d4",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما الذي تغيّر بعد عودتك إلى d5؟",
+            "en": "What changed when you returned to d5?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تقدّم بيدق b",
+                "en": "The b-pawn advanced"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "ازدادت مسافة الملكين",
+                "en": "The kings are farther apart"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "الطرف الآخر هو صاحب الدور",
+                "en": "Your opponent has the move"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "ملكك احتاج ثلاث نقلات والملك المدافع اثنتين. البيادق والملكان في مربعات البداية والدور للطرف الآخر.",
+            "en": "Your king took three moves and your opponent took two. The kings and pawns occupy their original squares, with your opponent to move."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L04",
+      "minutes": 7,
+      "title": {
+        "en": "Outside passed pawn",
+        "ar": "البيدق الحر البعيد"
+      },
+      "goal": {
+        "ar": "تستدرج الملك إلى الجناح البعيد قبل العمل على الجناح الآخر.",
+        "en": "You draw the king to the far wing before working on the other flank."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "بيدقك الحر على a4 بعيد عن بيدقي f. كل خطوة له تضيّق الوقت المتاح للملك المدافع لإيقافه. إذا اتجه إليه، اقترب بملكك من بيدق f6.",
+            "en": "Your a4 passer is far from the f-pawns. Each step cuts the time your opponent has to stop it. If the king goes after it, bring yours toward f6."
+          },
+          "fen": "8/8/3k1p2/8/P3KP2/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "a4",
+              "kind": "focus"
+            },
+            {
+              "square": "f6",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/8/3k1p2/8/P3KP2/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "حرّك البيدق الذي يستطيع إبعاد الملك المدافع عن جناح الملك.",
+            "en": "Move the pawn that can draw your opponent away from the kingside."
+          },
+          "solution": [
+            "a4a5"
+          ],
+          "accept": {
+            "moves": [
+              "a4a5"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يقترب البيدق بـ{sol0} من الترقية. بعد Kc6 يمكنك الاقتراب إلى f5 بينما يبقى الملك المدافع مشغولاً بإيقاف البيدق البعيد.",
+            "en": "{sol0} brings the pawn closer to promotion. After Kc6 you can approach on f5 while your opponent is busy stopping the distant passer."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "a4"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "إذا انصرف الملك المدافع إلى جناح الوزير، فما الهدف الجديد لملكك؟",
+            "en": "If your opponent heads to the queenside, what does your king target?"
+          },
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "البيدق على f6",
+                "en": "The pawn on f6"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "مربع ترقية بيدق a",
+                "en": "The a-pawn’s promotion square"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "الصف الأول",
+                "en": "Your first rank"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "بيدق a يجذب الملك بعيداً، وملكك قريب من f6 ويستطيع مهاجمته من f5.",
+            "en": "The a-pawn diverts the king, and your king is close enough to attack f6 from f5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L05",
+      "minutes": 7,
+      "title": {
+        "en": "Protected passed pawn",
+        "ar": "البيدق الحر المحمي"
+      },
+      "goal": {
+        "ar": "تستخدم البيدق الحر المحمي لتقييد الملك بينما تبحث عن بيدق آخر.",
+        "en": "You tie down the king with a protected passer while seeking another pawn."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "بيدق e5 حر وتحميه بيدق f4. لا يستطيع الملك المدافع أخذه مباشرة، وعليه مراعاة تقدّمه إذا ابتعد. يمكنك استخدام ملكك على جناح الوزير.",
+            "en": "Your e5 passer is defended by f4. The defending king cannot take it directly and must account for its advance before leaving. You can use your king on the queenside."
+          },
+          "fen": "8/8/p3k3/4P3/2K2P2/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "e5",
+              "kind": "focus"
+            },
+            {
+              "square": "f4",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما الذي يجعل e5 بيدقاً حراً محمياً؟",
+            "en": "What makes e5 a protected passed pawn?"
+          },
+          "fen": "8/8/p3k3/4P3/2K2P2/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "يحميه بيدق f4 ولا يوجد بيدق للطرف الآخر يوقفه على الأعمدة d وe وf",
+                "en": "F4 guards it, and no opposing pawn can stop it from the d-, e- or f-file"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "ملكك يقف بجانبه",
+                "en": "Your king stands beside it"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "عمود e مفتوح للرخ",
+                "en": "The e-file is open for a rook"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "يحرس f4 مربع e5. بيدق الطرف الآخر على a6 بعيد عن مسار الترقية، لكن الملك المدافع يستطيع سد الطريق ما دام قريباً.",
+            "en": "F4 guards e5. Your opponent’s a6-pawn is far from the promotion path, though the king can still block it while nearby."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "8/8/p3k3/4P3/2K2P2/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اقترب بملكك من a6 مع إبقاء دعم e5.",
+            "en": "Bring your king toward a6 while keeping e5 defended."
+          },
+          "solution": [
+            "c4c5"
+          ],
+          "accept": {
+            "moves": [
+              "c4c5"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "بعد {sol0} تتجه نحو b6 ثم a6 حسب الرد. يبقى f4 في موضعه ويحرس البيدق الحر.",
+            "en": "After {sol0}, you can head toward b6 and a6, depending on the reply. Your f4-pawn stays in place to guard the passer."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c4"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L06",
+      "minutes": 7,
+      "title": {
+        "en": "Pawn breakthrough (3 v 3)",
+        "ar": "اختراق ثلاثة بيادق بثلاثة"
+      },
+      "goal": {
+        "ar": "تخلق بيدقاً حراً في مواجهة ثلاثة بيادق بثلاثة.",
+        "en": "You create a passer from three pawns against three."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "ابدأ بالبيدق الأوسط. إذا أخذه بيدق الجناح، ادفع بيدقك من الجهة المقابلة لتجذب بيدق g7 وتحرّر البيدق الثالث.",
+            "en": "Start with the middle pawn. If a flank pawn takes it, push on the opposite flank to draw away g7 and free your third pawn."
+          },
+          "fen": "k7/5ppp/8/5PPP/8/8/8/K7 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "f5",
+              "kind": "focus"
+            },
+            {
+              "square": "g5",
+              "kind": "focus"
+            },
+            {
+              "square": "h5",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "k7/5ppp/8/5PPP/8/8/8/K7 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ابدأ الاختراق بالنقلة التي تعرض البيدق على الجهتين.",
+            "en": "Start the breakthrough with the pawn that can be taken from either side."
+          },
+          "solution": [
+            "g5g6"
+          ],
+          "accept": {
+            "moves": [
+              "g5g6"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يفتح {sol0} طريقاً على f أو h بحسب الأخذ. بعد fxg6 يأتي h6، وإذا أخذ بيدق g7 على h6 ينطلق بيدق f.",
+            "en": "{sol0} opens either the f- or h-file depending on the capture. After fxg6, play h6. If g7 takes on h6, the f-pawn is free."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "g5"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "refutations": [
+            {
+              "move": "f5f6",
+              "line": [
+                "f5f6",
+                "g7g6"
+              ],
+              "text": {
+                "ar": "يستطيع الطرف الآخر إغلاق الطريق بـg6. دفع البيدق الأوسط أولاً يغيّر بنية الحاجز.",
+                "en": "Your opponent can lock the pawns with g6. Pushing the middle pawn first changes the structure."
+              }
+            }
+          ]
+        },
+        {
+          "type": "concept",
+          "id": "c2",
+          "text": {
+            "ar": "تابع الجهة الأخرى من الاختراق.",
+            "en": "Follow the other branch of the breakthrough."
+          },
+          "fen": "k7/5ppp/8/5PPP/8/8/8/K7 w - - 0 1",
+          "orientation": "white",
+          "solution": [
+            "g5g6",
+            "h7g6",
+            "f5f6",
+            "g7f6",
+            "h5h6"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تعرض البيدق للأخذ من الجهتين.",
+              "en": "You offer the pawn to either flank."
+            },
+            "2": {
+              "ar": "أُخلي عمود h أمام بيدقك.",
+              "en": "The h-file is cleared ahead of your pawn."
+            },
+            "3": {
+              "ar": "تطلب من بيدق g7 أن يترك مربعه.",
+              "en": "You ask the g7-pawn to leave its square."
+            },
+            "4": {
+              "ar": "بيدق g7 يغادر القطر الذي يمنع تقدّم h.",
+              "en": "The g7-pawn leaves the diagonal that guards against the h-pawn."
+            },
+            "5": {
+              "ar": "بيدق h حر والملك المدافع بعيد.",
+              "en": "The h-pawn is passed, and the defending king is far away."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L07",
+      "minutes": 7,
+      "title": {
+        "en": "Races with check / promotion with check",
+        "ar": "السباق والترقية مع كش"
+      },
+      "goal": {
+        "ar": "تعدّ النقلات مع الكش بعد الترقية وترى كيف يتوقف سباق البيادق.",
+        "en": "You count promotion with check and see how it interrupts a pawn race."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أمام كل بيدق نقلة إلى الترقية. انظر إلى مكان الملك المدافع: حين يظهر وزيرك على c8 يقطع الصف الثامن ويعطي كشاً، فلا يستطيع الطرف الآخر الترقية فوراً.",
+            "en": "Both pawns are one move from promotion. Locate the defending king: your new queen on c8 checks along the eighth rank, so your opponent cannot promote immediately."
+          },
+          "fen": "6k1/2P5/8/8/8/8/K6p/8 w - - 0 1",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "c7",
+              "kind": "focus"
+            },
+            {
+              "square": "h2",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "6k1/2P5/8/8/8/8/K6p/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "رقِّ بيدقك بطريقة تؤخّر ترقية بيدق h.",
+            "en": "Promote in a way that delays the h-pawn."
+          },
+          "solution": [
+            "c7c8q"
+          ],
+          "accept": {
+            "moves": [
+              "c7c8q"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "بعد {sol0} يجب رد الكش أولاً. ابحث بعد حركة الملك عن كش آخر مع الاقتراب من بيدق h، مع الحذر من الردود التي تفقد الوزير.",
+            "en": "After {sol0}, your opponent must answer the check first. Look for another check that approaches the h-pawn while keeping your queen safe."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c7"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L08",
+      "minutes": 10,
+      "title": {
+        "en": "Pawn endgame play-outs vs tablebase",
+        "ar": "العب نهايات البيادق أمام جدول النهايات"
+      },
+      "goal": {
+        "ar": "تحوّل نهاية رابحة وتحافظ على التعادل في نهاية بيدق رخ.",
+        "en": "You convert a win and hold a rook-pawn ending."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "حدّد النتيجة المطلوبة أولاً. مع بيدق الوسط تؤمّن طريق الترقية بملكك، وفي المثال الدفاعي تستخدم زاوية بيدق الرخ.",
+            "en": "Identify your target result first. With the central pawn, clear its promotion path with your king. In the defensive example, use the rook-pawn corner."
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "prompt": {
+            "ar": "رقِّ بيدق e مع الاحتفاظ بالفوز.",
+            "en": "Promote your e-pawn while preserving the win."
+          },
+          "explain": {
+            "ar": "انتزع ممراً للملك، ثم قدّم البيدق تحت حمايته. راقب الرد الذي قد يحبس الملك المدافع بلا نقلة.",
+            "en": "Make room for your king, then advance the pawn under its protection. Watch for replies that leave the defending king without a move."
+          },
+          "opponent": {
+            "tablebase": "perfect"
+          },
+          "goal": {
+            "type": "promote_keep_win",
+            "max_moves": 15
+          },
+          "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+          "orientation": "white"
+        },
+        {
+          "type": "playout",
+          "id": "p2",
+          "prompt": {
+            "ar": "أنت بالأسود. حافظ على التعادل أمام بيدق h.",
+            "en": "You are Black. Hold the draw against the h-pawn."
+          },
+          "explain": {
+            "ar": "يمكن لملكك أن يحبس الملك الآخر على h8. إذا لم يكن في كش ولم يجد نقلة قانونية، فهذه حالة ردب.",
+            "en": "Your king can seal your opponent’s king in on h8. If the king is out of check and the other side has no legal move, the position is stalemate."
+          },
+          "opponent": {
+            "tablebase": "perfect"
+          },
+          "goal": {
+            "type": "draw",
+            "moves": 8
+          },
+          "fen": "7K/5k1P/8/8/8/8/8/8 b - - 0 1",
+          "orientation": "black"
+        }
+      ]
+    },
+    {
+      "id": "S2.E1.L09",
+      "minutes": 10,
+      "title": {
+        "en": "Pawn endgame test",
+        "ar": "اختبار نهايات البيادق"
+      },
+      "goal": {
+        "ar": "تختار متى تتقدّم بالبيدق ومتى تحسب أثر الكش أولاً.",
+        "en": "You choose when to advance the pawn and when to calculate a check first."
+      },
+      "patterns": [
+        "LOST_WON_ENDGAME*"
+      ],
+      "steps": [
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "4k3/8/3PK3/8/8/8/8/8 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أوصل بيدقك إلى الصف السابع بكش.",
+            "en": "Reach the seventh rank with check."
+          },
+          "solution": [
+            "d6d7"
+          ],
+          "accept": {
+            "moves": [
+              "d6d7"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يدفع الملك المدافع عن e8، ويظل البيدق محمياً بملكك على e6.",
+            "en": "{sol0} drives the defending king away from e8, with the pawn protected by your king on e6."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "d6"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "بيدقك الحر بعيد عن بقية البيادق. ما الفائدة حتى إن لم يترقَّ؟",
+            "en": "Your passer is far from the other pawns. How can it help even without promoting?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "يجبر الملك على الذهاب إلى المركز",
+                "en": "It forces the king into the centre"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "يجذب الملك بعيداً فتدخل بملكك إلى الجهة الأخرى",
+                "en": "It draws the king away so yours can enter on the other flank"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تنتهي المباراة بالتعادل فوراً",
+                "en": "The game immediately becomes a draw"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "حساب مربع البيدق يبين متى يجب على الملك ملاحقته. في ذلك الوقت يستطيع ملكك دخول الجهة الأخرى.",
+            "en": "The pawn’s square tells you when the king must chase it. That can leave your king free to enter on the other flank."
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "prompt": {
+            "ar": "رقِّ البيدق مع الاحتفاظ بالفوز.",
+            "en": "Promote the pawn and preserve the win."
+          },
+          "explain": {
+            "ar": "استخدم ملكك لتأمين مربع دخول على الصف السابع قبل دفع البيدق حتى نهايته.",
+            "en": "Use your king to secure entry to the seventh rank before pushing the pawn all the way."
+          },
+          "opponent": {
+            "tablebase": "perfect"
+          },
+          "goal": {
+            "type": "promote_keep_win",
+            "max_moves": 15
+          },
+          "fen": "5k2/8/5K2/5P2/8/8/8/8 w - - 0 1",
+          "orientation": "white"
+        }
+      ],
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.8
+      }
+    }
+  ]
+}

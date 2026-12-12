@@ -1,0 +1,652 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.P1",
+  "stage": "S2",
+  "track": "practical (clock, psychology, routine)",
+  "title": {
+    "ar": "التدريب العملي 2",
+    "en": "Practical II"
+  },
+  "summary": {
+    "ar": "أدر وقتك وقت اللعب، ثم حوّل مراجعة المباراة إلى تدريب قابل للتكرار.",
+    "en": "Manage your clock during play, then turn game review into repeatable practice."
+  },
+  "prerequisites": [
+    "S1.P1"
+  ],
+  "patterns": [
+    "TIME_PRESSURE",
+    "MISSED_THREAT"
+  ],
+  "lessons": [
+    {
+      "id": "S2.P1.L01",
+      "minutes": 6,
+      "title": {
+        "en": "Increment habits",
+        "ar": "عادات اللعب مع الزيادة الزمنية"
+      },
+      "goal": {
+        "ar": "تستفيد من الزيادة الزمنية مع إبقاء هامش للنقلات الحرجة.",
+        "en": "You use the increment while keeping a reserve for critical moves."
+      },
+      "patterns": [
+        "TIME_PRESSURE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "في 10+5 تبدأ بعشر دقائق، وتُضاف خمس ثوانٍ بعد كل نقلة مكتملة. إذا استغرقت نقلتك ثلاث ثوانٍ يزداد رصيدك ثانيتين. اختر جواباً آمناً بسرعة عندما تتضح النقلة، واحتفظ بالوقت الذي توفره للمواقف الحاسمة.",
+            "en": "In 10+5 you start with ten minutes and receive five seconds after each completed move. A three-second move adds two seconds to your reserve. Play promptly when a safe move is clear, and save the time for critical positions."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "لديك 18 ثانية في 10+5. لعبت نقلة بعد ثلاث ثوانٍ. كم بقي بعد الزيادة؟",
+            "en": "You have 18 seconds in 10+5. Your move takes three seconds. What remains after the increment?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "15 ثانية",
+                "en": "15 seconds"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "20 ثانية",
+                "en": "20 seconds"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "23 ثانية",
+                "en": "23 seconds"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "تستهلك ثلاث ثوانٍ فيصبح رصيدك 15، ثم تُضاف خمس فيصبح 20 ثانية.",
+            "en": "You spend three seconds to reach 15, then receive five to reach 20."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q2",
+          "prompt": {
+            "ar": "لديك 18 ثانية. أي قرار يساعدك على إبقاء احتياط؟",
+            "en": "You have 18 seconds left. Which decision helps keep a reserve?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تستهلك الوقت كله لأن الزيادة ستصل عند سقوط العلم",
+                "en": "Use all your time because the increment arrives when you flag"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تلعب كل نقلة من دون النظر إلى تهديد الطرف الآخر",
+                "en": "Play each move without checking your opponent’s threats"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "تلعب رداً آمناً واضحاً بعد فحص الكش والأخذ",
+                "en": "Play a clear safe reply after checking checks and captures"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "لا تصل الزيادة إلا بعد إتمام الحركة. الفحص القصير يحميك من زلّة سريعة ويترك وقتاً كي تحسب عند الحاجة.",
+            "en": "The increment arrives only after completing your move. A short safety check prevents a snap blunder and leaves time to calculate when needed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.P1.L02",
+      "minutes": 7,
+      "title": {
+        "en": "Critical moment detection: spend time here",
+        "ar": "تعرّف على اللحظة التي تستحق وقتك"
+      },
+      "goal": {
+        "ar": "تتعرف على تهديد مباشر يستحق التوقف واستهلاك الوقت.",
+        "en": "You recognise a direct threat that is worth stopping to calculate."
+      },
+      "patterns": [
+        "TIME_PRESSURE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود. ظهور الوزير والفيل باتجاه f7 علامة على لحظة حرجة. قبل متابعة خطة التطوير، تخيّل النقلة التالية للطرف الآخر. افحص هل يستطيع ملكك أخذ الوزير لو وصل إلى f7.",
+            "en": "You are Black. The queen and bishop lining up against f7 mark a critical moment. Before continuing development, picture your opponent’s next move. Check whether your king could take a queen on f7."
+          },
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "black"
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما الذي يستحق وقتك هنا؟",
+            "en": "What deserves your time here?"
+          },
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "black",
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "حساب Qxf7# وتحديد طريقة منعه",
+                "en": "Calculate Qxf7# and identify how to stop it"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "الاختيار بين تحريك بيدق a أو h لاحتلال مساحة",
+                "en": "Choose between pushing the a- or h-pawn for space"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "ترتيب نقلات نهاية المباراة",
+                "en": "Plan the move order for the endgame"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "فيل c4 يحمي f7، فلا يستطيع الملك أخذ الوزير هناك. إذا أبقيت خط h5–f7 مفتوحاً، يفوز الطرف الآخر فوراً.",
+            "en": "The c4-bishop guards f7, so your king cannot take the queen there. Leaving h5–f7 open lets your opponent win immediately."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اقطع خط الوزير نحو f7 وهاجمه ببيدق.",
+            "en": "Block the queen’s line to f7 and attack it with a pawn."
+          },
+          "solution": [
+            "g7g6"
+          ],
+          "accept": {
+            "moves": [
+              "g7g6"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "بعد {sol0} يقف بيدقك بين h5 وf7 ويهاجم الوزير على h5. افحص التهديد مجدداً إذا عاد الوزير ليضغط من f3.",
+            "en": "After {sol0}, your pawn stands between h5 and f7 and attacks the queen on h5. Check the threat again if the queen returns to pressure f7 from f3."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "g7"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "refutations": [
+            {
+              "move": "g8f6",
+              "line": [
+                "g8f6",
+                "h5f7"
+              ],
+              "text": {
+                "ar": "يهاجم Nf6 الوزير لكنه يترك {ref1}. لا يكفي الهجوم على قطعة تستطيع أن تعطي المات.",
+                "en": "Nf6 attacks the queen but leaves {ref1}. Attacking a piece does not help when that piece can give mate."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.P1.L03",
+      "minutes": 7,
+      "title": {
+        "en": "Premove only when forced",
+        "ar": "النقلة المسبقة عند الرد الإجباري"
+      },
+      "goal": {
+        "ar": "تحصر النقل المسبق في الرد الذي تحققت من شروطه.",
+        "en": "You reserve premoves for a reply whose conditions you have checked."
+      },
+      "patterns": [
+        "TIME_PRESSURE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "تصلح النقلة المسبقة عندما تتوقع رداً إجبارياً وتعرف أن نقلك سيبقى آمناً. إذا كان للطرف الذي عليه الدور كش مفاجئ أو أخذ مختلف، انتظر لترى وضع الرقعة قبل الالتزام.",
+            "en": "A premove is appropriate when you expect a forced reply and know your move will remain safe. If the side to move can give an unexpected check or make a different capture, wait to see the board before committing."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "أنت بالأبيض والدور للطرف الآخر. الوزير المقابل يستطيع الأخذ على d1 لكنه يستطيع أيضاً اختيار نقلة أخرى. ماذا تفعل؟",
+            "en": "You are White and your opponent can capture on d1 or choose another move. What do you do?"
+          },
+          "fen": "3r2k1/8/8/8/3q4/8/5PPP/R2Q2K1 b - - 0 1",
+          "orientation": "white",
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "تنتظر النقلة الفعلية قبل تحريك الرخ",
+                "en": "Wait for the actual move before moving the rook"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "تبرمج Rxd1 الآن مهما فعل الطرف الآخر",
+                "en": "Premove Rxd1 regardless of your opponent’s move"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تتجاهل كش الوزير إن حدث",
+                "en": "Ignore the queen check if it happens"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "إذا لم يأخذ الطرف الآخر على d1، يبقى وزيرك هناك أو يظهر تهديد آخر. تأكّد من الرد قبل الالتزام.",
+            "en": "If your opponent does not take on d1, your queen may still be there or a different threat may appear. Confirm the reply before committing."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "3r2k1/8/8/8/8/8/5PPP/R2q2K1 w - - 0 2",
+          "orientation": "white",
+          "prompt": {
+            "ar": "رأيت الآن Qxd1+. نفّذ الرد القانوني الذي يردّ الكش.",
+            "en": "You have seen Qxd1+. Play the legal reply to the check."
+          },
+          "solution": [
+            "a1d1"
+          ],
+          "accept": {
+            "moves": [
+              "a1d1"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يأخذ {sol0} الوزير ويوقف الكش. بيادقك تغلق مربعات الهروب على الصف الثاني، والوزير كان يسيطر على الصف الأول.",
+            "en": "{sol0} takes the queen and stops the check. Your pawns block second-rank escapes, and the queen controlled the first rank."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "a1"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.P1.L04",
+      "minutes": 7,
+      "title": {
+        "en": "Post-game review routine in Shah",
+        "ar": "روتين مراجعة المباراة في شاه"
+      },
+      "goal": {
+        "ar": "تستخرج من مراجعة شاه قراراً واحداً قابلاً للتدريب.",
+        "en": "You turn Shah’s review into one decision you can practise."
+      },
+      "patterns": [
+        "TIME_PRESSURE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "بعد المباراة افتحها من «مبارياتي» وراجع لحظة تغيّر النتيجة. قبل كشف خط الرد، اذكر ما حسبته في اللعب. شغّل النقلات على الرقعة ثم صغ تذكيراً محدداً للمباراة التالية.",
+            "en": "After the game, open it in My Games and review a moment where the result changed. Before revealing the reply, recall what you calculated in play. Replay the line on the board and write a specific cue for your next game."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ماذا تفعل أولاً عند لحظة الخطأ في مراجعة مباراة؟",
+            "en": "At a reviewed mistake, what do you do first?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تحفظ نقلة المحرك من دون النظر إلى الرد",
+                "en": "Memorise the engine move without looking at the reply"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "تتوقف قبل نقلة الخطأ وتعيد بناء ما حسبته",
+                "en": "Pause before the mistake and reconstruct what you calculated"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تتخطى الموقف وتكتفي بتقييم النتيجة",
+                "en": "Skip the position and look only at the result"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "إعادة بناء حسابك تكشف أين توقفت: هل فاتك الكش، أو نسيت قطعة مدافعة؟ بعدها يصبح خط الرد دليلاً على عادة تستطيع تدريبها.",
+            "en": "Reconstructing your calculation shows where it stopped: did you miss a check or forget a defender? Then the reply shows which habit to train."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q2",
+          "prompt": {
+            "ar": "تبيّن أنك لم تفحص كش الطرف الآخر قبل دفع بيدق. أي ملاحظة تصلح للتدريب؟",
+            "en": "You find that you did not check your opponent’s forcing replies before a pawn push. Which note can you practise?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "عليّ رفع الدقة بطريقة ما",
+                "en": "I need to raise my accuracy somehow"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "سأحفظ أول عشر نقلات في هذه المباراة",
+                "en": "I will memorise the first ten moves of this game"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "قبل دفع بيدق أمام ملكي أفحص كش الطرف الآخر",
+                "en": "Before pushing a pawn in front of my king, I scan your opponent’s checks"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "تحدد الملاحظة وقت الفحص وما تبحث عنه. يمكنك اختبار تنفيذها في موقف شبيه أو في المباراة التالية.",
+            "en": "The cue specifies when to check and what to look for. You can test it in a similar position or in your next game."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.P1.L05",
+      "minutes": 7,
+      "title": {
+        "en": "Did it repeat? Reading your trends",
+        "ar": "هل تكرر الخطأ؟ اقرأ اتجاهاتك"
+      },
+      "goal": {
+        "ar": "تقرأ تكرار الأخطاء من مراجعاتك وتختار تدريباً يمتحن السبب.",
+        "en": "You use repeated errors in your reviews to choose practice that tests the cause."
+      },
+      "patterns": [
+        "TIME_PRESSURE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "انظر إلى مجموعة مباريات من زمن لعب متقارب. دوّن نوع الخطأ والسياق: كش لم تره، أو قطعة تركتها بلا حماية، أو تتبّع ناقص لسباق البيادق. راقب عودة السبب نفسه في مباريات لاحقة.",
+            "en": "Look at several games from a similar time control. Note each error and its context: a missed check, a loose piece, or an incomplete pawn-race calculation. See whether the same cause returns in later games."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "في ثلاث مباريات خسرت قطعة بعد تجاهل كش وسيط. وفي مباراة أخطأت في نهاية بيادق. ما أول تدريب تختاره؟",
+            "en": "In three games you lost a piece after missing an in-between check. You also mishandled one pawn ending. What do you practise first?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "حفظ افتتاحية جديدة",
+                "en": "Memorise a new opening"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تغيير كل عاداتك دفعة واحدة",
+                "en": "Change every habit at once"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "فحص الكش الوسيط قبل الاستعادة التلقائية",
+                "en": "Scan for in-between checks before automatic recapture"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "الكش الوسيط سبب متكرر تستطيع محاكاته في تمرين. سجّل إن كنت تفحصه في المباريات اللاحقة وقارن مع مواقف مماثلة.",
+            "en": "The in-between check is a repeated cause you can recreate in practice. Record whether you scan for it in later games and compare like positions."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q2",
+          "prompt": {
+            "ar": "كيف تتحقق إن كان التدريب ساعدك؟",
+            "en": "How do you check whether the practice helped?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تحكم من نتيجة مباراة واحدة",
+                "en": "Judge from a single result"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "تقارن قراراتك في فرص استعادة مشابهة عبر عدة مباريات",
+                "en": "Compare decisions at similar recapture opportunities across several games"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تقيس عدد الافتتاحيات التي غيّرتها",
+                "en": "Count the openings you switched"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "المقارنة بين فرص متشابهة تقيس عادة الفحص. فوز واحد قد يأتي لأسباب أخرى، مثل خطأ كبير من اللون الآخر.",
+            "en": "Comparing similar opportunities measures the scanning habit. A single win can come from other causes, such as a major blunder by the other side."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.P1.L06",
+      "minutes": 6,
+      "title": {
+        "en": "Tilt: the two-loss rule revisited",
+        "ar": "استعد تركيزك بعد خسارتين"
+      },
+      "goal": {
+        "ar": "تستخدم خسارتين متتاليتين إشارةً لتقييم تركيزك.",
+        "en": "You use two consecutive losses as a cue to check your focus."
+      },
+      "patterns": [
+        "TIME_PRESSURE",
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "بعد خسارتين متتاليتين لاحظ سلوكك: هل تندفع لبدء مباراة لتسترد النقاط؟ هل تتحرك قبل أن ترى الكش؟ اجعل الخسارتين إشارة شخصية لمراجعة تركيزك. يمكنك متابعة التدريب في الحال باختيار تمرين أو مراجعة هادئة.",
+            "en": "After two losses in a row, notice your behaviour. Are you queuing to win points back? Are you moving before seeing checks? Use two losses as a personal cue to assess focus. You can keep training immediately with a drill or a calm review."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "خسرت مرتين وصرت تنقل بلا فحص. ما استجابة عملية الآن؟",
+            "en": "You lost twice and started moving without checking. What is a practical response now?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تضاعف سرعة اللعب لاسترداد النقاط",
+                "en": "Play twice as fast to win points back"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تتعهد بألا تلعب الشطرنج بقية اليوم",
+                "en": "Commit to no more chess for the day"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "توقف عن بدء مباريات مصنفة لحظةً، وراجع القرار الذي استعجلته",
+                "en": "Pause rated queues briefly and review the rushed decision"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "تغيير النشاط يقطع الاندفاع ويترك التدريب متاحاً. راجع موقفاً، وعندما تعود إلى الرقعة اختبر فحص الكش والأخذ أولاً.",
+            "en": "Switching activities interrupts the impulse while keeping practice available. Review a position, then test a checks-and-captures scan when you return to play."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q2",
+          "prompt": {
+            "ar": "متى تكون مستعداً للعودة إلى اللعب المصنّف؟",
+            "en": "When are you ready to return to rated play?"
+          },
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "عندما تقدر على تنفيذ فحصك وتقبّل نتيجة جديدة",
+                "en": "When you can follow your scan and accept a new result"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "بمجرد أن تقرر استعادة النقاط بأي ثمن",
+                "en": "As soon as you decide to recover points at any cost"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "بعد موعد ثابت مهما كان تركيزك",
+                "en": "At a fixed time regardless of focus"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "جاهزيتك تظهر في طريقة اتخاذ القرار. جرّب موقفاً واحداً بتركيز قبل اختيار مباراة جديدة.",
+            "en": "Readiness shows in your decision process. Try one position with focus before choosing a new game."
+          }
+        }
+      ]
+    }
+  ]
+}
