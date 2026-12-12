@@ -1,0 +1,787 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.M1",
+  "stage": "S2",
+  "track": "model games",
+  "title": {
+    "ar": "مباريات نموذجية 2",
+    "en": "Model games II"
+  },
+  "summary": {
+    "ar": "تتبع مباريات تاريخية وأمثلة تدريبية، وتوقّف عند القرارات التي تغيّر مسار الهجوم والدفاع.",
+    "en": "Replay historical games and training examples, pausing at the decisions that change the attack or defence."
+  },
+  "prerequisites": [
+    "S2.T1"
+  ],
+  "patterns": [
+    "MISSED_THREAT"
+  ],
+  "lessons": [
+    {
+      "id": "S2.M1.L01",
+      "minutes": 10,
+      "title": {
+        "en": "Anderssen vs Dufresne, Berlin 1852",
+        "ar": "أندرسن ودوفرين، برلين 1852"
+      },
+      "goal": {
+        "ar": "تحسب ترتيب الكشات في ختام مباراة أندرسن ودوفرين.",
+        "en": "You calculate the order of checks in the finish of Anderssen–Dufresne."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأبيض وتلعب دور أندرسن. يهدد الوزير المقابل بالمات على g2، وبيدقك على g2 مربوط برخ g8. بعد أخذ حصانك على f3، ابحث عن كشات تفتح عمود d قبل أن يحصل الطرف الآخر على نقلة هجومية.",
+            "en": "You are White, playing Anderssen. Your opponent threatens mate on g2, and your g2-pawn is pinned by the g8-rook. After your opponent captures your f3-knight, look for checks that open the d-file before your opponent gets an attacking turn."
+          },
+          "orientation": "white"
+        },
+        {
+          "type": "guess_move",
+          "id": "g1",
+          "orientation": "white",
+          "game": {
+            "white": "Adolf Anderssen",
+            "black": "Jean Dufresne",
+            "event": "Berlin (traditionally given)",
+            "year": 1852,
+            "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d3 8. Qb3 Qf6 9. e5 Qg6 10. Re1 Nge7 11. Ba3 b5 12. Qxb5 Rb8 13. Qa4 Bb6 14. Nbd2 Bb7 15. Ne4 Qf5 16. Bxd3 Qh5 17. Nf6+ gxf6 18. exf6 Rg8 19. Rad1 Qxf3 20. Rxe7+ Nxe7 21. Qxd7+ Kxd7 22. Bf5+ Ke8 23. Bd7+ Kf8 24. Bxe7# 1-0",
+            "license": "Public-domain game score; original Shah annotations"
+          },
+          "ask_plies": [
+            38,
+            40,
+            42,
+            46
+          ],
+          "prompt": {
+            "ar": "اختر نقلة لونك في هذا الموضع.",
+            "en": "Choose a move for your side in this position."
+          },
+          "per_ply_explain": {
+            "38": {
+              "ar": "تأخذ على e7 بالكش. إذا أخذ حصان c6 الرخ، تفتح الطريق أمام الوزير إلى d7.",
+              "en": "You capture on e7 with check. If the c6-knight takes the rook, the queen gets through to d7."
+            },
+            "40": {
+              "ar": "تأخذ على d7 بالكش وتجذب الملك إلى عمود رخّك. فيل d3 ما زال يحجب الرخ مؤقتاً.",
+              "en": "You capture on d7 with check and draw the king onto your rook’s file. The d3-bishop still screens the rook for now."
+            },
+            "42": {
+              "ar": "بتحريك الفيل إلى f5 تكشف كش الرخ وتعطي كشاً بالفيل أيضاً. على الملك أن يتحرك.",
+              "en": "Moving the bishop to f5 uncovers the rook’s check and gives a bishop check too. The king must move."
+            },
+            "46": {
+              "ar": "تأخذ الحصان على e7 بفيل a3، ويحميه بيدق f6. فيل d7 يغطي e8 ويمنع الهروب.",
+              "en": "You take the e7-knight with your a3-bishop, guarded by f6. The d7-bishop covers e8 and prevents escape."
+            }
+          },
+          "scoring": {
+            "game_move": 1.0,
+            "within_winpct": [
+              [
+                3,
+                1.0
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "else": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L02",
+      "minutes": 9,
+      "title": {
+        "en": "Morphy against Paulsen, New York 1857",
+        "ar": "مورفي أمام بولسن، نيويورك 1857"
+      },
+      "goal": {
+        "ar": "ترى كيف يحوّل مورفي فتح عمود g إلى هجوم ينفّذه الرخ والفيلان.",
+        "en": "You see how Morphy opens the g-file for his rook and bishops."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود وتلعب دور مورفي أمام لويس بولسن، نيويورك 1857. قبل التضحية عدّ قطعك التي تستطيع الوصول إلى الملك الآخر خلال نقلة.",
+            "en": "You are Black, playing Morphy against Louis Paulsen, New York 1857. Before sacrificing, count which of your pieces can reach the other king in one move."
+          },
+          "fen": "4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/R2P1PPP/2B2RK1 b - - 4 17",
+          "orientation": "black",
+          "solution": [
+            "d3f3",
+            "g2f3",
+            "e6g6",
+            "g1h1",
+            "d7h3",
+            "f1d1",
+            "h3g2"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تعرض الوزير للأخذ بعد إزالة فيل f3 المدافع.",
+              "en": "You offer the queen after eliminating the defending f3-bishop."
+            },
+            "2": {
+              "ar": "بيدق g يترك عموده، فتتجه خطوط الرخ إلى الملك.",
+              "en": "The g-pawn leaves its file, exposing the king to a rook."
+            },
+            "3": {
+              "ar": "تحوّل رخ e6 إلى عمود g وتعطي كشاً.",
+              "en": "You swing the e6-rook to the g-file with check."
+            },
+            "4": {
+              "ar": "يبتعد الملك عن عمود g ويلجأ إلى h1.",
+              "en": "The king leaves the g-file for h1."
+            },
+            "5": {
+              "ar": "فيل d7 يدخل الهجوم، ويصبح Bg2+ ممكناً.",
+              "en": "The d7-bishop joins in and makes Bg2+ possible."
+            },
+            "6": {
+              "ar": "يحاول الطرف الآخر منح ملكه مجالاً بالدفاع عن الصف الأول وتحرير f1.",
+              "en": "Your opponent defends along the first rank and frees f1 for the king."
+            },
+            "7": {
+              "ar": "تعطي كشاً بفيل يحميه رخ g6.",
+              "en": "You give check with a bishop protected by the g6-rook."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2P2P2/R2P1P1P/2B2RK1 b - - 0 18",
+          "orientation": "black",
+          "prompt": {
+            "ar": "افتح الهجوم بكش الرخ بعد انتقال بيدق g.",
+            "en": "Launch the attack with a rook check after the g-pawn moves."
+          },
+          "solution": [
+            "e6g6"
+          ],
+          "accept": {
+            "moves": [
+              "e6g6"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يكشف {sol0} ضعف عمود g. بعد Kh1 يستطيع فيل d7 الوصول إلى h3 ومساندة الرخ.",
+            "en": "{sol0} exploits the open g-file. After Kh1, the d7-bishop can reach h3 to join the rook."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "e6"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L03",
+      "minutes": 11,
+      "title": {
+        "en": "Steinitz attacking games",
+        "ar": "هجوم شتاينتس أمام فون باردليبن"
+      },
+      "goal": {
+        "ar": "تحسب الكش المتتابع وتعرف متى يسلّم الرخ الهجوم للوزير.",
+        "en": "You calculate successive checks and see when the rook hands the attack to the queen."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأبيض وتلعب دور شتاينتس في هاستينغز 1895. انتهى سجل المباراة عند Rxh7+ في النقلة 25. ما بعدها فرع المات التعليمي. رخ الطرف الآخر يهدد صفك الأول، لذا انتبه لترتيب الكش.",
+            "en": "You are White, playing Steinitz at Hastings 1895. The game score ends at 25.Rxh7+. The rest is the demonstrated mate. The defending rook threatens your back rank, so pay attention to the order of checks."
+          },
+          "orientation": "white"
+        },
+        {
+          "type": "guess_move",
+          "id": "g1",
+          "orientation": "white",
+          "game": {
+            "white": "Wilhelm Steinitz",
+            "black": "Curt von Bardeleben",
+            "event": "Hastings (demonstration after 25.Rxh7+)",
+            "year": 1895,
+            "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 d5 8. exd5 Nxd5 9. O-O Be6 10. Bg5 Be7 11. Bxd5 Bxd5 12. Nxd5 Qxd5 13. Bxe7 Nxe7 14. Re1 f6 15. Qe2 Qd7 16. Rac1 c6 17. d5 cxd5 18. Nd4 Kf7 19. Ne6 Rhc8 20. Qg4 g6 21. Ng5+ Ke8 22. Rxe7+ Kf8 23. Rf7+ Kg8 24. Rg7+ Kh8 25. Rxh7+ Kg8 26. Rg7+ Kh8 27. Qh4+ Kxg7 28. Qh7+ Kf8 29. Qh8+ Ke7 30. Qg7+ Ke8 31. Qg8+ Ke7 32. Qf7+ Kd8 33. Qf8+ Qe8 34. Nf7+ Kd7 35. Qd6# 1-0",
+            "license": "Public-domain game score; original Shah annotations"
+          },
+          "ask_plies": [
+            42,
+            46,
+            52,
+            68
+          ],
+          "prompt": {
+            "ar": "اختر نقلة لونك في هذا الموضع.",
+            "en": "Choose a move for your side in this position."
+          },
+          "per_ply_explain": {
+            "42": {
+              "ar": "تأخذ على e7 بالكش وتنتقل إلى الصف السابع. إذا أخذ الملك الرخ، يعيد رخك الآخر الكش من e1 ويهاجم الوزير خلفه.",
+              "en": "You take on e7 with check and enter the seventh rank. If the king captures, your other rook checks from e1, with the queen behind the king."
+            },
+            "46": {
+              "ar": "تحافظ على الكش من g7 وتدفع الملك نحو h8. رخ c1 يبقى معرضاً للأخذ إذا منحت الطرف الآخر وقتاً.",
+              "en": "You keep checking from g7 and drive the king toward h8. Your c1-rook is still exposed if you give your opponent time."
+            },
+            "52": {
+              "ar": "من h4 يتولى وزيرك الكش. إذا أخذ الملك رخ g7، يتابعه الوزير من h7.",
+              "en": "Your queen takes over checking from h4. If the king takes the g7-rook, your queen follows with Qh7+."
+            },
+            "68": {
+              "ar": "يعطي الوزير المات من d6 ويحرسه حصان f7. افحص كيف أغلق الوزير والحصان مربعات الهروب معاً.",
+              "en": "Your queen mates from d6, protected by the f7-knight. See how queen and knight together shut down the escapes."
+            }
+          },
+          "scoring": {
+            "game_move": 1.0,
+            "within_winpct": [
+              [
+                3,
+                1.0
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "else": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L04",
+      "minutes": 10,
+      "title": {
+        "en": "Marshall against Levitsky, Breslau 1912",
+        "ar": "مارشال أمام ليفيتسكي، بريسلاو 1912"
+      },
+      "goal": {
+        "ar": "تبحث عن ردود الأخذ قبل عرض الوزير كما فعل مارشال.",
+        "en": "You calculate the captures before offering the queen as Marshall did."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود وتلعب دور مارشال في بريسلاو 1912. انتهت المباراة عند Qg3 في النقلة 23. بعد الاستسلام يعرض الدرس فرعاً يبيّن خطر الأخذ ببيدق h.",
+            "en": "You are Black, playing Marshall at Breslau 1912. The game ended at 23...Qg3. After the resignation the lesson shows why taking with the h-pawn fails."
+          },
+          "orientation": "black"
+        },
+        {
+          "type": "guess_move",
+          "id": "g1",
+          "orientation": "black",
+          "game": {
+            "white": "Stepan Levitsky",
+            "black": "Frank Marshall",
+            "event": "Breslau (demonstration after 23...Qg3)",
+            "year": 1912,
+            "pgn": "1. d4 e6 2. e4 d5 3. Nc3 c5 4. Nf3 Nc6 5. exd5 exd5 6. Be2 Nf6 7. O-O Be7 8. Bg5 O-O 9. dxc5 Be6 10. Nd4 Bxc5 11. Nxe6 fxe6 12. Bg4 Qd6 13. Bh3 Rae8 14. Qd2 Bb4 15. Bxf6 Rxf6 16. Rad1 Qc5 17. Qe2 Bxc3 18. bxc3 Qxc3 19. Rxd5 Nd4 20. Qh5 Ref8 21. Re5 Rh6 22. Qg5 Rxh3 23. Rc5 Qg3 24. hxg3 Ne2# 0-1",
+            "license": "Public-domain game score; original Shah annotations"
+          },
+          "ask_plies": [
+            45,
+            47
+          ],
+          "prompt": {
+            "ar": "اختر نقلة لونك في هذا الموضع.",
+            "en": "Choose a move for your side in this position."
+          },
+          "per_ply_explain": {
+            "45": {
+              "ar": "تنقل الوزير إلى g3 وتُهدّد بالمات على h2. بعد hxg3 يأتي Ne2#، وإذا أخذ الوزير المقابل على g3 كشّ الحصان من e2 ثم استعاد الوزير على g3.",
+              "en": "You move the queen to g3 and threaten mate on h2. After hxg3 comes Ne2#. If your opponent’s queen takes on g3, the knight checks from e2 and then takes the queen on g3."
+            },
+            "47": {
+              "ar": "تعطي مات الحصان على e2. رخ h3 يغطي h2، وتغلق قطع الطرف الآخر مربعات الفرار الأخرى.",
+              "en": "Your knight mates on e2. The h3-rook covers h2, and your opponent’s pieces block the other escapes."
+            }
+          },
+          "scoring": {
+            "game_move": 1.0,
+            "within_winpct": [
+              [
+                3,
+                1.0
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "else": 0.0
+          }
+        },
+        {
+          "type": "concept",
+          "id": "c2",
+          "text": {
+            "ar": "احسب رد الطرف الآخر إذا أخذ الوزير من g5.",
+            "en": "Calculate your opponent’s reply if the queen captures from g5."
+          },
+          "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24",
+          "orientation": "white",
+          "solution": [
+            "g5g3",
+            "d4e2",
+            "g1h1",
+            "e2g3",
+            "h1g1",
+            "g3f1"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يأخذ الطرف الآخر وزيرك آملاً في تبادل الهجوم.",
+              "en": "Your opponent takes your queen, hoping to trade off the attack."
+            },
+            "2": {
+              "ar": "تكسب زمناً بكش الحصان وتستهدف الوزير على g3.",
+              "en": "Your knight gains a tempo with check and targets the queen on g3."
+            },
+            "3": {
+              "ar": "ينتقل الملك إلى h1.",
+              "en": "The king moves to h1."
+            },
+            "4": {
+              "ar": "تستعيد الوزير مع كش.",
+              "en": "You recover the queen with check."
+            },
+            "5": {
+              "ar": "يعود الملك إلى g1.",
+              "en": "The king returns to g1."
+            },
+            "6": {
+              "ar": "تأخذ رخ f1. تبقّى لك رخّان وحصان أمام رخ واحد.",
+              "en": "You take the f1-rook. You have two rooks and a knight against one rook."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L05",
+      "minutes": 7,
+      "title": {
+        "ar": "مباراة تدريبية عند مستواك: أين تغيّر الموقف؟",
+        "en": "A training game at your level: where did the position change?"
+      },
+      "goal": {
+        "ar": "تجد اللحظة التي كان عليك فيها إيقاف الهجوم والعودة إلى الدفاع.",
+        "en": "You find the moment to stop attacking and switch to defence."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "هذه مباراة تدريبية من تأليف شاه لمستوى 900–1200. أنت بالأبيض. يهاجم وزير g5 حصان e5 وبيدق g2. تابع ما يحدث عندما تواصل الهجوم على f7 بلا فحص للرد.",
+            "en": "This is an original Shah training game for 900–1200. You are White. The g5-queen attacks your e5-knight and g2-pawn. See what happens if you keep attacking f7 without checking the reply."
+          },
+          "fen": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+          "orientation": "white",
+          "solution": [
+            "e5f7",
+            "g5g2",
+            "h1f1",
+            "g2e4",
+            "c4e2",
+            "d4f3"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تهاجم الرخ والوزير بالحصان، لكن نقلتك بلا كش. لدى الطرف الآخر وقت للأخذ قرب ملكك.",
+              "en": "You fork the rook and queen with your knight, but the move gives no check. Your opponent has time to capture near your king."
+            },
+            "2": {
+              "ar": "الوزير يأخذ البيدق ويهاجم رخ h1، ويتهيأ للأخذ على e4 مع كش.",
+              "en": "The queen takes the pawn and attacks h1, with Qxe4+ also available."
+            },
+            "3": {
+              "ar": "تُبعد الرخ عن التهديد، لكنك تترك العمود e مكشوفاً.",
+              "en": "You move the rook out of attack but leave the e-file exposed."
+            },
+            "4": {
+              "ar": "الوزير يدخل إلى e4 ويعطي كشاً عبر العمود المفتوح أمام ملكك.",
+              "en": "The queen enters on e4 and checks along the open file in front of your king."
+            },
+            "5": {
+              "ar": "تصد الكش بوضع الفيل على e2، فيربط الوزير فيلك بالملك.",
+              "en": "You block the check on e2, so the queen pins your bishop to the king."
+            },
+            "6": {
+              "ar": "يعطي الحصان ماتاً. لا يستطيع فيلك أخذه لأن الابتعاد عن e2 يكشف كش الوزير.",
+              "en": "The knight mates. Your bishop cannot capture because leaving e2 would expose the queen’s check."
+            }
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "قبل Nxf7، ما الذي كان يستحق الفحص؟",
+            "en": "Before playing Nxf7, what should you have checked?"
+          },
+          "fen": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+          "orientation": "white",
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "هل يستطيع حصان f7 أن يأخذ على g2 فوراً؟",
+                "en": "Whether a knight on f7 can immediately capture on g2"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "أخذ الوزير على g2 ثم تهديدات العمود e",
+                "en": "The queen capture on g2 and the subsequent e-file threats"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "هل يجب على الطرف الآخر إنقاذ الرخ في كل الحالات؟",
+                "en": "Whether your opponent must save the rook at all costs"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "الشوكة لا تعطي كشاً. افحص الردود التي تهدد ملكك قبل الاندفاع إلى كسب مادة.",
+            "en": "The fork gives no check. Look for replies that threaten your king before rushing to win material."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أنت بالأسود في هذا التمرين. نفّذ مات الحصان مستفيداً من الربط.",
+            "en": "You are Black in this exercise. Use the pin to deliver knight mate."
+          },
+          "solution": [
+            "d4f3"
+          ],
+          "accept": {
+            "moves": [
+              "d4f3"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} مات. لا يستطيع فيل e2 الابتعاد عن عمود الوزير، ولا يجد الملك الآخر مربع هروب.",
+            "en": "{sol0} is mate. The e2-bishop cannot leave the queen’s file, and the other king has no escape square."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "d4"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L06",
+      "minutes": 7,
+      "title": {
+        "ar": "علّق على مباراة لك: مثال للمراجعة",
+        "en": "Annotate one of your games: a review example"
+      },
+      "goal": {
+        "ar": "تستخدم نموذج تعليق لتحديد لحظة الخطأ في مباراة لك.",
+        "en": "You use an annotation model to identify a turning point in one of your games."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "هذا مثال مؤلَّف على مراجعة قرار في مباراة تدريبية لمستوى 1200. أنت بالأبيض. افتح إحدى مبارياتك في المراجعة لاحقاً وقارن قراراً اتخذته بما تراه هنا.",
+            "en": "This is a constructed review example for play around 1200. You are White. Later, open one of your own games in Review and compare a decision you made with what you see here."
+          },
+          "fen": "2r3k1/4qppp/8/8/8/8/2Q2PPP/3R2K1 w - - 0 1",
+          "orientation": "white",
+          "solution": [
+            "h2h3",
+            "c8c2"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تحاول إعطاء ملكك مهرباً. في المقابل يبقى وزيرك على c2 في عمود رخ الطرف الآخر المفتوح.",
+              "en": "You try to give your king an escape square. Meanwhile, your queen remains on c2 on your opponent’s open rook file."
+            },
+            "2": {
+              "ar": "يأخذ الطرف الآخر الوزير مباشرة. أولوية فحص الأخذ كانت ستكشف هذا التهديد قبل دفع البيدق.",
+              "en": "Your opponent takes the queen immediately. Scanning captures first would have revealed the threat before the pawn push."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "2r3k1/4qppp/8/8/8/8/2Q2PPP/3R2K1 w - - 0 1",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أبعد وزيرك عن رخ c8 إلى مربع يهاجم الرخ.",
+            "en": "Move your queen out of the c8-rook’s line to a square that attacks it."
+          },
+          "solution": [
+            "c2f5"
+          ],
+          "accept": {
+            "moves": [
+              "c2f5"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يخلي عمود c ويهدّد رخ c8 على قطر f5–e6–d7–c8. استعمل الفحص نفسه في مراجعتك: هل القطعة مهددة وأين يمكنها الذهاب بتهديد؟",
+            "en": "{sol0} leaves the c-file and threatens Rc8 along f5–e6–d7–c8. Use the same scan in your review: is the piece threatened, and where can it go with tempo?"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c2"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "refutations": [
+            {
+              "move": "h2h3",
+              "line": [
+                "h2h3",
+                "c8c2"
+              ],
+              "text": {
+                "ar": "بعد {ref0} يكسب الطرف الآخر وزيرك بـ{ref1}.",
+                "en": "After {ref0}, your opponent wins your queen with {ref1}."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L07",
+      "minutes": 7,
+      "title": {
+        "en": "Guess-the-move: a classic miniature",
+        "ar": "اختر النقلة: مباراة غريكو القصيرة"
+      },
+      "goal": {
+        "ar": "تتعرف على الكش المكتشف وتحسب المات بالفيل في مباراة قصيرة.",
+        "en": "You spot a discovered check and calculate a bishop mate in a miniature."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأبيض وتلعب دور غريكو في هذا المثال التراثي. انظر إلى القطر بين h5 وe8، ثم إلى فيلك على d3. البيدق الذي يعترض القطر قد يفتحه بالأخذ.",
+            "en": "You are White, playing Greco in this historical miniature. Look at the h5–e8 diagonal, then at your d3-bishop. The pawn blocking the diagonal can clear it by capturing."
+          },
+          "orientation": "white"
+        },
+        {
+          "type": "guess_move",
+          "id": "g1",
+          "orientation": "white",
+          "game": {
+            "white": "Gioachino Greco",
+            "black": "NN",
+            "event": "Greco’s illustrative games",
+            "year": 1620,
+            "pgn": "1. e4 b6 2. d4 Bb7 3. Bd3 f5 4. exf5 Bxg2 5. Qh5+ g6 6. fxg6 Nf6 7. gxh7+ Nxh5 8. Bg6# 1-0",
+            "license": "Public-domain game score; original Shah annotations"
+          },
+          "ask_plies": [
+            8,
+            12,
+            14
+          ],
+          "prompt": {
+            "ar": "اختر نقلة لونك في هذا الموضع.",
+            "en": "Choose a move for your side in this position."
+          },
+          "per_ply_explain": {
+            "8": {
+              "ar": "تنقل الوزير إلى h5 وتعطي كشاً على قطر h5–e8. بعد g6 يستطيع بيدق f5 الأخذ وفتح الطريق مجدداً.",
+              "en": "You check from h5 along the h5–e8 diagonal. After g6 your f5-pawn can capture and reopen the route."
+            },
+            "12": {
+              "ar": "تأخذ على h7 فينكشف كش وزيرك من h5. يستطيع حصان f6 أخذه، لكن فيلك يملك الكش التالي.",
+              "en": "You capture on h7 and uncover the queen’s check from h5. The f6-knight can take it, but your bishop has the next check."
+            },
+            "14": {
+              "ar": "تعطي مات الفيل على g6 عبر f7 الخالي. الملك المدافع محاط بقطعه، وبيدقك على h7 يغطي g8.",
+              "en": "Your bishop mates from g6 through the vacant f7-square. The defending king is hemmed in by its own pieces, and h7 covers g8."
+            }
+          },
+          "scoring": {
+            "game_move": 1.0,
+            "within_winpct": [
+              [
+                3,
+                1.0
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "else": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.M1.L08",
+      "minutes": 11,
+      "title": {
+        "en": "Guess-the-move: a classic attack",
+        "ar": "اختر النقلة: هجوم روبنشتاين"
+      },
+      "goal": {
+        "ar": "تنسّق الرخ والفيلين وتستدرج الوزير عن دفاع ملكه.",
+        "en": "You coordinate rook and bishops and divert the queen away from its king."
+      },
+      "patterns": [
+        "MISSED_THREAT"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود وتلعب دور روبنشتاين أمام روتليفي في وودج عام 1907. انتهى سجل المباراة عند Rh3 في النقلة 25. يشغّل الدرس بعدها فرعاً يوضح المات على h2.",
+            "en": "You are Black, playing Rubinstein against Rotlewi in Łódź, 1907. The game score ends at 25...Rh3. The lesson then shows one continuation illustrating mate on h2."
+          },
+          "orientation": "black"
+        },
+        {
+          "type": "guess_move",
+          "id": "g1",
+          "orientation": "black",
+          "game": {
+            "white": "Georg Rotlewi",
+            "black": "Akiba Rubinstein",
+            "event": "Łódź (demonstration after 25...Rh3)",
+            "year": 1907,
+            "pgn": "1. d4 d5 2. Nf3 e6 3. e3 c5 4. c4 Nc6 5. Nc3 Nf6 6. dxc5 Bxc5 7. a3 a6 8. b4 Bd6 9. Bb2 O-O 10. Qd2 Qe7 11. Bd3 dxc4 12. Bxc4 b5 13. Bd3 Rd8 14. Qe2 Bb7 15. O-O Ne5 16. Nxe5 Bxe5 17. f4 Bc7 18. e4 Rac8 19. e5 Bb6+ 20. Kh1 Ng4 21. Be4 Qh4 22. g3 Rxc3 23. gxh4 Rd2 24. Qxd2 Bxe4+ 25. Qg2 Rh3 26. Bd4 Bxd4 27. Rf2 Bxf2 28. Qxe4 Rxh2# 0-1",
+            "license": "Public-domain game score; original Shah annotations"
+          },
+          "ask_plies": [
+            43,
+            45,
+            49,
+            55
+          ],
+          "prompt": {
+            "ar": "اختر نقلة لونك في هذا الموضع.",
+            "en": "Choose a move for your side in this position."
+          },
+          "per_ply_explain": {
+            "43": {
+              "ar": "تأخذ حصان c3 الذي يدافع عن e4. بعد أخذ الوزير يصبح فيل e4 هدفاً لفيل b7 على القطر الطويل.",
+              "en": "You remove the c3-knight that defends e4. Once the queen is taken, the e4-bishop is vulnerable to your b7-bishop on the long diagonal."
+            },
+            "45": {
+              "ar": "تعرض الرخ على d2 ليبتعد الوزير المقابل عن e2. إذا أخذ على d2، تفتح القطر بالأخذ على e4 مع كش.",
+              "en": "You offer a rook on d2 to draw the queen away from e2. If it takes on d2, you open the diagonal by capturing on e4 with check."
+            },
+            "49": {
+              "ar": "تنقل الرخ الباقي إلى h3 لتهدّد Rxh2#. الوزير على g2 مربوط بفيل e4، والفيل على b6 يسيطر على g1 ما دام قطره مفتوحاً.",
+              "en": "You bring the remaining rook to h3 and threaten Rxh2#. The e4-bishop pins the queen on g2, and your b6-bishop controls g1 while its diagonal stays clear."
+            },
+            "55": {
+              "ar": "بعد إبعاد رخ الطرف الآخر عن الصف الثاني، تأخذ على h2 بالمات. فيل f2 يغطي g1 وحصان g4 يحمي رخك على h2.",
+              "en": "With the other rook gone from the second rank, you capture on h2 with mate. The f2-bishop covers g1 and the g4-knight protects your rook on h2."
+            }
+          },
+          "scoring": {
+            "game_move": 1.0,
+            "within_winpct": [
+              [
+                3,
+                1.0
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "else": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

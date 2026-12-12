@@ -1,0 +1,1150 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.O1",
+  "stage": "S2",
+  "track": "openings",
+  "title": {
+    "ar": "مخزونك الأول من الافتتاحات",
+    "en": "First repertoire"
+  },
+  "summary": {
+    "ar": "تدرّب على الإيطالية وكارو–كان وغامبيت الوزير المرفوض، واربط كل ترتيب نقلات بخطة في وسط اللعب.",
+    "en": "Practise the Italian and the Caro–Kann and Queen’s Gambit Declined, linking moves to middlegame plans."
+  },
+  "prerequisites": [
+    "S1.O1"
+  ],
+  "patterns": [
+    "OPENING_PHASE"
+  ],
+  "lessons": [
+    {
+      "id": "S2.O1.L01",
+      "minutes": 7,
+      "title": {
+        "ar": "خطك الأول: الإيطالية",
+        "en": "Your first line: the Italian"
+      },
+      "goal": {
+        "ar": "تبني خطاً تعليمياً بالإيطالية وتعرف كيف تربطه بمبارياتك.",
+        "en": "You learn an Italian starter line and learn how to connect it to your games."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "في هذا المثال تبدأ بالإيطالية. اختر هذا الخط لمراجعة مبارياتك التي وصلت إلى الوضع بعد Bc5.",
+            "en": "In this example you start with the Italian. Use this line when reviewing your games that reached the position after Bc5."
+          },
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "solution": [
+            "c2c3",
+            "g8f6",
+            "d2d3",
+            "d7d6",
+            "e1g1",
+            "e8g8"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تهيّئ d4 وتمنح فيلك منفذاً من c4 إلى b3 عند الحاجة.",
+              "en": "You prepare d4 and give your c4-bishop b3 as a retreat."
+            },
+            "2": {
+              "ar": "يطوّر الطرف الآخر حصانه ويضغط على e4.",
+              "en": "Your opponent develops a knight and pressures e4."
+            },
+            "3": {
+              "ar": "تسند e4، وتفتح قطر فيل c1 قبل اختيار توقيت d4.",
+              "en": "You support e4 and open the c1-bishop’s diagonal before deciding when to play d4."
+            },
+            "4": {
+              "ar": "يحمي الطرف الآخر e5 ويفتح طريق فيل c8.",
+              "en": "Your opponent supports e5 and frees the c8-bishop."
+            },
+            "5": {
+              "ar": "تؤمّن ملكك وتضع الرخ قرب عمود e.",
+              "en": "You secure your king and bring a rook closer to the e-file."
+            },
+            "6": {
+              "ar": "يؤمّن الطرف الآخر ملكه أيضاً، ويصبح تحسين القطع تحضيراً للعمل في المركز.",
+              "en": "Your opponent secures the king too, so piece improvement can prepare central play."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استعِد نقلة تجهيز d4 من هذا الخط.",
+            "en": "Recall the move that prepares d4 in this line."
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "accept": {
+            "moves": [
+              "c2c3"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "يدعم {sol0} مربع d4 ببيدق يقدر على الأخذ إليه. تستطيع اختيار d3 أولاً لتأمين e4 إذا زاد ضغط الطرف الآخر على المركز.",
+            "en": "{sol0} supports d4 with a pawn that can recapture there. You can choose d3 first to shore up e4 if your opponent increases central pressure."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c2"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L02",
+      "minutes": 7,
+      "title": {
+        "en": "Typical replies and plans",
+        "ar": "الردود المعتادة وخططها"
+      },
+      "goal": {
+        "ar": "تتكيّف مع دفاع الحصانين وتستكمل التطوير بخطة هادئة.",
+        "en": "You adapt to the Two Knights Defence and finish development with a quiet plan."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "هنا اختار الطرف الآخر Nf6 عوضاً عن Bc5. الحصان يهاجم e4 الآن، فقرّر كيف تسنده قبل تجهيز d4.",
+            "en": "Here your opponent chose Nf6 instead of Bc5. The knight already attacks e4, so decide how to support it before preparing d4."
+          },
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "solution": [
+            "d2d3",
+            "f8c5",
+            "e1g1",
+            "d7d6",
+            "c2c3"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تحمي e4 وتمنح فيلك على c1 طريقاً للخروج.",
+              "en": "You protect e4 and free your c1-bishop."
+            },
+            "2": {
+              "ar": "يسدد الطرف الآخر فيله نحو f2 ويفتح طريق التبييت.",
+              "en": "Your opponent aims the bishop at f2 and clears the way to castle."
+            },
+            "3": {
+              "ar": "تُخرِج ملكك من المركز وتدعم f2 بالرخ.",
+              "en": "You move your king out of the centre and support f2 with your rook."
+            },
+            "4": {
+              "ar": "يثبّت الطرف الآخر e5 ويتجه إلى إكمال التطوير.",
+              "en": "Your opponent secures e5 and prepares to finish development."
+            },
+            "5": {
+              "ar": "تجهّز d4 بعد أن أمّنت الملك. يمكنك تطوير حصان b1 قبل فتح المركز إذا احتجت إلى مزيد من الدعم.",
+              "en": "You prepare d4 with your king secure. You can develop the b1-knight before opening the centre if you need more support."
+            }
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "بعد Nf6، ما الذي تحققه d3 فوراً؟",
+            "en": "After Nf6, what does d3 do immediately?"
+          },
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تهدد بمات على f7",
+                "en": "It threatens mate on f7"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "تدعم e4 وتفتح قطر فيل c1",
+                "en": "It supports e4 and opens the c1-bishop’s diagonal"
+              },
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "تكسب حصان f6",
+                "en": "It wins the f6-knight"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "يتحكم بيدق d3 في e4، ويصبح d2 خالياً أمام فيلك. لا ينشأ تهديد مباشر للملك.",
+            "en": "A pawn on d3 controls e4, and d2 is clear for your bishop. There is no immediate king threat."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L03",
+      "minutes": 7,
+      "title": {
+        "en": "Traps in your line",
+        "ar": "فخ في خط الإيطالية"
+      },
+      "goal": {
+        "ar": "تحسب الكش والنقلة الإجبارية قبل تحريك حصان مربوط بالوزير.",
+        "en": "You calculate checks and forced replies before moving a knight pinned to your queen."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "هذا مثال من الإيطالية عندما يربط الفيل حصانك على f3 بوزير d1. تأكد من موضع الفيل قبل تجربة الفخ.",
+            "en": "This Italian example starts with your f3-knight pinned to the d1-queen. Check the bishop’s placement before trying the trap."
+          },
+          "fen": "r2qkbnr/ppp2ppp/2np4/4p2b/2B1P3/2N2N1P/PPPP1PP1/R1BQK2R w KQkq - 1 6",
+          "orientation": "white",
+          "solution": [
+            "f3e5",
+            "h5d1",
+            "c4f7",
+            "e8e7",
+            "c3d5"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تكسب بيدقاً وتترك للطرف الآخر قرار أخذ الوزير. نقطة f7 تحت ضرب فيلك.",
+              "en": "You take a pawn and offer your opponent the decision to capture your queen. Your bishop attacks f7."
+            },
+            "2": {
+              "ar": "يأخذ الطرف الآخر الوزير في هذا الفرع ويترك ملكه في المركز.",
+              "en": "Your opponent takes the queen in this branch and leaves the king in the centre."
+            },
+            "3": {
+              "ar": "تجبر الملك على الخروج إلى e7.",
+              "en": "You force the king out to e7."
+            },
+            "4": {
+              "ar": "ينتقل الملك إلى المربع الوحيد المتاح.",
+              "en": "The king goes to its only available square."
+            },
+            "5": {
+              "ar": "حصانك الآخر يعطي المات. حصان e5 وفيل f7 يغطيان مخارج الملك.",
+              "en": "Your other knight delivers mate. The e5-knight and f7-bishop cover the king’s exits."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r2qkbnr/ppp2ppp/2np4/4N3/2B1P3/2N4P/PPPP1PP1/R1BbK2R w KQkq - 0 7",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أُخذ وزيرك في هذا الفرع. احسب الكش والمات.",
+            "en": "Your queen was taken in this branch. Calculate the check and mate."
+          },
+          "solution": [
+            "c4f7",
+            "e8e7",
+            "c3d5"
+          ],
+          "accept": {
+            "moves": [
+              "c4f7"
+            ],
+            "rule": {
+              "judge": "within_winpct",
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "يُجبر {sol0} الملك على {sol1} ثم يأتي {sol2}. ابحث عن المات الكامل قبل أن تعرض وزيرك للأخذ.",
+            "en": "{sol0} forces {sol1}, then {sol2} finishes. Calculate the full mate before offering your queen."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c4"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L04",
+      "minutes": 7,
+      "title": {
+        "en": "Your defence: main line",
+        "ar": "دفاعك أمام e4: خط كارو–كان"
+      },
+      "goal": {
+        "ar": "تلعب كارو–كان وتطوّر فيل c8 قبل تثبيت بيدق e6.",
+        "en": "You play the Caro–Kann and develop the c8-bishop before fixing the e6-pawn."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود. في الخط الكلاسيكي تبادلت في e4، والآن تستطيع إخراج الفيل إلى f5 مع مهاجمة الحصان.",
+            "en": "You are Black. In the Classical line you exchanged on e4, and now you can develop to f5 with tempo against the knight."
+          },
+          "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+          "orientation": "black",
+          "solution": [
+            "c8f5",
+            "e4g3",
+            "f5g6",
+            "h2h4",
+            "h7h6",
+            "g1f3"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تخرج الفيل من c8 وتهاجم حصان e4.",
+              "en": "You develop the c8-bishop and attack the e4-knight."
+            },
+            "2": {
+              "ar": "يفلت الحصان من الهجوم ويهاجم فيلك.",
+              "en": "The knight escapes and attacks your bishop."
+            },
+            "3": {
+              "ar": "تحافظ على الفيل خارج سلسلة البيادق.",
+              "en": "You keep the bishop outside your pawn chain."
+            },
+            "4": {
+              "ar": "يكسب الطرف الآخر مساحة ويهدد h5.",
+              "en": "Your opponent gains space and threatens h5."
+            },
+            "5": {
+              "ar": "تترك للفيل منفذاً إلى h7 عندما يدفع الطرف الآخر أكثر.",
+              "en": "You create h7 as a retreat if your opponent pushes farther."
+            },
+            "6": {
+              "ar": "يدعم الطرف الآخر مركزه ويستعد للتطوير الهادئ.",
+              "en": "Your opponent supports the centre and prepares to finish development."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أخرج فيل c8 مع تهديد مباشر.",
+            "en": "Develop your c8-bishop with a direct threat."
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "accept": {
+            "moves": [
+              "c8f5"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "يهاجم {sol0} حصان e4 ويفتح المجال لـe6 لاحقاً من دون أن تحبس الفيل خلف البيدق.",
+            "en": "{sol0} attacks the e4-knight and makes room for a later e6 without shutting the bishop behind the pawn."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c8"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L05",
+      "minutes": 7,
+      "title": {
+        "en": "Plans after move 10",
+        "ar": "خطط كارو–كان بعد النقلة العاشرة"
+      },
+      "goal": {
+        "ar": "تختار بين تحسين وضع الملك وكسر المركز بعد تطوير كارو–كان.",
+        "en": "You choose between securing your king and breaking in the centre after developing in the Caro–Kann."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "بعد النقلة العاشرة أنت تراقب بيدق d4. جهّز كسر c5، وتأكّد أولاً من أمان الملك ومن قدرة قطعك على الاستعادة في c5.",
+            "en": "After move ten, keep an eye on d4. Prepare the c5 break, first checking king safety and which pieces can recapture on c5."
+          },
+          "fen": "r2qkb1r/pp1n1pp1/2p1pn1p/7P/3P4/3Q1NN1/PPPB1PP1/R3K2R w KQkq - 2 12",
+          "orientation": "white",
+          "solution": [
+            "e1c1",
+            "f8e7",
+            "c1b1",
+            "e8g8"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "يبيّت الطرف الآخر طويلاً ويضع رخاً خلف بيدق d4.",
+              "en": "Your opponent castles long and places a rook behind d4."
+            },
+            "2": {
+              "ar": "تُخلي f8 للتبييت وتستكمل تطوير القطع.",
+              "en": "You clear f8 for castling and complete minor-piece development."
+            },
+            "3": {
+              "ar": "يبتعد الملك عن عمود c قبل فتح خطوط جناح الوزير.",
+              "en": "Your opponent moves the king away from the c-file before queenside lines open."
+            },
+            "4": {
+              "ar": "يخرج ملكك من المركز. راقب بعدها توقيت c5 واندفاع بيادق الطرف الآخر على جناح الملك.",
+              "en": "You move your king out of the centre. Watch for the right moment for c5 and for pawn advances against your castled king."
+            }
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "ما وظيفة كسر c5 في هذه البنية؟",
+            "en": "What is the purpose of the c5 break in this structure?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "حماية بيدق h6 مباشرة",
+                "en": "Defend h6 directly"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "إغلاق عمود c نهائياً",
+                "en": "Close the c-file permanently"
+              },
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "مهاجمة قاعدة المركز على d4 وفتح خطوط للقطع",
+                "en": "Challenge d4 and open lines for your pieces"
+              },
+              "correct": true
+            }
+          ],
+          "explain": {
+            "ar": "يتحكم بيدق c5 في d4، ويمكن أن يفتح التبادل عمود c أو قطر فيلك وفقاً لطريقة الأخذ.",
+            "en": "A pawn on c5 controls d4, and exchanges can open the c-file or your bishop’s diagonal depending on how the pawns capture."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L06",
+      "minutes": 7,
+      "title": {
+        "en": "Traps",
+        "ar": "فخ في كارو–كان"
+      },
+      "goal": {
+        "ar": "تتعرّف على مات الحصان في كارو–كان وتحسبه قبل إخراج الحصان.",
+        "en": "You recognise the Caro–Kann knight mate and calculate it before developing."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود. عندما يقفز حصان الطرف الآخر من e4 إلى d6، يكشف خط وزيره على عمود e. افحص أين يستطيع ملكك الفرار في هذا الفرع.",
+            "en": "You are Black. When your opponent’s knight jumps from e4 to d6, it uncovers the queen’s line down the e-file. Check where your king can escape in this branch."
+          },
+          "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+          "orientation": "black",
+          "solution": [
+            "g8f6",
+            "e4d6"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تطوّر حصان g8 وتترك حصان d7 في مكانه. بعد كش حصان الطرف الآخر لن يستطيع ملكك الفرار إلى d7.",
+              "en": "You develop the g8-knight and leave the d7-knight in place. After your opponent’s knight check, your own knight will block your king’s escape to d7."
+            },
+            "2": {
+              "ar": "بيدق e7 لا يستطيع أخذ الحصان لأن ذلك يكشف كش الوزير. مربعات هروب الملك مسدودة بقطعه.",
+              "en": "Your e7-pawn cannot take the knight because that exposes the queen’s check. Your own pieces block the king’s escape squares."
+            }
+          },
+          "highlights": [
+            {
+              "square": "e2",
+              "kind": "focus"
+            },
+            {
+              "square": "e4",
+              "kind": "focus"
+            },
+            {
+              "square": "d7",
+              "kind": "focus"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أغلق خط وزير e2 ببيدق وامنع المات على d6.",
+            "en": "Block the e2-queen’s line with a pawn and prevent mate on d6."
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "accept": {
+            "moves": [
+              "e7e6"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "يضع {sol0} البيدق على e6 حيث يحجب خط الوزير ويمكنه الأخذ على d5 أو f5 لاحقاً. بعد Nd6+ تستطيع الأخذ بـBxd6.",
+            "en": "{sol0} blocks the queen with your e6-pawn, which can later capture on d5 or f5. After Nd6+ you can take with Bxd6."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "e7"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "refutations": [
+            {
+              "move": "g8f6",
+              "line": [
+                "g8f6",
+                "e4d6"
+              ],
+              "text": {
+                "ar": "{ref1} مات لأن أخذ الحصان ببيدق e7 يكشف كشاً على ملكك.",
+                "en": "{ref1} is mate because taking with the e7-pawn exposes a check on your king."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L07",
+      "minutes": 7,
+      "title": {
+        "en": "Your defence vs 1.d4",
+        "ar": "دفاعك أمام d4: غامبيت الوزير المرفوض"
+      },
+      "goal": {
+        "ar": "تحافظ على بيدق d5 وتعرف متى تستهدف مركز الطرف الآخر في غامبيت الوزير المرفوض.",
+        "en": "You keep d5 supported and learn when to challenge your opponent’s centre in the Queen’s Gambit Declined."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود. ادعم d5 بدلاً من محاولة التمسك ببيدق c4 إذا أخذته، ثم جهّز التبييت وكسر c5.",
+            "en": "You are Black. Support d5, then prepare castling and the c5 break."
+          },
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "black",
+          "solution": [
+            "e7e6",
+            "b1c3",
+            "g8f6",
+            "c1g5",
+            "f8e7",
+            "e2e3"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تسند d5 وتفتح قطر فيل f8. فيل c8 سيحتاج خطة تطوير أخرى.",
+              "en": "You support d5 and open the f8-bishop’s diagonal. The c8-bishop will need a separate development plan."
+            },
+            "2": {
+              "ar": "يزيد الطرف الآخر الضغط على d5.",
+              "en": "Your opponent increases the pressure on d5."
+            },
+            "3": {
+              "ar": "تضيف مدافعاً عن d5 وتطوّر الحصان.",
+              "en": "You add a defender to d5 and develop a knight."
+            },
+            "4": {
+              "ar": "يربط الطرف الآخر الحصان بالوزير على d8.",
+              "en": "Your opponent pins the knight to your queen on d8."
+            },
+            "5": {
+              "ar": "تقطع الربط وتجهّز التبييت.",
+              "en": "You break the pin and prepare to castle."
+            },
+            "6": {
+              "ar": "يحمي الطرف الآخر d4 ويفتح طريق فيل f1.",
+              "en": "Your opponent reinforces d4 and frees the f1-bishop."
+            }
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "black",
+          "prompt": {
+            "ar": "استعِد نقلة الرفض التي تدعم d5.",
+            "en": "Recall the declining move that supports d5."
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "accept": {
+            "moves": [
+              "e7e6"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يدعم المركز ببيدق ويتيح تطوير فيل f8 نحو e7. خطّط لـc5 لتحرير قطعك لاحقاً.",
+            "en": "{sol0} supports your centre with a pawn and lets the f8-bishop develop to e7. Plan for c5 to free your pieces later."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "e7"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L08",
+      "minutes": 7,
+      "title": {
+        "en": "A simple setup vs 1.c4/1.Nf3/others",
+        "ar": "إعداد أمام c4 وNf3"
+      },
+      "goal": {
+        "ar": "تستخدم ترتيب نقلات مرناً ضد c4 وNf3 وتعرف متى يعود اللعب إلى غامبيت الوزير.",
+        "en": "You use a flexible move order against c4 and Nf3 and recognise when it transposes to the Queen’s Gambit."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "أنت بالأسود. قابل الإنجليزي بنقلات تترك لك إمكانية الدخول في بنية غامبيت الوزير المرفوض.",
+            "en": "You are Black. Meet the English with a move order that keeps the Queen’s Gambit Declined available."
+          },
+          "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1",
+          "orientation": "black",
+          "solution": [
+            "e7e6",
+            "b1c3",
+            "d7d5",
+            "d2d4",
+            "g8f6"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تفتح قطر الفيل وتجهّز d5.",
+              "en": "You free the bishop’s diagonal and prepare d5."
+            },
+            "2": {
+              "ar": "يطوّر الطرف الآخر الحصان ويضيف ضغطاً على d5.",
+              "en": "Your opponent develops the knight and adds pressure to d5."
+            },
+            "3": {
+              "ar": "تحتل المركز ببيدق محمي على d5.",
+              "en": "You occupy the centre with a defended pawn on d5."
+            },
+            "4": {
+              "ar": "يصل الطرف الآخر إلى بنية غامبيت الوزير المرفوض.",
+              "en": "Your opponent enters a Queen’s Gambit Declined structure."
+            },
+            "5": {
+              "ar": "تطوّر الحصان وتحافظ على دعم d5.",
+              "en": "You develop the knight and keep d5 supported."
+            }
+          }
+        },
+        {
+          "type": "concept",
+          "id": "c2",
+          "text": {
+            "ar": "أمام Nf3 يمكنك احتلال المركز، ثم اختيار ترتيب التطوير بحسب خطة الطرف الآخر.",
+            "en": "Against Nf3 you can occupy the centre, then choose a development order based on your opponent’s setup."
+          },
+          "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+          "orientation": "black",
+          "solution": [
+            "d7d5",
+            "g2g3",
+            "g8f6"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "تأخذ مساحة، مع مراقبة c4 التي ستضغط على d5.",
+              "en": "You take space while watching for c4 to pressure d5."
+            },
+            "2": {
+              "ar": "يهيّئ الطرف الآخر فيل جناح الملك بدلاً من الالتزام بـd4.",
+              "en": "Your opponent prepares a kingside fianchetto without committing to d4."
+            },
+            "3": {
+              "ar": "تطوّر قطعة وتحرس d5. تابع وضع بيادق الطرف الآخر قبل اختيار تبادل مركزي.",
+              "en": "You develop and guard d5. Watch your opponent’s pawn setup before choosing a central exchange."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L09",
+      "minutes": 6,
+      "title": {
+        "en": "Repertoire drill (spaced repetition)",
+        "ar": "مراجعة المخزون بالتكرار المتباعد"
+      },
+      "goal": {
+        "ar": "تسترجع القرار الأول في كل خط وتربطه بفكرة قبل التكرار.",
+        "en": "You recall the first decision in each line and tie it to an idea before repeating."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "استرجع الخطة قبل النقلة. عند المراجعة المتباعدة، اقرأ موضع البيادق واسم الإعداد ثم حاول التذكر قبل كشف الحل.",
+            "en": "Recall the plan before the move. On spaced review, read the pawn structure and setup, then try recalling the move before revealing it."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أنت بالأبيض. جهّز توسّع d4.",
+            "en": "You are White. Prepare the d4 expansion."
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "accept": {
+            "moves": [
+              "c2c3"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يهيّئ دعماً لبيدق d4 ويبقي لك إمكان اللعب بـd3 أولاً.",
+            "en": "{sol0} prepares support for d4 while leaving d3 available first."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c2"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أنت بالأسود. طوّر الفيل بتهديد.",
+            "en": "You are Black. Develop the bishop with a threat."
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "accept": {
+            "moves": [
+              "c8f5"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يهاجم e4 ويتيح وضع بيدقك على e6 بعد إخراج الفيل.",
+            "en": "{sol0} attacks e4 and lets you put a pawn on e6 with the bishop already outside."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "c8"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m3",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أنت بالأسود. ادعم نقطة d5.",
+            "en": "You are Black. Support d5."
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "accept": {
+            "moves": [
+              "e7e6"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "{sol0} ينسّق المركز مع تطوير فيل f8.",
+            "en": "{sol0} supports the centre while freeing the f8-bishop."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "e7"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L10",
+      "minutes": 7,
+      "title": {
+        "ar": "أين غادرت خطك؟ مثال للمراجعة",
+        "en": "Where did you leave your line? A review example"
+      },
+      "goal": {
+        "ar": "تحدّد أول اختلاف عن خطك وتعدّل الخطة بحسب ما تغيّر على الرقعة.",
+        "en": "You locate the first departure from your line and adjust your plan according to what changed on the board."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "text": {
+            "ar": "في هذه المحاكاة تنتظر d6 كما في خطك المرجعي، لكن الطرف الآخر يبيّت مباشرة. في مراجعة مباراتك، توقف عند أول اختلاف كهذا وانظر إلى ما بقي صالحاً من خطتك.",
+            "en": "In this sample you expect d6 from your reference line, but your opponent castles immediately. In your game review, pause at the first departure and see which parts of your plan still apply."
+          },
+          "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R b KQkq - 0 5",
+          "orientation": "black",
+          "solution": [
+            "e8g8",
+            "e1g1"
+          ],
+          "per_ply_explain": {
+            "1": {
+              "ar": "وقت خروج الملك المدافع تغيّر، وبيدق e5 ما زال بلا دعم من d6.",
+              "en": "Your opponent changes the timing of castling, and e5 still lacks d6 support."
+            },
+            "2": {
+              "ar": "تستطيع متابعة تأمين ملكك. قبل d4 افحص ضغط حصان f6 على e4.",
+              "en": "You can still secure your king. Before d4, check the f6-knight’s pressure on e4."
+            }
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "أي نقلة تسجّلها أول اختلاف إذا اتبعت النقلات نفسها حتى d3؟",
+            "en": "Which move do you record as the first departure if both lines match through d3?"
+          },
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "تبييت الطرف الآخر قبل d6",
+                "en": "Your opponent castling before d6"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "c3 التي في خطك بالفعل",
+                "en": "C3, which is already in your line"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "نقلة e4 الأولى",
+                "en": "The first move, e4"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "المراجعة تبدأ من أول فرع مختلف، ثم تسأل عن أثره. لم تصل إلى وضع مختلف عند e4 أو c3.",
+            "en": "Review starts at the first different branch, then asks what it changes. Neither e4 nor c3 had departed from the reference."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.O1.L11",
+      "minutes": 8,
+      "title": {
+        "en": "Opening test",
+        "ar": "اختبار الافتتاحيات"
+      },
+      "goal": {
+        "ar": "تختبر استرجاع النقلات وتشرح خطة كل بنية.",
+        "en": "You test recall and explain the plan behind each structure."
+      },
+      "patterns": [
+        "OPENING_PHASE"
+      ],
+      "steps": [
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أنت بالأبيض. واجه ضغط Nf6 بخطك الهادئ.",
+            "en": "You are White. Meet Nf6 with your quiet line."
+          },
+          "solution": [
+            "d2d3"
+          ],
+          "accept": {
+            "moves": [
+              "d2d3"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "{sol0} يسند e4 ويفتح طريق الفيل. يمكنك تجهيز c3 وd4 عقب التبييت.",
+            "en": "{sol0} supports e4 and frees the bishop. You can prepare c3 and d4 after castling."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "d2"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+          "orientation": "black",
+          "prompt": {
+            "ar": "أنت بالأسود. أزل الربط وجهّز التبييت.",
+            "en": "You are Black. Break the pin and prepare to castle."
+          },
+          "solution": [
+            "f8e7"
+          ],
+          "accept": {
+            "moves": [
+              "f8e7"
+            ],
+            "rule": {
+              "judge": "exact"
+            }
+          },
+          "explain": {
+            "ar": "يحجب {sol0} خط الفيل إلى الوزير ويخلي f8 للتبييت.",
+            "en": "{sol0} interrupts the bishop’s line to your queen and clears f8 for castling."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "piece",
+              "square": "f8"
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "أي كسر تشترك فيه كثير من أوضاع كارو–كان وغامبيت الوزير المرفوض؟",
+            "en": "Which break do many Caro–Kann and Queen’s Gambit Declined structures share?"
+          },
+          "options": [
+            {
+              "id": "b",
+              "text": {
+                "ar": "c5 للضغط على d4",
+                "en": "C5 to pressure d4"
+              },
+              "correct": true
+            },
+            {
+              "id": "a",
+              "text": {
+                "ar": "h5 لمهاجمة d4",
+                "en": "H5 to attack d4"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "a6 لتبديل وزيرك",
+                "en": "A6 to trade queens"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "من c5 يضغط بيدقك مباشرة على d4. احسب الأخذ والاستعادة قبل الدفع حتى لا تتنازل عن بيدق بلا مقابل.",
+            "en": "From c5 your pawn directly pressures d4. Calculate captures and recaptures before pushing so the break does not simply lose a pawn."
+          }
+        }
+      ],
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.8
+      }
+    }
+  ]
+}
