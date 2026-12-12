@@ -29,6 +29,7 @@ import io.miro.shah.feature.me.phaseName
 import io.miro.shah.feature.today.NoSanAction
 import io.miro.shah.feature.today.san
 import io.miro.shah.feature.today.tr
+import io.miro.shah.voice.VoiceListenButton
 
 @Composable
 fun CoachChatScreen(
@@ -138,6 +139,7 @@ fun CoachChatScreen(
                                 if (button != null) ShahButton(button.first, button.second, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
                             }
                         })
+                     if (turn.phase == ChatPhase.DONE && turn.text.isNotBlank()) VoiceListenButton(turn.text)
                     SharedLine(turn.reply)
                     if (latest && turn.phase == ChatPhase.STOPPED) {
                         ShahButton(tr(R.string.coach_retry), { viewModel.retry() }, variant = ButtonVariant.Ghost)

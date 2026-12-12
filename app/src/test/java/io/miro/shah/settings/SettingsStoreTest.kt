@@ -4,6 +4,7 @@ import io.miro.shah.core.coach.config.CoachModels
 import io.miro.shah.core.coach.config.Dialect
 import io.miro.shah.core.coach.config.Effort
 import io.miro.shah.core.coach.config.Provider
+import io.miro.shah.core.coach.voice.VoicePlaybackSettings
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -31,5 +32,14 @@ class SettingsStoreTest {
         assertEquals(store.current, CoachSettingsStore(backend).current)
         backend.map[CoachSettingsStore.KEY] = "{broken"
         assertEquals(Provider.NONE, CoachSettingsStore(backend).current.provider)
+    }
+    @Test fun voiceSettingsPersistAndSpeechRateIsNormalised() {
+        val backend = MapPrefsBackend()
+        val store = CoachSettingsStore(backend)
+        store.update { it.copy(voice = VoicePlaybackSettings(enabled = true, autoSpeakReview = true, speechRate = 9f, duckOtherAudio = false)) }
+        assertEquals(VoicePlaybackSettings.MAX_SPEECH_RATE, store.current.voice.speechRate)
+        assertEquals(VoicePlaybackSettings.MAX_SPEECH_RATE, CoachSettingsStore(backend).current.voice.speechRate)
+        assertTrue(CoachSettingsStore(backend).current.voice.enabled)
+        assertFalse(CoachSettingsStore(backend).current.voice.duckOtherAudio)
     }
 }

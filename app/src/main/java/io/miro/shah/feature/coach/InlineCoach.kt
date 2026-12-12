@@ -47,6 +47,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collect
+import io.miro.shah.voice.VoiceListenButton
 
 internal val LocalCoachConversation = staticCompositionLocalOf<CoachConversation?> { null }
 
@@ -122,6 +123,7 @@ internal fun InlineCoach(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         val ready = (answer as? InlineCoachAnswer.Ready)?.reply
+        if (ready != null && ready.text.isNotBlank()) VoiceListenButton(ready.text)
         if (ready != null && ready.lines.isNotEmpty()) {
             val side = attachment?.studentSide ?: Position.fromFen(ready.lines.first().line.startFen).sideToMove
             InlineLines(ready.lines.distinctBy { it.line }.mapIndexed { i, checked ->

@@ -203,6 +203,7 @@ class CoachSettingsStore(private val backend: PrefsBackend) {
 
     private fun load(): CoachSettings = backend.getString(KEY)
         ?.let { runCatching { json.decodeFromString(CoachSettings.serializer(), it) }.getOrNull() }
+        ?.normalised()
         ?: CoachSettings()
 
     /** A model id of the other provider is dropped (back to the default); blank endpoint = official endpoint. */
@@ -210,7 +211,7 @@ class CoachSettingsStore(private val backend: PrefsBackend) {
         val other = Provider.entries.filter { it != provider }.flatMap { CoachModels.presets(it) }.map { it.id }.toSet()
         val model = modelId?.trim()?.takeIf { it.isNotEmpty() && provider != Provider.NONE && it !in other }
         // R6: only a valid custom endpoint is ever stored (https, or http to this phone); anything else = official.
-        return copy(modelId = model, baseUrl = EndpointValidator.normalisedOrNull(baseUrl))
+        return copy(modelId = model, baseUrl = EndpointValidator.normalisedOrNull(baseUrl), voice = voice.normalized())
     }
 
     companion object {

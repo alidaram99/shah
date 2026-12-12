@@ -26,6 +26,9 @@ import io.miro.shah.core.designsystem.components.PasteTrailingButton
 import io.miro.shah.core.designsystem.components.ShahSwitchRow
 import io.miro.shah.core.designsystem.components.ShahTextField
 import io.miro.shah.security.TokenStore
+import io.miro.shah.voice.SpeakerState
+import io.miro.shah.core.coach.voice.SpeechLanguage
+import io.miro.shah.core.coach.voice.VoicePlaybackPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +47,33 @@ internal fun CoachSettingsScreen(c: AppContainer, open: (SettingsPage) -> Unit) 
     Choices(R.string.settings_dialect, settings.dialect, labels(Dialect.entries,
         R.string.settings_standard, R.string.settings_iraqi)) { dialect ->
         c.coachSettings.update { it.copy(dialect = dialect) }
+    }
+    Text(stringResource(R.string.voice_settings_title), style = MaterialTheme.typography.titleMedium)
+    SwitchRow(stringResource(R.string.voice_enabled), settings.voice.enabled, { enabled ->
+        c.coachSettings.update { it.copy(voice = it.voice.copy(enabled = enabled)) }
+        if (!enabled) c.voice.stop()
+    }, summary = stringResource(R.string.voice_settings_sub))
+    SwitchRow(stringResource(R.string.voice_auto_review), settings.voice.autoSpeakReview,
+        { enabled -> c.coachSettings.update { it.copy(voice = it.voice.copy(autoSpeakReview = enabled)) } },
+        enabled = settings.voice.enabled)
+    Choices(R.string.voice_speed, settings.voice.effectiveSpeechRate,
+        listOf(0.75f to "0.75×", 1.0f to "1.0×", 1.25f to "1.25×", 1.5f to "1.5×")) { rate ->
+        c.coachSettings.update { it.copy(voice = it.voice.withSpeechRate(rate)) }
+    }
+    SwitchRow(stringResource(R.string.voice_duck_audio), settings.voice.duckOtherAudio,
+        { enabled -> c.coachSettings.update { it.copy(voice = it.voice.copy(duckOtherAudio = enabled)) } })
+    val voiceState by c.voice.state.collectAsStateWithLifecycle()
+    val voiceTestSample = stringResource(R.string.voice_test_sample)
+    Button(onClick = {
+        if (voiceState is SpeakerState.Speaking) c.voice.stop()
+        else c.voice.speak(VoicePlaybackPolicy.prepareUtterance(
+            voiceTestSample, SpeechLanguage.from(settings.language), settings.voice,
+        ))
+    }) { Text(stringResource(if (voiceState is SpeakerState.Speaking) R.string.voice_stop else R.string.voice_test)) }
+    when (voiceState) {
+        is SpeakerState.LanguageMissing -> Text(stringResource(R.string.voice_missing_data), color = MaterialTheme.colorScheme.error)
+        is SpeakerState.Unavailable -> Text(stringResource(R.string.voice_unavailable), color = MaterialTheme.colorScheme.error)
+        else -> Unit
     }
     ShellLink(R.string.trust_sharing_title) { open(SettingsPage.AI_SHARING) }
     ShellLink(R.string.trust_usage_title) { open(SettingsPage.AI_USAGE) }

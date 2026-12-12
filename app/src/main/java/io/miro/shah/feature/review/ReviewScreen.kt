@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,6 +103,7 @@ import io.miro.shah.feature.games.formatPercent
 import io.miro.shah.feature.games.opponentName
 import io.miro.shah.feature.games.outcomeWord
 import io.miro.shah.feature.games.timeClassLabel
+import io.miro.shah.voice.VoiceListenButton
 import kotlin.math.roundToInt
 import io.miro.shah.core.designsystem.R as DsR
 
@@ -123,6 +125,7 @@ fun ReviewScreen(
     repertoire: io.miro.shah.core.data.learning.RepertoireRepository? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    DisposableEffect(viewModel) { onDispose { viewModel.onScreenDisposed() } }
     LaunchedEffect(state.transferTheme) {
         state.transferTheme?.let { theme -> onOpenPuzzles?.invoke(theme); viewModel.transferHandled() }
     }
@@ -295,6 +298,8 @@ private fun ColumnScope.SummaryTab(
         Modifier.fillMaxWidth().background(ShahTheme.colors.surface).padding(horizontal = ShahLayout.screenPadding, vertical = ShahSpace.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        ShahButton(stringResource(R.string.review_story_start), onClick = vm::startStory, variant = ButtonVariant.Secondary,
+            size = ButtonSize.Large, fullWidth = true)
         ShahButton(stringResource(R.string.review_start), onClick = vm::startReview, size = ButtonSize.Large, fullWidth = true)
         val trainable = game.moments.firstOrNull { it.mine && it.label?.isError == true }
         if (trainable != null) {
@@ -463,6 +468,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
         is ReviewMode.Line -> m.play.forPly
         is ReviewMode.Dialog -> m.forPly
         is ReviewMode.Explore -> state.index
+        is ReviewMode.Story -> m.story.beats[m.beatIndex].ply
         ReviewMode.Browse -> state.index
     }
     // The explanation sits right under the board (design principle 1), so the board gives way to it: the board
@@ -541,6 +547,7 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
             is ReviewMode.Line -> ModeBar(stringResource(R.string.cm_line_title_board), vm::backToGame)
             is ReviewMode.Dialog -> ModeBar(stringResource(R.string.cm_mode_dialog), vm::backToGame)
             is ReviewMode.Explore -> ModeBar(exploreTitle(game, game.branchIndex(m.v)), vm::backToGame, prominent = true)
+            is ReviewMode.Story -> ModeBar(stringResource(R.string.review_story_title), vm::stopStory, prominent = true)
         }
         Box(Modifier.fillMaxWidth().padding(start = ShahLayout.screenPadding, end = ShahLayout.screenPadding, top = ShahLayout.screenPadding, bottom = ShahLayout.screenPadding + ShahSpace.md)) {
             when (val m = state.mode) {
@@ -554,11 +561,32 @@ private fun ColumnScope.MovesTab(state: ReviewUiState, game: ReviewGame, vm: Rev
                 is ReviewMode.Line -> LineCard(m)
                 is ReviewMode.Dialog -> DialogCard(state, vm)
                 is ReviewMode.Explore -> ExploreCard(state, game, m.v, vm)
+                is ReviewMode.Story -> StoryCard(m, vm)
             }
         }
     }
     }
     TransportBar(state, vm)
+}
+
+@Composable
+private fun StoryCard(mode: ReviewMode.Story, vm: ReviewViewModel) {
+    val beat = mode.story.beats[mode.beatIndex]
+    Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+        Text(beat.headline, style = ShahTheme.type.titleSmall, color = ShahTheme.colors.textPrimary)
+        Text(stringResource(R.string.review_story_progress, ltrIsolate("${mode.beatIndex + 1} / ${mode.story.beats.size}")),
+            style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
+        Text(beat.displayText, style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
+        Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
+            ShahButton(stringResource(R.string.review_story_previous), vm::prevStoryBeat, variant = ButtonVariant.Ghost,
+                size = ButtonSize.Small, enabled = mode.beatIndex > 0)
+            ShahButton(stringResource(if (mode.playing) R.string.voice_pause else R.string.voice_play), vm::toggleStoryPlayPause,
+                variant = ButtonVariant.Secondary, size = ButtonSize.Small)
+            ShahButton(stringResource(R.string.review_story_next), vm::nextStoryBeat, variant = ButtonVariant.Ghost,
+                size = ButtonSize.Small, enabled = mode.beatIndex < mode.story.beats.lastIndex)
+            ShahButton(stringResource(R.string.voice_stop), vm::stopStory, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+        }
+    }
 }
 
 /**
@@ -693,6 +721,7 @@ private fun CoachLine(state: ReviewUiState, vm: ReviewViewModel) {
         val bodyColor = if (exp.body != null) ShahTheme.colors.textPrimary else ShahTheme.colors.textSecondary
         if (exp.body != null) Text(coachText(body, vm::showSan), style = ShahTheme.type.body, color = bodyColor)
         else Text(body, style = ShahTheme.type.body, color = bodyColor)
+        VoiceListenButton(exp.body ?: exp.moveText)
         if (exp.labelSource == LabelSource.CHESSKEY) {
             Text(stringResource(R.string.review_label_from_chesskey), style = ShahTheme.type.caption, color = ShahTheme.colors.textSecondary)
         }
