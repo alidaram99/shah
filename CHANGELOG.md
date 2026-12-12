@@ -3,6 +3,17 @@
 `tools/release/publish.ps1` reads the section for the version in `version.properties`:
 `### ar` and `### en`, 1–5 bullets each (shown in the in-app update sheet and the GitHub release).
 
+## 0.7.0
+### ar
+- اكتملت المرحلة الثانية من أكاديمية نديم بـ100 درس، مع إنجازات مهارية مبنية على أدلة تقدّمك الفعلية.
+- أضيف صوت نديم وتشغيل قصة المراجعة، ومشاركة لحظة من المباراة وودجت الشاشة الرئيسية.
+- صارت الرقعة مفهومة لقارئات الشاشة، وتتكيف واجهات التعلّم واللعب والمراجعة مع الخط الكبير.
+
+### en
+- Completed Stage S2 of Nadeem's Academy with 100 lessons and evidence-based skill milestones.
+- Added Nadeem voice and review-story playback, share-a-moment cards, and a home-screen widget.
+- Made the board accessible to screen readers and reflowed learning, play and review screens for large fonts.
+
 ## 0.6.2
 ### ar
 - أضيف مسار المباريات التاريخية ومباريات الكبار مع مركز «المباريات الرئيسية» والاختيار الموجّه والدراسة المرحلية.
