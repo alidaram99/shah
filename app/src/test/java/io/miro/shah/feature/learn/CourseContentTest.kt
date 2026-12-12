@@ -63,13 +63,33 @@ class CourseContentTest {
         assertEquals(70, written.count { it.id.startsWith("S1.") })
         val stageTwoPartOne = mapOf("S2.T1" to 16, "S2.T2" to 13, "S2.C1" to 11, "S2.C2" to 7, "S2.S1" to 10)
         val stageTwoPartTwo = mapOf("S2.E1" to 9, "S2.E2" to 9, "S2.O1" to 11, "S2.P1" to 6, "S2.M1" to 8)
-        for ((id, count) in stageTwoPartOne + stageTwoPartTwo) {
+        val stageThreePartOne = mapOf("S3.T1" to 13, "S3.C1" to 12, "S3.S1" to 13, "S3.S3" to 11)
+        for ((id, count) in stageTwoPartOne + stageTwoPartTwo + stageThreePartOne) {
             val course = catalog.courses.getValue(id)
             assertEquals(id, count, course.lessons.size)
             assertEquals(id, catalog.mapCourse(id)!!.lessons.map { it.id }, course.lessons.map { it.id })
         }
         assertEquals(100, written.count { it.id.startsWith("S2.") })
-        assertEquals(198, written.size)
+        assertEquals(56, written.count { it.id.startsWith("S3.") })
+        assertEquals(247, written.size)
+    }
+
+    @Test fun stageThreePartOneExercisesMatchTheTurnAndExplainTheAnswer() {
+        for (id in listOf("S3.T1", "S3.C1", "S3.S1", "S3.S3")) {
+            for (lesson in catalog.courses.getValue(id).lessons) {
+                assertTrue(lesson.id, lesson.steps.size >= 3)
+                for (step in lesson.steps) {
+                    val name = "${lesson.id}/${step.id}"
+                    val turn = CourseRules.start(step).sideToMove
+                    assertEquals(name, turn.name.lowercase(), step.orientation)
+                    if (step.type != StepType.CONCEPT) {
+                        assertTrue(name, !step.explain?.en.isNullOrBlank() && !step.explain?.ar.isNullOrBlank())
+                    }
+                }
+            }
+        }
+        val missedLines = catalog.courses.getValue("S3.C1").lessons.last()
+        assertEquals(missedLines.title, catalog.mapCourse("S3.C1")!!.lessons.last().title)
     }
 
     @Test fun theContentExercisesEveryFormatButDrill() {

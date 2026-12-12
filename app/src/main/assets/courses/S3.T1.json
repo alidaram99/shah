@@ -1,0 +1,1126 @@
+{
+ "schema": "shah.course/1",
+ "id": "S3.T1",
+ "stage": "S3",
+ "track": "tactics",
+ "title": {
+  "ar": "التكتيك ٣ والدفاع",
+  "en": "Tactics III and defence"
+ },
+ "summary": {
+  "ar": "تعلّم إيجاد النقلات الإجبارية لك ولخصمك والدفاع بموارد خفية واستثمار تفوقك المادي.",
+  "en": "Find forcing moves for both sides, defend resourcefully and convert material."
+ },
+ "prerequisites": [
+  "S2.T2"
+ ],
+ "lessons": [
+  {
+   "goal": {
+    "ar": "ابنِ شبكة مات بنقلة لا تعطي كشاً.",
+    "en": "Build a mating net with a move that gives no check."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "7k/4K3/2Q5/8/8/8/8/8 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "أدخل ملكك في شبكة المات. وزيرك على c6 يسيطر بالفعل على g6 ويستطيع الانتقال إلى عمود h. قبل الكش، احسب مربعات الهرب التي يجب أن يسيطر عليها ملكك.",
+      "en": "Bring your king into the net. Your queen already controls g6 from c6, and she can swing to the h-file. Before giving check, work out which flight squares your king must cover."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "7k/4K3/2Q5/8/8/8/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أوجد النقلة الهادئة التي تهيئ المات في دورك التالي.",
+      "en": "Find the quiet move that prepares mate on the next turn."
+     },
+     "solution": [
+      "e7f7",
+      "h8h7",
+      "c6h1"
+     ],
+     "accept": {
+      "moves": [
+       "e7f7"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يقطع ملكك الطريق إلى g7 وg8. لا يجد خصمك سوى h7، ثم يكش وزيرك من h1 على طول العمود ويمنع الهرب إلى h6.",
+      "en": "Your king cuts off g7 and g8. The opponent has only h7, and your queen then checks from h1 along the whole file while still covering the h6 escape."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "7k/4K3/2Q5/8/8/8/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما الذي تتحقق منه قبل لعب نقلة هادئة في هذه النهاية؟",
+      "en": "What must you check before playing a quiet move in this ending?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "لدى خصمك نقلة قانونية.",
+        "en": "The opponent retains a legal move."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "وزيرك أقرب إلى المركز.",
+        "en": "Your queen is closer to the centre."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يتعادل الملك المحروم من النقلات القانونية إذا لم يكن في كش. احسب مربعاته قبل تحريك الوزير.",
+      "en": "A king with no legal move draws if it is outside check. Count its legal squares before you move the queen."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L01",
+   "minutes": 8,
+   "title": {
+    "en": "Quiet move in a combination",
+    "ar": "النقلة الهادئة في التركيبة"
+   }
+  },
+  {
+   "goal": {
+    "ar": "ابحث عن كش بيني قبل الرد على خسارة قطعة.",
+    "en": "Look for an intermediate check before responding to material loss."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "3qk3/5p1p/6N1/8/2B5/8/5PPP/3Q2K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "تخيّل أن خصمك أخذ رخك للتو على d8. يستطيع وزيرك الاسترداد فوراً، لكن يمكنك إدخال كش بالفيل. يسيطر حصانك على e7 وf8، ويقطع وزيرك الهرب إلى d7.",
+      "en": "Imagine your opponent has just taken your rook on d8. Your queen can recapture immediately, but you can insert a bishop check. Your knight controls e7 and f8, while the queen cuts off d7."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "3qk3/5p1p/6N1/8/2B5/8/5PPP/3Q2K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "قارن تسلسل الاسترداد الإجباري بتبديل الوزيرين فوراً.",
+      "en": "Compare the forcing recapture sequence to an immediate queen trade."
+     },
+     "solution": [
+      "c4f7",
+      "e8f7",
+      "d1d8"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يكش فيلك من f7 ويسيطر على e8.",
+       "en": "Your bishop checks from f7 and covers e8."
+      },
+      "2": {
+       "ar": "يضطر خصمك إلى أخذ فيلك، فيتخلى ملكه عن d8.",
+       "en": "Your opponent must take your bishop. The king abandons d8."
+      },
+      "3": {
+       "ar": "تأخذ الوزير وتحتفظ بوزيرك. لو بدّلت فوراً لاستطاع الملك الاسترداد على d8.",
+       "en": "You take the queen and keep your own. An immediate trade would have let the king recapture on d8."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "3qk3/5p1p/6N1/8/2B5/8/5PPP/3Q2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي مهرب يمنعه حصانك على g6 بعد كش الفيل على f7؟",
+      "en": "Which escape does your knight on g6 rule out after Bxf7+?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "d7",
+        "en": "d7"
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "e7",
+        "en": "e7"
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يغطي الحصان e7 وf8، ويغطي وزيرك d7 على العمود المفتوح.",
+      "en": "The knight covers e7 and f8. Your queen covers d7 on the open file."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L02",
+   "minutes": 8,
+   "title": {
+    "en": "Zwischenzug in defence",
+    "ar": "النقلة البينية في الدفاع"
+   }
+  },
+  {
+   "goal": {
+    "ar": "قارن تهديد خصمك بنقلتك الإجبارية.",
+    "en": "Compare the opponent's threat with your own forcing move."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "6k1/5ppp/8/q7/8/8/5PPP/4R1K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "يهاجم وزير خصمك رخك قطرياً من a5. افحص الصف الأخير قبل إهدار نقلة في حماية الرخ.",
+      "en": "The opponent's queen attacks your rook from a5 down the diagonal. Look at the back rank before spending a tempo protecting it."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "6k1/5ppp/8/q7/8/8/5PPP/4R1K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "استغل ضعف الصف الأخير الآن.",
+      "en": "Use the weakness on the back rank now."
+     },
+     "solution": [
+      "e1e8"
+     ],
+     "accept": {
+      "moves": [
+       "e1e8"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يكش رخك على امتداد الصف الثامن. لا يستطيع خصمك الحجب بالوزير، وتحصر بيادقه ملكه.",
+      "en": "Your rook checks along the eighth rank. Your opponent cannot interpose the queen and the pawns seal the king in."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "6k1/5ppp/8/q7/8/8/5PPP/4R1K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "لماذا يشكل الصف الأخير هدفاً؟",
+      "en": "Why is the back rank a target?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيادق خصمك تسد مربعات هرب ملكه.",
+        "en": "The opponent's own pawns occupy the flight squares."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "ملك خصمك في كش بالفعل.",
+        "en": "The opponent's king is already in check."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "تحصر بيادق f7 وg7 وh7 الملك. يستغل رخك هذا الحصار بكش من الجانب.",
+      "en": "The pawns on f7, g7 and h7 box in the king. A rook check from the side uses that confinement."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L03",
+   "minutes": 8,
+   "title": {
+    "en": "Counter-attack instead of defence",
+    "ar": "الهجوم المضاد بدلاً من الدفاع"
+   }
+  },
+  {
+   "goal": {
+    "ar": "ابحث عن كش قابل للتكرار حين لا يسعك تبديل الوزيرين بأمان.",
+    "en": "Look for a repeatable check when you cannot safely trade queens."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "8/5ppk/4Q3/6K1/8/8/p7/1q6 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "احصر مهارب ملك خصمك بعد كل كش. الكش الواحد يؤخر التهديد وحسب. وقد ينقذك مربعان للكش إذا أعادك كل رد إلى الوضع نفسه.",
+      "en": "Map the opposing king's escapes after every check. A single check merely delays a threat. Two checking squares can save the game if each reply returns you to the same position."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "8/5ppk/4Q3/6K1/8/8/p7/1q6 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ابدأ الدورة، ثم اكش على الصف الأخير بعد تراجع الملك.",
+      "en": "Start the cycle and give the next rank check after the king retreats."
+     },
+     "solution": [
+      "e6h3",
+      "h7g8",
+      "h3c8",
+      "g8h7"
+     ],
+     "accept": {
+      "moves": [
+       "e6h3"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "تناوب بين عمود h والصف الثامن. حين يعود الملك إلى h7، يرجع وزيرك إلى h3 على القطر؛ فلا يأتي دور يسمح لبيدق a بالترقية.",
+      "en": "You alternate between the h-file and the eighth rank. After the king returns to h7, your queen can go back to h3 along the diagonal; the a-pawn never gets a turn to promote."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "8/5ppk/4Q3/6K1/8/8/p7/1q6 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما الذي يثبت أن سلسلة كشوش تفرض التعادل؟",
+      "en": "What would prove that a sequence of checks forces a draw?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "تستطيع إعطاء كشين متتاليين.",
+        "en": "You can give two checks in a row."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "يفشل كل مهرب أو يعيد الملك إلى دورة الكش.",
+        "en": "Every escape fails or returns to the checking cycle."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "افحص الحجب والأخذ وهروب الملك في كل دور. لا تضمن الكشوش المتكررة التعادل إلا إذا عجز خصمك عن الخروج منها بأمان.",
+      "en": "Check blocks, captures and king escapes at each turn. Repeated checks only secure a draw if your opponent cannot leave the cycle safely."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L04",
+   "minutes": 8,
+   "title": {
+    "en": "Perpetual check",
+    "ar": "الكش الدائم"
+   }
+  },
+  {
+   "goal": {
+    "ar": "تعرّف على فخ الردب عندما تفقد معظم قطعك.",
+    "en": "Recognise a stalemate trap when most of your pieces are gone."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "8/8/5r2/4K3/8/1Q6/8/k7 b - - 0 1",
+     "orientation": "black",
+     "text": {
+      "ar": "لا نقلة لملكك؛ فوزير خصمك على b3 يسيطر على a2 وb2 وb1. رخك قطعتك الوحيدة القادرة على الحركة. قد تغري التضحية خصمك بإزالته قبل الأوان.",
+      "en": "Your king has no move: the opposing queen on b3 covers a2, b2 and b1. Your rook is your only movable piece. A sacrifice can tempt the opponent to remove it prematurely."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "8/8/5r2/4K3/8/1Q6/8/k7 b - - 0 1",
+     "orientation": "black",
+     "text": {
+      "ar": "شاهد ما يحدث إذا أخذ خصمك الرخ الذي يكش بملكه.",
+      "en": "See what happens when the opponent takes the checking rook with the king."
+     },
+     "solution": [
+      "f6e6",
+      "e5e6"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يكش رخك ويعرض نفسه على الملك. هذا فخ؛ يمكن لخصمك رفض الأخذ أو الأخذ بالوزير.",
+       "en": "Your rook checks and offers itself to the king. This is a trap: the opponent can decline the offer or take with the queen."
+      },
+      "2": {
+       "ar": "يأخذ خصمك بالملك ويترك وزيره على b3. لا نقلة قانونية لك وملكك خارج الكش: ردب.",
+       "en": "The opponent takes with the king and leaves the queen on b3. You have no legal move and your king is outside check: stalemate."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "8/8/5r2/4K3/8/1Q6/8/k7 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "لماذا يتفادى الأخذ بالوزير هذا الفخ؟",
+      "en": "Why does taking with the queen avoid the trap?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "يغادر الوزير b3 ويخلي بعض مربعات ملكك.",
+        "en": "The queen leaves b3 and releases some of your king's squares."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "يكش الوزير من e6 على a1.",
+        "en": "The queen on e6 gives check to a1."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا يكش الوزير من e6 على a1، لكنه لم يعد يسيطر على b1 أو b2. ما دامت لديك نقلة قانونية فلا ردب.",
+      "en": "A queen on e6 does not check a1, but it no longer covers b1 or b2. With a legal move, you cannot claim stalemate."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L05",
+   "minutes": 8,
+   "title": {
+    "en": "Stalemate tricks for the defender",
+    "ar": "فخاخ الردب للمدافع"
+   }
+  },
+  {
+   "goal": {
+    "ar": "تعرّف على حصن الزاوية أمام الفيل من اللون الخطأ.",
+    "en": "Recognise a corner fortress against the wrong bishop."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "k7/P7/2K5/8/8/6B1/8/8 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "يترقى بيدقك على a8. فيلك داكن المربعات لا يسيطر على ذلك المربع الفاتح، وملك خصمك وصل إليه. لا تفيدك زيادة العتاد إذا عجزت عن طرده.",
+      "en": "Your pawn promotes on a8. Your dark-squared bishop cannot cover that light square, and the opponent's king is already there. More material does not help if you cannot evict it."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "k7/P7/2K5/8/8/6B1/8/8 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما النتيجة مع أفضل لعب؟",
+      "en": "What result does best play produce?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "تعادل.",
+        "en": "Draw."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "فوز إجباري لك.",
+        "en": "A forced win for you."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا يستطيع فيلك كش الملك على a8. ولا يستطيع ملكك الاقتراب ما دام ملك خصمك هناك، فلا يمكنك إخلاء مربع الترقية.",
+      "en": "Your bishop cannot check the king on a8. Your king cannot approach a8 while the opposing king occupies it, so you cannot clear the promotion square."
+     },
+     "claim": {
+      "kind": "tb_wdl",
+      "value": "draw"
+     },
+     "id": "s2"
+    },
+    {
+     "type": "concept",
+     "fen": "k7/P7/2K5/8/8/6B1/8/8 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد كيف يقترب ملكك من دون أن يطرد خصمك من الزاوية.",
+      "en": "Watch how your king can approach but cannot drive the opponent off the corner."
+     },
+     "solution": [
+      "c6b6"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يسيطر ملكك على a7 وb7 وفيلك على b8. ملك خصمك على a8 خارج الكش ولا نقلة قانونية له، فيتعادل الطرفان فوراً.",
+       "en": "Your king covers a7 and b7, and your bishop controls b8. The opposing king on a8 is untouched and has no legal move, so the game is drawn immediately."
+      }
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L06",
+   "minutes": 8,
+   "title": {
+    "en": "Fortress ideas",
+    "ar": "أفكار الحصن"
+   }
+  },
+  {
+   "goal": {
+    "ar": "استعمل قطعة مهددة بالسقوط لاسترداد عتاد مع كسب زمن.",
+    "en": "Use a doomed piece to recover material with tempo."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "3rk3/3q4/8/8/5b2/8/3R4/3QK3 b - - 0 1",
+     "orientation": "black",
+     "text": {
+      "ar": "وزيرك ورخ خصمك متقابلان على عمود d. ابحث عن أخذ إجباري بالقطعة المهددة قبل تحريك قطعة أخرى لحمايتها.",
+      "en": "Your queen and the opposing rook face each other down the d-file. Look for a forcing capture by the piece under attack before moving another piece to protect it."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "3rk3/3q4/8/8/5b2/8/3R4/3QK3 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "خذ الرخ مع كش إن أمكن.",
+      "en": "Take the rook with check if you can."
+     },
+     "solution": [
+      "d7d2",
+      "d1d2",
+      "d8d2"
+     ],
+     "accept": {
+      "moves": [
+       "d7d2"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يأخذ وزيرك المهدد الرخ مع كش. وبعد تبديل الوزيرين يبقى رخك على d2 تحت حماية فيلك، فتربح رخاً كاملاً.",
+      "en": "Your threatened queen takes the rook with check. After the queen trade your rook stays on d2 because your bishop guards it, and you have gained a full rook."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "3rk3/3q4/8/8/5b2/8/3R4/3QK3 b - - 0 1",
+     "orientation": "black",
+     "prompt": {
+      "ar": "ماذا تحسب بعد تضحية القطعة المهددة؟",
+      "en": "What should you count after a desperado capture?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "كل الأخذ بعد انقضاء النقلات الإجبارية.",
+        "en": "All captures after the forcing moves end."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "العتاد الذي تأخذه في النقلة الأولى وحسب.",
+        "en": "Only the material you take on the first move."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "قد يأخذ خصمك القطعة المهددة في النهاية. قارن العتاد وأمان الملكين بعد اكتمال الخط لتعرف فائدة الأخذ البيني.",
+      "en": "The opponent may still take the doomed piece. Compare the final material and king safety to see whether the intermediate capture helped."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L07",
+   "minutes": 8,
+   "title": {
+    "en": "Desperado defence",
+    "ar": "تضحية القطعة المهددة"
+   }
+  },
+  {
+   "goal": {
+    "ar": "أعد تقييم التضحية بعد خمس من نقلاتك.",
+    "en": "Reassess a sacrifice after five of your moves."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "text": {
+      "ar": "استرد خصمك على d5 بالحصان. لا يحمي بيدق f7 إلا الملك. احسب ما تناله مقابل التضحية على f7، وأين يستطيع الملك الهرب.",
+      "en": "Your opponent recaptured on d5 with the knight. The pawn on f7 has only the king to protect it. Calculate what you gain for sacrificing on f7, including where the king can run."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "text": {
+      "ar": "تابع فكرة هجوم الكبد المقلي خلال خمس من نقلاتك.",
+      "en": "Follow the Fried Liver idea through five of your turns."
+     },
+     "solution": [
+      "g5f7",
+      "e8f7",
+      "d1f3",
+      "f7e6",
+      "b1c3",
+      "c6b4",
+      "e1g1",
+      "c7c6",
+      "d2d4"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يهاجم حصانك الوزير على d8 والرخ على h8.",
+       "en": "Your knight attacks the queen on d8 and rook on h8."
+      },
+      "2": {
+       "ar": "يأخذ خصمك الحصان ويفقد حق التبييت.",
+       "en": "The opponent takes the knight and gives up the right to castle."
+      },
+      "3": {
+       "ar": "يكش وزيرك على عمود f ويترصد الحصان على d5.",
+       "en": "Your queen checks along the f-file and eyes the knight on d5."
+      },
+      "4": {
+       "ar": "يخرج ملك خصمك إلى e6 ليساعد في الدفاع عن d5.",
+       "en": "Your opponent brings the king to e6 to help defend d5."
+      },
+      "5": {
+       "ar": "تطوّر حصانك وتزيد الضغط على حصان d5.",
+       "en": "You develop and add pressure on the knight at d5."
+      },
+      "6": {
+       "ar": "ينقل خصمك حصان c6 إلى b4 لتعزيز الدفاع عن d5.",
+       "en": "The opponent brings the c6-knight to b4 to reinforce d5."
+      },
+      "7": {
+       "ar": "تبيّت لتأمين ملكك وتقريب رخ f من الهجوم.",
+       "en": "You castle to secure your king and bring the f-rook closer to the attack."
+      },
+      "8": {
+       "ar": "يعزز خصمك مربع d5 ببيدق c.",
+       "en": "The opponent reinforces d5 with the c-pawn."
+      },
+      "9": {
+       "ar": "تفتح جبهة أخرى ضد e5. ما زلت قد ضحّيت بحصان مقابل بيدق، وتعويضك هو انكشاف ملك خصمك وتقدّمك في التطوير.",
+       "en": "You open a second front against e5. You are still down a knight for a pawn; the exposed king and your development are your compensation."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي مربع تعيد تقييمه بعد دخول الملك إلى المركز؟",
+      "en": "Which square must you revisit once the king enters the centre?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "a6",
+        "en": "a6"
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "d5",
+        "en": "d5"
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يحمي الملك على e6 حصان d5. يستطيع وزيرك وفيلك وحصانك المطوّر مهاجمته، لكن خصمك يعزز الدفاع عن d5، فأعد العد قبل الأخذ.",
+      "en": "The king on e6 defends the knight on d5. Your queen, bishop and newly developed knight can attack it, but d5 gains new defenders, so update the count before taking."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L08",
+   "minutes": 8,
+   "title": {
+    "en": "4–5 move combinations",
+    "ar": "تركيبات من أربع إلى خمس نقلات"
+   }
+  },
+  {
+   "goal": {
+    "ar": "اجمع بين هجوم قطري وتهديد على الصف الأخير.",
+    "en": "Combine a diagonal attack with a back-rank threat."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "6k1/5ppp/8/7Q/8/3B4/8/4R1K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "أمام الملك المبيّت، يتجه وزيرك وفيلك إلى h7 فيما يستطيع رخك استخدام عمود e المفتوح. قارن الكشوش قبل الالتزام بأحدها.",
+      "en": "Against a castled king, your queen and bishop point at h7 while your rook can use the open e-file. Compare the checks before committing."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "6k1/5ppp/8/7Q/8/3B4/8/4R1K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "استعن بالفيل والوزير للكش من h7 ثم أكمل الهجوم.",
+      "en": "Use your bishop and queen to check from h7, then finish the attack."
+     },
+     "solution": [
+      "h5h7",
+      "g8f8",
+      "h7h8"
+     ],
+     "accept": {
+      "moves": [
+       "h5h7"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يحمي فيلك h7 فيضطر الملك للتراجع إلى f8. يكش وزيرك من h8 ويمنع رخك على e1 الهرب إلى e7، فيما تسد البيادق الباقية المهارب الأخرى.",
+      "en": "Your bishop guards h7, so the king must retreat to f8. The queen checks from h8 and your rook on e1 denies e7. The remaining pawns block the other exits."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "6k1/5ppp/8/7Q/8/3B4/8/4R1K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ماذا يتغير لو كان خصمك قد لعب h6 من قبل؟",
+      "en": "If your opponent had already played h6, what would change?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "يلزمك فحص مربع الهرب h7.",
+        "en": "You would have to check the h7 flight square."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "يصبح عمود e مغلقاً.",
+        "en": "The e-file would be closed."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "انتقال بيدق h يخلي h7، لكن وزيرك أو فيلك قد يظل مسيطراً عليه. أعد حساب المهرب حتى لو ظل العمود مفتوحاً.",
+      "en": "Moving the h-pawn clears h7, but your queen or bishop may still cover it. Recalculate the escape even when the file stays open."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L09",
+   "minutes": 8,
+   "title": {
+    "en": "Combinations against the castled king",
+    "ar": "تركيبات ضد الملك المبيّت"
+   }
+  },
+  {
+   "goal": {
+    "ar": "ميّز بين فوز إجباري ومورد دفاعي للتعادل.",
+    "en": "Distinguish a forcing win from a defensive drawing resource."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "6k1/5ppp/8/8/R7/8/5PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "افحص الصف الأخير في الوضع الأول. وفي الثاني أعد حساب العتاد وحدد النتيجة القانونية.",
+      "en": "For the first position, check the back rank. For the second, reset your material count and check the legal result."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "6k1/5ppp/8/8/R7/8/5PPP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أنهِ الهجوم.",
+      "en": "Finish the attack."
+     },
+     "solution": [
+      "a4a8"
+     ],
+     "accept": {
+      "moves": [
+       "a4a8"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يسيطر رخك على الصف الثامن وتشغل بيادق خصمك مربعات هرب ملكه الثلاثة.",
+      "en": "The rook controls the eighth rank and all three pawn-shield squares are occupied by the opponent's own pawns."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "8/8/8/8/8/1k6/8/K7 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "هل يستطيع أي منكما فرض الفوز؟",
+      "en": "Can either player force a win?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "نعم، يمكن للمعارضة أن تفرض المات.",
+        "en": "Yes, opposition can force mate."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "لا، لا يستطيع ملكان وحدهما تحقيق المات.",
+        "en": "No, the kings alone cannot mate."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "تساعد المعارضة بيدقاً على الترقية. ومع ملكين فقط يستحيل الوصول إلى وضع مات.",
+      "en": "Opposition can help a pawn promote. With nothing except kings there is no possible mating position."
+     },
+     "claim": {
+      "kind": "tb_wdl",
+      "value": "draw"
+     },
+     "id": "s3"
+    }
+   ],
+   "kind": "test",
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "id": "S3.T1.L10",
+   "minutes": 12,
+   "title": {
+    "en": "Tactics III test",
+    "ar": "اختبار التكتيك ٣"
+   }
+  },
+  {
+   "goal": {
+    "ar": "بدّل وزير خصمك النشيط مع الاحتفاظ برخك الزائد.",
+    "en": "Exchange the opponent's active queen while retaining your extra rook."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "3r2k1/5pp1/7p/3q4/8/3Q4/5PPP/R2R2K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "تتقدم برخ والوزيران متقابلان على عمود d. قبل إبقائهما للهجوم، تحقّق مما إذا كان التبديل الفوري يترك لك نهاية رابحة.",
+      "en": "You are a rook ahead and the queens face each other on the d-file. Before keeping them on for an attack, check whether an immediate exchange leaves a winning endgame."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "3r2k1/5pp1/7p/3q4/8/3Q4/5PPP/R2R2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أزل وزير خصمك من الرقعة.",
+      "en": "Remove the opponent's queen from the board."
+     },
+     "solution": [
+      "d3d5",
+      "d8d5",
+      "d1d5"
+     ],
+     "accept": {
+      "moves": [
+       "d3d5"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "بعد الأخذ على d5 يسترد رخ خصمك، ثم يأخذه رخك على عمود d. تبقى برخّين أمام بيادق من دون كشوش من وزير الخصم.",
+      "en": "After you take on d5, the opposing rook recaptures and your d-rook takes it. You finish with two rooks against pawns and no opposing queen checks."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "3r2k1/5pp1/7p/3q4/8/3Q4/5PPP/R2R2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "رخ خصمك يدافع عن d5. ماذا تفحص قبل التبديل؟",
+      "en": "The opposing rook defends d5. What should you check before trading?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "تسلسل الاسترداد والعتاد المتبقي.",
+        "en": "The recapture sequence and the resulting material."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "هل تساوي قيمة الوزير عادةً تسعة بيادق؟",
+        "en": "Whether queens are usually worth nine pawns."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا تثبّت تفوقك إلا إذا تركك التبديل في النهاية المطلوبة. احسب كل استرداد وافحص التهديدات قبل أول أخذ.",
+      "en": "You bank an advantage only if the exchanges leave the desired ending. Count every recapture and inspect threats before the first capture."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L11",
+   "minutes": 8,
+   "title": {
+    "en": "Win the won position: simplify",
+    "ar": "تبسيط الوضع الرابح"
+   }
+  },
+  {
+   "goal": {
+    "ar": "أمّن مهرباً لملكك قبل أن يستغل خصمك الصف الأخير.",
+    "en": "Secure an escape square before the opponent can exploit the back rank."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "3q2k1/5ppp/8/8/8/4Q3/5PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "تتقدم برخ لكن خصمك لا يزال يملك وزيراً قد يستغل الكشوش إذا غادر رخك الصف الأول. افحص مهارب ملكك قبل تقديم الرخ.",
+      "en": "You lead by a rook. The opponent still has a queen and can look for checks if your rook leaves the first rank. Inspect your king's exits before sending the rook forward."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "3q2k1/5ppp/8/8/8/4Q3/5PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "جرّب احتياطاً بسيطاً يمنح ملكك مهرباً.",
+      "en": "Try a small precaution that gives your king an exit."
+     },
+     "solution": [
+      "h2h3"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يخلي بيدق h مربع h2، فيمكن لملكك اللجوء إليه عند كش على الصف الأخير. تحتفظ برخك ويمكنك تحسين موقعه لاحقاً.",
+       "en": "Your h-pawn vacates h2, so a back-rank check may be met by moving the king there. You keep the rook and can improve it next."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "3q2k1/5ppp/8/8/8/4Q3/5PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي مربع يتاح لملكك بعد h3؟",
+      "en": "Which square becomes available to your king after h3?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "h4",
+        "en": "h4"
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "h2",
+        "en": "h2"
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يخلي البيدق h2. في المباراة افحص أيضاً سيطرة خصمك على ذلك المربع قبل الاعتماد عليه.",
+      "en": "The pawn vacates h2. In a game, also check whether the opponent controls that square before relying on it."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L12",
+   "minutes": 8,
+   "title": {
+    "en": "Avoid counterplay after winning material",
+    "ar": "منع اللعب المضاد بعد كسب العتاد"
+   }
+  },
+  {
+   "goal": {
+    "ar": "استثمر تفوقك بحصان بالحدّ من لعب الرخ المضاد.",
+    "en": "Convert an extra knight by controlling rook counterplay."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r5k1/p4ppp/8/8/8/2N5/P4PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "تتقدم بحصان، أي ما يقارب ثلاثة بيادق في حساب العتاد. يستطيع رخ خصمك مغادرة a8 للكش أو لمهاجمة بيادقك. نشّط رخك وراقب صفك الأخير قبل استخدام الحصان لمهاجمة هدف ثانٍ.",
+      "en": "You lead by a knight, roughly three pawns of material. The opponent's rook can leave a8 to check or attack your pawns. Activate your own rook and watch your back rank before using the knight to attack a second target."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "r5k1/p4ppp/8/8/8/2N5/P4PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي تبديل يبقي حصانك الزائد ويزيل أخطر قطعة قادرة على الكش؟",
+      "en": "Which exchange would keep your extra knight while removing the most dangerous checking piece?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "ضحِّ بالحصان لتبديل زوج من البيادق.",
+        "en": "Give up the knight to trade one pair of pawns."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "بدّل الرخين إذا أبقى الاسترداد تركيب بيادقك آمناً.",
+        "en": "Trade rooks if the recapture leaves your pawn structure safe."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يُبقي تبديل الرخين حصانك في مواجهة البيادق ويزيل كشوش خصمك بعيدة المدى. احسب الاستردادات وافحص البيادق السالكة السريعة قبل الالتزام.",
+      "en": "Exchanging rooks leaves your knight against pawns and removes the opponent's long-range checks. Count the recaptures and check for fast passers before committing."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "playout",
+     "fen": "r5k1/p4ppp/8/8/8/2N5/P4PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب خمس نقلات وحافظ على تفوق يقيّمه المحرك بثلاثة بيادق على الأقل.",
+      "en": "Play five turns and keep at least a three-pawn engine advantage."
+     },
+     "explain": {
+      "ar": "أبقِ حصانك محمياً وامنح ملكك مساحة قبل مهاجمة البيادق. تبديل الرخين مفيد عندما يكون آمناً، ويمكنك أيضاً استغلال حصانك الزائد لتحسين وضعك تدريجياً.",
+      "en": "Keep your knight protected and give your king room before attacking pawns. A safe rook trade is welcome, but you can also use your extra knight to improve gradually."
+     },
+     "goal": {
+      "type": "hold_eval",
+      "moves": 5,
+      "min_cp": 300,
+      "max_takebacks": 1
+     },
+     "opponent": {
+      "engine": "stockfish"
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.T1.L13",
+   "minutes": 8,
+   "title": {
+    "en": "Play-out: convert +3",
+    "ar": "تطبيق: استثمار تفوق بثلاثة بيادق"
+   }
+  }
+ ]
+}
