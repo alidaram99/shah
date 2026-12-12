@@ -1,0 +1,942 @@
+{
+ "schema": "shah.course/1",
+ "id": "S3.S3",
+ "stage": "S3",
+ "track": "strategy",
+ "title": {
+  "ar": "أمان الملك والهجوم",
+  "en": "King safety and attack"
+ },
+ "summary": {
+  "ar": "اختر مأوى آمناً لملكك، ونظّم هجوماً منسقاً، ودافع بأقل تغيير لازم.",
+  "en": "Choose safe shelter, organise a coordinated attack and defend with the smallest necessary change."
+ },
+ "prerequisites": [
+  "S2.T2",
+  "S2.S1"
+ ],
+ "lessons": [
+  {
+   "goal": {
+    "ar": "اختر مأوى ملكك بمقارنة الأعمدة المفتوحة وغطاء البيادق.",
+    "en": "Choose your king's shelter by comparing open files and pawn cover."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r4rk1/1pp2ppp/8/8/8/8/PP3PPP/R3K2R w KQ - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "ينظر رخ خصمك عبر عمود a شبه المفتوح نحو بيدق a2. ولا تزال بيادق f وg وh تشكّل ساتراً لملكك. قارن المأويين ثم افحص هل يمر ملكك بمربع مهدد.",
+      "en": "Your opponent's rook looks down a semi-open a-file at your a2-pawn. Your f-, g- and h-pawns still form a shield. Before castling, compare the two shelters and check whether the king crosses an attacked square."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r4rk1/1pp2ppp/8/8/8/8/PP3PPP/R3K2R w KQ - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "بيّت جهة الساتر السليم.",
+      "en": "Castle toward the intact shield."
+     },
+     "solution": [
+      "e1g1"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يصل ملكك إلى g1 خلف ثلاثة بيادق ويأتي رخك إلى f1. ويبقى رخ خصمك على عمود a في الطرف البعيد من الرقعة.",
+       "en": "Your king reaches g1 behind three pawns and your rook comes to f1. The opposing a-rook remains on the far side of the board."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r4rk1/1pp2ppp/8/8/8/8/PP3PPP/R3K2R w KQ - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي مربع يجب أن يكون آمناً أيضاً عند التبييت القصير؟",
+      "en": "Which square must also be safe when you castle short?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "f1، المربع الذي يمر به ملكك.",
+        "en": "f1, the square your king crosses."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "h1، مربع بداية الرخ.",
+        "en": "h1, the rook's starting square."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا يجوز أن يبدأ الملك في كش أو يعبر مربعاً مهدداً أو يصل إليه. يجوز أن يتعرض مربع الرخ للهجوم ما دامت شروط التبييت الأخرى متحققة.",
+      "en": "The king may not start in check, cross a square under attack or land on one. The rook can start under attack, provided the other castling rules are satisfied."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L01",
+   "minutes": 8,
+   "title": {
+    "en": "Which side to castle",
+    "ar": "اختيار جهة التبييت"
+   }
+  },
+  {
+   "goal": {
+    "ar": "حافظ على ساتر البيادق السليم ما لم يبرر تهديد محدد تحريكه.",
+    "en": "Keep a sound pawn shield unless a concrete threat justifies a move."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/ppp1bppp/2np1n2/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "ساتر ملكك على f2 وg2 وh2 سليم. قبل دفع بيدق h افحص أي المربعات يفقد الحماية، وهل تستطيع التطوير مع إبقاء الساتر.",
+      "en": "Your king has f2, g2 and h2 intact. Before advancing the h-pawn, check which squares lose protection and whether you can develop without changing the shelter."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/ppp1bppp/2np1n2/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد ما يتغير حين تدفع بيدق h احتياطاً.",
+      "en": "Watch what changes when you advance the h-pawn as a precaution."
+     },
+     "solution": [
+      "h2h3"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تسيطر على g4 وتخلي h2، لكن بيدقك يتوقف عن حماية g3. وازن هذه الكلفة بالفائدة الملموسة قبل لعبها في مباراة.",
+       "en": "You cover g4 and vacate h2. You also stop guarding g3 with a pawn, so weigh the concrete benefit before playing this in a real game."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bq1rk1/ppp1bppp/2np1n2/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي مربع يفقد حماية بيدق h بعد h3؟",
+      "en": "After h3, which square loses protection from your h-pawn?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "g4",
+        "en": "g4"
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "g3",
+        "en": "g3"
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم البيدق من h2 مربع g3. ومن h3 يهاجم g4 بدلاً منه، فيتغير ساتر الملك والمربعات المتاحة لقطع خصمك.",
+      "en": "The pawn on h2 attacks g3. On h3 it attacks g4 instead, changing both the shield and the squares an opposing piece can use."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L02",
+   "minutes": 8,
+   "title": {
+    "en": "Pawn shield: don't touch",
+    "ar": "حافظ على ساتر البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "تعرّف على اصطفاف قطع المات قبل متابعة خطتك.",
+    "en": "Recognise a mating battery before checking your own plan."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "6k1/2b2ppp/3q4/8/8/8/3N1PPP/5RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "تتبّع قطر وزير خصمك من d6 عبر e5 وf4 وg3. وينظر فيل c7 على القطر نفسه بعد تحرّك الوزير. احسب مهارب الملك قبل البحث عن مكسب في مكان آخر.",
+      "en": "Trace your opponent's queen from d6 through e5, f4 and g3. The bishop on c7 looks along the same diagonal once the queen moves. Count the king's exits before looking for profit elsewhere."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "tap_squares",
+     "fen": "6k1/2b2ppp/3q4/8/8/8/3N1PPP/5RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "إذا لعبت نقلة لا تعالج التهديد، فمن أي مربع يهدد خصمك بالمات في نقلة؟",
+      "en": "If you make an irrelevant move, on which square does the opponent threaten mate in one?"
+     },
+     "answer": {
+      "rule": "listed",
+      "squares": [
+       "h2"
+      ]
+     },
+     "explain": {
+      "ar": "يحمي فيل خصمك مربع وصول الوزير بعد انتقاله من d6. يشغل رخك f1 ويسد بيدقك f2 مهرباً آخر.",
+      "en": "The opponent's bishop protects the queen's landing square after the queen travels from d6. Your rook sits on f1 and your own pawn on f2 blocks another escape."
+     },
+     "claim": {
+      "kind": "threat_mate_in_1_on",
+      "square": "h2"
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "6k1/2b2ppp/3q4/8/8/8/3N1PPP/5RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما الذي يجعل أخذ الوزير على h2 تهديد مات بدلاً من تضحية بلا سند؟",
+      "en": "What makes Qxh2 a mating threat rather than an unsupported sacrifice?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "فيل c7 سيحمي h2.",
+        "en": "The bishop on c7 will protect h2."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "رخك على f1 يدافع عن h2.",
+        "en": "Your rook on f1 defends h2."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "حين يغادر الوزير d6 يمتد قطر الفيل إلى h2. لا يستطيع ملكك أخذ وزير على مربع محمي.",
+      "en": "When the queen leaves d6, the bishop's diagonal reaches h2. Your king cannot capture a queen on a protected square."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L03",
+   "minutes": 8,
+   "title": {
+    "en": "Recognise a king under attack",
+    "ar": "كيف تعرف أن الملك تحت الهجوم؟"
+   }
+  },
+  {
+   "goal": {
+    "ar": "حسّن وضع القطع التي تستطيع دعم هجوم جناح الملك قبل تحريك ساتر بيادقك.",
+    "en": "Improve the pieces that can support a kingside attack before moving your shield."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r2q1rk1/ppp2ppp/2npbn2/4p3/3PP3/2N2N2/PPP1BPPP/R2Q1RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "ينظر فيلك على e2 غالباً نحو بيادقك. ومن d3 يمكنه التصويب إلى h7 بعد تحريك بيدق e4. يستطيع وزيرك الاقتراب لاحقاً من الجناح نفسه دون تعريض ملكك.",
+      "en": "Your bishop on e2 looks mainly at friendly pawns. On d3 it can aim at h7 once the e4-pawn moves. Your queen can later approach the same wing without exposing your own king."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r2q1rk1/ppp2ppp/2npbn2/4p3/3PP3/2N2N2/PPP1BPPP/R2Q1RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "أعد تموضع الفيل مع الإبقاء على ساتر البيادق.",
+      "en": "Reposition the bishop while retaining the pawn shield."
+     },
+     "solution": [
+      "e2d3"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تضع فيلك على قطر b1–h7. ما زال بيدق e4 يحجب الطريق، فابنِ الضغط قبل التفكير في تضحية على h7.",
+       "en": "You move the bishop onto the b1–h7 diagonal. Your e4-pawn still blocks it, so build pressure before considering a sacrifice on h7."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r2q1rk1/ppp2ppp/2npbn2/4p3/3PP3/2N2N2/PPP1BPPP/R2Q1RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي بيدق من بيادقك يجب أن يغادر القطر قبل أن يهاجم الفيل h7؟",
+      "en": "Which of your pawns would have to leave the diagonal before the bishop attacks h7?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "بيدق h2.",
+        "en": "The pawn on h2."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيدق e4.",
+        "en": "The pawn on e4."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يمر قطر d3–h7 عبر e4. إخلاؤه ينشّط الفيل ويمكنك إبقاء بيدق h قرب ملكك.",
+      "en": "The diagonal from d3 to h7 runs through e4. Clearing it can activate your bishop while you leave your king's h-pawn at home."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L04",
+   "minutes": 8,
+   "title": {
+    "en": "Bring pieces before pawns",
+    "ar": "أشرك قطعك قبل دفع البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "نسّق هجوماً على جناح مع مراقبة هجوم خصمك على الجناح الآخر.",
+    "en": "Coordinate a wing attack while tracking the opponent's attack on the other wing."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "2rq1rk1/pp1bppbp/2np1np1/8/2BNP3/2N1BP2/PPPQ2PP/2KR3R w - - 7 11",
+     "orientation": "white",
+     "text": {
+      "ar": "في هذا الفرع من التنين الصقلي بيّت كل منكما في جهة مختلفة. رخ خصمك يواجه عمود c شبه المفتوح. ويمكن لوزيرك وفيلك العمل على قطر c1–h6 فيما يتقدم بيدق h نحو الملك الآخر.",
+      "en": "In this Sicilian Dragon both players have castled, on opposite sides. The opponent's rook already faces the semi-open c-file. Your queen and bishop can work along the c1–h6 diagonal while your h-pawn advances toward the other king."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "2rq1rk1/pp1bppbp/2np1np1/8/2BNP3/2N1BP2/PPPQ2PP/2KR3R w - - 7 11",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد كيف ينفق كل طرف نقلة في هجومه في هذا الفرع التوضيحي.",
+      "en": "Watch each side spend a tempo on its attack in this sample branch."
+     },
+     "solution": [
+      "h2h4",
+      "c6e5",
+      "c4b3"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تدفع بيدق h لتهيئ احتكاكه مع بيدق الساتر على g6.",
+       "en": "You advance the h-pawn to make contact with the g6 shield."
+      },
+      "2": {
+       "ar": "يركز خصمك حصانه مع كسب زمن لأنه يهاجم فيلك على c4.",
+       "en": "Your opponent centralises the knight with tempo because it now attacks your bishop on c4."
+      },
+      "3": {
+       "ar": "تنقذ فيلك وتبقيه مصوّباً نحو f7. في الدور التالي أعد تقييم تهديد عمود c قبل مواصلة الدفع.",
+       "en": "You save the bishop and keep it pointed toward f7. Next turn, reassess the threat on the c-file before advancing again."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "2rq1rk1/pp1bppbp/2np1np1/8/2BNP3/2N1BP2/PPPQ2PP/2KR3R w - - 7 11",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي عمود تفحصه بحثاً عن لعب مضاد ضد ملكك قبل دفع h4؟",
+      "en": "Which file should you inspect for counterplay against your king before pushing h4?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "عمود c.",
+        "en": "The c-file."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "عمود h بجوار ملكك.",
+        "en": "The h-file next to your own king."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "ملكك على c1 ورخ خصمك على c8 يستطيع الضغط عبر العمود. إنفاق نقلة على h4 يمنح خصمك وقتاً لخلق تهديد هناك.",
+      "en": "Your king is on c1, and your opponent's rook on c8 can bring pressure down the file. Time spent on h4 gives the opponent a turn to create threats there."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L05",
+   "minutes": 8,
+   "title": {
+    "en": "Opposite-side castling attacks",
+    "ar": "الهجوم عند التبييت في جهتين متقابلتين"
+   }
+  },
+  {
+   "goal": {
+    "ar": "واجه ساتر البيادق المثبّت بنقلة كسر مدعومة بعد الحساب.",
+    "en": "Meet a fixed pawn shield with a supported lever instead of pushing blindly."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "2rq1rk1/pp1bppb1/3p1np1/4n2p/3NP2P/1BN1BP2/PPPQ2P1/2KR3R w - - 0 13",
+     "orientation": "white",
+     "text": {
+      "ar": "يقابل بيدق h4 بيدق خصمك h5 مباشرة، فلا يستطيع التقدم. يستطيع بيدق g خلق احتكاك، لكن فتح الجناح قد يمنح خصمك مربعاً أو عموداً مفيداً أيضاً.",
+      "en": "Your h4-pawn meets the opponent's h5-pawn head-on, so it cannot advance. The g-pawn can create contact, but opening the wing can also give your opponent a useful square or file."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "2rq1rk1/pp1bppb1/3p1np1/4n2p/3NP2P/1BN1BP2/PPPQ2P1/2KR3R w - - 0 13",
+     "orientation": "white",
+     "text": {
+      "ar": "قارن تسلسل أخذ واحداً حول نقلة الكسر.",
+      "en": "Compare one capture sequence around the lever."
+     },
+     "solution": [
+      "g2g4",
+      "h5g4",
+      "f3g4"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تهاجم h5 ببيدق g وتتيح لخصمك خيار التبديل.",
+       "en": "You attack h5 with the g-pawn and give the opponent the option to exchange."
+      },
+      "2": {
+       "ar": "يخلي خصمك عمود h ويتيح لبيدق f3 الاسترداد قطرياً.",
+       "en": "Your opponent vacates the h-file and opens a diagonal for your f3-pawn to recapture."
+      },
+      "3": {
+       "ar": "يسترد بيدق f ويبقى بيدق h على h4. انتبه لحصان خصمك على f6؛ لا يزال يستطيع الأخذ على g4.",
+       "en": "Your f-pawn recaptures and the h-pawn stays on h4. Check the opponent's knight on f6, which can still capture on g4."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "2rq1rk1/pp1bppb1/3p1np1/4n2p/3NP2P/1BN1BP2/PPPQ2P1/2KR3R w - - 0 13",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي بيدق يمكنه الاحتكاك ببيدق خصمك على h5 فوراً؟",
+      "en": "Which pawn can make immediate contact with the opposing h5-pawn?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "بيدق h بالتقدم إلى h5.",
+        "en": "The h-pawn, by advancing to h5."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيدق g بالتقدم إلى g4.",
+        "en": "The g-pawn, by advancing to g4."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "لا يمكن للبيدق التقدم مباشرةً إلى h5 المشغول. أما بيدق g4 فيهاجم h5 قطرياً ويفرض على خصمك الاختيار.",
+      "en": "The occupied h5-square cannot be entered by a pawn advancing straight ahead. A pawn on g4 attacks h5 diagonally and forces a choice."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L06",
+   "minutes": 8,
+   "title": {
+    "en": "Pawn storm",
+    "ar": "زحف البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "افتح عمود h بتبديل البيدق الذي يحجب رخك.",
+    "en": "Open the h-file by exchanging the pawn that blocks your rook."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "5rk1/5p2/6p1/7P/8/8/3Q1PP1/6KR w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "يقف رخك على h1 لكن بيدق h5 يحجب الطريق على امتداد العمود. لا يملك خصمك بيدق h، لذا قد يفتح الأخذ القطري من h5 طريق الرخ.",
+      "en": "Your rook sits on h1 but your h5-pawn blocks full access up the file. The opponent has no h-pawn, so capturing diagonally from h5 can clear a route for your rook."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "5rk1/5p2/6p1/7P/8/8/3Q1PP1/6KR w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد انفتاح العمود بعد تبادل البيادق.",
+      "en": "Watch the file open after the pawn exchange."
+     },
+     "solution": [
+      "h5g6",
+      "f7g6"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يغادر بيدق h عموده بالأخذ على g6. يصبح الطريق على عمود h متاحاً لرخك.",
+       "en": "Your h-pawn leaves the file by capturing on g6. The rook now has access along h-file squares."
+      },
+      "2": {
+       "ar": "يسترد خصمك من f7 ويبقى عمود h مفتوحاً. افحص نقاط دخول الوزير والرخ قبل السماح بكش مضاد.",
+       "en": "Your opponent recaptures from f7 but leaves the h-file open. Check queen and rook entries before allowing a countercheck."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "5rk1/5p2/6p1/7P/8/8/3Q1PP1/6KR w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "بعد التبديل، أي عمود يخلو من البيادق تماماً؟",
+      "en": "After the exchange, which file has no pawns at all?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "عمود h.",
+        "en": "The h-file."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "عمود g.",
+        "en": "The g-file."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يترك الأخذ بيدقاً على g6 ويبقى بيدقك على g2. ولا يبقى لأي منكما بيدق على عمود h، فينفتح طريق الرخ.",
+      "en": "The two captures leave a pawn on g6, and your g2-pawn is still there. Both sides have no pawn on the h-file, so the rook's route is open."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L07",
+   "minutes": 8,
+   "title": {
+    "en": "Open the h-file",
+    "ar": "فتح عمود h"
+   }
+  },
+  {
+   "goal": {
+    "ar": "واجه التهديد المباشر بالتطوير عندما تستطيع قطعة حماية مربع الدخول.",
+    "en": "Meet a direct threat with development when a piece can defend the entry square."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "6k1/2b2ppp/3q4/8/8/8/3N1PPP/5RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "يهدد خصمك بالأخذ على h2 بوزيره وفيله. يستطيع حصانك الانتقال من d2 إلى f3، فيحرس h2 من غير تحريك بيادق ملكك.",
+      "en": "The opponent threatens to take on h2 with the queen and bishop. Your knight has a route from d2 to f3, which guards h2 without moving any of the pawns in front of your king."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "6k1/2b2ppp/3q4/8/8/8/3N1PPP/5RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "دافع عن h2 بنقلة حصان.",
+      "en": "Defend h2 with a knight move."
+     },
+     "solution": [
+      "d2f3"
+     ],
+     "accept": {
+      "moves": [
+       "d2f3"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يسيطر حصانك على h2 ويبقي ساتر البيادق سليماً. إذا أخذ الوزير على h2، يستطيع الحصان أخذه وإبطال تهديد المات.",
+      "en": "Your knight can capture the queen if it lands on h2, even though the bishop supports it. You answer the mate threat without moving a shield pawn."
+     },
+     "refutations": [
+      {
+       "move": "d2c4",
+       "line": [
+        "d2c4",
+        "d6h2"
+       ],
+       "text": {
+        "ar": "يهاجم الحصان الوزير من c4 لكنه لا يحمي h2. يهرب الوزير إلى h2 مع مات قبل أن تتمكن من أخذه.",
+        "en": "Moving to c4 attacks the queen but does not defend h2. The queen escapes with mate from h2 before you can capture it."
+       }
+      }
+     ],
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "6k1/2b2ppp/3q4/8/8/8/3N1PPP/5RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "لماذا لا يكفي مهاجمة الوزير بالحصان من c4؟",
+      "en": "Why is attacking the queen from c4 insufficient?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "الحصان على c4 مثبت أمام ملكك.",
+        "en": "The knight on c4 is pinned to your king."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "يستطيع الوزير أن يرد بمات على h2.",
+        "en": "The queen can answer with mate on h2."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يفوز تهديد المات بسباق الزمن أمام تهديد العتاد، لأن المات ينهي المباراة فوراً. دافع عن مربع الوصول أولاً.",
+      "en": "The threat wins a race against an attack on material, because mate ends the game immediately. Defend the destination square first."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L08",
+   "minutes": 8,
+   "title": {
+    "en": "Defend with minimal concessions",
+    "ar": "الدفاع بأقل التنازلات"
+   }
+  },
+  {
+   "goal": {
+    "ar": "اضرب المركز عندما ينفق خصمك الوقت في هجوم على الجناح.",
+    "en": "Use a central break when the opponent spends time on a wing attack."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bqk1nr/ppp2p2/2np3p/2b1p1p1/2B1P3/2P2N2/PP1P1PPP/RNBQR1K1 w kq - 0 7",
+     "orientation": "white",
+     "text": {
+      "ar": "دفع خصمك بيدق g وما زال ملكه على e8. يسند بيدق c3 مربع d4، فتستطيع محاولة فتح خطوط المركز بينما ينشغل خصمك بالجناح.",
+      "en": "Your opponent advanced the g-pawn and still has the king on e8. Your c3-pawn supports d4, so you can try opening central lines while the opposing pieces are busy on the flank."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "r1bqk1nr/ppp2p2/2np3p/2b1p1p1/2B1P3/2P2N2/PP1P1PPP/RNBQR1K1 w kq - 0 7",
+     "orientation": "white",
+     "prompt": {
+      "ar": "افتح المركز قبل أن يتلقى تقدّم البيادق دعماً.",
+      "en": "Open the centre before the pawn advance gathers support."
+     },
+     "solution": [
+      "d2d4"
+     ],
+     "accept": {
+      "moves": [
+       "d2d4"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يهاجم بيدق d الفيل على c5 ويضغط على e5. إذا بدّل خصمك فقد يستفيد رخ e1 من انفتاح العمود وقد يضطر ملك خصمك إلى التحرك.",
+      "en": "Your d-pawn attacks the bishop on c5 and challenges e5. If the opponent exchanges, your rook on e1 can use an opening file and the opponent's king may have to move."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bqk1nr/ppp2p2/2np3p/2b1p1p1/2B1P3/2P2N2/PP1P1PPP/RNBQR1K1 w kq - 0 7",
+     "orientation": "white",
+     "prompt": {
+      "ar": "لماذا يأتي دفع d4 مع كسب زمن هنا؟",
+      "en": "Why does d4 come with tempo here?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "لأنه يهاجم الفيل على c5.",
+        "en": "It attacks the bishop on c5."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "لأنه يكش الملك على e8.",
+        "en": "It checks the king on e8."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم البيدق c5 قطرياً. يتعرض الفيل وبيدق المركز للضغط في الوقت نفسه، فتكثر مسائل خصمك قبل مواصلة دفع بيادق الجناح.",
+      "en": "The pawn attacks c5 diagonally. The bishop is under pressure at the same time as the central pawn, giving the opponent more to solve before advancing the wing pawns again."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L09",
+   "minutes": 8,
+   "title": {
+    "en": "Counter-attack in the centre",
+    "ar": "الهجوم المضاد في المركز"
+   }
+  },
+  {
+   "goal": {
+    "ar": "اختبر اختيار جهة تبييت آمنة وحساب خط مات ملموس.",
+    "en": "Test both a safe castling choice and a concrete mating line."
+   },
+   "steps": [
+    {
+     "type": "choose",
+     "fen": "r3k2r/1pp2ppp/8/8/8/8/PP3PPP/R3K2R w KQkq - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي وجهة لها ساتر بيادق أكمل وتواجه ضغطاً أقل على الأعمدة؟",
+      "en": "Which destination has the fuller pawn shield and faces less file pressure?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "c1: بيدق c في مكانه.",
+        "en": "c1: the c-pawn is in place."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "g1: بيادق f2 وg2 وh2 في مواقعها.",
+        "en": "g1: f2, g2 and h2 are in place."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "لا تملك بيدق c ويضغط رخ خصمك عبر عمود a شبه المفتوح. يبقي التبييت القصير ملكك خلف ثلاثة بيادق.",
+      "en": "You have no c-pawn, and the opponent has rook pressure down the semi-open a-file. Short castling keeps your king behind three pawns."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "6k1/5ppp/8/8/6q1/8/5PPP/1R4K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ملك خصمك محصور. أوجد الدخول الإجباري إلى الصف الأخير.",
+      "en": "The opposing king is boxed in. Find the forcing back-rank entry."
+     },
+     "solution": [
+      "b1b8",
+      "g4c8",
+      "b8c8"
+     ],
+     "accept": {
+      "moves": [
+       "b1b8"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يضطر وزير خصمك إلى الحجب على c8. يأخذ رخك الوزير على امتداد الصف الثامن، فيبقى الملك محصوراً خلف بيادقه.",
+      "en": "The opposing queen must block on c8. Your rook can capture the queen along the eighth rank, so the king stays trapped behind its pawns."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "6k1/5ppp/8/8/6q1/8/5PPP/1R4K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي قطر يسمح للوزير بحجب كش الرخ؟",
+      "en": "Which diagonal lets the queen block the rook check?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "من g4 إلى c8.",
+        "en": "g4 to c8."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "من g4 إلى c4.",
+        "en": "g4 to c4."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يستطيع الوزير بلوغ c8 عبر f5 وe6 وd7. أما بلوغ c4 فيترك الصف الثامن والملك مكشوفين.",
+      "en": "The queen can reach c8 along f5, e6 and d7. Reaching c4 would leave the eighth rank and its king exposed."
+     },
+     "id": "s3"
+    }
+   ],
+   "kind": "test",
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "id": "S3.S3.L10",
+   "minutes": 12,
+   "title": {
+    "en": "King safety test",
+    "ar": "اختبار أمان الملك"
+   }
+  },
+  {
+   "goal": {
+    "ar": "حافظ على تنسيق الوزير والرخ في مواجهة مدافع نشيط.",
+    "en": "Keep the queen and rook working together against an active defender."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "5rk1/6b1/6p1/8/8/8/3Q1PP1/6KR w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "انفتح عمود h بعد تبادل للبيادق. لا يزال لدى خصمك فيل على g7 ورخ على f8، لذا قد تخسر رخك بكش منفرد من h8. انقل الوزير إلى موضع يستطيع منه الكش أو التثبيت أو حماية مربع دخول الرخ.",
+      "en": "The h-file is open after a pawn exchange. Your opponent still has a bishop on g7 and a rook on f8, so a lone rook check from h8 can simply lose a piece. Bring the queen where it can check, pin or guard your rook's entry."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "5rk1/6b1/6p1/8/8/8/3Q1PP1/6KR w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "لماذا تهدر رخك بالكش الفوري من h8؟",
+      "en": "Why does an immediate Rh8+ give away your rook?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "يستطيع بيدق خصمك على g6 أخذه.",
+        "en": "The opponent's pawn on g6 can take it."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "يستطيع الملك أو الفيل أخذه.",
+        "en": "The king or bishop can take it."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم الفيل h8 من g7 ووزيرك على d2 لا يحميه. ابدأ بكش مسنود أو حسّن موقع وزيرك قبل الالتزام بنقلة الرخ.",
+      "en": "The bishop attacks h8 from g7 and your queen on d2 does not protect it. Start with a supported check, or improve your queen before committing the rook."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "playout",
+     "fen": "5rk1/6b1/6p1/8/8/8/3Q1PP1/6KR w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب أربع نقلات أمام المحرك وحافظ على هجومك.",
+      "en": "Play four turns against the engine and preserve the attack."
+     },
+     "explain": {
+      "ar": "اجعل وزيرك ورخك يهاجمان هدفاً واحداً. افحص أخذ الفيل وكشوش الرخ المضادة قبل تنفيذ الاختراق.",
+      "en": "Make your queen and rook share a target. Check both the bishop's captures and the rook's possible counterchecks before committing to an invasion."
+     },
+     "goal": {
+      "type": "hold_eval",
+      "moves": 4,
+      "min_cp": 350,
+      "max_takebacks": 1
+     },
+     "opponent": {
+      "engine": "stockfish"
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S3.L11",
+   "minutes": 8,
+   "title": {
+    "en": "Attack play-out vs engine",
+    "ar": "تطبيق هجومي ضد المحرك"
+   }
+  }
+ ]
+}

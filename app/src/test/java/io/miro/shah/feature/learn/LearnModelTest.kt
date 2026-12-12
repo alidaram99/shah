@@ -97,7 +97,12 @@ class LearnModelTest {
     @Test fun theLadderFollowsHisLastLesson() {
         val ladder = LearnModel.build(catalog, done("S1.E1.L01"))
         assertEquals("S1.E1", ladder.courseId)
-        val s3 = LearnModel.build(catalog, mapOf("S3.S2.L01" to LessonProgress("S3.S2.L01", step = 1, updatedAt = 5)))
+        val prerequisites = catalog.mapCourse("S3.S2")!!.prerequisites.flatMap { id ->
+            catalog.courses.getValue(id).lessons.map { it.id }
+        }
+        val progress = done(*prerequisites.toTypedArray(), at = 1) +
+            ("S3.S2.L01" to LessonProgress("S3.S2.L01", step = 1, updatedAt = 5))
+        val s3 = LearnModel.build(catalog, progress)
         assertEquals("S3", s3.stageId)
         assertEquals("S3.S2", s3.courseId)
         assertTrue(s3.course!!.nodes.first().inProgress)

@@ -1,0 +1,1205 @@
+{
+ "schema": "shah.course/1",
+ "id": "S3.S1",
+ "stage": "S3",
+ "track": "strategy",
+ "title": {
+  "ar": "تراكيب البيادق ١",
+  "en": "Pawn structures I"
+ },
+ "summary": {
+  "ar": "حدّد مواطن ضعف البيادق، واختر نقلة الكسر، وحوّل مزايا التركيب إلى خطط عملية.",
+  "en": "Identify pawn weaknesses, choose a break and turn structural advantages into practical plans."
+ },
+ "prerequisites": [
+  "S2.S1"
+ ],
+ "lessons": [
+  {
+   "goal": {
+    "ar": "استثمر بيدق d المعزول لتنشيط قطعك واحسب دفعه إلى d5.",
+    "en": "Use the isolated d-pawn for piece activity and calculate the d5 break."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 3 11",
+     "orientation": "white",
+     "text": {
+      "ar": "لا يجاور بيدقك على d4 بيدق صديق على عمودي c أو e. يسيطر على c5 وe5 ويسنده رخك من d1. يفيدك البيدق ما دامت قطعك تستغل المساحة أو تفتح الخطوط بتقدّمه.",
+      "en": "Your d4-pawn has no friendly c- or e-pawn. It controls c5 and e5 and your rook supports it from d1. The pawn is an asset while your pieces can exploit the space or open lines by advancing it."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 3 11",
+     "orientation": "white",
+     "text": {
+      "ar": "تابع مثالاً على التبديل عقب نقلة الكسر.",
+      "en": "Follow an illustrative exchange after the break."
+     },
+     "solution": [
+      "d4d5",
+      "e6d5",
+      "c3d5"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تعرض تبديل البيدق المعزول وفتح عمود d لقطعك.",
+       "en": "You offer to exchange the isolated pawn and open the d-file for your pieces."
+      },
+      "2": {
+       "ar": "يغادر بيدق خصمك e6 ويأخذ على d5، فيفتح عمود e أيضاً.",
+       "en": "Your opponent's e-pawn leaves e6 and takes on d5, opening the e-file as well."
+      },
+      "3": {
+       "ar": "يسترد حصانك من c3 ويسنده الرخ. افحص حصان خصمك على f6؛ فما زال يستطيع التبديل على d5.",
+       "en": "Your knight recaptures from c3 and is supported by the rook. Check the opponent's knight on f6, which can still trade on d5."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 3 11",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما المربعان اللذان يسيطر عليهما بيدقك المعزول قبل تقدّمه؟",
+      "en": "Which squares does your isolated pawn control before it advances?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "c5 وe5.",
+        "en": "c5 and e5."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "c4 وe4.",
+        "en": "c4 and e4."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم بيدقك مربعاً قطرياً إلى الأمام من كل جهة. وقد تستفيد قطعة على e5 من سنده للهجوم قبل أن تلتزم بدفعه إلى d5.",
+      "en": "Your pawn attacks one square diagonally forward on each side. A piece on e5 may use its support to attack before you commit to d5."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L01",
+   "minutes": 8,
+   "title": {
+    "en": "Playing with the IQP",
+    "ar": "اللعب ببيدق الوزير المعزول"
+   }
+  },
+  {
+   "goal": {
+    "ar": "احصر بيدق خصمك المعزول وقلّل قدرته على تنشيط قطعه.",
+    "en": "Blockade the opponent's isolated pawn and reduce its dynamic value."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N1BN2/PP2QPPP/R2R2K1 b - - 4 11",
+     "orientation": "black",
+     "text": {
+      "ar": "يريد بيدق خصمك على d4 بلوغ d5. حصان على d5 يمنعه ويهاجم المربعات المجاورة. وحين تستطيع تبديل القطع المهاجمة بأمان، يمكن أن يصبح البيدق المثبّت هدفاً دائماً.",
+      "en": "Your opponent's pawn on d4 wants to reach d5. A knight on d5 blocks it and attacks squares around it. When you can trade attacking pieces safely, the fixed pawn can become a lasting target."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N1BN2/PP2QPPP/R2R2K1 b - - 4 11",
+     "orientation": "black",
+     "text": {
+      "ar": "ضع الحصان الحاصر وشاهد رداً نموذجياً.",
+      "en": "Place the blockader and see a typical challenge."
+     },
+     "solution": [
+      "f6d5",
+      "c3d5",
+      "e6d5"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يحتل حصان f6 المربع الواقع مباشرة أمام البيدق المعزول، ويسنده بيدق e6.",
+       "en": "Your f6-knight occupies the square directly ahead of the isolated pawn, supported by e6."
+      },
+      "2": {
+       "ar": "يبدّل خصمك حصاناً ليزيل القطعة الحاصرة.",
+       "en": "Your opponent trades a knight to remove the blockader."
+      },
+      "3": {
+       "ar": "يسترد بيدق e ويبقي بيدق خصمك ثابتاً على d4. أصبح البيدقان معزولين، فقارن نشاط القطع قبل اختيار التبديل.",
+       "en": "Your e-pawn recaptures and keeps the opposing pawn fixed on d4. Both pawns are now isolated, so compare your pieces before committing to the trade."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N1BN2/PP2QPPP/R2R2K1 b - - 4 11",
+     "orientation": "black",
+     "prompt": {
+      "ar": "ما مربع الحصار؟",
+      "en": "Which square is the blockade square?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "d3",
+        "en": "d3"
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "d5",
+        "en": "d5"
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "توضع القطعة الحاصرة أمام البيدق في مسار تقدّمه. حصانك على d5 يمنع بيدق d4 من الحركة تماماً.",
+      "en": "A blockade goes in front of the pawn on its path of advance. Your knight on d5 prevents the d4-pawn from moving at all."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L02",
+   "minutes": 8,
+   "title": {
+    "en": "Playing against the IQP",
+    "ar": "اللعب ضد بيدق الوزير المعزول"
+   }
+  },
+  {
+   "goal": {
+    "ar": "تابع كيف وظّف بوتفينيك بيدقه المعزول للهجوم على ملك فيدمار.",
+    "en": "Follow how Botvinnik turned an isolated pawn into a king attack against Vidmar."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r2q1rk1/pp1bbppp/4pn2/3n2B1/3P4/1BNQ1N2/PP3PPP/R4RK1 w - - 5 13",
+     "orientation": "white",
+     "text": {
+      "ar": "تلعب بطرف بوتفينيك في نوتنغهام ١٩٣٦. بيدقك على d4 محاصر، لكنه يسند e5. انظر إلى دخول الحصان هناك وإلى طريق وزيرك نحو h3.",
+      "en": "You take Botvinnik's side at Nottingham, 1936. Your d4-pawn is blockaded, but it supports e5. Look at the knight entry there and the route your queen has toward h3."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r2q1rk1/pp1bbppp/4pn2/3n2B1/3P4/1BNQ1N2/PP3PPP/R4RK1 w - - 5 13",
+     "orientation": "white",
+     "text": {
+      "ar": "أعد النقلات المسجلة التي حشدت قطع الهجوم.",
+      "en": "Replay the recorded sequence that assembles the attack."
+     },
+     "solution": [
+      "f3e5",
+      "d7c6",
+      "a1d1",
+      "d5b4",
+      "d3h3",
+      "c6d5",
+      "c3d5",
+      "b4d5",
+      "f2f4",
+      "a8c8",
+      "f4f5"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يصل حصانك إلى e5 بإسناد بيدق d4 ويترصد f7.",
+       "en": "Your knight arrives on e5, supported by d4, and points at f7."
+      },
+      "2": {
+       "ar": "يطوّر خصمك فيله إلى c6 ويدعم حصانه على d5.",
+       "en": "Your opponent develops the bishop to c6 and supports the knight on d5."
+      },
+      "3": {
+       "ar": "يدعم رخ a بيدق d4 ويبقى رخ f في جناح الملك.",
+       "en": "Your a-rook reinforces d4 and leaves your f-rook on the kingside."
+      },
+      "4": {
+       "ar": "يهاجم خصمك وزيرك من b4 ويُبعد قطعة عن الحصار.",
+       "en": "Your opponent attacks your queen from b4, removing a piece from the blockade."
+      },
+      "5": {
+       "ar": "تنقل وزيرك نحو ملك خصمك وتضغط على h7.",
+       "en": "You move the queen toward the king and keep pressure on h7."
+      },
+      "6": {
+       "ar": "يعيد خصمك الحصار بفيل على d5.",
+       "en": "The opponent restores the blockade with a bishop on d5."
+      },
+      "7": {
+       "ar": "يزيل حصان c3 الفيل الحاصر بمساندة فيلك على b3.",
+       "en": "Your c3-knight removes the blockading bishop with support from your bishop on b3."
+      },
+      "8": {
+       "ar": "يسترد حصان b4 وينازعك السيطرة على e3 وf4.",
+       "en": "The b4-knight recaptures and contests e3 and f4."
+      },
+      "9": {
+       "ar": "يدعم بيدق f مربع e5 ويستعد للتقدّم في وجه بيدق e6.",
+       "en": "Your f-pawn supports e5 and prepares to advance against e6."
+      },
+      "10": {
+       "ar": "يستغل خصمك عمود c المفتوح لتنشيط رخ.",
+       "en": "Your opponent uses the open c-file to activate a rook."
+      },
+      "11": {
+       "ar": "يهاجم بيدقك e6 بعدما وجّهت الوزير والحصان نحو الملك.",
+       "en": "Your pawn challenges e6 while the queen and knight are already aimed at the king."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r2q1rk1/pp1bbppp/4pn2/3n2B1/3P4/1BNQ1N2/PP3PPP/R4RK1 w - - 5 13",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي مربع يبيّن فائدة البيدق المعزول رغم حصاره؟",
+      "en": "Which square shows the isolated pawn doing useful work even under blockade?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "e5، حيث يستقر حصانك المهاجم تحت حماية البيدق.",
+        "en": "e5, where your attacking knight can sit supported."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "d5، حيث يمكنك دفع البيدق عبر حصان خصمك.",
+        "en": "d5, where you can move the pawn through the opposing knight."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم البيدق e5 قطرياً أياً كانت القطعة على d5. استغل بوتفينيك ذلك السند للهجوم بقطعه بينما بقي d4 ثابتاً.",
+      "en": "Your pawn attacks e5 diagonally regardless of the piece on d5. Botvinnik used that support to attack with pieces while d4 stayed fixed."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L03",
+   "minutes": 8,
+   "title": {
+    "en": "IQP model game",
+    "ar": "مباراة نموذجية لبيدق الوزير المعزول"
+   }
+  },
+  {
+   "goal": {
+    "ar": "قرر هل تبقي البيدقين المعلّقين متجاورين أم تدفع أحدهما.",
+    "en": "Decide whether adjacent hanging pawns should stay paired or advance."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "2r2rk1/p3qppp/1p2pn2/8/2PP4/2N2N2/P3QPPP/2R2RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "لا يسند بيدقيك على c4 وd4 بيدق على b أو e. يسيطران معاً على b5 وc5 وd5 وe5. دفع أحدهما يبدل مربعات السيطرة وقد يترك الآخر متأخراً.",
+      "en": "Your c4 and d4 pawns have no b- or e-pawn to support them. Together they control b5, c5, d5 and e5. Moving one changes which squares are covered and can leave its neighbour behind."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "2r2rk1/p3qppp/1p2pn2/8/2PP4/2N2N2/P3QPPP/2R2RK1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد كيف يتغير التركيب حين تدفع بيدق d ويأخذه خصمك.",
+      "en": "See how the structure changes when you advance the d-pawn and the opponent captures."
+     },
+     "solution": [
+      "d4d5",
+      "e6d5",
+      "c4d5"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تنازع خصمك على e6 وتعرض تحويل البيدقين المعلّقين إلى بيدق سالك واحد.",
+       "en": "You contest e6 and offer to turn two hanging pawns into a single passer."
+      },
+      "2": {
+       "ar": "يبدّل خصمك بيدق e ببيدقك المتقدم.",
+       "en": "Your opponent exchanges the e-pawn for your advancing pawn."
+      },
+      "3": {
+       "ar": "يتحوّل بيدق c إلى بيدق d سالك، لكن قطع خصمك تستطيع مهاجمته.",
+       "en": "Your c-pawn becomes a passed d-pawn, but your opponent can challenge it with pieces."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "2r2rk1/p3qppp/1p2pn2/8/2PP4/2N2N2/P3QPPP/2R2RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما ثمن دفع d5 في هذا الخط؟",
+      "en": "What is the price of playing d5 in this line?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "يتضاعف بيدقاك على c4 وc5.",
+        "en": "Your pawns become doubled on c4 and c5."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "تتخلى عن سيطرة الزوج الأصلي على b5.",
+        "en": "You give up the original pair's control of b5."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يسترد بيدق c على عمود d، فلا يعود يهاجم b5. افحص ما يكسبه خصمك على تلك المربعات قبل الدفع.",
+      "en": "Your c-pawn recaptures onto the d-file, so it no longer attacks b5. Check what the opponent gains on those squares before pushing."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L04",
+   "minutes": 8,
+   "title": {
+    "en": "Hanging pawns",
+    "ar": "البيادق المعلّقة"
+   }
+  },
+  {
+   "goal": {
+    "ar": "ميّز بين البيدق المتأخر والمربع الذي يتيح تثبيته.",
+    "en": "Distinguish the backward pawn from the square that can be used to fix it."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "2r3k1/pp1nqppp/3p4/2p1p3/4P3/2N2N2/PPPQ1PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "يتأخر بيدق خصمك على d6 عن بيدقي c5 وe5. لا يستطيعان حمايته أو طرد قطعة من d5. يسيطر بيدقك e4 على d5، لكن على حصانك حساب التبديلات قبل احتلاله.",
+      "en": "The opponent's pawn on d6 lags behind c5 and e5. Those pawns cannot defend it or chase a piece from d5. Your pawn on e4 controls d5, but your knight must still account for exchanges before occupying it."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "2r3k1/pp1nqppp/3p4/2p1p3/4P3/2N2N2/PPPQ1PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "احتل المربع الأمامي وشاهد كيف تكسب النقلة زمناً.",
+      "en": "Occupy the square in front and see how the move gains time."
+     },
+     "solution": [
+      "c3d5",
+      "e7f8"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "يحصر حصانك البيدق ويهاجم وزير خصمك على e7.",
+       "en": "Your knight blocks the pawn and attacks your opponent's queen on e7."
+      },
+      "2": {
+       "ar": "يتراجع الوزير. يبقى حصانك على d5، ويمكن لرخك الضغط على d6 بعد إخلاء وزيرك d2 وحصانك d5 للعمود.",
+       "en": "The queen retreats. Your knight stays on d5 and your rook can pressure d6 once your queen on d2 and knight on d5 clear the file."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "2r3k1/pp1nqppp/3p4/2p1p3/4P3/2N2N2/PPPQ1PPP/3R2K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما مربع الدخول الثابت أمام الهدف؟",
+      "en": "Which square is the stable entry point in front of the target?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "d5",
+        "en": "d5"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "d7",
+        "en": "d7"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يتقدّم بيدق d6 إلى d5. ولأن البيادق المجاورة لا تستطيع مهاجمة هذا المربع، فعادة لا تُزال القطعة الحاصرة إلا بالتبديل.",
+      "en": "The d6-pawn would advance to d5. Since neither adjacent pawn can attack that square, a piece there will normally need to be exchanged away."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L05",
+   "minutes": 8,
+   "title": {
+    "en": "Backward pawn and the square in front",
+    "ar": "البيدق المتأخر والمربع أمامه"
+   }
+  },
+  {
+   "goal": {
+    "ar": "وازن بين الضعف والنشاط الناتجين عن تضاعف البيادق.",
+    "en": "Weigh the weaknesses and activity created by doubled pawns."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bqkbnr/1pp2ppp/p1p5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "text": {
+      "ar": "لدى خصمك بيدقان مضاعفان على عمود c في تفريع التبديل من الإسباني. يمكن مهاجمة بيدق c6 ولا يتقدّم c7 حتى يتحرك c6. وفي المقابل، فتح الاسترداد عمود d وأبقى لخصمك زوج الفيلة.",
+      "en": "The opponent has doubled c-pawns in the Exchange Ruy Lopez. The c6-pawn can be attacked and c7 cannot advance until c6 moves. The recapture also opened the d-file and kept the bishop pair for your opponent."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bqkbnr/1pp2ppp/p1p5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي فائدة تعوّض خصمك عن تضاعف البيادق؟",
+      "en": "Which benefit compensates the opponent for the doubled pawns?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "خطوط مفتوحة وفيلان.",
+        "en": "Open lines and two bishops."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "يحمي بيدقا c أحدهما الآخر.",
+        "en": "The two c-pawns protect each other."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "لا يحمي بيدقان على العمود نفسه أحدهما الآخر. انفتاح الرقعة يفيد الفيلين، فضع نشاط القطع في الحسبان.",
+      "en": "Pawns on one file cannot protect one another. The loosened board helps the bishops, so keep the position's activity in your evaluation."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "concept",
+     "fen": "r1bqkbnr/1pp2ppp/p1p5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+     "orientation": "white",
+     "text": {
+      "ar": "قارن أثر تبديل الوزيرين بعد انفتاح المركز.",
+      "en": "Compare the effect of a queen trade once the centre opens."
+     },
+     "solution": [
+      "d2d4",
+      "e5d4",
+      "d1d4",
+      "d8d4",
+      "f3d4"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تضرب المركز لتهيئ وضعاً يسمح بتبديل الوزيرين.",
+       "en": "You challenge the centre to create a position where a queen trade is possible."
+      },
+      "2": {
+       "ar": "يبدّل خصمك بيدق e ويفتح عمود d.",
+       "en": "Your opponent exchanges the e-pawn and opens the d-file."
+      },
+      "3": {
+       "ar": "تسترد البيدق بوزيرك وتسمح بتبديل الوزيرين.",
+       "en": "You recover the pawn with your queen, allowing a queen exchange."
+      },
+      "4": {
+       "ar": "يأخذ خصمك على d4 ويختار اختبار الوضع بلا وزيرين.",
+       "en": "Your opponent takes on d4, choosing to test the position without queens."
+      },
+      "5": {
+       "ar": "تسترد بالحصان. يبقى بيدقا c مضاعفين، لكن زوج الفيلة يظل مؤثراً على الرقعة المفتوحة.",
+       "en": "You recapture with the knight. The doubled c-pawns remain, but the bishop pair still matters on the open board."
+      }
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L06",
+   "minutes": 8,
+   "title": {
+    "en": "Doubled pawns: weak or strong?",
+    "ar": "البيادق المضاعفة: ضعف أم قوة؟"
+   }
+  },
+  {
+   "goal": {
+    "ar": "استثمر أغلبية البيادق لصنع تفوق عددي على جناح واحد.",
+    "en": "Use a pawn majority to create a local numerical advantage."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "6k1/pp3ppp/8/8/8/8/PPP3PP/6K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "احسب كل جناح على حدة. تواجه بيادقك على a وb وc بيدقين فقط على a وb؛ ولخصمك الأغلبية على الجناح الآخر. عند السباق قارن موضعي الملكين والزمن الذي يحتاجه كل بيدق سالك.",
+      "en": "Count wings separately. Your a-, b- and c-pawns face only a- and b-pawns; on the other wing the opponent has the majority. In a race, compare both kings and the time each passer needs."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "6k1/pp3ppp/8/8/8/8/PPP3PP/6K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد تبديلاً يجعل بيدق c سالكاً. يستطيع خصمك رفض هذا الخط.",
+      "en": "See an exchange that makes the c-pawn passed. The opponent can decline this line."
+     },
+     "solution": [
+      "b2b4",
+      "a7a5",
+      "b4a5",
+      "b7b6",
+      "a5b6"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تدفع بيدق b لتدعو إلى الاحتكاك وتبقي c2 في الاحتياط.",
+       "en": "You advance the b-pawn to invite contact while c2 stays in reserve."
+      },
+      "2": {
+       "ar": "يهاجم خصمك بيدق b من الجناح.",
+       "en": "Your opponent challenges the b-pawn from the flank."
+      },
+      "3": {
+       "ar": "يأخذ بيدق b على a5 فيصبح بيدقاً بعيداً على طرف الرقعة.",
+       "en": "Your b-pawn takes on a5, leaving an outside pawn."
+      },
+      "4": {
+       "ar": "يقدّم خصمك بيدقه الآخر على جناح الوزير إلى مدى الأخذ.",
+       "en": "Your opponent advances the other queenside pawn into capture range."
+      },
+      "5": {
+       "ar": "تأخذ على b6. بزوال بيدقي خصمك على جناح الوزير يصبح بيدق c سالكاً أيضاً.",
+       "en": "You take on b6. With both opposing queenside pawns gone, your c-pawn is also passed."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "6k1/pp3ppp/8/8/8/8/PPP3PP/6K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "في أي جناح تبدأ البحث عن بيدق سالك؟",
+      "en": "Where do you begin looking for a passer?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "في جناح الوزير، حيث لك ثلاثة بيادق مقابل اثنين.",
+        "en": "On the queenside, where you have three pawns against two."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "في جناح الملك، حيث لك بيدقان مقابل ثلاثة.",
+        "en": "On the kingside, where you have two pawns against three."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يبقى لك على جناح الوزير بيدق زائد بعد التبديلات المتكافئة. ويمكن لخصمك صنع بيدق سالك على الجناح الآخر، فاحسب السباق قبل الدفع.",
+      "en": "On the queenside you have a spare pawn after matched exchanges. The opponent can create a passer on the other wing, so check the race instead of pushing automatically."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L07",
+   "minutes": 8,
+   "title": {
+    "en": "Pawn majorities",
+    "ar": "أغلبية البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "استخدم البيدق السالك لتقييد قطع خصمك مع إبقاء قطعك الأخرى نشيطة.",
+    "en": "Use a passed pawn to tie down enemy pieces while your other pieces stay active."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "4r1k1/5ppp/P7/8/3n4/6P1/5P1P/R3R1K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "لا يعترض طريق بيدق a6 بيدق لخصمك على a أو b. يسنده رخك من الخلف. حدّد القطعة التي تستطيع إيقافه، واحسب إن كنت تستطيع إبعادها.",
+      "en": "Your a6-pawn has no opposing a- or b-pawn in its path. Your rook supports it from behind. Work out which opponent piece can stop it and whether that piece can be deflected."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "4r1k1/5ppp/P7/8/3n4/6P1/5P1P/R3R1K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "شاهد كيف يجذب البيدق المتقدم رخاً بعيداً عن العمود المركزي في أحد الفروع.",
+      "en": "See how the advancing pawn drags a rook away from the central file in one line."
+     },
+     "solution": [
+      "a6a7",
+      "e8a8"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "بيدقك على بُعد نقلة من الترقية ولا يزال مسنوداً برخ a1.",
+       "en": "Your pawn is one step from promotion and remains supported by the rook on a1."
+      },
+      "2": {
+       "ar": "يضع خصمك رخاً أمامه مباشرة. لا يتقدّم البيدق، لكن رخ خصمك غادر عمود e.",
+       "en": "The opponent places a rook directly in front. The pawn cannot advance, but the opposing rook has left the e-file."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "4r1k1/5ppp/P7/8/3n4/6P1/5P1P/R3R1K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "لماذا رخك على a1 في موضع جيد قبل التقدّم؟",
+      "en": "Why is your rook on a1 well placed before the advance?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "يهاجم بالفعل ملك خصمك على g8.",
+        "en": "It already attacks the opponent's king on g8."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "يسند البيدق من الخلف أثناء تقدمه.",
+        "en": "It supports the pawn from behind as it advances."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "وجود الرخ خلف البيدق يتيح له دعم a6 ثم a7 على العمود نفسه، وقد يضطر المدافع للتخلي عن مهمة أخرى ليوقفه.",
+      "en": "With the rook behind the pawn you can support a6 and a7 along the same file, so a defender may have to leave another job to stop it."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L08",
+   "minutes": 8,
+   "title": {
+    "en": "Passed pawn in the middlegame",
+    "ar": "البيدق السالك في وسط اللعب"
+   }
+  },
+  {
+   "goal": {
+    "ar": "اختر نقلة الكسر بتحديد قاعدة سلسلة بيادق خصمك.",
+    "en": "Choose a pawn break by locating the base of the opponent's chain."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "orientation": "black",
+     "text": {
+      "ar": "يسند بيدق خصمك على d4 بيدق e5. هاجم d4 من الجانب ببيدق c. إذا بدّل خصمك فقد تُفتح أعمدة أمام قطعك ويفقد بيدق e5 سنده.",
+      "en": "The opposing pawn on d4 supports e5. Attack d4 from the side with your c-pawn. If the opponent exchanges, your pieces can get access to new files and the e5-pawn may lose its support."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "find_move",
+     "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "اضرب قاعدة السلسلة الآن.",
+      "en": "Strike at the base of the chain now."
+     },
+     "solution": [
+      "c7c5"
+     ],
+     "accept": {
+      "moves": [
+       "c7c5"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يهاجم بيدق c مربع d4 ويخيّر خصمك بين دعمه وتبديله. يستطيع حصانك على b8 التطور إلى c6 لزيادة الضغط.",
+      "en": "Your c-pawn attacks d4 and makes the opponent choose between supporting it and exchanging. Your knight on b8 can develop to c6 to add pressure."
+     },
+     "drill": {
+      "fsrs_card": true
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أي بيدق يشكل قاعدة السلسلة الثنائية التي تهاجمها؟",
+      "en": "Which pawn is the base of the two-pawn chain you are attacking?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "d4",
+        "en": "d4"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "e5",
+        "en": "e5"
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يسند بيدق d4 بيدق e5، فيجبر الضغط على d4 خصمك على الالتزام بتركيب معيّن.",
+      "en": "The d4-pawn supports e5, so pressure on d4 forces the opponent to commit to a structure."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L09",
+   "minutes": 8,
+   "title": {
+    "en": "Finding the right pawn break",
+    "ar": "اختيار نقلة كسر البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "هيّئ نقلة الكسر بإخلاء مسار البيدق وفحص رد خصمك.",
+    "en": "Prepare a break by clearing the pawn's path and checking the reply."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8",
+     "orientation": "black",
+     "text": {
+      "ar": "لا يستطيع بيدق f7 التقدّم مربعين وفي f6 حصانك. أغلق خصمك المركز بدفع d5، فادرس كسر البيادق على جناح الملك بعد إيجاد مربع آمن لكل حصان.",
+      "en": "Your f7-pawn cannot advance two squares while your own knight occupies f6. Your opponent has closed the centre with d5, so a kingside break is worth exploring once both your knights have safe squares."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8",
+     "orientation": "black",
+     "text": {
+      "ar": "لاحظ نقلتي التحضير المختلفتين.",
+      "en": "Watch the two distinct preparation moves."
+     },
+     "solution": [
+      "c6e7",
+      "b2b4",
+      "f6h5",
+      "f1e1",
+      "f7f5"
+     ],
+     "per_ply_explain": {
+      "1": {
+       "ar": "تسحب حصانك المهاجَم إلى e7 حيث يستطيع دعم f5.",
+       "en": "You retreat the attacked knight to e7, where it can support f5."
+      },
+      "2": {
+       "ar": "يتوسع خصمك في جناح الوزير فيما تستعد على الجناح الآخر.",
+       "en": "Your opponent expands on the queenside while you prepare on the other wing."
+      },
+      "3": {
+       "ar": "تنقل حصان f6 من طريق بيدق f.",
+       "en": "You move the f6-knight out of the f-pawn's path."
+      },
+      "4": {
+       "ar": "يضيف خصمك دعماً على عمود e ويحتفظ بأكثر من رد على الكسر.",
+       "en": "Your opponent adds support along the e-file and retains a choice of replies to the break."
+      },
+      "5": {
+       "ar": "يهاجم بيدقك e4. المركز مغلق عند d5 وe5، ومع ذلك يجب حساب الأخذ على f5 وe4.",
+       "en": "Your pawn attacks e4. The centre is closed on d5 and e5, but you must still calculate the captures on f5 and e4."
+      }
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8",
+     "orientation": "black",
+     "prompt": {
+      "ar": "ما الذي يمنع بيدق f من بلوغ f5 فوراً؟",
+      "en": "What stops your f-pawn from playing ...f5 immediately?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "يوجد بيدق على f5.",
+        "en": "A pawn is already on f5."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "حصانك يشغل f6.",
+        "en": "Your knight occupies f6."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "لا تقفز البيادق فوق القطع. عالج أيضاً تهديد حصانك على c6 قبل إنفاق زمن في جناح الملك.",
+      "en": "The pawns cannot jump over pieces. Deal with the attacked knight on c6 as well before using time on the kingside."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L10",
+   "minutes": 8,
+   "title": {
+    "en": "Timing the break",
+    "ar": "توقيت كسر البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "اقرأ شكل البيادق قبل تسمية الخطة.",
+    "en": "Read the pawn shape before naming a plan."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 3 11",
+     "orientation": "white",
+     "text": {
+      "ar": "حدّد أولاً البيادق الصديقة على الأعمدة المتجاورة. لا يستطيع بيدق آخر دعم البيدق المعزول. أما بيدقان متجاوران بلا جيران فيطرحان مسألة مختلفة؛ فقد يتقدمان معاً أو يتحولان إلى بيدق سالك منفرد.",
+      "en": "First locate friendly pawns on adjacent files. An isolated pawn cannot be supported by another pawn. Two adjacent pawns without neighbours form a different problem: they can advance as a pair or change into a lone passer."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bq1rk1/1p2bppp/p1n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 3 11",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما وصف بيدقك على d4 هنا؟",
+      "en": "What describes your d4-pawn here?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "بيدق مضاعف.",
+        "en": "A doubled pawn."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيدق وزير معزول.",
+        "en": "Isolated queen pawn."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "ليس لديك بيدق صديق على c أو e، وعلى عمود d بيدق واحد فقط. أبقِ قطعك نشيطة لاستغلال المربعات التي يسيطر عليها.",
+      "en": "You have no friendly c- or e-pawn and only one pawn on the d-file. Keep pieces active to exploit the squares it controls."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "choose",
+     "fen": "2r2rk1/p3qppp/1p2pn2/8/2PP4/2N2N2/P3QPPP/2R2RK1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما وصف بيدقيك على c4 وd4 معاً؟",
+      "en": "What describes your c4 and d4 pawns together?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "بيدقان مضاعفان.",
+        "en": "Doubled pawns."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيدقان معلّقان.",
+        "en": "Hanging pawns."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يتجاوران على عمودين منفصلين ولا يجاورهما بيدق b أو e. قارن بين الاحتفاظ بسيطرتهما في المركز وعواقب دفع أحدهما.",
+      "en": "They are neighbours on separate files and have no b- or e-pawn beside them. Compare keeping their shared central control with the consequences of advancing one."
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L11",
+   "minutes": 8,
+   "title": {
+    "en": "Structure quiz",
+    "ar": "أسئلة في تراكيب البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "استخدم بيدقاً سالكاً بعيداً لانتزاع تنازلات في لعب عملي.",
+    "en": "Use an outside passed pawn to force concessions in a practical game."
+   },
+   "steps": [
+    {
+     "type": "concept",
+     "fen": "5rk1/5ppp/P7/8/8/8/5PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "text": {
+      "ar": "لا بيدق لخصمك على عمود a أو العمود المجاور. يستطيع رخك دعم بيدق a من a1. وقد يحاصره خصمك برخ، فافحص الصف كاملاً قبل الدفع.",
+      "en": "Your a-pawn has no opposing pawn on its file or the neighbouring file. Your rook can support it from a1. The opponent can blockade with a rook, so inspect the entire rank before you advance."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "5rk1/5ppp/P7/8/8/8/5PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "أي خطة تجبر خصمك على الرد على تهديد الترقية بأسرع وقت؟",
+      "en": "Which plan makes the opponent answer a promotion threat soonest?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "دفع بيدق a والرخ خلفه.",
+        "en": "Advance the a-pawn with the rook behind it."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "تبديل بيدق a ببيدق على جناح الملك أولاً.",
+        "en": "Trade the a-pawn for a kingside pawn first."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "من a7 يهدد البيدق بالترقية في النقلة التالية. إذا سد رخ خصمك a8 فابحث عن تحسين وضع ملكك أو تغيير مهمة رخك.",
+      "en": "From a7 the pawn threatens to promote next turn. If the opposing rook blocks a8, look for a way to improve your king or switch your rook's task."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "playout",
+     "fen": "5rk1/5ppp/P7/8/8/8/5PPP/R5K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "العب أربع نقلات. استخدم البيدق السالك للحفاظ على التفوق.",
+      "en": "Play four turns. Use the passed pawn to keep the advantage."
+     },
+     "explain": {
+      "ar": "قد يربط تهديد الترقية رخ خصمك بمربع a8. أبقِ بيدقك محمياً وابحث عن تنشيط رخك أو إعطاء كش.",
+      "en": "The promotion threat can tie the opposing rook to a8. Keep the pawn protected while looking for rook activity or checking chances."
+     },
+     "goal": {
+      "type": "hold_eval",
+      "moves": 4,
+      "min_cp": 100,
+      "max_takebacks": 1
+     },
+     "opponent": {
+      "engine": "stockfish"
+     },
+     "id": "s3"
+    }
+   ],
+   "id": "S3.S1.L12",
+   "minutes": 8,
+   "title": {
+    "en": "Structure play-out",
+    "ar": "تطبيق على تركيب البيادق"
+   }
+  },
+  {
+   "goal": {
+    "ar": "حدّد الضعف في التركيب واختر نقلة تستغله.",
+    "en": "Identify structural weaknesses and choose a move that exploits them."
+   },
+   "steps": [
+    {
+     "type": "choose",
+     "fen": "1r4k1/1p3ppp/1p6/8/2P5/8/5PPP/2R3K1 w - - 0 1",
+     "orientation": "white",
+     "prompt": {
+      "ar": "ما تركيب بيادق خصمك على جناح الوزير؟",
+      "en": "Which pawn structure does your opponent have on the queenside?"
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيدقان مضاعفان ومعزولان على عمود b.",
+        "en": "Isolated doubled b-pawns."
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "ar": "بيدقان سالكان متصلان.",
+        "en": "A connected passed-pawn pair."
+       },
+       "correct": false
+      }
+     ],
+     "explain": {
+      "ar": "يقع البيدقان على عمود b ولا بيدق على a أو c يدعمهما. قد يقيّد الضغط على أحدهما الرخ على b8.",
+      "en": "Both pawns sit on the b-file and there is no a- or c-pawn to support them. Pressure on one can tie the rook to b8."
+     },
+     "id": "s1"
+    },
+    {
+     "type": "choose",
+     "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5",
+     "orientation": "black",
+     "prompt": {
+      "ar": "أي بيدق يسند d4 لدى خصمك؟",
+      "en": "Which pawn supports d4 for your opponent?"
+     },
+     "options": [
+      {
+       "id": "b",
+       "text": {
+        "ar": "بيدق e5.",
+        "en": "The e5-pawn."
+       },
+       "correct": false
+      },
+      {
+       "id": "a",
+       "text": {
+        "ar": "بيدق c3.",
+        "en": "The c3-pawn."
+       },
+       "correct": true
+      }
+     ],
+     "explain": {
+      "ar": "يهاجم بيدق c3 مربع d4 قطرياً. قد يجذبه تبديل على d4 ويغيّر سلسلة البيادق.",
+      "en": "The c3-pawn attacks d4 diagonally. An exchange on d4 can draw it out and change the pawn chain."
+     },
+     "id": "s2"
+    },
+    {
+     "type": "find_move",
+     "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5",
+     "orientation": "black",
+     "prompt": {
+      "ar": "زد الضغط بالوزير على قاعدة السلسلة وعلى b2.",
+      "en": "Add queen pressure to the base of the chain and b2."
+     },
+     "solution": [
+      "d8b6"
+     ],
+     "accept": {
+      "moves": [
+       "d8b6"
+      ],
+      "rule": {
+       "judge": "engine",
+       "max_winpct_drop": 5
+      }
+     },
+     "explain": {
+      "ar": "يستهدف وزيرك b2 مباشرة ويقف خلف بيدق c5 على قطر d4. إذا تبدّل بيدق c، يستطيع الوزير الضغط على d4 عبر القطر.",
+      "en": "Your queen targets b2 directly and lines up behind your c5-pawn on the diagonal to d4. If the c-pawn exchanges, the queen can then pressure d4 along that diagonal."
+     },
+     "id": "s3"
+    }
+   ],
+   "kind": "test",
+   "test": {
+    "no_hints": true,
+    "pass_first_try": 0.8
+   },
+   "id": "S3.S1.L13",
+   "minutes": 12,
+   "title": {
+    "en": "Structure test",
+    "ar": "اختبار تراكيب البيادق"
+   }
+  }
+ ]
+}
