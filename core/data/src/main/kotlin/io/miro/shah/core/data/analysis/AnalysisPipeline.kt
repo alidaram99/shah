@@ -212,6 +212,7 @@ class AnalysisPipeline(
             engineId = engineKey, engineName = engineName.substringBefore(' ').ifEmpty { null },
             engineVersion = engineName.substringAfter(' ', "").ifEmpty { null }, engineDevice = "phone",
             depth = depth, multiPv = multiPv, classifier = CLASSIFIER,
+            accuracyVersion = io.miro.shah.core.analysis.Accuracy.MODEL_VERSION,
             accuracyWhite = a.accuracy[Side.WHITE], accuracyBlack = a.accuracy[Side.BLACK], accuracyOwner = ownerAcc,
             phaseAccuracyJson = phaseJson(a), winGraphJson = json.encodeToString(ListSerializer(Double.serializer().nullable), a.winGraph),
             createdAt = now,

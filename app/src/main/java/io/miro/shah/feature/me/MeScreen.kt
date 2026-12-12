@@ -42,6 +42,7 @@ fun MeScreen(
     progress: @Composable () -> Unit = {},
     onFaceNemesis: (patternKey: String) -> Unit = {},
     onOpenPattern: (patternKey: String) -> Unit = { onOpenGames(MeGameFilter(pattern = it)) },
+    milestones: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val timeClass by viewModel.timeClass.collectAsStateWithLifecycle()
@@ -50,6 +51,7 @@ fun MeScreen(
             Text(tr(R.string.me_title), Modifier.weight(1f).semantics { heading() }, style = ShahTheme.type.title)
             ShahButton(tr(R.string.me_settings), onOpenSettings, variant = ButtonVariant.Ghost)
         }
+        milestones()
         progress()
         if (state is MeUi.Ready) memoryEntry?.invoke()
         when (val current = state) {

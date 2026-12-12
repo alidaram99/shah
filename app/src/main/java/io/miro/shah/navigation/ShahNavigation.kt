@@ -24,6 +24,7 @@ import io.miro.shah.feature.library.PgnImportScreen
 import io.miro.shah.feature.library.PgnImportViewModel
 import io.miro.shah.feature.library.ShahLibraryPorts
 import io.miro.shah.feature.me.MeScreen
+import io.miro.shah.feature.me.MilestonesSection
 import io.miro.shah.feature.me.MeViewModel
 import io.miro.shah.feature.memory.MemoryActions
 import io.miro.shah.feature.memory.MemoryEntryCard
@@ -450,6 +451,7 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                     onOpenSettings = { nav.navigate(SettingsPage.MAIN.route) },
                     onImportHistory = openImport,
                     progress = { ProgressCard(container.progress, ProgressSection.ALL, nav::openSkillPractice) },
+                    milestones = { MilestonesSection(container.data.milestones, container.courses) },
                     memoryEntry = {
                         MemoryEntryCard(viewModel(factory = MemoryViewModel.factory(container.data)), onOpen = { nav.navigate(ShellRoutes.MEMORY) })
                     },

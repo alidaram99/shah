@@ -78,8 +78,10 @@ data class NemesisSealRecord(
     val brokenAt: Long? = null,
     val timesBroken: Int = 0,
     val updatedAt: Long = 0L,
+    val firstBrokenAt: Long? = null,
 ) {
     val broken: Boolean get() = brokenAt != null || seals.size >= NemesisRules.MAX_POWER
+    internal val knownFirstBreak: Long? get() = firstBrokenAt ?: brokenAt?.takeIf { cycle == 1 }
 }
 
 /**
@@ -331,6 +333,7 @@ class NemesisRepository(
                         seals = emptySet(),
                         evidence = emptyMap(),
                         brokenAt = null,
+                        firstBrokenAt = existing.knownFirstBreak,
                         updatedAt = now,
                     )
                     records[key] = reawakened
@@ -354,6 +357,7 @@ class NemesisRepository(
             seals = nextSeals,
             evidence = nextEvidence,
             brokenAt = if (nowBroken) now else current.brokenAt,
+            firstBrokenAt = current.knownFirstBreak ?: now.takeIf { nowBroken && current.timesBroken == 0 },
             timesBroken = if (nowBroken && !current.broken) current.timesBroken + 1 else current.timesBroken,
             updatedAt = now,
         )

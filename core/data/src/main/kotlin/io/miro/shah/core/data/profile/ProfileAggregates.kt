@@ -309,12 +309,19 @@ object ProfileAggregates {
         attempts: List<PuzzleAttemptEntity>,
         baseRating: Int?,
         deviationOf: (String) -> Int? = { null },
-    ): Int {
+    ): Int = puzzleRatingHistory(attempts, baseRating, deviationOf).lastOrNull()?.second
+        ?: (baseRating ?: 800).coerceIn(PUZZLE_MIN_RATING, PUZZLE_MAX_RATING)
+
+    internal fun puzzleRatingHistory(
+        attempts: List<PuzzleAttemptEntity>,
+        baseRating: Int?,
+        deviationOf: (String) -> Int?,
+    ): Sequence<Pair<Long, Int>> = sequence {
         val q = kotlin.math.ln(10.0) / 400.0
         var rating = (baseRating ?: 800).toDouble()
         var rd = 350.0
         var last: Long? = null
-        for (a in attempts.asSequence().filter { (it.mode == null || it.mode == "RATED") && !(it.solved && it.hintUsed) }.sortedWith(compareBy({ it.attemptedAt }, { it.id }))) {
+        for (a in ratedPuzzleAttempts(attempts)) {
             val days = last?.let { ((a.attemptedAt - it) / 86_400_000.0).coerceAtLeast(0.0) } ?: 0.0
             rd = kotlin.math.sqrt(rd * rd + 34.6 * 34.6 * days).coerceAtMost(350.0)
             val opponentRd = (deviationOf(a.puzzleId) ?: 75).toDouble()
@@ -324,9 +331,13 @@ object ProfileAggregates {
             rating += q / precision * g * ((if (a.solved) 1.0 else 0.0) - expected)
             rd = kotlin.math.sqrt(1.0 / precision)
             last = a.attemptedAt
+            yield(a.attemptedAt to rating.toInt().coerceIn(PUZZLE_MIN_RATING, PUZZLE_MAX_RATING))
         }
-        return rating.toInt().coerceIn(PUZZLE_MIN_RATING, PUZZLE_MAX_RATING)
     }
+
+    internal fun ratedPuzzleAttempts(attempts: List<PuzzleAttemptEntity>) = attempts
+        .filter { (it.mode == null || it.mode == "RATED") && !(it.solved && it.hintUsed) }
+        .sortedWith(compareBy({ it.attemptedAt }, { it.id }))
 
     /**
      * Theme + rating band for the next puzzles: the most frequent pattern that has a Lichess theme; if the owner

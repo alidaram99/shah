@@ -540,7 +540,7 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                 merged[key] = rec
                 count = count.copy(added = count.added + 1)
             } else {
-                val next = when {
+                val cycleState = when {
                     rec.cycle > local.cycle -> rec.copy(timesBroken = maxOf(local.timesBroken, rec.timesBroken))
                     local.cycle > rec.cycle -> local.copy(timesBroken = maxOf(local.timesBroken, rec.timesBroken))
                     else -> {
@@ -569,6 +569,8 @@ class LearningBackup internal constructor(private val db: ShahDatabase, private 
                         )
                     }
                 }
+                val firstBreak = listOfNotNull(local.knownFirstBreak, rec.knownFirstBreak, cycleState.knownFirstBreak).minOrNull()
+                val next = cycleState.copy(firstBrokenAt = firstBreak)
                 if (next != local) {
                     merged[key] = next
                     count = count.copy(replaced = count.replaced + 1)
