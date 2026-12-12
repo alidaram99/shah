@@ -1,5 +1,6 @@
 package io.miro.shah.core.designsystem.components
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -212,7 +213,7 @@ private fun ChipFrame(modifier: Modifier, fill: Color, border: BorderStroke?, co
     Box(modifier.heightIn(min = ShahLayout.minTouch), contentAlignment = Alignment.Center) {
         Row(
             Modifier
-                .height(ShahLayout.chipHeight)
+                .heightIn(min = ShahLayout.chipHeight)
                 .clip(ShahShape.chip)
                 .background(fill)
                 .then(if (border != null) Modifier.border(border, ShahShape.chip) else Modifier)
@@ -264,6 +265,23 @@ fun ShahSegmentedControl(
     require(options.size in 2..4) { "Segmented control takes 2–4 options" }
     val c = ShahTheme.colors
     val reduce = ShahTheme.reduceMotion
+    if (LocalDensity.current.fontScale > 1f) {
+        Column(modifier.fillMaxWidth().selectableGroup().clip(ShahShape.chip).background(c.surfaceSunken)) {
+            options.forEachIndexed { i, label ->
+                val selected = i == selectedIndex
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = ShahLayout.minTouch)
+                        .background(if (selected) c.primaryContainer else Color.Transparent)
+                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(i) })
+                        .padding(horizontal = ShahSpace.md, vertical = ShahSpace.xs),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = ShahTheme.type.label, color = if (selected) c.onPrimaryContainer else c.textSecondary)
+                }
+            }
+        }
+        return
+    }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -422,14 +440,15 @@ fun ShahTopBar(
             .background(if (elevated && c.isDark) c.surfaceRaised else c.bg),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(ShahLayout.topBarHeight).padding(horizontal = ShahSpace.xs),
+            Modifier.fillMaxWidth().heightIn(min = ShahLayout.topBarHeight).padding(horizontal = ShahSpace.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) ShahIconButton(ShahIcons.Back, stringResource(R.string.action_back), onBack)
             else Spacer(Modifier.width(ShahSpace.md))
+            val lines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1
             Column(Modifier.weight(1f).padding(horizontal = ShahSpace.xs)) {
-                Text(title, style = ShahTheme.type.title, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                if (subtitle != null) Text(subtitle, style = ShahTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = ShahTheme.type.title, color = c.textPrimary, maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                if (subtitle != null) Text(subtitle, style = ShahTheme.type.caption, color = c.textSecondary, maxLines = lines, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }

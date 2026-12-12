@@ -1,5 +1,6 @@
 package io.miro.shah.feature.majlis
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -211,9 +212,9 @@ private fun HubCard(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (kicker != null) Text(kicker, style = ShahTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = c.primary,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
                     Text(title, style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
                     if (meta != null) Text(meta, style = ShahTheme.type.bodySmall, color = c.textSecondary)
                     // Hub copy is short; at large font sizes it wraps rather than being cut mid-sentence.
                     if (subtitle != null) Text(subtitle, style = ShahTheme.type.bodySmall, color = c.textSecondary)
@@ -502,7 +503,7 @@ private fun OpeningRow(r: OpeningRecord, highlighted: Boolean, onClick: () -> Un
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShahSpace.md)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
                 Text(ltrIsolate(r.name), style = ShahTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.textPrimary,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
                 // Each "label number" piece stays on one line at large font sizes; lines break only at the dots.
                 val record = (listOf(formatGameCount(r.games)) + tr(R.string.hub_open_record, r.wins, r.draws, r.losses).split(" · "))
                     .joinToString(" · ") { it.replace(' ', Char(0x00A0)) }

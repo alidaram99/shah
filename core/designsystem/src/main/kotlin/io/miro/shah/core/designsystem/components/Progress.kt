@@ -1,5 +1,7 @@
 package io.miro.shah.core.designsystem.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -116,7 +118,7 @@ fun PlayerStrip(
 ) {
     val c = ShahTheme.colors
     Row(
-        modifier.fillMaxWidth().height(ShahLayout.playerStrip).padding(horizontal = ShahSpace.md),
+        modifier.fillMaxWidth().heightIn(min = ShahLayout.playerStrip).padding(horizontal = ShahSpace.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(32.dp).background(c.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
@@ -126,7 +128,7 @@ fun PlayerStrip(
         Spacer(Modifier.width(ShahSpace.sm))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(name, style = ShahTheme.type.titleSmall, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(name, style = ShahTheme.type.titleSmall, color = c.textPrimary, maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (rating != null) {
                     Spacer(Modifier.width(ShahSpace.xs))
                     Text(ltrIsolate("($rating)"), style = ShahTheme.type.notation.copy(fontSize = 13.sp), color = c.textSecondary)

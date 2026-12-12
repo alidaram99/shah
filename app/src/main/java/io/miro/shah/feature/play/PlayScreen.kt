@@ -1,5 +1,8 @@
 package io.miro.shah.feature.play
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -389,6 +392,7 @@ private fun ModeSelectorCard(
             Column(verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
                 Text(
                     stringResource(R.string.play_talk_section),
+                    modifier = Modifier.semantics { heading() },
                     style = ShahTheme.type.labelSmall,
                     color = c.primary,
                 )
@@ -494,7 +498,7 @@ private fun BotPersonaCard(
                 stringResource(personaStyleRes(persona)),
                 style = ShahTheme.type.bodySmall,
                 color = if (selected) c.onPrimaryContainer.copy(alpha = 0.85f) else c.textSecondary,
-                maxLines = 2,
+                maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -757,7 +761,7 @@ private fun PlayBoard(state: PlayState, session: PlaySession, vm: PlayViewModel,
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(statusText, style = ShahTheme.type.titleSmall, color = c.textPrimary)
+            Text(statusText, style = ShahTheme.type.titleSmall, color = c.textPrimary, modifier = Modifier.weight(1f, fill = false))
             if (session.threatEye && session.humanTurn) {
                 Text(
                     stringResource(
@@ -902,6 +906,7 @@ private fun BlunderGateCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MoveConfirmCard(
     san: String,
@@ -910,17 +915,16 @@ private fun MoveConfirmCard(
 ) {
     val c = ShahTheme.colors
     ShahCard(style = CardStyle.Hero) {
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 stringResource(R.string.play_confirm_prompt, ltrIsolate(san)),
                 style = ShahTheme.type.titleSmall,
                 color = c.textPrimary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm)) {
                 ShahButton(
                     text = stringResource(R.string.play_cancel),
                     onClick = onCancel,
@@ -1106,7 +1110,7 @@ private fun SummaryStatTile(value: Int, label: String, modifier: Modifier = Modi
             label,
             style = ShahTheme.type.caption,
             color = c.textSecondary,
-            maxLines = 2,
+            maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

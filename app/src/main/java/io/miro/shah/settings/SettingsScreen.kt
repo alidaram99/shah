@@ -169,7 +169,7 @@ internal fun <T> labels(values: List<T>, vararg titles: Int): List<Pair<T, Strin
 internal fun <T> Choices(title: Int, selected: T, options: List<Pair<T, String>>, onChange: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(title), style = MaterialTheme.typography.labelMedium)
                 Text(options.firstOrNull { it.first == selected }?.second.orEmpty())

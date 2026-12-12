@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -153,11 +154,12 @@ private fun TopRow(top: MajlisTop, actions: MajlisActions) {
         val meCd = tr(R.string.majlis_me_cd)
         Box(
             Modifier.size(48.dp).clip(CircleShape).background(c.primaryContainer)
-                .clickable(role = Role.Button, onClickLabel = meCd, onClick = actions.openMe).semantics { contentDescription = meCd },
+                .clickable(role = Role.Button, onClick = actions.openMe).semantics { contentDescription = meCd },
             contentAlignment = Alignment.Center,
         ) {
             val initial = top.username?.firstOrNull()?.uppercase()
-            if (initial != null) Text(initial, style = ShahTheme.type.title, color = c.onPrimaryContainer)
+            if (initial != null) Text(initial, style = ShahTheme.type.title, color = c.onPrimaryContainer,
+                modifier = Modifier.clearAndSetSemantics {})
             else Icon(ShahIcons.Me, null, tint = c.onPrimaryContainer)
         }
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm),
