@@ -208,6 +208,9 @@ interface ProfileDao {
     @Query("SELECT * FROM profile_snapshots WHERE kind = :kind ORDER BY takenAt")
     fun observe(kind: String): Flow<List<ProfileSnapshotEntity>>
 
+    @Query("SELECT * FROM profile_snapshots WHERE kind = :kind ORDER BY takenAt, id")
+    suspend fun history(kind: String): List<ProfileSnapshotEntity>
+
     @Query("SELECT * FROM profile_snapshots WHERE kind = :kind ORDER BY takenAt DESC LIMIT 1")
     suspend fun latest(kind: String): ProfileSnapshotEntity?
 

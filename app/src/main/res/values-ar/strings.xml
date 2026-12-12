@@ -584,4 +584,45 @@
     <string name="opening_guided_finish">أنهِ الدرس</string>
     <string name="opening_course_save_drill">احفظ وتدرّب</string>
     <string name="opening_guided_opponent">ردّ الخصم في الدرس</string>
+    <string name="milestone_title">إنجازاتك في الشطرنج</string>
+    <string name="milestone_loading">جارٍ التحقّق من إنجازاتك…</string>
+    <string name="milestone_error">يتعذّر عرض إنجازاتك الآن.</string>
+    <string name="milestone_earned">حقّقتها</string>
+    <string name="milestone_empty">ستظهر إنجازاتك هنا عندما تحقّقها.</string>
+    <string name="milestone_next">الإنجازات المقبلة</string>
+    <string name="milestone_show_less">عرض إنجازات أقل</string>
+    <string name="milestone_show_all">عرض كل الإنجازات المحقّقة</string>
+    <string name="milestone_celebration">أحسنت يا علي، حقّقت إنجازًا!</string>
+    <string name="milestone_more_below">ستجد إنجازاتك الجديدة الأخرى في القائمة أدناه.</string>
+    <string name="milestone_dismiss">حسنًا</string>
+    <string name="milestone_nemesis">التغلّب على خطأ متكرّر · %1$s</string>
+    <string name="milestone_clean">عشر مباريات متتالية محلّلة دون ترك قطعة للأخذ مجانًا</string>
+    <string name="milestone_accuracy">مباراة بدقّة تتجاوز %1$s</string>
+    <string name="milestone_puzzle_rating">تصنيف الألغاز · %1$s</string>
+    <string name="milestone_chess_rating">تصنيف %1$s على Chess.com · %2$s</string>
+    <string name="milestone_course">إكمال دورة · %1$s</string>
+    <string name="milestone_stage">إكمال مرحلة · %1$s</string>
+    <string name="milestone_no_accuracy">سيظهر تقدّمك بعد توفر مباراة بتحليل ذي دقّة مُعايرة.</string>
+    <string name="milestone_no_puzzle_rating">ستبيّن نتائج ألغازك المصنّفة مدى تقدّمك.</string>
+    <string name="milestone_no_chess_rating">بانتظار مزامنة سجلّ تصنيفك.</string>
+    <string name="milestone_best_accuracy">أفضل دقّة مُعايرة حقّقتها هي %1$s.</string>
+    <string name="milestone_current_rating">أحدث تصنيف مسجّل لك هو %1$s.</string>
+    <string name="milestone_clean_progress">يُظهر تحليلك أنك لعبت دون ترك قطع للأخذ مجانًا في بعض مبارياتك.</string>
+    <string name="milestone_no_clean_games">بانتظار أول مباراة يؤكّد تحليلها أنك لم تترك قطعة للأخذ مجانًا.</string>
+    <plurals name="milestone_seals">
+        <item quantity="zero">أختام التغلّب · %1$s من %2$s</item>
+        <item quantity="one">أختام التغلّب · %1$s من %2$s</item>
+        <item quantity="two">أختام التغلّب · %1$s من %2$s</item>
+        <item quantity="few">أختام التغلّب · %1$s من %2$s</item>
+        <item quantity="many">أختام التغلّب · %1$s من %2$s</item>
+        <item quantity="other">أختام التغلّب · %1$s من %2$s</item>
+    </plurals>
+    <plurals name="milestone_lessons">
+        <item quantity="zero">الدروس المكتملة · %1$s من %2$s</item>
+        <item quantity="one">الدروس المكتملة · %1$s من %2$s</item>
+        <item quantity="two">الدروس المكتملة · %1$s من %2$s</item>
+        <item quantity="few">الدروس المكتملة · %1$s من %2$s</item>
+        <item quantity="many">الدروس المكتملة · %1$s من %2$s</item>
+        <item quantity="other">الدروس المكتملة · %1$s من %2$s</item>
+    </plurals>
 </resources>

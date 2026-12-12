@@ -485,4 +485,37 @@
     <string name="opening_guided_finish">Finish lesson</string>
     <string name="opening_course_save_drill">Save and drill</string>
     <string name="opening_guided_opponent">Opponent’s course reply</string>
+    <string name="milestone_title">Skill milestones</string>
+    <string name="milestone_loading">Checking your milestones…</string>
+    <string name="milestone_error">Your milestones are unavailable right now.</string>
+    <string name="milestone_earned">Earned</string>
+    <string name="milestone_empty">Your achievements will appear here as you earn them.</string>
+    <string name="milestone_next">Next milestones</string>
+    <string name="milestone_show_less">Show fewer milestones</string>
+    <string name="milestone_show_all">Show all earned milestones</string>
+    <string name="milestone_celebration">You reached a milestone, Ali!</string>
+    <string name="milestone_more_below">Your other new milestones are listed below.</string>
+    <string name="milestone_dismiss">Got it</string>
+    <string name="milestone_nemesis">Recurring pattern overcome · %1$s</string>
+    <string name="milestone_clean">Ten consecutive analysed games without hanging a piece</string>
+    <string name="milestone_accuracy">A game above %1$s accuracy</string>
+    <string name="milestone_puzzle_rating">Puzzle rating · %1$s</string>
+    <string name="milestone_chess_rating">Chess.com %1$s rating · %2$s</string>
+    <string name="milestone_course">Course completion · %1$s</string>
+    <string name="milestone_stage">Stage completion · %1$s</string>
+    <string name="milestone_no_accuracy">Waiting for a game with calibrated analysis.</string>
+    <string name="milestone_no_puzzle_rating">Your rated puzzle results will establish your progress.</string>
+    <string name="milestone_no_chess_rating">Waiting for your synced rating history.</string>
+    <string name="milestone_best_accuracy">Your best calibrated accuracy is %1$s.</string>
+    <string name="milestone_current_rating">Your latest recorded rating is %1$s.</string>
+    <string name="milestone_clean_progress">Your analyses show games where you kept your pieces safe.</string>
+    <string name="milestone_no_clean_games">Waiting for your first verified game without a hung piece.</string>
+    <plurals name="milestone_seals">
+        <item quantity="one">Seals earned · %1$s of %2$s</item>
+        <item quantity="other">Seals earned · %1$s of %2$s</item>
+    </plurals>
+    <plurals name="milestone_lessons">
+        <item quantity="one">Lessons completed · %1$s of %2$s</item>
+        <item quantity="other">Lessons completed · %1$s of %2$s</item>
+    </plurals>
 </resources>
