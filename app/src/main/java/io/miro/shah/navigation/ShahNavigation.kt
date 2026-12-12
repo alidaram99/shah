@@ -120,6 +120,7 @@ import io.miro.shah.feature.report.ReportScreen
 import io.miro.shah.feature.report.ReportViewModel
 import io.miro.shah.update.UpdateSheet
 import io.miro.shah.update.InstalledUpdateNotes
+import io.miro.shah.core.coach.voice.SpeechLanguage
 
 import io.miro.shah.feature.repertoire.RepertoireScreen
 import io.miro.shah.feature.repertoire.RepertoireDrill
@@ -496,7 +497,9 @@ fun ShahNavigation(container: AppContainer, launchLink: String?, onLinkHandled: 
                 val ply = ShellRoutes.ply(it.arguments.text("ply"))
                 val config = container.effectiveCoachSettings()
                 val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(id, container.data,
-                    container.engine, TemplateCoach(config.language, config.dialect), ply))
+                    container.engine, TemplateCoach(config.language, config.dialect), ply, container.voice,
+                    voiceSettings = { container.coachSettings.current.voice },
+                    speechLanguage = { SpeechLanguage.from(container.effectiveCoachSettings().language) }))
                 ReviewSoundEffect(vm.state, { container.settings.current.sounds }, container.boardSounds)
                 val scope = rememberCoroutineScope()
                 val context = LocalContext.current

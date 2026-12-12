@@ -13,6 +13,12 @@
     <!-- Android 12+: lets later self-updates skip the extra confirmation once Shah is the installer of record. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".ShahApplication"
         android:allowBackup="false"

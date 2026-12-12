@@ -12,6 +12,8 @@ import io.miro.shah.core.coach.trust.UsageGuard
 import io.miro.shah.core.coach.trust.UsageLedger
 import io.miro.shah.settings.SharedPrefsTrustStore
 import io.miro.shah.sound.BoardSounds
+import io.miro.shah.voice.AndroidNadeemSpeaker
+import io.miro.shah.voice.NadeemSpeaker
 import io.miro.shah.core.coach.Coach
 import io.miro.shah.core.coach.config.CoachLanguage
 import io.miro.shah.core.coach.config.CoachSettings
@@ -107,6 +109,9 @@ class AppContainer(context: Context) {
 
     // ---- board sounds (O1) ------------------------------------------------------------------------------------
     val boardSounds = BoardSounds()
+
+    /** Android TTS is lazy inside the adapter, so creating this property is cheap at app start. */
+    val voice: NadeemSpeaker by lazy { AndroidNadeemSpeaker(app) }
 
     // ---- updates --------------------------------------------------------------------------------------------
     val updater: UpdateController by lazy { AppUpdates.controller(app) }

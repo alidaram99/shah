@@ -18,8 +18,18 @@ import io.miro.shah.core.coach.coachmode.MomentDialog
 import io.miro.shah.core.coach.coachmode.MoveExplainer
 import io.miro.shah.core.coach.coachmode.MoveExplanation
 import io.miro.shah.core.coach.template.TemplateCoach
+import io.miro.shah.core.coach.voice.GameStory
+import io.miro.shah.core.coach.voice.GameStoryNarrator
+import io.miro.shah.core.coach.voice.SpeechLanguage
+import io.miro.shah.core.coach.voice.SpeechTrigger
+import io.miro.shah.core.coach.voice.VoicePlaybackPolicy
+import io.miro.shah.core.coach.voice.VoicePlaybackSettings
 import io.miro.shah.core.data.GameDetail
 import io.miro.shah.core.data.ShahData
+import io.miro.shah.coach.DataGameRepository
+import io.miro.shah.coach.GameStore
+import io.miro.shah.core.data.db.AnalysisSource
+import io.miro.shah.core.coach.ports.StoredGame
 import io.miro.shah.core.data.analysis.GameAnalysisOutcome
 import io.miro.shah.core.data.db.JobStatus
 import io.miro.shah.core.engine.Engine
@@ -38,6 +48,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
+import io.miro.shah.voice.NadeemSpeaker
+import io.miro.shah.voice.StoryPlayerController
 
 /** The data the review needs: `:core:data` in the app, a fake in tests. */
 interface ReviewSource {
@@ -45,12 +57,22 @@ interface ReviewSource {
 
     /** Foreground analysis of one game (engine run now); progress arrives through [observe]'s job. */
     suspend fun analyseNow(gameId: String): GameAnalysisOutcome
+
+    /** Full voice story input; null keeps the honest unanalysed fallback in the caller. */
+    suspend fun story(gameId: String, language: SpeechLanguage, speechRate: Float): GameStory? = null
 }
 
 /** [ReviewSource] over [ShahData] (repositories + the analysis pipeline). */
 class ShahDataReviewSource(private val data: ShahData) : ReviewSource {
     override fun observe(gameId: String): Flow<GameDetail?> = data.games.observeDetail(gameId)
     override suspend fun analyseNow(gameId: String): GameAnalysisOutcome = data.analysisPipeline().analyzeGame(gameId)
+    override suspend fun story(gameId: String, language: SpeechLanguage, speechRate: Float): GameStory? =
+        DataGameRepository(object : GameStore {
+            override suspend fun games() = emptyList<io.miro.shah.core.data.db.GameEntity>()
+            override suspend fun game(key: String) = data.db.games().get(key)
+            override suspend fun shahMoves(key: String) = data.db.analyses().get(key, AnalysisSource.SHAH_ENGINE)
+                ?.let { data.db.analyses().moves(it.id) }.orEmpty()
+        }).game(gameId)?.let { GameStoryNarrator.narrate(it, language, speechRate) }
 }
 
 enum class ReviewTab { SUMMARY, MOVES }
@@ -125,6 +147,8 @@ sealed interface ReviewMode {
      * The game is never changed; "back to the game" returns to the main line at [ReviewUiState.index].
      */
     data class Explore(val v: Variation) : ReviewMode
+
+    data class Story(val story: GameStory, val beatIndex: Int, val playing: Boolean) : ReviewMode
 }
 
 private fun fenAfter(start: String, uci: List<String>): String {
@@ -302,6 +326,12 @@ data class ReviewUiState(
                     badge = cur?.label?.let { cur.move.to to it }, movable = null, free = true,
                 )
             }
+            is ReviewMode.Story -> BoardView(
+                fen = g.fenAt(m.story.beats[m.beatIndex].ply.coerceIn(0, g.plyCount)),
+                lastMove = g.plies.getOrNull(m.story.beats[m.beatIndex].ply.coerceIn(1, g.plyCount) - 1)?.move,
+                arrows = emptyList(), badge = null, movable = null, free = true,
+                circles = m.story.beats[m.beatIndex].focusSquares,
+            )
         }
         return if (showOpponentArrows) view
         else view.copy(arrows = view.arrows.filter { it.role != ArrowRole.OPPONENT_BEST && it.role != ArrowRole.THREAT })
@@ -362,6 +392,9 @@ class ReviewViewModel(
     private val compute: CoroutineContext = Dispatchers.Default,
     /** Coach mode: key moments open in ask-before-reveal (Settings › Nadeem; "reveal" is always one tap away). */
     private val askBeforeReveal: Boolean = true,
+    private val speaker: NadeemSpeaker? = null,
+    private val voiceSettings: () -> VoicePlaybackSettings = { VoicePlaybackSettings() },
+    private val speechLanguage: () -> SpeechLanguage = { SpeechLanguage.EN },
 ) : ViewModel(scope) {
 
     private val explainer = ReviewExplainer(coach)
@@ -386,6 +419,7 @@ class ReviewViewModel(
     private var analysisJob: Job? = null
     private var engineJob: Job? = null
     private var firstLoad = true
+    private var storyController: StoryPlayerController? = null
 
     init {
         viewModelScope.launch { source.observe(gameId).collect(::onDetail) }
@@ -451,15 +485,20 @@ class ReviewViewModel(
 
     // ------------------------------------------------------------------ navigation
 
-    fun selectTab(tab: ReviewTab) = _state.update { it.copy(tab = tab) }
+    fun selectTab(tab: ReviewTab) {
+        if (tab != state.value.tab && state.value.mode is ReviewMode.Story) stopStory()
+        _state.update { it.copy(tab = tab) }
+    }
 
     fun goTo(index: Int) = goTo(index, startDialog = false)
 
     private fun goTo(index: Int, startDialog: Boolean) {
+        if (state.value.mode is ReviewMode.Story) stopStory()
         cancelEngineWork()
         exploreJob?.cancel()
         lineJob?.cancel()
         moment = null
+        val previous = state.value.index
         _state.update { s ->
             val n = s.game?.plyCount ?: 0
             val i = index.coerceIn(0, n)
@@ -467,6 +506,7 @@ class ReviewViewModel(
                 dialogJudging = false, exploreThinking = false, fullDepth = if (i == s.index) s.fullDepth else false).withDerived()
         }
         refreshCoach(startDialog)
+        if (previous != state.value.index) autoSpeakReviewMove()
     }
 
     fun next() = state.value.let { s -> when (s.mode) { is ReviewMode.BestLine -> bestLineStep(1); is ReviewMode.Line -> lineStep(1); is ReviewMode.Explore -> exploreStep(1); else -> goTo(s.index + 1) } }
@@ -507,6 +547,7 @@ class ReviewViewModel(
     fun flip() = _state.update { it.copy(flipped = !it.flipped) }
 
     fun backToGame() {
+        if (state.value.mode is ReviewMode.Story) stopStory()
         cancelEngineWork()
         exploreJob?.cancel()
         lineJob?.cancel()
@@ -514,6 +555,50 @@ class ReviewViewModel(
         if (wasDialog != null) { asked += wasDialog.forPly; moment = null }
         _state.update { it.copy(mode = ReviewMode.Browse, dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null, dialogJudging = false,
             exploreThinking = false).withDerived() }
+    }
+
+    /** Starts the offline Review story and keeps the final takeaway visible after it finishes. */
+    fun startStory() {
+        val g = state.value.game ?: return
+        if (speaker == null) return
+        viewModelScope.launch {
+            val story = source.story(gameId, speechLanguage(), voiceSettings().effectiveSpeechRate) ?: return@launch
+            storyController?.stop()
+            storyController = StoryPlayerController(speaker, voiceSettings()) { _, playerState ->
+                _state.update { current ->
+                    current.copy(index = playerState.story.beats[playerState.beatIndex].ply.coerceIn(0, g.plyCount),
+                        mode = ReviewMode.Story(playerState.story, playerState.beatIndex, playerState.playing),
+                        dialog = null, dialogTried = null, dialogReply = null, dialogTriedLabel = null).withDerived()
+                }
+            }
+            _state.update { it.copy(tab = ReviewTab.MOVES) }
+            storyController?.start(story)
+        }
+    }
+
+    fun toggleStoryPlayPause() = storyController?.togglePlayPause()
+    fun nextStoryBeat() = storyController?.next()
+    fun prevStoryBeat() = storyController?.previous()
+
+    fun stopStory() {
+        storyController?.stop()
+        storyController = null
+        _state.update { current ->
+            if (current.mode !is ReviewMode.Story) current
+            else current.copy(mode = ReviewMode.Browse).withDerived()
+        }
+    }
+
+    fun onScreenDisposed() = stopStory()
+
+    private fun autoSpeakReviewMove() {
+        val current = state.value
+        val p = current.currentPly ?: return
+        if (current.mode != ReviewMode.Browse || speaker == null) return
+        val settings = voiceSettings()
+        if (!VoicePlaybackPolicy.shouldSpeak(settings, SpeechTrigger.AUTO_REVIEW)) return
+        val text = current.explanation?.body ?: p.san
+        speaker.speak(VoicePlaybackPolicy.prepareUtterance(text, speechLanguage(), settings))
     }
 
     /** R17: the opponent's arrows (expected reply, threat) on or off. */
@@ -745,6 +830,10 @@ class ReviewViewModel(
             is ReviewMode.Explore -> exploreMove(uci)
             is ReviewMode.BestLine -> exploreFrom(m.startFen, m.line.take(m.index), uci)
             is ReviewMode.Line -> exploreFrom(m.play.line.startFen, m.play.line.steps.take(m.play.index).map { it.uci }, uci)
+            is ReviewMode.Story -> {
+                stopStory()
+                onBoardMove(uci)
+            }
             ReviewMode.Browse -> {
                 if (g.plies.getOrNull(s.index)?.uci == uci) goTo(s.index + 1)
                 else exploreFrom(g.fenAt(s.index), emptyList(), uci)
@@ -1025,14 +1114,19 @@ class ReviewViewModel(
          * Factory for the shell: `viewModel(factory = ReviewViewModel.factory(gameId, ShahData.get(ctx),
          * Stockfish.engine(ctx), TemplateCoach(lang, dialect)))`.
          */
-        fun factory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach, initialPly: Int? = null): ViewModelProvider.Factory =
-            ReviewViewModelFactory(gameId, data, engine, coach, initialPly)
+         fun factory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach, initialPly: Int? = null,
+             speaker: NadeemSpeaker? = null, voiceSettings: () -> VoicePlaybackSettings = { VoicePlaybackSettings() },
+             speechLanguage: () -> SpeechLanguage = { SpeechLanguage.EN }): ViewModelProvider.Factory =
+             ReviewViewModelFactory(gameId, data, engine, coach, initialPly, speaker, voiceSettings, speechLanguage)
     }
 }
 
-class ReviewViewModelFactory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach, initialPly: Int? = null) :
+class ReviewViewModelFactory(gameId: String, data: ShahData, engine: Engine, coach: TemplateCoach, initialPly: Int? = null,
+    speaker: NadeemSpeaker? = null, voiceSettings: () -> VoicePlaybackSettings = { VoicePlaybackSettings() },
+    speechLanguage: () -> SpeechLanguage = { SpeechLanguage.EN }) :
     ViewModelProvider.Factory by viewModelFactory({
-        initializer { ReviewViewModel(gameId, ShahDataReviewSource(data), engine, coach, initialPly = initialPly) }
+        initializer { ReviewViewModel(gameId, ShahDataReviewSource(data), engine, coach, initialPly = initialPly,
+            speaker = speaker, voiceSettings = voiceSettings, speechLanguage = speechLanguage) }
     })
 
 /** The factual note handed to the coach with a position (moves in SAN, labels, verified facts only). */
@@ -1066,6 +1160,7 @@ object CoachContext {
                 }
                 v.current?.explanation?.short?.text?.let { parts += it }
             }
+            is ReviewMode.Story -> parts += if (arabic) "أستمع إلى قصة المباراة" else "Listening to the game story"
             is ReviewMode.Line, is ReviewMode.Dialog -> s.currentPly?.let { p ->
                 parts += (if (arabic) "بعد النقلة " else "After ") + numberedMove(p.fenBefore, p.san)
                 s.coachMode?.short?.text?.let { parts += it }

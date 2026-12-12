@@ -54,6 +54,7 @@ import io.miro.shah.core.designsystem.label
 import io.miro.shah.core.designsystem.ltrIsolate
 import io.miro.shah.feature.games.GameLabels
 import io.miro.shah.feature.coach.InlineCoach
+import io.miro.shah.voice.VoiceListenButton
 
 /**
  * Coach mode, depth 1 → 3 (COACH-MODE.md §2): the short line always; "Explain more" opens the rows
@@ -77,6 +78,7 @@ internal fun CoachModeCard(state: ReviewUiState, vm: ReviewViewModel, fallback: 
             Text(coachText(e.short.text, vm::showSan), style = ShahTheme.type.body, color = ShahTheme.colors.textPrimary)
         }
         ExplanationRows(e, vm::showSan)
+        VoiceListenButton(e.rows.flatMap { it.sentences }.joinToString(" ") { it.text }.ifBlank { e.short.text })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ShahSpace.sm), verticalArrangement = Arrangement.spacedBy(ShahSpace.xs)) {
             for (l in e.lines) ShahSuggestionChip(l.title, onClick = { vm.playLine(l.kind) })
             if (p.owner && e.verdict != null && (e.verdict!!.isError || e.verdict == io.miro.shah.core.coach.coachmode.Verdict.GREAT ||

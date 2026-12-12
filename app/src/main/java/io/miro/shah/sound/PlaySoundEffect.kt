@@ -66,6 +66,7 @@ internal class ReviewSoundTracker {
             is ReviewMode.Dialog -> { key = "dialog${mode.forPly}"; null }
             // R15: each move played or stepped forward in a free variation sounds like a game move.
             is ReviewMode.Explore -> step("explore${mode.v.startFen}", mode.v.cursor) { i -> mode.v.moves.getOrNull(i - 1)?.san }
+            is ReviewMode.Story -> { key = "story${mode.story.gameId}"; null }
             is ReviewMode.Retry -> {
                 val k = "retry${mode.forPly}"
                 if (key != k) { key = k; feedback = mode.feedback; return null }
