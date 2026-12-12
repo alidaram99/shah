@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -67,7 +68,8 @@ class ChessBoardState(
     lastMove: Move? = null,
     private val clockMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) {
-    var position: BoardPosition by mutableStateOf(initial)
+    // A diagram can be replaced by the same squares with a full chess position for move speech.
+    var position: BoardPosition by mutableStateOf(initial, referentialEqualityPolicy())
         private set
     var lastMove: Move? by mutableStateOf(lastMove)
         private set
@@ -89,8 +91,7 @@ class ChessBoardState(
     internal var flipId: Int by mutableIntStateOf(0)
         private set
 
-    /** Set when [setPosition] carried an explicit announcement, so the board doesn't auto-announce. */
-    internal var announcedTransitionId: Int = -1
+    internal var spokenMove: SpokenBoardMove? by mutableStateOf(null)
         private set
 
     var selected: Int? by mutableStateOf(null)
@@ -172,6 +173,12 @@ class ChessBoardState(
         if (reduceMotion) anim = BoardAnimation.None
         val t = if (anim == BoardAnimation.None) PositionTransition.None
         else PositionTransition.between(this.position, position, lastMove, drop)
+        spokenMove = if (announcement == null) {
+            val before = this.position.chessPosition
+            val after = position.chessPosition
+            if (before != null && after != null && lastMove != null) SpokenBoardMove.between(before, after, lastMove)
+            else null
+        } else null
         this.position = position
         this.lastMove = lastMove
         transition = t
@@ -183,10 +190,7 @@ class ChessBoardState(
         selected = null
         dragFrom = null
         dragPointer = Offset.Unspecified
-        if (announcement != null) {
-            this.announcement = announcement
-            announcedTransitionId = transitionId
-        }
+        this.announcement = announcement
     }
 
     /** Convenience: show a `:core:chess` position. */

@@ -35,7 +35,7 @@
     <string name="color_white">أبيض</string>
     <string name="color_black">أسود</string>
     <!-- Arabic order: square, piece, colour — e.g. "e4، حصان أبيض" -->
-    <string name="a11y_square_piece">%1$s، %3$s %2$s</string>
+    <string name="a11y_square_piece">%1$s، %2$s</string>
     <string name="a11y_square_empty">%1$s، فارغ</string>
     <string name="a11y_legal_move">نقلة ممكنة</string>
 
@@ -57,8 +57,8 @@
     <string name="a11y_show_legal_moves">اعرض النقلات الممكنة لهذه القطعة</string>
     <string name="a11y_enter_move_by_list">أدخل نقلة من قائمة</string>
     <!-- «الأسود: الحصان إلى e5» -->
-    <string name="a11y_move_announce">%1$s: %2$s إلى %3$s</string>
-    <string name="a11y_move_announce_capture">%1$s: %2$s يأخذ %3$s</string>
+    <string name="a11y_move_announce">%1$s ينقل ال%2$s إلى %3$s</string>
+    <string name="a11y_move_announce_capture">%1$s يأسر بال%2$s على %3$s</string>
     <string name="a11y_check_suffix">كش</string>
     <string name="a11y_position_side">%1$s: %2$s</string>
     <string name="a11y_none">لا شيء</string>
@@ -261,4 +261,9 @@
     <string name="arrow_observed_opponent">لعبها الخصم</string>
     <string name="arrow_population">ردود لاعبي Lichess</string>
     <string name="arrow_observed_field">لعبها منافسوه</string>
+    <string name="a11y_castle_short">يُبيّت %1$s جهة الملك</string>
+    <string name="a11y_castle_long">يُبيّت %1$s جهة الوزير</string>
+    <string name="a11y_board_promotion">ترقية إلى %1$s</string>
+    <string name="a11y_checkmate_suffix">كش مات</string>
+    <string name="a11y_board_separator">"، "</string>
 </resources>

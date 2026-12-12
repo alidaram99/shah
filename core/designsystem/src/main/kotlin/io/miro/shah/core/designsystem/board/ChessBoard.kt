@@ -71,7 +71,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -104,6 +105,7 @@ import io.miro.shah.core.designsystem.ShahShape
 import io.miro.shah.core.designsystem.ShahTheme
 import io.miro.shah.core.designsystem.ShahHaptics
 import io.miro.shah.core.designsystem.colorLabelRes
+import io.miro.shah.core.designsystem.isArabic
 import io.miro.shah.core.designsystem.labelRes
 import io.miro.shah.core.designsystem.moveAnnouncement
 import io.miro.shah.core.designsystem.nameRes
@@ -186,18 +188,6 @@ fun ChessBoard(
                     val easing = if (state.transitionMs == BoardAnimation.UserDrag.durationMs) ShahEasing.Enter else ShahEasing.Standard
                     animate(state.moveProgress, 1f, animationSpec = tween(state.transitionMs, easing = easing)) { v, _ -> state.moveProgress = v }
                 }
-                // Auto-announce the move for TalkBack unless the owner supplied the text.
-                val lm = state.lastMove
-                if (lm != null && state.announcedTransitionId != state.transitionId) {
-                    val piece = state.position[lm.to]
-                    if (piece != null) {
-                        state.announcement = moveAnnouncement(
-                            context, piece, lm.to,
-                            capture = state.transition.vanished.isNotEmpty(),
-                            check = state.position.checkSquare != null,
-                        )
-                    }
-                }
             }
             LaunchedEffect(state.flipId) {
                 if (state.flipProgress < 1f) {
@@ -278,7 +268,7 @@ fun ChessBoard(
             val position = state.position
             val targets: List<Int> = remember(selected, position, legalMoves, interaction) {
                 val piece = selected?.let { position[it] }
-                if (selected == null || !interaction.showLegalMoves || piece == null || !interaction.canMove(piece.side, position.sideToMove)) emptyList()
+                if (selected == null || piece == null || !interaction.canMove(piece.side, position.sideToMove)) emptyList()
                 else legalMoves(selected).map { it.to }.distinct()
             }
 
@@ -286,7 +276,7 @@ fun ChessBoard(
 
             val render = BoardRender(
                 state = state, geometry = geometry, theme = theme, bitmaps = bitmaps, painters = painters,
-                coordLabels = coordLabels, targets = targets, decorations = decorations, arrows = arrows,
+                coordLabels = coordLabels, targets = if (interaction.showLegalMoves) targets else emptyList(), decorations = decorations, arrows = arrows,
                 arrowGrow = arrowGrow, grownFor = grownFor, badgeScale = badgeScale, shownBadge = shownBadge,
                 badgeDiameter = badgeDiameter, badgeGlyphs = badgeGlyphs, badgeRing = if (colors.isDark) BadgeTokens.ringDark else BadgeTokens.ringLight,
                 hintPulse = hintPulse, markPulse = markPulse, blinkAlpha = blinkAlpha, focusRing = colors.focusRing,
@@ -341,6 +331,7 @@ fun ChessBoard(
                 interaction = interaction,
                 onActivate = { sq -> currentSquareTap?.invoke(sq) ?: handle(state.tap(sq, interaction, legalMoves)) },
                 onRequestMoveInput = onRequestMoveInput,
+                asksForSquare = onSquareTap != null,
             )
 
             state.pendingPromotion?.let { req ->
@@ -353,7 +344,7 @@ fun ChessBoard(
             }
 
             // Polite live region for move announcements.
-            val announcement = state.announcement
+            val announcement = state.announcement ?: state.spokenMove?.let { moveAnnouncement(context, it) }
             Box(
                 Modifier
                     .size(1.dp)
@@ -508,6 +499,7 @@ private fun BoardSquaresSemantics(
     interaction: BoardInteraction,
     onActivate: (Int) -> Unit,
     onRequestMoveInput: (() -> Unit)?,
+    asksForSquare: Boolean,
 ) {
     val context = LocalContext.current
     val position = state.position
@@ -520,11 +512,13 @@ private fun BoardSquaresSemantics(
     val describeLabel = context.getString(R.string.a11y_describe_position)
     val showLegalLabel = context.getString(R.string.a11y_show_legal_moves)
     val enterLabel = context.getString(R.string.a11y_enter_move_by_list)
+    val separator = context.getString(R.string.a11y_board_separator)
     val order = remember(geometry.orientation) { (0..7).flatMap { row -> (0..7).map { col -> geometry.squareAtCell(col, row) } } }
 
     Layout(
+        modifier = Modifier.semantics { isTraversalGroup = true },
         content = {
-            for (sq in order) {
+            for ((index, sq) in order.withIndex()) {
                 val piece = position[sq]
                 val label = squareLabel(context, sq, piece)
                 val stateWords = buildList {
@@ -532,14 +526,18 @@ private fun BoardSquaresSemantics(
                     if (sq in targets) add(legalWord)
                     if (lastMove != null && (sq == lastMove.from || sq == lastMove.to)) add(lastWord)
                     if (sq == position.checkSquare) add(checkWord)
-                }.joinToString(", ")
+                }.joinToString(separator)
+                val canActivate = state.pendingPromotion == null && state.pendingUserMove == null &&
+                    (asksForSquare || sq == selected || sq in targets || state.canPickUp(sq, interaction, legalMoves))
                 Box(
                     Modifier.semantics {
                         contentDescription = label
                         if (stateWords.isNotEmpty()) stateDescription = stateWords
-                        this.selected = sq == selected
-                        role = Role.Button
-                        if (interaction.enabled) onClick { onActivate(sq); true }
+                        traversalIndex = index.toFloat()
+                        if (canActivate) {
+                            role = Role.Button
+                            onClick { onActivate(sq); true }
+                        }
                         customActions = buildList {
                             add(CustomAccessibilityAction(describeLabel) {
                                 state.announcement = describePosition(context, state.position); true
@@ -556,12 +554,19 @@ private fun BoardSquaresSemantics(
             }
         },
     ) { measurables, constraints ->
-        val s = geometry.squarePx.toInt().coerceAtLeast(0)
-        val placeables = measurables.map { it.measure(Constraints.fixed(s, s)) }
+        val boxes = order.map { sq ->
+            val topLeft = geometry.topLeft(sq)
+            val left = topLeft.x.roundToInt()
+            val top = topLeft.y.roundToInt()
+            val width = (topLeft.x + geometry.squarePx).roundToInt() - left
+            val height = (topLeft.y + geometry.squarePx).roundToInt() - top
+            IntOffset(left, top) to Constraints.fixed(width, height)
+        }
+        val placeables = measurables.mapIndexed { i, measurable -> measurable.measure(boxes[i].second) }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            placeables.forEachIndexed { i, p ->
-                val tl = geometry.topLeft(order[i])
-                p.place(tl.x.roundToInt(), tl.y.roundToInt())
+            placeables.forEachIndexed { i, placeable ->
+                val offset = boxes[i].first
+                placeable.place(offset.x, offset.y)
             }
         }
     }
@@ -571,14 +576,15 @@ internal fun describePosition(context: android.content.Context, position: BoardP
     Side.entries.joinToString(". ") { side ->
         val pieces = position.occupied().filter { position[it]!!.side == side }
             .sortedBy { -position[it]!!.kind.value }
-            .joinToString(", ") { sq -> context.getString(position[sq]!!.kind.labelRes) + " " + Squares.name(sq) }
+            .joinToString(", ") { sq -> context.getString(position[sq]!!.kind.labelRes) + " " + BoardSpeechNames.coordinate(sq, isArabic(context)) }
         context.getString(R.string.a11y_position_side, context.getString(side.nameRes), pieces.ifEmpty { context.getString(R.string.a11y_none) })
     }
 
 internal fun describeLegalMoves(context: android.content.Context, square: Int, piece: Piece, moves: List<Move>): String {
     if (moves.isEmpty()) return context.getString(R.string.a11y_no_legal_moves)
-    val who = context.getString(piece.kind.labelRes) + " " + Squares.name(square)
-    return context.getString(R.string.a11y_legal_moves_for, who, moves.map { Squares.name(it.to) }.distinct().joinToString(", "))
+    val who = context.getString(piece.kind.labelRes) + " " + BoardSpeechNames.coordinate(square, isArabic(context))
+    val targets = moves.map { BoardSpeechNames.coordinate(it.to, isArabic(context)) }.distinct()
+    return context.getString(R.string.a11y_legal_moves_for, who, targets.joinToString(context.getString(R.string.a11y_board_separator)))
 }
 
 // -------------------------------------------------------------------------------------------------
