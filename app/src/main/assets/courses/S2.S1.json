@@ -1,0 +1,1976 @@
+{
+  "schema": "shah.course/1",
+  "id": "S2.S1",
+  "stage": "S2",
+  "track": "strategy",
+  "title": {
+    "ar": "أساسيات الاستراتيجية",
+    "en": "Strategy basics"
+  },
+  "summary": {
+    "ar": "المبادئ الاستراتيجية العملية لمستوى 900–1200: قياس نشاط القطع، التبادلات الجيدة والسيئة، أفضلية المساحة، البيادق المضاعفة والمعزولة والحرة، جزر البيادق، حماية درع الملك، الهجوم في اتجاه سلسلة البيادق، سباق التبييت المتعاكس، وماذا تفعل في المواقف الهادئة.",
+    "en": "Practical strategy fundamentals for 900–1200: piece activity, good vs bad trades, space advantage, doubled/isolated/passed pawns, pawn islands, protecting the king's pawn shield, pawn-chain direction, opposite-side castling races, and improving your worst piece in quiet positions."
+  },
+  "prerequisites": [
+    "S2.C1"
+  ],
+  "patterns": [
+    "BAD_PIECE*",
+    "PASSIVE_ROOK*",
+    "OPENING_PHASE",
+    "MISSED_THREAT"
+  ],
+  "lessons": [
+    {
+      "id": "S2.S1.L01",
+      "minutes": 7,
+      "title": {
+        "ar": "نشاط القطع: احسب المربعات",
+        "en": "Activity: count squares"
+      },
+      "goal": {
+        "ar": "تقيس نشاط كل قطعة بعدد المربعات المفيدة التي تسيطر عليها وتُحسّن القطعة الأقل نشاطاً.",
+        "en": "You measure piece activity by the useful squares a piece controls and improve your least active piece."
+      },
+      "patterns": [
+        "BAD_PIECE*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bqr1k1/4bppp/p2p1n2/npp1p3/4P3/N1PP1N2/PPB2PPP/R1BQR1K1 w - - 2 12",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "a3",
+              "kind": "loose"
+            }
+          ],
+          "text": {
+            "ar": "الاستراتيجية تبدأ بسؤال بسيط: «كم مربعاً تسيطر عليه كل قطعة لي؟» الحصان في وسط الرقعة يرى 8 مربعات، أما حصانك على الحافة في a3 فيرى 4 مربعات فقط — نصف قوته ضائع! تحسين أسوأ قطعة يرفع قوة موقفك كله.",
+            "en": "Strategy starts with a simple count: 'How many squares does each of my pieces control?' A central knight controls 8 squares, while your knight on the rim at a3 sees only 4—half its power is wasted! Improving your worst piece lifts your whole position."
+          }
+        },
+        {
+          "type": "tap_squares",
+          "id": "q1",
+          "fen": "r1bqr1k1/4bppp/p2p1n2/npp1p3/4P3/N1PP1N2/PPB2PPP/R1BQR1K1 w - - 2 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "المس قطعتك الصغيرة الأسوأ (التي تسيطر على أقل عدد من المربعات).",
+            "en": "Tap your worst minor piece (the one controlling the fewest squares)."
+          },
+          "answer": {
+            "rule": "listed",
+            "squares": [
+              "a3"
+            ]
+          },
+          "judge": "exact_set",
+          "explain": {
+            "ar": "حصانك على a3 يسيطر على 4 مربعات فقط (b1 وc2 وc4 وb5)، بينما يسيطر كل من Nf3 وBc2 وBc1 على مربعات أكثر. حان وقت إعادة توجيهه!",
+            "en": "Your a3 knight controls only 4 squares (b1, c2, c4, b5), fewer than Nf3, Bc2, or Bc1. Time to reroute it!"
+          },
+          "claim": {
+            "kind": "fewest_controlled_squares_minor",
+            "color": "white",
+            "square": "a3"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "قارن عدد المربعات التي يراها حصان الحافة a3 مع بقية قطعك الصغيرة.",
+                "en": "Compare the number of squares seen by your rim knight on a3 with your other minor pieces."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "find_plan",
+          "id": "q2",
+          "fen": "r1bqr1k1/4bppp/p2p1n2/npp1p3/4P3/N1PP1N2/PPB2PPP/R1BQR1K1 w - - 2 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ما أفضل خطة لتحسين موقفك هنا؟",
+            "en": "What is the best plan to improve your position here?"
+          },
+          "options": [
+            {
+              "id": "reroute",
+              "text": {
+                "ar": "إعادة توجيه حصان الحافة نحو المركز (Nb1–d2–f1) أو تنشيط الفيل Bg5",
+                "en": "Reroute the rim knight back toward the centre (Nb1–d2) or activate Bg5"
+              },
+              "correct": true,
+              "first_moves": [
+                "a3b1",
+                "c1g5"
+              ]
+            },
+            {
+              "id": "rim_blunder",
+              "text": {
+                "ar": "القفز الفوري بالحصان إلى c4 رغم وجود بيدق b5",
+                "en": "Jump immediately with Nc4 despite the b5 pawn"
+              },
+              "correct": false,
+              "first_moves": [
+                "a3c4"
+              ]
+            },
+            {
+              "id": "king_push",
+              "text": {
+                "ar": "دفع بيدق g4 عشوائياً أمام ملكك",
+                "en": "Push g4 recklessly in front of your own king"
+              },
+              "correct": false,
+              "first_moves": [
+                "g2g4"
+              ]
+            }
+          ],
+          "then": "play_first_move",
+          "judge": {
+            "option": "exact",
+            "first_move": "in_option.first_moves_and_within_winpct_5"
+          },
+          "explain": {
+            "ar": "إعادة توجيه الحصان عبر b1 إلى d2–f1–g3 (أو تنشيط الفيل على g5) تحسّن أسوأ قطعة لديك دون خسارة مادة، بينما Nc4 تخسر قطعة لبيدق b5، وg4 تمزق غطاء ملكك.",
+            "en": "Rerouting the rim knight via Nb1–d2 (or activating Bg5) improves your worst piece cleanly, whereas Nc4 drops a piece to bxc4 and g4 shreds your king's shelter."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bqr1k1/4bppp/p2p1n2/npp1p3/4P3/N1PP1N2/PPB2PPP/R1BQR1K1 w - - 2 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "ابدأ إعادة توجيه حصانك السيئ على الحافة إلى طريق أفضل نحو المركز.",
+            "en": "Start rerouting your bad rim knight toward a better central path."
+          },
+          "solution": [
+            "a3b1"
+          ],
+          "accept": {
+            "moves": [
+              "a3b1",
+              "c1g5",
+              "h2h3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تبدو تراجعاً للوهلة الأولى، لكنها خطوة استراتيجية ذكية: الحصان يتجه إلى d2 ثم f1 ثم e3 أو g3 حيث يسيطر على المركز وجناح الملك!",
+            "en": "{sol0} looks like a retreat, yet it is classic strategy: your knight heads to d2 and f1–e3/g3 where it controls the centre and kingside instead of sitting dead on a3!"
+          },
+          "refutations": [
+            {
+              "move": "a3c4",
+              "line": [
+                "a3c4",
+                "b5c4"
+              ],
+              "text": {
+                "ar": "القفز إلى {ref.0} يُهدر الحصان فوراً أمام بيدق خصمك {ref.1}! تحقّق دائماً من أمان المربع قبل تحريك القطعة.",
+                "en": "Jumping to {ref.0} drops the knight immediately to {ref.1}! Always verify the destination square is safe."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أعد حصان a3 خطوة واحدة ليجد طريقاً مفتوحاً عبر d2.",
+                "en": "Step your a3 knight back one square so it can reach d2 and the centre."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "a3"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L02",
+      "minutes": 7,
+      "title": {
+        "ar": "التبادلات الجيدة والتبادلات السيئة",
+        "en": "Good trades and bad trades"
+      },
+      "goal": {
+        "ar": "تُبادل قطعتك السيئة بقطعة خصمك النشيطة، وتبادل القطع لتبسيط الفوز حين تكون متفوقاً في المادة.",
+        "en": "You trade your bad piece for your opponent's good piece, and trade down when ahead in material."
+      },
+      "patterns": [
+        "BAD_PIECE*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r3kbnr/pp1b1ppp/1q2p3/3pP3/1n1P4/5N2/PP2BPPP/RNBQ1RK1 b kq - 2 9",
+          "orientation": "black",
+          "highlights": [
+            {
+              "square": "d7",
+              "kind": "loose"
+            },
+            {
+              "square": "e2",
+              "kind": "target"
+            }
+          ],
+          "text": {
+            "ar": "القاعدة الذهبية في التبادل ليست «بادل كل شيء» بل «انظر إلى ما يبقى على الرقعة»! هناك نوعان من التبادلات الجيدة: (1) مبادلة قطعتك السيئة (مثل فيلك المحبوس خلف بيادقك على d7) بقطعة نشيطة لخصمك (فيله على e2)؛ (2) مبادلة الوزراء أو القطع حين تتفوق في المادة لتُنهي أمل خصمك في اللعب المضاد.",
+            "en": "The golden rule of trading is not 'trade everything'—it is 'look at what stays on the board!' Two trades are almost always great: (1) trading your bad piece (like your d7 bishop trapped behind your own pawns) for your opponent's good piece (Be2); (2) trading queens or pieces when ahead in material to kill counterplay."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r3kbnr/pp1b1ppp/1q2p3/3pP3/1n1P4/5N2/PP2BPPP/RNBQ1RK1 b kq - 2 9",
+          "orientation": "black",
+          "prompt": {
+            "ar": "فيلك على d7 محبوس خلف بيادقك على المربعات الفاتحة (e6 وd5). اعرض مبادلته بفيل خصمك الجيد!",
+            "en": "Your d7 bishop is hemmed in by your own light-squared pawns (e6 and d5). Offer to trade it for your opponent's good bishop!"
+          },
+          "solution": [
+            "d7b5"
+          ],
+          "accept": {
+            "moves": [
+              "d7b5",
+              "b4c6",
+              "g8e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} نقلة استراتيجية نموذجية في الدفاع الفرنسي: تعرض مبادلة فيلك السيئ بفيل خصمك النشيط على e2. بعد التبادل تتخلص من أسوأ قطعة لديك ويدخل وزيرك على b5 بنشاط!",
+            "en": "{sol0} is the textbook French Defence trade: you offer your bad light-squared bishop for your opponent's good bishop on e2. After the trade, your worst piece is gone and your queen activates on b5!"
+          },
+          "refutations": [
+            {
+              "move": "g7g5",
+              "line": [
+                "g7g5",
+                "c1g5"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} يُهدر بيدقاً مجانياً بنقلة {ref.1} ويُضعف جناح ملكك بلا داعٍ! حسّن وضع فيلك السيئ أولاً عبر Bb5.",
+                "en": "Pushing {ref.0} drops a free pawn to {ref.1} and weakens your kingside for nothing! Trade off your bad bishop with ...Bb5 instead."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ضع فيلك على d7 في القطر المقابل لفيل خصمك على e2 لعرض التبادل.",
+                "en": "Step your d7 bishop onto the same diagonal as your opponent's e2 bishop to force a favourable trade."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "4r1k1/1p3ppp/p1p5/4q3/3QP3/2P5/PP3PPP/4R1K1 w - - 0 22",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أنت متفوّق ببيدق. كيف تزيل ضغط وزير خصمك وتحافظ على تفوّقك؟",
+            "en": "You are a pawn up. How can you remove the pressure from your opponent’s queen and keep the extra pawn?"
+          },
+          "solution": [
+            "d4e5",
+            "e8e5"
+          ],
+          "accept": {
+            "moves": [
+              "d4e5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "تبادل الوزيرين بـ{sol0}. بعد {sol1} يبقى بيدقك الإضافي في المركز؛ نشّط رخك على عمود d المفتوح ثم قرّب ملكك لدعم البيادق.",
+            "en": "Trade queens with {sol0}. After {sol1} you still have your extra central pawn. Activate your rook on the open d-file, then bring your king closer to support your pawns."
+          },
+          "refutations": [
+            {
+              "move": "f2f4",
+              "line": [
+                "f2f4",
+                "e5f4"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} يترك بيدقك مجانياً لوزير خصمك عبر {ref.1} ويضيّع تفوقك المادي! بادل الوزراء بـ Qxe5.",
+                "en": "Pushing {ref.0} hangs the pawn to {ref.1} and throws away your extra material! Trade queens with Qxe5 instead."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "وزير خصمك على e5 في مرمى وزيرك؛ مبادلة الوزراء تقرّبك مباشرة من الفوز.",
+                "en": "Your opponent's queen on e5 is right in your sights—trading queens simplifies straight into a winning ending."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "متى يكون تبادل القطع في مصلحتك الاستراتيجية غالباً؟",
+            "en": "When is trading pieces usually in your strategic favour?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "عندما تتفوق في المادة، أو عندما تُبادل قطعتك السيئة بقطعة خصمك النشيطة",
+                "en": "When you are ahead in material, or when you trade your passive piece for your opponent's active piece"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "عندما تكون متأخراً بقطعة وتريد إزالة آخر قطعك المهاجمة",
+                "en": "When you are down a piece and remove your last attacking pieces"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "عندما تُبادل حصانك القوي في المركز بفيل خصمك المحبوس خلف بيادقه",
+                "en": "When you trade your strong central knight for your opponent's bad bishop trapped behind pawns"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "التفوق المادي يصبح أكبر كلما قلّت القطع على الرقعة، ومبادلة قطعة ضعيفة بأخرى قوية لخصمك ترفع جودة جيشك فوراً.",
+            "en": "A material lead grows bigger as pieces come off the board, and trading your worst piece for your opponent's best immediately upgrades your army."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L03",
+      "minutes": 7,
+      "title": {
+        "ar": "أفضلية المساحة",
+        "en": "Space advantage"
+      },
+      "goal": {
+        "ar": "تكسب مساحة ببيادقك المركزية لتُضيّق على قطع خصمك وتمنح قطعك حرية الحركة.",
+        "en": "You claim central space with pawns to cramp your opponent's pieces while giving your own pieces room to manoeuvre."
+      },
+      "patterns": [
+        "OPENING_PHASE",
+        "BAD_PIECE*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bq1rk1/pp2bppp/2nppn2/8/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "d5",
+              "kind": "good"
+            },
+            {
+              "square": "c4",
+              "kind": "good"
+            },
+            {
+              "square": "e4",
+              "kind": "good"
+            }
+          ],
+          "text": {
+            "ar": "المساحة هي عدد المربعات الآمنة المتاحة لقطعك خلف بيادقك. عندما تسيطر ببيادقك على الصفين الرابع والخامس (مثل c4 وd5 وe4)، تتحرك قطعك بسهولة من جناح لآخر بينما تختنق قطع خصمك وتتصادم خلف صفوفه الأولى! تذكّر: من يملك المساحة يتجنّب التبادلات غير الضرورية حتى يبقى خصمك مختنقاً.",
+            "en": "Space is the room behind your pawns where your pieces operate freely. Controlling the 4th and 5th ranks (like c4–d5–e4) lets your pieces swing smoothly between wings while cramping your opponent's pieces in the back! Tip: when you have more space, avoid unnecessary trades so your opponent stays cramped."
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "fen": "r1bq1rk1/pp2bppp/2nppn2/8/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "prompt": {
+            "ar": "لماذا يكون امتلاك مساحة أكبر في المركز ميزة استراتيجية قوية؟",
+            "en": "Why is a central space advantage such a strong strategic asset?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "لأنه يمنح قطعك حرية التنقل والهجوم بينما يضيّق على قطع خصمك ويعيق تنسيقها",
+                "en": "It gives your pieces room to manoeuvre and attack while cramping your opponent's pieces"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "لأن كل بيدق متقدم يساوي قيمة رخ في النهاية تلقائياً",
+                "en": "Because every pushed pawn is automatically worth a rook"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "لأنه يُجبرك على دفع كل بيادق جناح ملكك إلى الصف الخامس",
+                "en": "Because it forces you to push every kingside pawn in front of your king"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "المساحة تعني حرية الحركة لك وضيق التنفس لخصمك. ولكن انتبه: كسب المساحة يكون في المركز أو الجناح الآمن دون ترك مربعات ضعيفة أمام ملكك.",
+            "en": "Space means mobility for you and congestion for your opponent. Always claim space in the centre or away from your own king so you don't create weaknesses in your king's shelter."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bq1rk1/pp2bppp/2nppn2/8/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اكسب مساحة واضحة في المركز واطرد حصان خصمك من موقعه المريح على c6!",
+            "en": "Grab clear central space and drive your opponent's knight away from c6!"
+          },
+          "solution": [
+            "d4d5"
+          ],
+          "accept": {
+            "moves": [
+              "d4d5",
+              "f1e1",
+              "d1c2",
+              "e2d3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تفرض سيطرة واسعة على المركز وتدفع حصان خصمك للتراجع أو التبادل في ظروف غير مريحة، فتبقى قطعك أكثر حرية ونشاطاً.",
+            "en": "{sol0} seizes central space and forces your opponent's c6 knight to retreat or compromise their pawn structure, giving your pieces far more mobility."
+          },
+          "refutations": [
+            {
+              "move": "g2g4",
+              "line": [
+                "g2g4",
+                "f6g4"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} ليس كسب مساحة بل إهدار بيدق أمام ملكك أمام {ref.1}! المساحة تُكتسب في المركز بدعم قطعك، لا بكشف الملك.",
+                "en": "Pushing {ref.0} is not gaining space—it drops a pawn to {ref.1} right in front of your king! Claim space in the centre with d5."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ادفع بيدقك المركزي لتكسب مساحة وتهاجم حصان c6 في الوقت نفسه.",
+                "en": "Push your central pawn forward to claim space while attacking the c6 knight."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r1b2rk1/ppqnbppp/2pp1n2/4p3/P1BPP3/2N2N2/1PP2PPP/R1BQR1K1 w - - 1 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "موقف جديد: أغلق المركز لصالحك واكسب مساحة إضافية (أو واصل الضغط الهادئ).",
+            "en": "New position: claim central space with a timely pawn push (or keep up strong central pressure)."
+          },
+          "solution": [
+            "d4d5"
+          ],
+          "accept": {
+            "moves": [
+              "d4d5",
+              "c1e3",
+              "h2h3",
+              "c4a2"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تُثبّت أفضلية المساحة في المركز وتمنع خصمك من تحرير قطعه بسهولة عبر ...d5، فتبقى قطعك مسيطرة على الرقعة.",
+            "en": "{sol0} locks in your central space advantage and stops your opponent from freeing their cramped position easily."
+          },
+          "refutations": [
+            {
+              "move": "g2g4",
+              "line": [
+                "g2g4",
+                "f6g4"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} يخسر بيدقاً أمام {ref.1} ويكشف ملكك دون أي داعٍ!",
+                "en": "Pushing {ref.0} drops the g4 pawn to {ref.1} and exposes your king needlessly!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "انظر إلى بيدقك على d4: هل يمكنه التقدم لكسب مساحة مركزية؟",
+                "en": "Look at your d4 pawn: can it advance to lock in central space?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d4"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L04",
+      "minutes": 8,
+      "title": {
+        "ar": "البيادق المضاعفة والمعزولة والحرة",
+        "en": "Doubled, isolated, passed"
+      },
+      "goal": {
+        "ar": "تميز بين البيدق المعزول والمضاعف والحر، وتعرف كيف تضغط على البيدق المعزول وتدفع بيدقك الحر.",
+        "en": "You distinguish doubled, isolated, and passed pawns, pressure an isolated enemy pawn, and advance your own passer."
+      },
+      "patterns": [
+        "BAD_PIECE*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bq1rk1/pp3ppp/2n2n2/2bp4/8/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 10",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "d5",
+              "kind": "target"
+            }
+          ],
+          "text": {
+            "ar": "ثلاثة مصطلحات أساسية في هيكل البيادق: (1) البيدق المعزول: لا يوجد بيدق صديق على العمودين المجاورين ليحميه (مثل بيدق خصمك على d5 هنا)، لذا نضغط عليه ونحجز المربع الذي أمامه (d4)! (2) البيادق المضاعفة: بيدقان من اللون نفسه على عمود واحد فلا يحمي أحدهما الآخر. (3) البيدق الحر: لا يوجد بيدق لخصمك أمامه ولا على العمودين المجاورين، فهو يهدد بالترقية إلى وزير!",
+            "en": "Three essential pawn types: (1) Isolated pawn—no friendly pawn on adjacent files to defend it (like your opponent’s d5 pawn here), so you blockade the square in front of it and attack it! (2) Doubled pawns—two same-colour pawns on one file that cannot defend each other. (3) Passed pawn—no enemy pawn ahead on its file or adjacent files, racing toward promotion!"
+          }
+        },
+        {
+          "type": "tap_squares",
+          "id": "q1",
+          "fen": "r1bq1rk1/pp3ppp/2n2n2/2bp4/8/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 10",
+          "orientation": "white",
+          "prompt": {
+            "ar": "المس البيدق المعزول في معسكر خصمك (الذي لا يملك أي بيدق مجاور يحميه).",
+            "en": "Tap the isolated pawn in your opponent's camp (with no adjacent pawn to defend it)."
+          },
+          "answer": {
+            "rule": "listed",
+            "squares": [
+              "d5"
+            ]
+          },
+          "judge": "exact_set",
+          "explain": {
+            "ar": "بيدق خصمك على d5 معزول تماماً لأن عمودي c وe خاليان من بيادق خصمك؛ لا يمكن حمايته إلا بالقطع، ومربع d4 أمامه موقع مثالي لقطعك.",
+            "en": "Your opponent's d5 pawn is completely isolated because your opponent has no pawns on the c- or e-files; it can only be defended by pieces, and d4 right in front of it is a dream blockade square."
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ابحث عن بيدق لخصمك في الوسط بلا بيدق من جانبه على أيٍّ من العمودين المجاورين.",
+                "en": "Find your opponent’s central pawn with no friendly pawns on either adjacent file."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bq1rk1/pp3ppp/2n2n2/2bp4/8/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 10",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اضغط على مدافعي البيدق المعزول d5 بنقلة تطوير نشطة!",
+            "en": "Put pressure on the defenders of the isolated d5 pawn with an active developing move!"
+          },
+          "solution": [
+            "c1g5"
+          ],
+          "accept": {
+            "moves": [
+              "c1g5",
+              "c3a4",
+              "a2a3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تطوّر فيلك وتثبّت حصان f6 الذي يحمي بيدق d5 المعزول! بذلك تُضعف دفاع خصمك عن d5 وتستعد للسيطرة على مربع d4.",
+            "en": "{sol0} develops with tempo by pinning the f6 knight—a key defender of the isolated d5 pawn—increasing pressure on d5 and fighting for d4."
+          },
+          "refutations": [
+            {
+              "move": "f3d4",
+              "line": [
+                "f3d4",
+                "c5d4"
+              ],
+              "text": {
+                "ar": "انتبه! مربع d4 محمي بفيل خصمك على c5 وحصانه على c6؛ القفز المبكر {ref.0} يخسر قطعة أمام {ref.1}! أضغط على المدافعين أولاً بـ Bg5 أو Na4.",
+                "en": "Careful! d4 is guarded twice by your opponent’s c5 bishop and c6 knight; jumping {ref.0} drops a piece to {ref.1}! Undermine the defenders first with Bg5 or Na4."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ثبّت الحصان على f6 الذي يحمي بيدق d5 المعزول (أو هاجم فيل c5 بـ Na4).",
+                "en": "Pin the f6 knight guarding the isolated d5 pawn (or challenge the c5 bishop with Na4)."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "3r2k1/p4ppp/8/2pP4/8/4P3/PP3PPP/3R2K1 w - - 0 22",
+          "orientation": "white",
+          "prompt": {
+            "ar": "لديك بيدق حرّ محمي على d5! ادفعه للأمام لتقييد رخ خصمك والاقتراب من الترقية (أو ادعمه بـ e4).",
+            "en": "You have a protected passed pawn on d5! Push it forward to tie down your opponent's rook (or back it up with e4)."
+          },
+          "solution": [
+            "d5d6"
+          ],
+          "accept": {
+            "moves": [
+              "d5d6",
+              "e3e4",
+              "f2f3",
+              "g2g3",
+              "g1f1"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تُقرّب بيدقك الحر خطوتين فقط من الترقية وتُجبر قطع خصمك على الدفاع السلبي. القاعدة الشهيرة: «البيدق الحرّ يجب أن يُدفع!»",
+            "en": "{sol0} pushes your passed pawn to just two squares from promotion, tying your opponent's rook to passive defence. Remember: passed pawns must be pushed!"
+          },
+          "refutations": [
+            {
+              "move": "d1d4",
+              "line": [
+                "d1d4",
+                "c5d4"
+              ],
+              "text": {
+                "ar": "وضع الرخ {ref.0} يُهدره فوراً أمام بيدق خصمك {ref.1}! ادفع بيدقك الحر بدلاً من إهدار الرخ.",
+                "en": "Putting your rook on {ref.0} hangs it straight to {ref.1}! Advance your passed pawn safely instead."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "البيدق الحر على d5 مدعوم برخك على d1؛ ادفعه للأمام نحو الترقية!",
+                "en": "Your passed d5 pawn is backed by your d1 rook—push it toward promotion!"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d5"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L05",
+      "minutes": 7,
+      "title": {
+        "ar": "جزر البيادق",
+        "en": "Pawn islands"
+      },
+      "goal": {
+        "ar": "تعدّ جزر البيادق، وتتجنّب تمزيق هيكلك إلى جزر ضعيفة بينما تخلق لخصمك جزراً معزولة يسهل الهجوم عليها.",
+        "en": "You count pawn islands, keep your own structure compact, and inflict weak pawn islands on your opponent."
+      },
+      "patterns": [
+        "BAD_PIECE*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r2q1rk1/ppp2ppp/2np4/2b1p3/2B1P3/2NP1b2/PPP2PPP/R2Q1RK1 w - - 0 9",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "f3",
+              "kind": "target"
+            }
+          ],
+          "text": {
+            "ar": "«جزيرة البيادق» هي مجموعة متصلة من البيادق على أعمدة متجاورة تفصلها عن غيرها أعمدة خالية من بيادقك. كلما قلّت جزرك (جزيرة أو جزيرتان)، كان الدفاع عن بيادقك أسهل لأن البيادق تحمي بعضها! هنا إذا أخذتَ gxf3 فإنك تشقّ هيكلك إلى 3 جزر ببيادق مضاعفة ومكشوفة أمام ملكك؛ أما Qxf3 فتُبقي هيكلك متماسكاً بجزيرة واحدة كاملة!",
+            "en": "A 'pawn island' is a connected group of pawns on adjacent files separated from other pawns by empty files. Fewer islands mean stronger pawns that defend each other! Here, recapturing gxf3 splits your pawns into 2 damaged groups with doubled f-pawns and an open king; recapturing Qxf3 keeps one compact, rock-solid island!"
+          }
+        },
+        {
+          "type": "safe_or_not",
+          "id": "s1",
+          "fen": "r2q1rk1/ppp2ppp/2np4/2b1p3/2B1P3/2NP1b2/PPP2PPP/R2Q1RK1 w - - 0 9",
+          "orientation": "white",
+          "items": [
+            {
+              "candidate": "d1f3",
+              "answer": "safe",
+              "text": {
+                "ar": "استرداد مثالي! يحافظ على تماسك بيادقك في جزيرة واحدة قوية ويُبقي درع ملكك سليماً تماماً.",
+                "en": "Ideal recapture! Keeps all your pawns connected in one compact island and leaves your king's shelter intact."
+              }
+            },
+            {
+              "candidate": "g2f3",
+              "answer": "unsafe",
+              "refutation": [
+                "g2f3",
+                "c6d4"
+              ],
+              "text": {
+                "ar": "تمزيق غير مبرر لهيكلك: تخلق بيادق f مضاعفة وجزيرة h معزولة وتكشف ملكك أمام هجوم Nd4 و...Qh4!",
+                "en": "Needless structural damage: doubles your f-pawns, isolates h2 into a separate weak island, and opens your king to Nd4 and ...Qh4!"
+              }
+            }
+          ],
+          "judge": {
+            "unsafe_if_winpct_drop_ge": 15,
+            "safe_if_winpct_drop_le": 5
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r2q1rk1/ppp2ppp/2np4/2b1p3/2B1P3/2NP1b2/PPP2PPP/R2Q1RK1 w - - 0 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "استردّ فيل خصمك على f3 بالطريقة التي تحافظ على تماسك جزر بيادقك وأمان ملكك.",
+            "en": "Recapture your opponent's bishop on f3 in the way that keeps your pawn islands compact and your king safe."
+          },
+          "solution": [
+            "d1f3"
+          ],
+          "accept": {
+            "moves": [
+              "d1f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحافظ على جزيرة بيادق واحدة متصلة وتُبقي غطاء ملكك (f2–g2–h2) سليماً، مع تنشيط وزيرك على وتر مفتوح.",
+            "en": "{sol0} preserves a single unbroken pawn structure and intact f2–g2–h2 king shelter while activating your queen."
+          },
+          "refutations": [
+            {
+              "move": "g2f3",
+              "line": [
+                "g2f3",
+                "c6d4"
+              ],
+              "text": {
+                "ar": "نقلة {ref.0} تُضاعف بيادق f وتترك بيدق h2 جزيرة معزولة وتكشف ملكك أمام {ref.1}! استرد بالوزير Qxf3.",
+                "en": "{ref.0} doubles your f-pawns, isolates h2 into a weak pawn island, and exposes your king to {ref.1}! Recapture with Qxf3."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "استرد الفيل بقطعة بدلاً من تمزيق بيادق جناح ملكك.",
+                "en": "Recapture with a piece instead of splitting your kingside pawns into weak islands."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "d1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "choose",
+          "id": "q1",
+          "prompt": {
+            "ar": "لماذا تُفضَّل «جزيرتان» من البيادق على «أربع جزر» في نهاية المباراة؟",
+            "en": "Why are 2 pawn islands much better than 4 pawn islands in an endgame?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "لأن كل جزيرة إضافية تعني بيدقاً قاعدياً ضعيفاً إضافياً لا يحميه بيدق آخر ويحتاج لحراسة قطعك",
+                "en": "Because every extra island creates another vulnerable base pawn that pieces must babysit"
+              },
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "لأن الجزر الكثيرة تمنع ملكك من التحرك في النهاية",
+                "en": "Because extra islands legally block your king from moving"
+              },
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "لا فرق بينهما إطلاقاً ما دام عدد البيادق متساوياً",
+                "en": "There is no difference as long as both sides have the same number of pawns"
+              },
+              "correct": false
+            }
+          ],
+          "explain": {
+            "ar": "كل جزيرة بيادق لها قاعدة لا يستطيع أي بيدق حمايتها. مع 4 جزر تنشغل قطعك بحراسة 4 نقاط ضعف، بينما مع جزيرتين تهاجم قطعك بحرية.",
+            "en": "Every pawn island has a base pawn that no other pawn can defend. Four islands tie your pieces down to four targets; two compact islands let your pieces attack freely."
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L06",
+      "minutes": 7,
+      "title": {
+        "ar": "لا تدفع البيادق أمام ملكك",
+        "en": "Don't push pawns in front of your king"
+      },
+      "goal": {
+        "ar": "تحافظ على جدار البيادق الثلاثة أمام ملكك المبيّت، وتعاقب خصمك فوراً عندما يُمزّق غطاء ملكه.",
+        "en": "You keep the three-pawn shield in front of your castled king intact, and immediately punish opponents who weaken theirs."
+      },
+      "patterns": [
+        "ALLOWED_MATE",
+        "MISSED_TACTIC"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "f2",
+              "kind": "good"
+            },
+            {
+              "square": "g2",
+              "kind": "good"
+            },
+            {
+              "square": "h2",
+              "kind": "good"
+            }
+          ],
+          "text": {
+            "ar": "البيادق لا تعود إلى الوراء أبداً! الجدار الثلاثي أمام ملكك (f2–g2–h2) هو أقوى درع يمتلكه الملك. دفع بيدق واحد مثل h3 لأغراض وقائية مقبول، أما دفع g4 أو f4 بلا مبرر تكتيكي فيفتح خطوطاً وثقوباً لا يمكن إصلاحها أمام ملكك طوال المباراة!",
+            "en": "Pawns can NEVER move backward! The f2–g2–h2 shield in front of your castled king is its strongest fortress. A single prophylactic move like h3 is fine, but recklessly pushing g4 or f4 tears open permanent holes and lines directly into your king!"
+          }
+        },
+        {
+          "type": "safe_or_not",
+          "id": "s1",
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7",
+          "orientation": "white",
+          "items": [
+            {
+              "candidate": "h2h3",
+              "answer": "safe",
+              "text": {
+                "ar": "دفع حذر ومبرر (h3): يمنع ...Bg4 ويصنع فتحة تهوية دون فتح خطوط أمام ملكك.",
+                "en": "Controlled, purposeful move (h3): stops ...Bg4 and makes luft without opening lines to your king."
+              }
+            },
+            {
+              "candidate": "c1g5",
+              "answer": "safe",
+              "text": {
+                "ar": "تطوير سليم يُبقي درع ملكك (f2–g2–h2) مغلقاً ومحكماً بالكامل.",
+                "en": "Sound development keeping your f2–g2–h2 king shield completely untouched."
+              }
+            },
+            {
+              "candidate": "g2g4",
+              "answer": "unsafe",
+              "refutation": [
+                "g2g4",
+                "c8g4"
+              ],
+              "text": {
+                "ar": "دفع متهور أمام ملكك! يخسر بيدق g4 فوراً أمام Bxg4 ويثبّت حصانك ويمزّق غطاء الملك للأبد.",
+                "en": "Reckless push in front of your king! Drops g4 immediately to Bxg4, pins your knight, and ruins your king shelter permanently."
+              }
+            }
+          ],
+          "judge": {
+            "unsafe_if_winpct_drop_ge": 15,
+            "safe_if_winpct_drop_le": 5
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "r1bq1rk1/ppp2p1p/2np1n2/2b1p1p1/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "prompt": {
+            "ar": "خصمك خالف القاعدة للتو ودفع ...g5 أمام ملكه المبيّت! عاقبه فوراً بأقوى نقلة.",
+            "en": "Your opponent just broke the rule and pushed ...g5 in front of their castled king! Punish it immediately."
+          },
+          "solution": [
+            "c1g5"
+          ],
+          "accept": {
+            "moves": [
+              "c1g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تأخذ البيدق المتهور مجاناً وتثبّت حصان f6 أمام الوزير، فيصبح جناح ملك خصمك ممزقاً ومفتوحاً تماماً لهجومك!",
+            "en": "{sol0} wins the reckless g5 pawn cleanly while pinning the f6 knight to the queen, leaving your opponent's castled king ripped wide open!"
+          },
+          "refutations": [
+            {
+              "move": "f3g5",
+              "line": [
+                "f3g5",
+                "c8g4"
+              ],
+              "text": {
+                "ar": "الأخذ بالحصان {ref.0} أقل دقة بكثير؛ يرد خصمك {ref.1} بنشاط بينما {sol0} تأخذ البيدق مع تثبيت قاتل لحصان f6 وفتح طريق وزيرك!",
+                "en": "Taking with the knight ({ref.0}) lets your opponent activate with {ref.1}, whereas {sol0} grabs the pawn AND creates a crushing pin on f6!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أخذ بيدق g5 بأي قطعة يُنشئ تثبيتاً قوياً على حصان f6 في النقلة نفسها؟",
+                "en": "Which piece captures g5 while also pinning the f6 knight to the queen?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L07",
+      "minutes": 7,
+      "title": {
+        "ar": "هاجم على الجهة التي تشير إليها بيادقك",
+        "en": "Attack on the side your pawns point to"
+      },
+      "goal": {
+        "ar": "تقرأ اتجاه سلسلة البيادق في المركز لتعرف فوراً على أي جناح يجب أن توجه خطتك وهجومك.",
+        "en": "You read the direction of the central pawn chain to know immediately which wing your plan should target."
+      },
+      "patterns": [
+        "OPENING_PHASE",
+        "BAD_PIECE*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "orientation": "black",
+          "arrows": [
+            {
+              "from": "d4",
+              "to": "e5",
+              "kind": "threat"
+            },
+            {
+              "from": "e6",
+              "to": "d5",
+              "kind": "good"
+            }
+          ],
+          "text": {
+            "ar": "سلسلة البيادق في المركز تشبه لافتة طريق تشير لك إلى جناح الهجوم! هنا سلسلة خصمك (d4→e5) تمنحه مساحة على جناح الملك، بينما تمنحك سلسلتك (e6→d5) مساحة على جناح الوزير. لذلك تضرب قاعدة سلسلة خصمك على جناح الوزير بنقلة ...c5 فوراً.",
+            "en": "A central pawn chain works like a signpost pointing where to play! Your opponent’s chain (d4–e5) gives them kingside space, while your chain (e6–d5) gives you queenside space. So you immediately attack the base of your opponent’s chain on the queenside with ...c5."
+          }
+        },
+        {
+          "type": "find_plan",
+          "id": "q1",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "سلسلة بيادقك (e6→d5) تشير إلى جناح الوزير. ما خطتك الصحيحة الآن؟",
+            "en": "Your pawn chain (e6->d5) points queenside. What is your right plan now?"
+          },
+          "options": [
+            {
+              "id": "c5",
+              "text": {
+                "ar": "ضرب قاعدة سلسلة خصمك في جناح الوزير والمركز بنقلة ...c5",
+                "en": "Strike the base of your opponent's chain on the queenside with ...c5"
+              },
+              "correct": true,
+              "first_moves": [
+                "c7c5"
+              ]
+            },
+            {
+              "id": "g5",
+              "text": {
+                "ar": "الهجوم المبكر على جناح الملك بدفع ...g5",
+                "en": "Launch a premature kingside push with ...g5"
+              },
+              "correct": false,
+              "first_moves": [
+                "g7g5"
+              ]
+            },
+            {
+              "id": "f5",
+              "text": {
+                "ar": "دفع ...f5 وترك قاعدة خصمك d4 بلا أي ضغط",
+                "en": "Push ...f5 while leaving your opponent’s d4 base untouched"
+              },
+              "correct": false,
+              "first_moves": [
+                "f7f5"
+              ]
+            }
+          ],
+          "then": "play_first_move",
+          "judge": {
+            "option": "exact",
+            "first_move": "in_option.first_moves_and_within_winpct_5"
+          },
+          "explain": {
+            "ar": "نقلة ...c5 هي روح اللعب ضد سلسلة d4–e5: تهاجم قاعدة السلسلة d4 مباشرة في الجهة التي تملك فيها مساحة أكبر، بينما ...g5 تُضعف ملكك في الجهة التي يتفوق فيها خصمك!",
+            "en": "...c5 is the soul of fighting the d4–e5 chain: it strikes the d4 base on the wing where your pawns give you space, while ...g5 weakens your king on the exact side where your opponent holds the space advantage!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "طبّق القاعدة الآن: اضرب قاعدة سلسلة خصمك d4 من الجهة التي تشير إليها بيادقك.",
+            "en": "Apply the rule now: strike the base of your opponent's chain (d4) on the side your pawns point toward."
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "accept": {
+            "moves": [
+              "c7c5",
+              "c8d7",
+              "g8e7"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تفتح اللعب فوراً في جناح الوزير وتهاجم بيدق d4 الذي يدعم بيدق e5؛ إن انهار d4 انهار مركز خصمك كله!",
+            "en": "{sol0} immediately attacks d4, the base supporting e5—undermining the base weakens your opponent's entire central chain!"
+          },
+          "refutations": [
+            {
+              "move": "g7g5",
+              "line": [
+                "g7g5",
+                "d1h5"
+              ],
+              "text": {
+                "ar": "الهجوم على جناح الملك بنقلة {ref.0} يسير عكس اتجاه بيادقك ويفتح الطريق لهجوم {ref.1} ضد ملكك!",
+                "en": "Pushing {ref.0} attacks on your opponent's strong wing and invites {ref.1} straight against your own king!"
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "ادفع بيدق العمود c خطوتين لضرب بيدق d4 مباشرة.",
+                "en": "Push your c-pawn two squares to attack the d4 base directly."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "c7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "r2q1rk1/pp1bbppp/2n1p1n1/2ppP3/3P4/2P1BN2/PP1NBPPP/R2Q1RK1 w - - 11 10",
+          "orientation": "white",
+          "prompt": {
+            "ar": "أنت الآن بالأبيض وسلسلة بيادقك (d4→e5) تشير إلى جناح الملك. حضّر هجومك المنظم دون تسرع!",
+            "en": "You are White with the d4–e5 chain pointing kingside. Prepare your kingside play solidly without hanging pawns!"
+          },
+          "solution": [
+            "f1e1"
+          ],
+          "accept": {
+            "moves": [
+              "f1e1",
+              "a2a3",
+              "g2g3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تُنشّط رخك نحو العمود المركزي وتفتح مربع f1 لحصانك (Nf1–g3) ليتجه إلى جناح الملك حيث تشير بيادقك، دون التهور بدفع h4 قبل أوانه!",
+            "en": "{sol0} activates your rook and clears f1 for the classic knight manoeuvre Nd2–f1–g3 toward the kingside where your pawns point, avoiding the premature blunder h4!"
+          },
+          "refutations": [
+            {
+              "move": "h2h4",
+              "line": [
+                "h2h4",
+                "g6h4"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} متسرع هنا لأن حصان خصمك على g6 يلتقط البيدق {ref.1}! حتى حين تهاجم على جناحك القوي، جهّز قطعك أولاً وافحص الأمان.",
+                "en": "Pushing {ref.0} is premature because your opponent’s g6 knight simply captures {ref.1}! Even on your strong wing, prepare pieces first and run a blunder check."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "فعّل رخك على f1 نحو e1 لتفتح مساراً لقطعك نحو جناح الملك.",
+                "en": "Bring your f1 rook to e1 to support the centre and clear f1 for your knight's journey to the kingside."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "f1"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L08",
+      "minutes": 9,
+      "title": {
+        "ar": "التبييت المتعاكس: سباق الهجوم",
+        "en": "Opposite-side castling: race"
+      },
+      "goal": {
+        "ar": "في التبييت المتعاكس تُسابق الزمن بدفع بيادقك لفتح خطوط نحو ملك خصمك بينما تحمي ملكك بنقلة دقيقة.",
+        "en": "In opposite-side castling you race with a pawn storm to open lines against your opponent's king while securing your own."
+      },
+      "patterns": [
+        "MISSED_TACTIC",
+        "ALLOWED_MATE"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "2rq1rk1/pp1bppbp/3p1np1/4n3/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 9 12",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "h2",
+              "kind": "good"
+            },
+            {
+              "square": "g6",
+              "kind": "target"
+            }
+          ],
+          "text": {
+            "ar": "عندما تبيّت أنت على جناح الوزير ويبيّت خصمك على جناح الملك (تبييت متعاكس)، تتغير القاعدة تماماً: هنا يُسمح بدفع بيادق جناح الملك (h4–h5) لأن ملكك ليس هناك! يتحول الموقف إلى «سباق»: من يفتح عموداً ضد ملك خصمه أولاً (مع نقلة أمان مثل Kb1 عند الحاجة) يفوز بالسباق!",
+            "en": "When you castle queenside and your opponent castles kingside (opposite-side castling), the rules flip: NOW you CAN storm with h4–h5 because your own king is safely on the other wing! It becomes a pure race—whoever pries open a file against the enemy king first (while keeping their own king tucked safe with Kb1) wins!"
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m1",
+          "fen": "2rq1rk1/pp1bppbp/3p1np1/4n3/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 9 12",
+          "orientation": "white",
+          "prompt": {
+            "ar": "التبييت متعاكس وبيدق خصمك على g6 يشكل «خطافاً» مثالياً لفتح العمود h! أطلق سباق الهجوم (أو أمّن ملكك بـ Kb1).",
+            "en": "Opposite-side castling and your opponent’s g6 pawn gives you a perfect hook to open the h-file! Launch the storm (or tuck your king with Kb1)."
+          },
+          "solution": [
+            "h2h4"
+          ],
+          "accept": {
+            "moves": [
+              "h2h4",
+              "c1b1",
+              "h1e1",
+              "a2a3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تطلق عاصفة البيادق نحو الخطاف g6 تمهيداً لـ h5 وفتح العمود h مباشرة أمام رخك ووزيرك ضد ملك خصمك! (كما أن Kb1 نقلة وقائية كلاسيكية ممتازة).",
+            "en": "{sol0} launches the pawn storm straight at the g6 hook to play h5 and rip open the h-file for your rook and queen! (Tucking the king with Kb1 is also a classic strong move.)"
+          },
+          "refutations": [
+            {
+              "move": "g2g4",
+              "line": [
+                "g2g4",
+                "b7b5"
+              ],
+              "text": {
+                "ar": "دفع {ref.0} الآن متسرع ويُضعف f3 ويترك خصمك يسبقك بـ {ref.1} على جناح الوزير! ابدأ بـ h4 المباشرة ضد خطاف g6 أو أمّن ملكك بـ Kb1.",
+                "en": "Pushing {ref.0} right away weakens f3 and lets your opponent race ahead with {ref.1}! Lead with the direct h4 against the g6 hook or tuck with Kb1."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "بيدق g6 هدف واضح لفتح العمود h — ادفع بيدق h خطوتين للأمام!",
+                "en": "The g6 pawn is a clean target to pry open the h-file—launch your h-pawn two squares!"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h2"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "m2",
+          "fen": "2rq1rk1/pp1bppbp/3p1np1/4n3/3NP2P/1BN1BP2/PPPQ2P1/2KR3R b - - 0 12",
+          "orientation": "black",
+          "prompt": {
+            "ar": "الآن أنت بالأسود وقد أطلق خصمك h4! كيف تُبطئ هجوم خصمك على جناح ملكك بأدق رد؟",
+            "en": "You are Black after your opponent pushes h4. How do you slow down your opponent's storm on the kingside?"
+          },
+          "solution": [
+            "h7h5"
+          ],
+          "accept": {
+            "moves": [
+              "h7h5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تُغلق العمود h وتمنع فتحه بـ h5! في سباقات التبييت المتعاكس، إيقاف فتح العمود على ملكك يشتري لك الوقت اللازم لينجح هجومك على جناح الوزير.",
+            "en": "{sol0} clamps down on h5 and stops your opponent from ripping open the h-file! In opposite-side castling races, slowing down the enemy attack buys crucial tempi for your own queenside counterattack."
+          },
+          "refutations": [
+            {
+              "move": "g8h8",
+              "line": [
+                "g8h8",
+                "h4h5"
+              ],
+              "text": {
+                "ar": "نقلة سلبية مثل {ref.0} تمنح خصمك وقتاً مجانياً لفتح العمود h عبر {ref.1} وبدء هجوم مات ساحق! في التبييت المتعاكس لا تضيع أي إيقاع.",
+                "en": "A passive move like {ref.0} gives your opponent a free tempo for {ref.1}, tearing open the h-file for a crushing attack! Never waste a tempo in opposite-side castling."
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أغلق تقدم بيدق خصمك على العمود h بنقلة تمنع فتح العمود.",
+                "en": "Block your opponent’s h-pawn directly so the h-file cannot be pried open."
+              }
+            },
+            {
+              "level": 2,
+              "kind": "piece",
+              "square": "h7"
+            },
+            {
+              "level": 3,
+              "kind": "reveal"
+            }
+          ],
+          "hint_credit": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "playout",
+          "id": "p1",
+          "fen": "r2q1rk1/pppb1pp1/2np1n1p/4p3/4P1P1/2NPBP2/PPP1Q2P/2KR1B1R w - - 0 13",
+          "orientation": "white",
+          "opponent": {
+            "engine": "stockfish",
+            "skill_level": 6
+          },
+          "goal": {
+            "type": "hold_eval",
+            "min_cp": 120,
+            "moves": 10
+          },
+          "coach": {
+            "on_success": {
+              "ar": "سباق هجومي ممتاز! واصلتَ الضغط على جناح ملك خصمك وحافظتَ على تفوقك لعشر نقلات.",
+              "en": "Great opposite-side castling race! You kept the initiative on the kingside and held a strong advantage for 10 moves."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L09",
+      "minutes": 9,
+      "title": {
+        "ar": "ماذا تفعل حين لا يحدث شيء؟",
+        "en": "What to do when nothing happens"
+      },
+      "goal": {
+        "ar": "عندما لا يوجد تكتيك فوري، تستخدم قاعدة التحسين: ابحث عن أسوأ قطعة لك واجلبها إلى العمل.",
+        "en": "When there is no immediate tactic, you apply the improvement rule: spot your worst piece and put it to work."
+      },
+      "patterns": [
+        "BAD_PIECE*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "concept",
+          "id": "c1",
+          "fen": "r2q1rk1/pp2bppp/2np1n2/4p3/4P3/NB1P1N2/PPP2PPP/R1BQ1RK1 w - - 0 9",
+          "orientation": "white",
+          "highlights": [
+            {
+              "square": "a3",
+              "kind": "loose"
+            }
+          ],
+          "text": {
+            "ar": "كثير من لاعبي 900–1200 يتجمدون في المواقف الهادئة ويلعبون نقلة عشوائية (مثل دفع بيدق بلا هدف) فيخسرون التفوق! الوصفة السحرية عندما «لا يحدث شيء» هي ثلاث خطوات: (1) حسّن أسوأ قطعة لك؛ (2) ضع رخاخك على الأعمدة المفتوحة أو المركزية؛ (3) أمّن ملكك واسأل ماذا يريد خصمك.",
+            "en": "Many 900–1200 players freeze in quiet positions and make random pawn pushes that ruin their game! When 'nothing is happening', follow three calm steps: (1) improve your worst piece; (2) place your rooks on open or central files; (3) check king safety and your opponent's plan."
+          }
+        },
+        {
+          "type": "tap_squares",
+          "id": "q1",
+          "fen": "r2q1rk1/pp2bppp/2np1n2/4p3/4P3/NB1P1N2/PPP2PPP/R1BQ1RK1 w - - 0 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "الموقف هادئ ولا يوجد تكتيك فوري. المس أسوأ قطعة صغيرة لك لتبدأ تحسينها.",
+            "en": "The position is quiet with no immediate tactic. Tap your worst minor piece so you can improve it."
+          },
+          "answer": {
+            "rule": "listed",
+            "squares": [
+              "a3"
+            ]
+          },
+          "judge": "exact_set",
+          "explain": {
+            "ar": "حصانك على a3 يراقب 4 مربعات فقط على الحافة، بينما بقية قطعك نشطة. تحسينه إلى c4 أو b5 هو الخطة الطبيعية تماماً!",
+            "en": "Your knight on a3 controls only 4 squares on the rim while your other pieces are active. Bringing it into the game via c4 or b5 is the natural plan!"
+          },
+          "claim": {
+            "kind": "fewest_controlled_squares_minor",
+            "color": "white",
+            "square": "a3"
+          },
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text",
+              "text": {
+                "ar": "أي قطعة صغيرة لك تقف على حافة الرقعة؟",
+                "en": "Which of your minor pieces is stuck on the edge of the board?"
+              }
+            },
+            {
+              "level": 2,
+              "kind": "reveal"
+            }
+          ]
+        },
+        {
+          "type": "guess_move",
+          "id": "g1",
+          "orientation": "white",
+          "game": {
+            "white": "Paul Morphy",
+            "black": "Amateur",
+            "event": "Paris",
+            "year": 1858,
+            "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d3 8. Qb3 Qf6 9. e5 Qg6 10. Re1 Nge7 11. Ba3 b5 12. Qxb5 Rb8 13. Qa4 Bb6 14. Nbd2 Bb7 15. Ne4 Qf5 16. Bxd3 Qh5 17. Nf6+ gxf6 18. exf6 Rg8 19. Rad1 Qxf3 20. Rxe7+ Nxe7 21. Qxd7+ Kxd7 22. Bf5+ Ke8 23. Bd7+ Kf8 24. Bxe7# 1-0",
+            "license": "public domain (1858 game score; annotations written for Shah)"
+          },
+          "ask_plies": [
+            18,
+            20,
+            26,
+            36
+          ],
+          "prompt": {
+            "ar": "في هذه المباراة الكلاسيكية لمورفي (1858)، طبّق مبدأ «أدخل كل قطعة عاطلة إلى المعركة» وخمّن نقلته!",
+            "en": "In this classic Morphy game (1858), apply 'bring every idle piece into the fight' and guess his move!"
+          },
+          "per_ply_explain": {
+            "18": {
+              "ar": "انقل رخك إلى e1 ليدعم بيدقك على e5 ويضغط في اتجاه ملك خصمك في المركز.",
+              "en": "Bring your rook to e1 to back up your e5 pawn and build pressure toward your opponent’s king in the centre."
+            },
+            "20": {
+              "ar": "طوّر فيلك إلى a3 حيث يضغط على حصان e7. إذا تحرّك الحصان، ينفتح قطر الفيل حتى f8.",
+              "en": "Develop your bishop to a3 to put pressure on the e7 knight. If the knight moves, your bishop’s diagonal opens all the way to f8."
+            },
+            "26": {
+              "ar": "أخرج حصانك من b1 إلى d2 لتحمي حصان f3 وتمنح رخ a1 طريقاً إلى عمود d.",
+              "en": "Develop your b1 knight to d2 to reinforce your f3 knight and clear the way for your a1 rook to reach the d-file."
+            },
+            "36": {
+              "ar": "ضع رخك الأخير على عمود d المفتوح. رخ d1 الآن خلف فيلك على d3 ويستطيع دخول الموقف عندما يتحرك الفيل.",
+              "en": "Bring your last rook to the open d-file. Your d1 rook now sits behind your d3 bishop and can enter the position when the bishop moves."
+            }
+          },
+          "scoring": {
+            "game_move": 1.0,
+            "within_winpct": [
+              [
+                3,
+                1.0
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "else": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2.S1.L10",
+      "minutes": 12,
+      "kind": "test",
+      "test": {
+        "no_hints": true,
+        "pass_first_try": 0.75
+      },
+      "title": {
+        "ar": "اختبار الاستراتيجية",
+        "en": "Strategy test"
+      },
+      "goal": {
+        "ar": "اختبار استراتيجي بلا تلميحات في نشاط القطع والتبادلات والمساحة والبيادق والخطط. النجاح 75٪ من المحاولة الأولى.",
+        "en": "No-hint strategy test covering piece activity, trades, space, pawn structure, and wing plans. Pass with 75% on the first try."
+      },
+      "patterns": [
+        "BAD_PIECE*",
+        "PASSIVE_ROOK*"
+      ],
+      "steps": [
+        {
+          "type": "find_plan",
+          "id": "t1",
+          "fen": "r2q1rk1/pp2bppp/2np1n2/4p3/4P3/NB1P1N2/PPP2PPP/R1BQ1RK1 w - - 0 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 1: ما أفضل خطة لتحسين موقفك؟",
+            "en": "Strategy test 1: what is the best plan to improve your position?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "ar": "تحسين حصان الحافة a3 نحو c4 أو b5 للسيطرة على المركز",
+                "en": "Improve the rim knight from a3 toward c4 or b5"
+              },
+              "correct": true,
+              "first_moves": [
+                "a3c4",
+                "a3b5"
+              ]
+            },
+            {
+              "id": "b",
+              "text": {
+                "ar": "دفع بيدق g4 عشوائياً أمام ملكك المبيّت",
+                "en": "Push g4 recklessly in front of your castled king"
+              },
+              "correct": false,
+              "first_moves": [
+                "g2g4"
+              ]
+            },
+            {
+              "id": "c",
+              "text": {
+                "ar": "خذ بيدق e5 بحصانك رغم أن بيدق d6 يحميه",
+                "en": "Take on e5 with your knight even though the d6 pawn guards it"
+              },
+              "correct": false,
+              "first_moves": [
+                "f3e5"
+              ]
+            }
+          ],
+          "then": "play_first_move",
+          "judge": {
+            "option": "exact",
+            "first_move": "in_option.first_moves_and_within_winpct_5"
+          },
+          "explain": {
+            "ar": "انقل حصانك من a3 إلى c4 أو b5 لتزيد عدد المربعات التي يسيطر عليها. دفع بيدق g يكشف ملكك ويتيح أخذه بالحصان، وأخذ e5 يخسر حصاناً بعد رد بيدق d6.",
+            "en": "Bring your a3 knight to c4 or b5 to control more squares. Pushing the g-pawn exposes your king and lets the knight take it, while taking on e5 loses your knight to the d6 pawn."
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t2",
+          "fen": "r3kbnr/pp1b1ppp/1q2p3/3pP3/1n1P4/5N2/PP2BPPP/RNBQ1RK1 b kq - 2 9",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 2: تخلّص من فيلك السيئ بمبادلته بفيل خصمك النشيط.",
+            "en": "Strategy test 2: trade off your bad bishop for your opponent's good bishop."
+          },
+          "solution": [
+            "d7b5"
+          ],
+          "accept": {
+            "moves": [
+              "d7b5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تعرض مبادلة فيلك المحبوس خلف بيادقك بفيل خصمك النشيط على e2 — تبادل استراتيجي مثالي.",
+            "en": "{sol0} offers your hemmed-in light-squared bishop for your opponent's good bishop on e2—a classic favourable trade."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t3",
+          "fen": "r2q1rk1/ppp2ppp/2np4/2b1p3/2B1P3/2NP1b2/PPP2PPP/R2Q1RK1 w - - 0 9",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 3: استردّ القطعة دون تمزيق جزر بيادقك ولا كشف ملكك.",
+            "en": "Strategy test 3: recapture without splitting your pawn islands or exposing your king."
+          },
+          "solution": [
+            "d1f3"
+          ],
+          "accept": {
+            "moves": [
+              "d1f3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تحافظ على جزيرة بيادق متماسكة ودرع ملك سليم، بينما gxf3 تخلق بيادق مضاعفة وتفتح ملكك للهجوم.",
+            "en": "{sol0} preserves a compact pawn island and intact king shelter, whereas gxf3 doubles your f-pawns and exposes your king."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t4",
+          "fen": "r1bq1rk1/ppp2p1p/2np1n2/2b1p1p1/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 4: خصمك دفع ...g5 أمام ملكه المبيّت. عاقبه بأقوى نقلة!",
+            "en": "Strategy test 4: your opponent pushed ...g5 in front of their castled king. Punish it cleanly!"
+          },
+          "solution": [
+            "c1g5"
+          ],
+          "accept": {
+            "moves": [
+              "c1g5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تكسب البيدق وتثبّت حصان f6 وتستغل الضعف الدائم أمام ملك خصمك.",
+            "en": "{sol0} wins the pawn, pins the f6 knight, and exploits the permanent weakness in front of your opponent's king."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t5",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 5: سلسلة بيادقك (e6→d5) تشير إلى جناح الوزير. اضرب قاعدة سلسلة خصمك!",
+            "en": "Strategy test 5: your pawn chain (e6->d5) points queenside. Strike the base of your opponent's chain!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "accept": {
+            "moves": [
+              "c7c5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تهاجم قاعدة سلسلة خصمك على d4 مباشرة في الجهة التي تمنحك فيها بيادقك المساحة.",
+            "en": "{sol0} immediately strikes your opponent’s d4 base on the wing your pawn chain points toward."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t6",
+          "fen": "r1bq1rk1/pp3ppp/2n2n2/2bp4/8/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 10",
+          "orientation": "white",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 6: اضغط على مدافعي البيدق المعزول على d5!",
+            "en": "Strategy test 6: increase pressure on the defenders of your opponent's isolated d5 pawn!"
+          },
+          "solution": [
+            "c1g5"
+          ],
+          "accept": {
+            "moves": [
+              "c1g5",
+              "c3a4",
+              "a2a3"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} تثبّت الحصان المدافع عن البيدق المعزول d5 وتفتح لك السيطرة على المركز ومربع d4.",
+            "en": "{sol0} pins the knight defending the isolated d5 pawn and fights for control of the d4 blockade square."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        },
+        {
+          "type": "find_move",
+          "id": "t7",
+          "fen": "2rq1rk1/pp1bppbp/3p1np1/4n3/3NP2P/1BN1BP2/PPPQ2P1/2KR3R b - - 0 12",
+          "orientation": "black",
+          "prompt": {
+            "ar": "اختبار الاستراتيجية 7: التبييت متعاكس وخصمك لعب h4. أوقف فتح العمود h على ملكك!",
+            "en": "Strategy test 7: opposite-side castling after your opponent’s h4. Stop the h-file from ripping open against your king!"
+          },
+          "solution": [
+            "h7h5"
+          ],
+          "accept": {
+            "moves": [
+              "h7h5"
+            ],
+            "rule": {
+              "max_winpct_drop": 5.0
+            }
+          },
+          "explain": {
+            "ar": "{sol0} توقف عاصفة خصمك على العمود h وتمنحك الوقت لشنّ هجومك المضاد على جناح الوزير.",
+            "en": "{sol0} halts your opponent’s h-file pawn storm and buys the time you need for queenside counterplay."
+          },
+          "drill": {
+            "fsrs_card": true
+          }
+        }
+      ]
+    }
+  ]
+}
